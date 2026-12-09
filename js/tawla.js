@@ -108,7 +108,10 @@
     el.style.order=((p===W)===(S.view===W))?4:1;               // اللي بيتفرج من ناحيته تحت
     el.classList.toggle("is-turn",S.turn===p&&S.phase!=="over"&&S.phase!=="idle");
     el.querySelector(".tw-pl-name").textContent=nameOf(p)+(isCpu(p)&&brain.turns>=8?" 🧠":"");
-    el.querySelector(".tw-pl-pts").innerHTML=S.pts[p]+'<small> / 31</small>';
+    el.querySelector(".tw-pl-pts").innerHTML='<b>'+S.pts[p]+'</b><small>من '+E.WIN_AT+'</small>';
+    let bar=el.querySelector(".tw-pl-bar");
+    if(!bar){bar=document.createElement("i");bar.className="tw-pl-bar";el.querySelector(".tw-pl-top").insertAdjacentElement("afterend",bar);}
+    bar.innerHTML='<b style="width:'+Math.round(Math.min(1,S.pts[p]/E.WIN_AT)*100)+'%"></b>';
     const mine=S.turn===p&&S.phase==="move"&&!isCpu(p);
     const outDst=mine&&dst[OUT]!==undefined;
     el.querySelector(".tw-chips").innerHTML=
@@ -266,7 +269,18 @@
     }
     render();
   }
-  function doMove(m){applyOne(m);afterMoves();}
+  function doMove(m){applyOne(m);afterMoves();markLanded(m);}
+  /* أنيميشن خفيف: القشاطة اللي وصلت حالًا بتترمي في مكانها (شكل بس) */
+  function markLanded(m){
+    const host=$("twPlay");if(!host||!m)return;
+    let el=null;
+    if(m.to===OUT)el=host.querySelector('.tw-tray-half[data-side="'+S.turn+'"]');
+    else el=host.querySelector('.tw-pt[data-ph="'+(S.turn===W?m.to:25-m.to)+'"]');
+    if(!el)return;
+    el.classList.remove("tw-just");void el.offsetWidth;
+    el.classList.add("tw-just");
+    later(()=>el.classList.remove("tw-just"),420);
+  }
 
   /* تعلّم: قارن اللوحة قبل دور اللاعب وبعده، وسجّل أسلوبه */
   function flushObs(){
@@ -296,7 +310,7 @@
       /* متوسط: عمق 1 بتقييم بيتغيّر على أسلوب الخصم · صعب: كمان بيتوقع أفضل رد للخصم */
       pick=E.bestTurn(S.g,S.turn,S.dice,{
         w:E.weightsFor(brain),
-        depth:hard?2:1,
+        depth:1,
         noise:S.diff==="mid"?14:0,
         topK:5,samples:5,timeBudget:220
       });
