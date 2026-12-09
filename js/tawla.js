@@ -94,8 +94,22 @@
 
   const qOf=UI.qOf;
 
-  function renderBoard(src,dst){
-    const v=UI.boardHTML({g:S.g,view:S.view,turn:S.turn,sel:S.sel,src:src,dst:dst,tray:S.tray,
+  /* كل الأماكن الممكنة لكل الحركات، مش للمصدر المختار بس:
+     q -> قيم النرد اللي توصلها. مثال نرد 5 و2: خانة بـ"2" وخانة بـ"5" وخانة بـ"7" (المجموع).
+     الأرقام كلها جاية من movesFor — قواعد المحرك زي ما هي. */
+  function allDests(){
+    const map={},vals={};
+    if(S.phase!=="move"||isCpu(S.turn))return map;
+    E.movesFor(S.g,S.turn,S.dice).forEach(m=>{
+      const v=vals[m.to]||(vals[m.to]=[]);
+      if(v.indexOf(m.die)<0)v.push(m.die);
+    });
+    Object.keys(vals).forEach(k=>{map[k]=vals[k].sort((a,b)=>a-b).join("·");});
+    return map;
+  }
+
+  function renderBoard(src,dst,hint){
+    const v=UI.boardHTML({g:S.g,view:S.view,turn:S.turn,sel:S.sel,src:src,dst:dst,hint:hint,tray:S.tray,
       trayMine:p=>S.turn===p&&S.phase==="move"&&!isCpu(p)});
     $("twBoard").innerHTML=v.board;
     $("twTray").innerHTML=v.tray;
@@ -146,8 +160,8 @@
 
   function render(){
     if(!S.g)return;
-    const src=sources(),dst=dests();
-    renderBoard(src,dst);
+    const src=sources(),dst=dests(),hint=allDests();
+    renderBoard(src,dst,hint);
     renderPlayer(B,src,dst);
     renderPlayer(W,src,dst);
     const rb=$("twRoll");
@@ -359,6 +373,7 @@
 
   /* ---------- لمس اللوحة ---------- */
   function onTap(e){
+    if(Date.now()-DRAG.last<400)return;         // دوسة جاية بعد سحب: مش دوسة
     if(S.phase!=="move"||isCpu(S.turn))return;
     const t=e.target.closest("[data-out],[data-ph]");
     if(!t)return;
@@ -373,6 +388,101 @@
     if(S.sel!==null){S.sel=null;render();}
   }
   $("twPlay").addEventListener("click",onTap);
+
+  /* ---------- سحب القشاطة: امسكها وارميها على الخانة (ماوس ولمس) ----------
+     الدوس مرتين فاضل شغال زي ما هو. لو الحركة عدّت DRAG_MIN بنعتبرها سحب،
+     وبنلغي الدوسة اللي بتيجي بعدها؛ ولو ما عدّتش تفضل دوسة عادية.
+     كل الحركات القانونية بتيجي من movesFor — مفيش أي قاعدة جديدة هنا. */
+  const DRAG={id:null,q:null,x0:0,y0:0,moved:false,ghost:null,lift:null,hover:null,last:0};
+  const DRAG_MIN=7;                              // أقل مسافة (px) تعتبر سحب
+
+  /* الخانة اللي تحت الإصبع/الماوس -> q، أو null لو مش خانة ليا */
+  function qAt(t){
+    if(!t||!t.dataset)return null;
+    if(t.dataset.out!==undefined){
+      if(t.dataset.side!==undefined&&+t.dataset.side!==S.turn)return null;
+      return OUT;
+    }
+    if(t.dataset.ph!==undefined)return qOf(S.turn,+t.dataset.ph);
+    return null;
+  }
+  function cellAtPoint(x,y){
+    const el=document.elementFromPoint(x,y);
+    return el&&el.closest?el.closest("[data-out],[data-ph]"):null;
+  }
+  function cellOfQ(q){
+    if(q===OUT)return $("twTray").querySelector('.tw-tray-half[data-side="'+S.turn+'"]');
+    return $("twBoard").querySelector('.tw-pt[data-ph="'+(S.turn===W?q:25-q)+'"]');
+  }
+  function ghostMove(x,y){
+    if(DRAG.ghost)DRAG.ghost.style.transform="translate("+(x-21)+"px,"+(y-21)+"px) scale(1.06)";
+  }
+  function dragEnd(){
+    if(DRAG.ghost&&DRAG.ghost.parentNode)DRAG.ghost.parentNode.removeChild(DRAG.ghost);
+    DRAG.ghost=null;
+    if(DRAG.lift)DRAG.lift.classList.remove("tw-lift");
+    if(DRAG.hover)DRAG.hover.classList.remove("drop-hover");
+    DRAG.lift=DRAG.hover=null;
+    document.body.classList.remove("tw-dragging");
+    DRAG.id=null;DRAG.q=null;DRAG.moved=false;
+  }
+
+  function onDown(e){
+    if(DRAG.id!==null||S.phase!=="move"||isCpu(S.turn))return;
+    if(e.button)return;                                   // ماوس: الزرار الشمال بس
+    const t=e.target.closest&&e.target.closest("[data-out],[data-ph]");
+    const q=qAt(t);
+    if(q===null||q===OUT)return;                          // السحب من اللوحة بس
+    if(!sources()[q]&&S.sel!==q)return;                   // قشاطة مالهاش حركة
+    DRAG.id=e.pointerId;DRAG.q=q;DRAG.x0=e.clientX;DRAG.y0=e.clientY;DRAG.moved=false;
+  }
+
+  function onDragMove(e){
+    if(DRAG.id===null||e.pointerId!==DRAG.id)return;
+    const dx=e.clientX-DRAG.x0,dy=e.clientY-DRAG.y0;
+    if(!DRAG.moved){
+      if(Math.abs(dx)<DRAG_MIN&&Math.abs(dy)<DRAG_MIN)return;
+      DRAG.moved=true;
+      S.sel=DRAG.q;render();                              // نفس توهيج الخانات المسموحة
+      DRAG.lift=cellOfQ(DRAG.q);
+      if(DRAG.lift)DRAG.lift.classList.add("tw-lift");
+      const g=document.createElement("div");
+      g.className="tw-drag-ghost";g.innerHTML=pieceHTML(S.turn);
+      document.body.appendChild(g);DRAG.ghost=g;
+      document.body.classList.add("tw-dragging");
+    }
+    if(e.cancelable)e.preventDefault();
+    ghostMove(e.clientX,e.clientY);
+    const t=cellAtPoint(e.clientX,e.clientY),q=qAt(t),dst=dests();
+    if(DRAG.hover&&DRAG.hover!==t)DRAG.hover.classList.remove("drop-hover");
+    DRAG.hover=t;
+    if(t&&q!==null&&dst[q]!==undefined)t.classList.add("drop-hover");
+    else if(t)t.classList.remove("drop-hover");
+  }
+
+  function onUp(e){
+    if(DRAG.id===null||e.pointerId!==DRAG.id)return;
+    const moved=DRAG.moved;
+    const t=cellAtPoint(e.clientX,e.clientY),q=qAt(t),dst=dests();
+    const drop=(moved&&q!==null&&dst[q]!==undefined)?dst[q][0]:null;
+    dragEnd();
+    if(!moved)return;                                     // دوسة عادية: الـclick بيتولّى أمرها
+    DRAG.last=Date.now();
+    if(drop){click();doMove(drop);}                       // وقعت على خانة مسموحة: الحركة بتتلعب
+    else{S.sel=null;render();}                            // فلت في مكان غلط: القشاطة ترجع مكانها بهدوء
+  }
+
+  function onCancel(e){
+    if(DRAG.id===null||e.pointerId!==DRAG.id)return;
+    const moved=DRAG.moved;
+    dragEnd();
+    if(moved){DRAG.last=Date.now();S.sel=null;render();}
+  }
+
+  $("twPlay").addEventListener("pointerdown",onDown);
+  window.addEventListener("pointermove",onDragMove,{passive:false});
+  window.addEventListener("pointerup",onUp);
+  window.addEventListener("pointercancel",onCancel);
 
   /* ---------- الإعدادات ---------- */
   function captureNames(){

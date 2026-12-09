@@ -38,8 +38,10 @@
     return h;
   }
 
-  /* vm = { g, view, turn, sel, src:{q:1}, dst:{q:[حركة]}, tray:"r"|"l",
+  /* vm = { g, view, turn, sel, src:{q:1}, dst:{q:[حركة]}, hint:{q:"5·7"}, tray:"r"|"l",
             trayMine(p)->bool, ph(ph)->attrs, out(p)->attrs }
+     src = المصادر اللي ليها حركة · dst = وجهات المصدر المختار (أخضر قوي)
+     hint = كل الأماكن الممكنة لكل الحركات بغض النظر عن الاختيار (علامة هادية بالرقم)
      بيرجّع { board, tray, trayLeft } */
   function boardHTML(vm){
     var g=vm.g,view=vm.view,OUT=root.TawlaEngine.OUT;
@@ -50,9 +52,11 @@
       var cls=["tw-pt",ph%2?"o":"e"];
       if(vm.src[q]&&vm.sel!==q)cls.push("can");
       if(vm.dst[q]!==undefined)cls.push("dest");
+      else if(vm.hint&&vm.hint[q]!==undefined)cls.push("poss");
       var pips=0;
       if(vm.dst[q]!==undefined)vm.dst[q].forEach(function(m){pips+=m.die;});
-      return '<div class="'+cls.join(" ")+'" data-ph="'+ph+'"'+(pips?' data-pips="'+pips+'"':"")+(vm.ph?" "+vm.ph(ph):"")+'>'+
+      var poss=(vm.dst[q]===undefined&&vm.hint&&vm.hint[q]!==undefined)?' data-poss="'+vm.hint[q]+'"':"";
+      return '<div class="'+cls.join(" ")+'" data-ph="'+ph+'"'+(pips?' data-pips="'+pips+'"':"")+poss+(vm.ph?" "+vm.ph(ph):"")+'>'+
         (isTop?TRI_TOP:TRI_BOT)+stackHTML(side,n,vm.sel===q&&n>0&&side===vm.turn)+'</div>';
     };
     var GAP='<i class="tw-gap" aria-hidden="true"></i>';      // الفاصل الرأسي: 6 شمال | 6 يمين
@@ -73,7 +77,9 @@
     var half=function(p){
       var n=g.s[p].off;
       var mine=vm.trayMine?vm.trayMine(p):false;
-      return '<div class="tw-tray-half'+(mine&&vm.dst[OUT]!==undefined?" dest":"")+'" data-out="1" data-side="'+p+'"'+(vm.out?" "+vm.out(p):"")+'>'+
+      var dst=mine&&vm.dst[OUT]!==undefined;
+      var poss=!dst&&mine&&vm.hint&&vm.hint[OUT]!==undefined;
+      return '<div class="tw-tray-half'+(dst?" dest":"")+(poss?" poss":"")+'" data-out="1" data-side="'+p+'"'+(poss?' data-poss="'+vm.hint[OUT]+'"':"")+(vm.out?" "+vm.out(p):"")+'>'+
         (n>0?'<div class="tw-slot"><span class="tw-pc '+(p===W?"w":"b")+'"><em>'+n+'</em></span></div>':"")+'</div>';
     };
     return {board:board,tray:half(topP)+half(botP),trayLeft:(vm.tray==="l")!==(view===W)};

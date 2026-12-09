@@ -559,3 +559,63 @@ body.mode-tawla.tw-playing{background:#120d0a fixed}
   .tw-app{max-width:520px}
   .tw-pt{--tw-pt-h:130px}
 }
+
+
+/* =========================================================
+   SWIPE + كل الأماكن — سحب القشاطة بالماوس/اللمس، وعلامة هادية
+   على كل مكان ممكن لكل الحركات (مش للمختارة بس).
+   شكل بس: مفيش أي قاعدة لعب هنا.
+========================================================= */
+
+/* ---------- 1) الخانات اللي ينفع تسحب منها: اللمس عليها ما يعملش scroll ---------- */
+.tw-pt.can,.tw-pt:has(.tw-pc.sel){
+  touch-action:none;                    /* اللمس على القشاطة يعمل سحب مش scroll */
+  -webkit-touch-callout:none;           /* من غير قايمة الضغط الطويل على iOS */
+  -webkit-user-select:none;user-select:none;
+}
+
+/* ---------- 2) كل الأماكن الممكنة: علامة صغيرة بالرقم (5 · 2 · 7) ---------- */
+.tw-pt.poss::after{
+  content:attr(data-poss);
+  position:absolute;z-index:3;left:50%;top:auto;
+  transform:translateX(-50%);
+  min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;
+  display:grid;place-items:center;
+  border-radius:9px;
+  font:800 10.5px/1 'El Messiri','Noto Sans Arabic',sans-serif;
+  color:#f6e6c4;background:rgba(26,15,8,.78);
+  border:1px solid rgba(227,177,92,.62);
+  box-shadow:0 1px 4px rgba(0,0,0,.55);
+  pointer-events:none;
+}
+.tw-row.top .tw-pt.poss::after{top:52px}
+.tw-row.bot .tw-pt.poss::after{bottom:52px}
+/* الخانة اللي ممكن توصلها: لمحة دهبي خفيفة على المثلث */
+.tw-pt.poss .tw-tri polygon{stroke:#c9a15a;stroke-width:1.6}
+.tw-tray-half.poss{position:relative;border-color:rgba(227,177,92,.55)}
+.tw-tray-half.poss::after{
+  content:attr(data-poss);
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;
+  display:grid;place-items:center;border-radius:8px;
+  font:800 10px/1 'El Messiri','Noto Sans Arabic',sans-serif;
+  color:#f6e6c4;background:rgba(26,15,8,.85);border:1px solid rgba(227,177,92,.55);
+  pointer-events:none;
+}
+
+/* ---------- 3) أثناء السحب ---------- */
+.tw-pt.tw-lift .tw-pc:last-of-type{opacity:.28;animation:none}
+.tw-pt.drop-hover .tw-tri polygon{fill:rgba(127,224,138,.6);stroke:#c8ffd2;stroke-width:2.4}
+.tw-tray-half.drop-hover{box-shadow:inset 0 0 0 2px rgba(127,224,138,.9),0 0 14px rgba(127,224,138,.5)}
+body.tw-dragging,body.tw-dragging .tw-pt,body.tw-dragging .tw-tray-half{cursor:grabbing}
+body.tw-dragging{-webkit-user-select:none;user-select:none}
+.tw-drag-ghost{
+  position:fixed;left:0;top:0;width:42px;height:42px;z-index:90;
+  pointer-events:none;will-change:transform;
+  filter:drop-shadow(0 7px 9px rgba(0,0,0,.62));
+}
+.tw-drag-ghost .tw-pc{width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){.tw-drag-ghost{filter:none}}
+
+/* الخانة اللي هتستقبل القشاطة أثناء السحب: حلقة واضحة على الخانة كلها */
+.tw-pt.drop-hover{box-shadow:inset 0 0 0 2px rgba(200,255,210,.8),inset 0 0 16px rgba(127,224,138,.35)}
