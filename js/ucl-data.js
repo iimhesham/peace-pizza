@@ -89,7 +89,7 @@ T("juv-1996","Juventus","JUV",1996,"1995–96","#f4f4f4","#111111","Marcello Lip
 
 T("bvb-1997","Borussia Dortmund","BVB",1997,"1996–97","#fde100","#111111","Ottmar Hitzfeld","3–1 Juventus",[
  ["Klos","GK","",85,1],["Reuter","RB","",83,1],["Kohler","CB","",88,1],["Sammer","CB","DM",92,1],
- ["Heinrich","LB","DM,LM",82,1],["Lambert","DM","CM",81,1],["Zorc","DM","CM",81,1],["Paulo Sousa","CM","DM",87,1],
+ ["Heinrich","LB","DM",82,1],["Lambert","DM","CM",81,1],["Zorc","DM","CM",81,1],["Paulo Sousa","CM","DM",87,1],
  ["Möller","AM","",89,1],["Riedle","ST","",87,1],["Chapuisat","ST","LW",85,1],["J. César","CB","",82,0],["Ricken","AM","",78,0]]);
 
 T("rma-1998","Real Madrid","RMA",1998,"1997–98","#f4f4f4","#febe10","Jupp Heynckes","1–0 Juventus",[
@@ -120,14 +120,14 @@ T("rma-2002","Real Madrid","RMA",2002,"2001–02","#f4f4f4","#febe10","Vicente d
 
 T("mil-2003","AC Milan","MIL",2003,"2002–03","#fb090b","#111111","Carlo Ancelotti","0–0 Juventus (3–2 pens)",[
  ["Dida","GK","",88,1],["Pancaro","RB","",78,1],["Nesta","CB","",92,1],["Maldini","LB","CB",91,1],
- ["Kaladze","LB","CB",80,1],["Gattuso","DM","CM",86,1],["Pirlo","DM","CM,AM",90,1],["Seedorf","CM","AM",88,1],
+ ["Kaladze","LB","CB",80,1],["Gattuso","DM","CM",86,1],["Pirlo","DM","CM",90,1],["Seedorf","CM","AM",88,1],
  ["Rui Costa","AM","CM",88,1],["Shevchenko","ST","LW",94,1],["Inzaghi","ST","",88,1],["Costacurta","CB","",74,0],
  ["Roque Júnior","CB","",80,0],["Ambrosini","CM","",82,0]]);
 
 T("liv-2005","Liverpool","LIV",2005,"2004–05","#c8102e","#f6eb61","Rafael Benítez","3–3 AC Milan (3–2 pens)",[
  ["Dudek","GK","",82,1],["Finnan","RB","",80,1],["Carragher","CB","RB",87,1],["Hyypiä","CB","",87,1],
  ["Riise","LB","LM,LW",82,1],["Hamann","DM","",82,1],["X. Alonso","CM","DM",88,1],["Gerrard","CM","AM",93,1],
- ["Luis García","AM","LW",84,1],["Baroš","ST","",82,1],["Cissé","ST","",83,0],["Kewell","LW","AM,ST",82,1],
+ ["Luis García","AM","LW",84,1],["Baroš","ST","",82,1],["Cissé","ST","",83,0],["Kewell","LW","AM",82,1],
  ["Šmicer","RM","",80,0],["Traoré","LB","",73,0]]);
 /* ↑ Baroš/Kewell: بدايتهم في النهائي متأكد منها من صفحة النهائي (ويكيبيديا) */
 
@@ -139,7 +139,7 @@ T("bar-2006","FC Barcelona","BAR",2006,"2005–06","#a50044","#004d98","Frank Ri
 
 T("mil-2007","AC Milan","MIL",2007,"2006–07","#fb090b","#111111","Carlo Ancelotti","2–1 Liverpool",[
  ["Dida","GK","",86,1],["Oddo","RB","",81,1],["Nesta","CB","",91,1],["Maldini","CB","LB",91,1],
- ["Jankulovski","LB","LW",82,1],["Gattuso","DM","CM",87,1],["Pirlo","DM","CM,AM",91,1],["Ambrosini","CM","",85,1],
+ ["Jankulovski","LB","LW",82,1],["Gattuso","DM","CM",87,1],["Pirlo","DM","CM",91,1],["Ambrosini","CM","",85,1],
  ["Seedorf","AM","CM",89,1],["Kaká","AM","ST",96,1],["Inzaghi","ST","",88,1],["Cafu","RB","",82,0],
  ["Gilardino","ST","",83,0],["Kaladze","LB","CB",78,0]]);
 

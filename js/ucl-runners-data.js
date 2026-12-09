@@ -52,7 +52,7 @@ T("mon-2004-ru","AS Monaco","MON",2004,"2003–04","#e51b24","#f4f4f4","Didier D
 /* ===================== 2005 ===================== */
 T("mil-2005-ru","AC Milan","MIL",2005,"2004–05","#fb090b","#111111","Carlo Ancelotti","3–3 Liverpool (2–3 pens)",[
  ["Dida","GK","",88,1],["Cafu","RB","",87,1],["Stam","CB","",89,1],["Nesta","CB","",93,1],
- ["Maldini","LB","",92,1],["Gattuso","DM","",87,1],["Pirlo","CM","DM",91,1],["Seedorf","CM","",89,1],
+ ["Maldini","LB","",92,1],["Gattuso","DM","",87,1],["Pirlo","CM","",91,1],["Seedorf","CM","",89,1],
  ["Kaká","AM","",94,1],["Shevchenko","ST","",93,1],["Crespo","ST","",89,1],
  ["Serginho","LB","LM",80,0],["Rui Costa","AM","",86,0],["Tomasson","ST","",81,0]]);
 
@@ -68,7 +68,7 @@ T("liv-2007-ru","Liverpool","LIV",2007,"2006–07","#c8102e","#f6eb61","Rafa Ben
  ["Reina","GK","",86,1],["Finnan","RB","",81,1],["Carragher","CB","",86,1],["Agger","CB","",83,1],
  ["Riise","LB","LW",82,1],["Mascherano","DM","",86,1],["Alonso","CM","",87,1],["Gerrard","CM","",91,1],
  ["Pennant","RW","",80,1],["Zenden","LW","",78,1],["Kuyt","ST","RW",83,1],
- ["Kewell","AM","LW,ST",81,0],["Crouch","ST","",80,0],["Arbeloa","RB","",78,0]]);
+ ["Kewell","AM","LW",81,0],["Crouch","ST","",80,0],["Arbeloa","RB","",78,0]]);
 
 /* ===================== 2008 ===================== */
 T("che-2008-ru","Chelsea","CHE",2008,"2007–08","#034694","#ffffff","Avram Grant","1–1 Manchester United (5–6 pens)",[
@@ -122,7 +122,7 @@ T("atm-2014-ru","Atlético Madrid","ATM",2014,"2013–14","#cb3524","#ffffff","D
 /* ===================== 2015 ===================== */
 T("juv-2015-ru","Juventus","JUV",2015,"2014–15","#000000","#f4f4f4","Massimiliano Allegri","1–3 FC Barcelona",[
  ["Buffon","GK","",91,1],["Lichtsteiner","RB","",82,1],["Barzagli","CB","",87,1],["Bonucci","CB","",88,1],
- ["Evra","LB","",83,1],["Pirlo","DM","CM,AM",88,1],["Marchisio","CM","",86,1],["Pogba","CM","",87,1],
+ ["Evra","LB","",83,1],["Pirlo","DM","CM",88,1],["Marchisio","CM","",86,1],["Pogba","CM","",87,1],
  ["Vidal","CM","AM,DM",87,1],["Tévez","ST","",88,1],["Morata","ST","",84,1],
  ["Pereyra","AM","",80,0],["Llorente","ST","",81,0],["Coman","LW","",79,0]]);
 
