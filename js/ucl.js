@@ -27,7 +27,7 @@ var TIER_STARS={po:0,r16:1,quarter:2,semi:3,finalist:3,champions:4,unbeaten:4,fl
 var TIER_NAME={po:"KNOCKED OUT",r16:"LAST 16",quarter:"QUARTER-FINALIST",semi:"SEMI-FINALIST",finalist:"FINALIST",champions:"CHAMPIONS",unbeaten:"UNBEATEN",flawless:"FLAWLESS",legendary:"LEGENDARY",immaculate:"IMMACULATE"};
 
 var S={
-  view:"setup",fid:"4-3-3",style:"balanced",mode:"classic",bracket:"ladder",era:"all",comps:["ucl","uel","uecl"],tab:"cups",pres:"cinematic",manage:true,
+  view:"setup",th:"b",fid:"4-3-3",style:"balanced",mode:"classic",bracket:"ladder",era:"all",comps:["ucl","uel","uecl"],tab:"cups",pres:"cinematic",manage:true,
   slots:[],picks:{},taken:{},used:{},count:0,
   cur:null,phase:"idle",rolling:false,revealing:false,rerolls:MAXRR,rrUsed:-1,sel:null,flt:"ALL",sheet:null,
   team:null,res:null,cup:null,stages:[],tieLegs:[],reveal:0,timers:[],counted:false,auto:true,speed:"normal",live:null,xiOpen:false,
@@ -60,6 +60,7 @@ function loadSave(){
     if(j){
       if(U.FORMATIONS[j.fid])S.fid=j.fid;
       if(U.STYLES.indexOf(j.style)>-1)S.style=j.style;
+      if(THEMES.indexOf(j.th)>-1)S.th=j.th;
       if(j.mode==="classic"||j.mode==="memory")S.mode=j.mode;
       if(j.bracket==="ladder"||j.bracket==="random")S.bracket=j.bracket;
       if(j.era==="all"||j.era==="modern")S.era=j.era;
@@ -73,8 +74,19 @@ function loadSave(){
     var a=JSON.parse(localStorage.getItem(AKEY)||"null");
     if(a&&typeof a==="object")S.ach=a;
   }catch(e){}
+  applyTheme();
 }
-function saveSettings(){try{localStorage.setItem(KEY,JSON.stringify({fid:S.fid,style:S.style,mode:S.mode,bracket:S.bracket,era:S.era,pres:S.pres,manage:S.manage,auto:S.auto,speed:S.speed}));}catch(e){}}
+function saveSettings(){try{localStorage.setItem(KEY,JSON.stringify({th:S.th,fid:S.fid,style:S.style,mode:S.mode,bracket:S.bracket,era:S.era,pres:S.pres,manage:S.manage,auto:S.auto,speed:S.speed}));}catch(e){}}
+/* الثيمات: a برنامج الماتش · b بث تليفزيوني · c لوحة استاد. الافتراضي b */
+var THEMES=["a","b","c"],THEME_NAME={a:"Programme",b:"Broadcast",c:"Stadium"};
+function applyTheme(){var el=document.getElementById("ucl");if(el&&el.getAttribute("data-th")!==S.th)el.setAttribute("data-th",S.th);}
+function themeSwitch(){
+  var o='<div class="u-thsw" role="group" aria-label="Theme"><span>THEME</span>';
+  THEMES.forEach(function(k){
+    o+='<button type="button" class="'+(S.th===k?"is-on":"")+'" data-act="th" data-v="'+k+'" aria-pressed="'+(S.th===k?"true":"false")+'"><i></i>'+THEME_NAME[k]+'</button>';
+  });
+  return o+"</div>";
+}
 function saveStats(){try{localStorage.setItem(SKEY,JSON.stringify(S.stats));localStorage.setItem(AKEY,JSON.stringify(S.ach));}catch(e){}}
 
 /* ---------- الإنجازات ---------- */
@@ -347,7 +359,7 @@ function viewSetup(){
       trophyRoom()+
       '<p class="u-beta"><span>BETA</span>'+SEASONS.length+' seasons across three cups (UCL champions + finalists) · squads and ratings are provisional estimates.</p>';
   }
-  return '<div class="u-hero"><div class="u-hero-r"><h1 class="u-logo">EUROPE<span>XI</span></h1><div class="u-trio">'+compIcon("ucl",26)+compIcon("uel",26)+compIcon("uecl",26)+'</div></div>'+
+  return themeSwitch()+'<div class="u-hero"><div class="u-hero-r"><h1 class="u-logo">EUROPE<span>XI</span></h1><div class="u-trio">'+compIcon("ucl",26)+compIcon("uel",26)+compIcon("uecl",26)+'</div></div>'+
     '<p class="u-tag">Roll a winning club from Europe\'s cups. Pick one star. Manage the run. Win all '+U.TOTAL_MATCHES+'.</p>'+
     '<div class="u-flow"><span><b>1</b>ROLL</span><span><b>2</b>PICK</span><span><b>3</b>MANAGE</span></div></div>'+
     setupTabs()+'<div class="u-tabp" role="tabpanel">'+p+'</div>'+
@@ -1145,6 +1157,7 @@ root.addEventListener("click",function(e){
       clearTimers();click();S.view="setup";S.sheet=null;render();toTop();break;
     case"fid":S.fid=v;click();saveSettings();render(true);break;
     case"style":S.style=v;click();saveSettings();render(true);break;
+    case"th":if(THEMES.indexOf(v)>-1){S.th=v;applyTheme();click();saveSettings();render(true);}break;
     case"mode":S.mode=v;click();saveSettings();render(true);break;
     case"bracket":S.bracket=v;click();saveSettings();render(true);break;
     case"era":S.era=v;click();saveSettings();render(true);break;
@@ -1962,7 +1975,7 @@ window.UCLO={
 
 /* ---------- نقاط الدخول (من كارت الشاشة الرئيسية) ---------- */
 window.uclOpen=function(){
-  clearTimers();loadSave();
+  clearTimers();loadSave();applyTheme();
   S.view="setup";resetDraft();
   render();
   show("ucl");
