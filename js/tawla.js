@@ -26,22 +26,34 @@
     dice:[],shown:null,    // dice = اللي لسه متاح · shown = [a,b] المعروض
     phase:"idle",          // idle | start | roll | move | cpu | over
     sel:null,
-    timers:[]
+    timers:[],
+    turnNo:0,obs:null        // obs = اللوحة أول دور اللاعب البشري (عشان نتعلّم من أسلوبه)
   };
+
+  /* ذاكرة الكمبيوتر: أسلوب اللي بيلعب معاه، محفوظة في المتصفح */
+  const AIKEY="tawlaAIBrain";
+  let brain=E.blankModel();
 
   /* ---------- حفظ الإعدادات ---------- */
   function load(){
     try{
       const j=JSON.parse(localStorage.getItem(KEY)||"null");
-      if(!j)return;
+      if(j){
       if(j.mode==="pvp"||j.mode==="cpu")S.mode=j.mode;
       if(["easy","mid","hard"].includes(j.diff))S.diff=j.diff;
       if(j.tray==="l"||j.tray==="r")S.tray=j.tray;
       if(j.side==="w")S.view=W;else if(j.side==="b")S.view=B;
       S.nameW=String(j.nameW||"").slice(0,14);
       S.nameB=String(j.nameB||"").slice(0,14);
+      }
     }catch(e){}
+    loadBrain();
   }
+  function loadBrain(){
+    try{brain=E.normModel(JSON.parse(localStorage.getItem(AIKEY)||"null"));}
+    catch(e){brain=E.blankModel();}
+  }
+  function saveBrain(){try{localStorage.setItem(AIKEY,JSON.stringify(brain));}catch(e){}}
   function save(){
     try{localStorage.setItem(KEY,JSON.stringify({mode:S.mode,diff:S.diff,tray:S.tray,side:S.view===W?"w":"b",nameW:S.nameW,nameB:S.nameB}));}catch(e){}
   }
@@ -95,7 +107,7 @@
     const el=$(p===W?"twPlW":"twPlB");
     el.style.order=((p===W)===(S.view===W))?4:1;               // اللي بيتفرج من ناحيته تحت
     el.classList.toggle("is-turn",S.turn===p&&S.phase!=="over"&&S.phase!=="idle");
-    el.querySelector(".tw-pl-name").textContent=nameOf(p);
+    el.querySelector(".tw-pl-name").textContent=nameOf(p)+(isCpu(p)&&brain.turns>=8?" 🧠":"");
     el.querySelector(".tw-pl-pts").innerHTML=S.pts[p]+'<small> / 31</small>';
     const mine=S.turn===p&&S.phase==="move"&&!isCpu(p);
     const outDst=mine&&dst[OUT]!==undefined;
@@ -151,14 +163,14 @@
 
   function startMatch(){
     clearTimers();
-    S.pts=[0,0];S.game=1;S.hist=[];S.last=null;
+    S.pts=[0,0];S.game=1;S.hist=[];S.last=null;S.turnNo=0;S.obs=null;
     newGame();
   }
 
   /* أول جيم في المباراة: رمية بداية. بعد كده اللي كسب الجيم اللي فات هو اللي يبدأ. */
   function newGame(){
     clearTimers();
-    S.g=E.newGame();S.sel=null;S.dice=[];S.shown=null;
+    S.g=E.newGame();S.sel=null;S.dice=[];S.shown=null;S.turnNo=0;S.obs=null;
     $("twFinal").classList.add("hidden");
     if(S.last===null){
       S.phase="start";
@@ -194,6 +206,8 @@
   function beginTurn(){
     S.sel=null;S.dice=[];
     S.phase="roll";
+    S.turnNo++;
+    S.obs=isCpu(S.turn)?null:E.clone(S.g);   // بداية دور اللاعب البشري: نسجّل اللوحة عشان نتعلّم
     setStatus("دور "+nameOf(S.turn),isCpu(S.turn)?"الكمبيوتر بيفكر…":"ارمِ النرد");
     $("twDice").innerHTML="";S.shown=null;
     render();
@@ -240,7 +254,7 @@
   function afterMoves(){
     S.sel=null;
     const w=E.winner(S.g);
-    if(w>-1){S.phase="over";renderDice(false);render();later(()=>endGame(w),700);return;}
+    if(w>-1){flushObs();S.phase="over";renderDice(false);render();later(()=>endGame(w),700);return;}
     renderDice(false);
     if(!S.dice.length){S.phase="ending";render();later(endTurn,500);return;}
     if(!E.hasMove(S.g,S.turn,S.dice)){
@@ -254,8 +268,18 @@
   }
   function doMove(m){applyOne(m);afterMoves();}
 
+  /* تعلّم: قارن اللوحة قبل دور اللاعب وبعده، وسجّل أسلوبه */
+  function flushObs(){
+    if(!S.obs||!S.g)return;
+    const before=S.obs;S.obs=null;
+    E.observeTurn(brain,before,S.g,S.turn,S.turnNo,{usedAll:S.dice.length===0});
+    saveBrain();
+    if(S.mode==="cpu")renderBrain();
+  }
+
   function endTurn(){
     if(S.phase==="over")return;
+    flushObs();
     S.turn=1-S.turn;
     beginTurn();
   }
@@ -263,20 +287,21 @@
   /* ---------- الكمبيوتر ---------- */
   function cpuPlay(){
     if(S.phase!=="cpu")return;
-    const turns=E.enumerateTurns(S.g,S.turn,S.dice);
-    if(!turns.length){endTurn();return;}
-    let pick;
+    const hard=S.diff==="hard";
+    let pick=null;
     if(S.diff==="easy"){
-      pick=turns[Math.floor(Math.random()*turns.length)];
+      const turns=E.enumerateTurns(S.g,S.turn,S.dice);
+      if(turns.length)pick=turns[Math.floor(Math.random()*turns.length)];
     }else{
-      const hard=S.diff==="hard";
-      let best=-Infinity;
-      turns.forEach(t=>{
-        let v=E.evaluate(t.g,S.turn);
-        if(!hard)v+=(Math.random()-.5)*14;
-        if(v>best){best=v;pick=t;}
+      /* متوسط: عمق 1 بتقييم بيتغيّر على أسلوب الخصم · صعب: كمان بيتوقع أفضل رد للخصم */
+      pick=E.bestTurn(S.g,S.turn,S.dice,{
+        w:E.weightsFor(brain),
+        depth:hard?2:1,
+        noise:S.diff==="mid"?14:0,
+        topK:5,samples:5,timeBudget:220
       });
     }
+    if(!pick){endTurn();return;}
     const seq=pick.moves.slice();
     const step=()=>{
       if(S.phase==="over")return;
@@ -297,6 +322,7 @@
   /* ---------- نهاية الجيم ---------- */
   function endGame(w){
     S.phase="over";
+    if(S.mode==="cpu"){brain.games+=1;saveBrain();}
     const pts=E.gamePoints(S.g,w);
     S.pts[w]+=pts;S.last=w;
     S.hist.push({g:S.game,w:w,pts:pts});
@@ -352,7 +378,37 @@
     ib.disabled=cpuSide===B;ib.value=ib.disabled?"الكمبيوتر":S.nameB;
     iw.placeholder=S.mode==="cpu"?"أنت":"الأبيض";
     ib.placeholder=S.mode==="cpu"?"أنت":"الأسود";
+    renderBrain();
   }
+  /* ---------- لوحة الكمبيوتر اللي بيتعلم (في شاشة الإعدادات) ---------- */
+  function learnNote(st){
+    if(st.speed>=0.6&&st.def>=0.6)return "بقى يسدّ عليك وفي نفس الوقت يجري";
+    if(st.speed>=0.6)return "بقى يسدّ طريقك أكتر عشان يلحقك";
+    if(st.def>=0.6)return "بقى يجري أسرع عشان يعدّي سدودك";
+    if(st.open>=0.66)return "بقى يراقب بيتك بدري";
+    return "لسه بيراقب";
+  }
+  function renderBrain(){
+    const host=$("twSetup");
+    if(!host)return;
+    let box=$("twBrain");
+    if(!box){
+      box=document.createElement("div");
+      box.id="twBrain";box.className="tw-brain hidden";
+      const anchor=$("twDiffWrap")||$("twModeSeg");
+      if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(box,anchor.nextSibling);
+      else host.appendChild(box);
+    }
+    const st=E.styleOf(brain);
+    if(S.mode!=="cpu"||st.n<8){box.classList.add("hidden");return;}
+    box.classList.remove("hidden");
+    box.innerHTML='<span class="tw-brain-h">🧠 الكمبيوتر بيتعلم منك</span>'+
+      '<span class="tw-brain-b">'+Math.max(1,brain.games)+' جيم · أسلوبك: <b>'+st.label+'</b> · '+learnNote(st)+'</span>'+
+      '<button type="button" class="tw-brain-r" id="twBrainR">نسّي الكمبيوتر</button>';
+    const r=$("twBrainR");
+    if(r)r.onclick=()=>{click();brain=E.blankModel();saveBrain();renderBrain();};
+  }
+
   function seg(id,fn){
     if(!$(id))return;
     $(id).addEventListener("click",e=>{
@@ -398,3 +454,4 @@
     if(root.classList.contains("hidden")){clearTimers();}
   });
 })();
+
