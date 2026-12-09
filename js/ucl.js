@@ -731,7 +731,7 @@ function playerSheet(i){
 function squadSheet(){
   var T=S.res?tallyGoals():null,xi="";
   S.slots.forEach(function(s){var p=S.picks[s.i];if(p){var gl=T&&T.g[p.n]||0;
-    xi+='<li><span class="u-pos">'+s.pos+'</span><b>'+esc(p.n)+'</b><em>'+esc(p.ab)+' '+esc(p.ss)+compTag(p.cp)+'</em>'+(gl?'<u>'+gl+' ⚽</u>':'')+'<i class="'+rc(p.r)+'">'+(hideRatings()?'??':p.r)+'</i></li>';}});
+    xi+='<li><span class="u-pos">'+s.pos+'</span><span class="u-pn"><b>'+esc(p.n)+'</b>'+(p.alt&&p.alt!==s.pos?'<small class="u-altp">'+p.alt+'</small>':'')+'</span><em>'+esc(p.ab)+' '+esc(p.ss)+compTag(p.cp)+'</em>'+(gl?'<u>'+gl+' ⚽</u>':'')+'<i class="'+rc(p.r)+'">'+(hideRatings()?'??':p.r)+'</i></li>';}});
   return '<div class="u-sheet" data-act="sheet-x"><div class="u-sheet-card" role="dialog" aria-label="Full squad"><button type="button" class="u-sx" data-act="sheet-x" aria-label="Close">✕</button>'+
     '<h3 class="u-label">Your XI · '+S.fid+' · '+STYLE_LABEL[S.style]+'</h3><ul class="u-xi">'+xi+'</ul></div></div>';
 }
