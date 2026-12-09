@@ -314,8 +314,8 @@ var ICO={
 function ico(n){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO[n]||"")+'</svg>';}
 var TABS=[["cups","Cups"],["squad","Squad"],["match","Match"],["record","Record"]];
 function tabSub(id){
-  if(id==="cups")return S.era==="modern"?"1992 on":"All history";
-  if(id==="squad")return S.fid+" · "+STYLE_LABEL[S.style];
+  if(id==="cups")return S.era==="modern"?"1992 on":"All eras";
+  if(id==="squad")return S.fid;
   if(id==="match")return(S.bracket==="ladder"?"Classic":"Random")+(S.pres==="fast"?" · Fast":"");
   return S.stats.titles+(S.stats.titles===1?" title":" titles");
 }
