@@ -43,7 +43,7 @@ T("liv-1977","Liverpool","LIV",1977,"1976–77","#c8102e","#f6eb61","Bob Paisley
  ["R. Kennedy","LM","CM",81,1],["Heighway","LW","",83,1],["Keegan","ST","AM",91,1]]);
 
 T("nfo-1979","Nottingham Forest","NFO",1979,"1978–79","#dd0000","#ffffff","Brian Clough","1–0 Malmö",[
- ["Shilton","GK","",91,1],["Anderson","RB","",82,1],["Lloyd","CB","",84,1],["Burns","CB","",80,1],
+ ["Shilton","GK","",91,1],["Anderson","RB","",82,1],["Lloyd","CB","",84,1],["Burns","CB","ST",80,1],
  ["Clark","LB","",78,1],["McGovern","CM","",82,1],["Bowyer","CM","RM",80,1],["O'Neill","RW","RM",83,1],
  ["Robertson","LW","",89,1],["Francis","ST","RW",88,1],["Birtles","ST","",82,1],["Gemmill","CM","AM",82,0]]);
 

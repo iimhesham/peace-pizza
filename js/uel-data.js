@@ -31,7 +31,7 @@ T("liv-2001-uel","Liverpool","LIV",2001,"2000–01","#c8102e","#f6eb61","Gérard
 
 T("fey-2002-uel","Feyenoord","FEY",2002,"2001–02","#e30613","#ffffff","Bert van Marwijk","3–2 Borussia Dortmund",1,[
  ["Zoetebier","GK","",78,1],["Gyan","RB","",76,1],["Rzasa","CB","",77,1],["Van Wonderen","CB","",76,1],["Bosvelt","DM","CM",81,1],
- ["Paauwe","CM","LB",78,1],["Ono","AM","CM",82,1],["B. Kalou","RW","",79,1],["Tomasson","ST","AM",85,1],["Van Hooijdonk","ST","",88,1],["Van Persie","LW","ST",77,1],
+ ["Paauwe","CM","LB,DM",78,1],["Ono","AM","CM",82,1],["B. Kalou","RW","AM",79,1],["Tomasson","ST","AM",85,1],["Van Hooijdonk","ST","",88,1],["Van Persie","LW","ST",77,1],
  ["Timmer","GK","",68,0],["Leonardo","LW","",74,0],["Elmander","ST","",72,0],["De Haan","CM","",70,0]]);
 
 T("por-2003-uel","FC Porto","POR",2003,"2002–03","#003d99","#ffffff","José Mourinho","3–2 Celtic (a.e.t.)",1,[

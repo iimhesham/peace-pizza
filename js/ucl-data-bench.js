@@ -80,13 +80,13 @@ var NEW=[
   ["Joseíto","RW","",78,1],["Marsal","AM","CM",80,1],["Di Stéfano","ST","AM",96,1],["Rial","AM","ST",88,1],["Gento","LW","",90,1]]},
  {id:"rma-1957",club:"Real Madrid",ab:"RMA",yr:1957,ss:"1956–57",c:["#f4f4f4","#febe10"],coach:"José Villalonga",fin:"2–0 Fiorentina",p:[
   ["Alonso","GK","",80,1],["Torres","RB","",76,1],["Marquitos","CB","",80,1],["Lesmes","LB","",76,1],["Muñoz","DM","CM",82,1],["Zárraga","CM","DM",80,1],
-  ["Kopa","RW","AM",92,1],["Mateos","AM","CM",80,1],["Di Stéfano","ST","AM",97,1],["Rial","AM","ST",88,1],["Gento","LW","",91,1]]},
+  ["Kopa","RW","AM",92,1],["Mateos","AM","CM,ST",80,1],["Di Stéfano","ST","AM",97,1],["Rial","AM","ST",88,1],["Gento","LW","",91,1]]},
  {id:"rma-1958",club:"Real Madrid",ab:"RMA",yr:1958,ss:"1957–58",c:["#f4f4f4","#febe10"],coach:"Luis Carniglia",fin:"3–2 AC Milan (a.e.t.)",p:[
   ["Alonso","GK","",80,1],["Atienza","RB","",76,1],["Santamaría","CB","",88,1],["Lesmes","LB","",76,1],["Muñoz","DM","CM",82,1],["Santisteban","CM","",78,1],
   ["Kopa","RW","AM",92,1],["Joseíto","RM","RW",78,1],["Di Stéfano","ST","AM",97,1],["Rial","AM","ST",88,1],["Gento","LW","",92,1]]},
  {id:"rma-1959",club:"Real Madrid",ab:"RMA",yr:1959,ss:"1958–59",c:["#f4f4f4","#febe10"],coach:"Luis Carniglia",fin:"2–0 Stade de Reims",p:[
   ["Domínguez","GK","",79,1],["Marquitos","RB","CB",80,1],["Santamaría","CB","",89,1],["Pachín","LB","",78,1],["Zárraga","DM","CM",80,1],["Santisteban","CM","",78,1],
-  ["Kopa","RW","AM",91,1],["Mateos","AM","CM",80,1],["Di Stéfano","ST","AM",97,1],["Rial","AM","ST",87,1],["Gento","LW","",92,1]]},
+  ["Kopa","RW","AM",91,1],["Mateos","AM","CM,ST",80,1],["Di Stéfano","ST","AM",97,1],["Rial","AM","ST",87,1],["Gento","LW","",92,1]]},
  {id:"ben-1961",club:"SL Benfica",ab:"BEN",yr:1961,ss:"1960–61",c:["#e30613","#ffffff"],coach:"Béla Guttmann",fin:"3–2 FC Barcelona",p:[
   ["Costa Pereira","GK","",84,1],["Mário João","RB","",78,1],["Germano","CB","",84,1],["Neto","CB","DM",80,1],["Ângelo","LB","",78,1],["Cruz","DM","CM",79,1],
   ["Coluna","CM","AM",90,1],["José Augusto","RW","",84,1],["Águas","ST","",88,1],["Santana","ST","LW",82,1],["Cavém","LW","",82,1]]},
@@ -130,7 +130,7 @@ var NEW=[
   ["Clemence","GK","",90,1],["Neal","RB","",86,1],["Thompson","CB","",84,1],["Hansen","CB","",86,1],["Jones","LB","",76,1],["Case","RM","",82,1],
   ["Souness","CM","DM",90,1],["R. Kennedy","LM","CM",84,1],["McDermott","AM","",86,1],["Dalglish","ST","AM",94,1],["Heighway","RW","",80,1]]},
  {id:"nfo-1980",club:"Nottingham Forest",ab:"NFO",yr:1980,ss:"1979–80",c:["#dd0000","#ffffff"],coach:"Brian Clough",fin:"1–0 Hamburger SV",p:[
-  ["Shilton","GK","",92,1],["Anderson","RB","",82,1],["Lloyd","CB","",86,1],["Burns","CB","",84,1],["Gray","LB","",78,1],["O'Neill","RM","RW",82,1],
+  ["Shilton","GK","",92,1],["Anderson","RB","",82,1],["Lloyd","CB","",86,1],["Burns","CB","ST",84,1],["Gray","LB","",78,1],["O'Neill","RM","RW",82,1],
   ["McGovern","CM","",82,1],["Bowyer","CM","",80,1],["Robertson","LM","AM",88,1],["Birtles","ST","",82,1],["Woodcock","ST","",84,1]]},
  {id:"liv-1981",club:"Liverpool",ab:"LIV",yr:1981,ss:"1980–81",c:["#c8102e","#f6eb61"],coach:"Bob Paisley",fin:"1–0 Real Madrid",p:[
   ["Clemence","GK","",90,1],["Neal","RB","",86,1],["Thompson","CB","",84,1],["Hansen","CB","",88,1],["A. Kennedy","LB","",82,1],["McDermott","RM","AM",86,1],
