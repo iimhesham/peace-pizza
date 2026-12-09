@@ -413,14 +413,14 @@ function listRows(s){
   var o="";
   rows.forEach(function(p){
     var x=can[p.n],ok=!!x,why=S.taken[p.n]?"IN YOUR XI":"NO FREE SLOT";
-    var isSel=S.sel&&S.sel.n===p.n,fit="";
+    var AL=U.altsOf(p).filter(function(a){return a!==p.pos;});var isSel=S.sel&&S.sel.n===p.n,fit="";
     if(ok){
       var nat=false,alt="";
       x.slots.forEach(function(i){var k=U.fitKind(S.slots[i].pos,p);if(k===2)nat=true;else if(!alt)alt=S.slots[i].pos;});
       fit=nat?'<em class="u-fit f-main">MAIN</em>':'<em class="u-fit f-alt">AS '+alt+'</em>';
     }
     o+='<button type="button" class="u-row'+(ok?'':' is-dis')+(isSel?' is-sel':'')+'" data-act="pick" data-n="'+esc(p.n)+'"'+(ok?'':' disabled')+'>'+
-      '<span class="u-pos">'+p.pos+'</span><span class="u-pn">'+esc(p.n)+(p.alt?'<small>'+p.alt+'</small>':'')+'</span>'+fit+
+      '<span class="u-pos">'+p.pos+'</span><span class="u-pn">'+esc(p.n)+(AL.length?'<small>'+AL.join('\u00b7')+'</small>':'')+'</span>'+fit+
       (ok?(S.mode==="classic"?'<span class="u-r '+rc(p.r)+'">'+(p.r>=93?'★ ':'')+p.r+'</span>':'<span class="u-r u-q">??</span>'):'<span class="u-why">'+why+'</span>')+'</button>';
   });
   if(!o)o='<p class="u-none u-pad">No players in this group.</p>';
@@ -705,7 +705,7 @@ function playerSheet(i){
     '<div class="u-sh-h"><span class="u-shirt u-shirt-l" style="--c0:'+p.c[0]+';--c1:'+p.c[1]+';--tx:'+ink(p.c[0])+'">'+JY+'<b>'+(hide?esc(slot.pos):p.r)+'</b></span>'+
     '<div><b>'+esc(p.n)+'</b><span>'+esc(p.club)+' · '+esc(p.ss)+'</span></div></div>'+
     '<ul class="u-sh-g"><li><small>PLAYING AS</small><b>'+slot.pos+'</b><em class="u-fit '+(natural?'f-main':'f-alt')+'">'+(natural?'NATURAL':'ALT ROLE')+'</em></li>'+
-    '<li><small>NATURAL</small><b>'+p.pos+'</b></li><li><small>ALT</small><b>'+(p.alt||'—')+'</b></li>'+
+    '<li><small>NATURAL</small><b>'+p.pos+'</b></li><li><small>ALT</small><b>'+((function(A){return A.length?A.join(' \u00b7 '):'\u2014';})(U.altsOf(p)))+'</b></li>'+
     '<li><small>RATING</small><b class="'+(hide?'':rc(p.r))+'">'+(hide?'??':p.r)+'</b></li></ul>'+
     '<div class="u-sh-b"><div class="u-bar-r"><span>ATT</span><div class="u-meter"><i style="width:'+wa+'%"></i></div><b>'+wa+'%</b></div>'+
     '<div class="u-bar-r"><span>DEF</span><div class="u-meter"><i style="width:'+wd+'%"></i></div><b>'+wd+'%</b></div></div>'+
@@ -713,7 +713,7 @@ function playerSheet(i){
     (S.res?'<p class="u-sh-gl">'+(gl?gl+(gl===1?' goal':' goals')+' this cup':'No goals this cup')+'</p>':'');
   o+='<h3 class="u-label u-lh3">Position</h3>';
   if(!rls.length){
-    o+='<p class="u-hint">No other position is available. He can only play '+p.pos+(p.alt?' or '+p.alt:'')+', and every other slot for those roles is taken or not in this formation.</p>';
+    o+='<p class="u-hint">No other position is available. He can only play '+[p.pos].concat(U.altsOf(p).filter(function(a){return a!==p.pos;})).join(' or ')+', and every other slot for those roles is taken or not in this formation.</p>';
   }else if(!movable){
     o+='<p class="u-hint">Positions are locked while a match is on. Change them before kick-off.</p>';
   }else{
@@ -731,7 +731,7 @@ function playerSheet(i){
 function squadSheet(){
   var T=S.res?tallyGoals():null,xi="";
   S.slots.forEach(function(s){var p=S.picks[s.i];if(p){var gl=T&&T.g[p.n]||0;
-    xi+='<li><span class="u-pos">'+s.pos+'</span><span class="u-pn"><b>'+esc(p.n)+'</b>'+(p.alt&&p.alt!==s.pos?'<small class="u-altp">'+p.alt+'</small>':'')+'</span><em>'+esc(p.ab)+' '+esc(p.ss)+compTag(p.cp)+'</em>'+(gl?'<u>'+gl+' ⚽</u>':'')+'<i class="'+rc(p.r)+'">'+(hideRatings()?'??':p.r)+'</i></li>';}});
+    xi+='<li><span class="u-pos">'+s.pos+'</span><span class="u-pn"><b>'+esc(p.n)+'</b>'+(function(A){return A.length?'<small class="u-altp">'+A.join('\u00b7')+'</small>':'';})(U.altsOf(p).filter(function(a){return a!==s.pos;}))+'</span><em>'+esc(p.ab)+' '+esc(p.ss)+compTag(p.cp)+'</em>'+(gl?'<u>'+gl+' ⚽</u>':'')+'<i class="'+rc(p.r)+'">'+(hideRatings()?'??':p.r)+'</i></li>';}});
   return '<div class="u-sheet" data-act="sheet-x"><div class="u-sheet-card" role="dialog" aria-label="Full squad"><button type="button" class="u-sx" data-act="sheet-x" aria-label="Close">✕</button>'+
     '<h3 class="u-label">Your XI · '+S.fid+' · '+STYLE_LABEL[S.style]+'</h3><ul class="u-xi">'+xi+'</ul></div></div>';
 }
@@ -801,7 +801,7 @@ function doRoll(kind){
 
 function place(p,slotIdx){
   var s=S.cur;
-  S.picks[slotIdx]={n:p.n,r:p.r,pos:p.pos,alt:p.alt,c:s.c,ab:s.ab,ss:s.ss,club:s.club,cp:compOf(s)};
+  S.picks[slotIdx]={n:p.n,r:p.r,pos:p.pos,alt:U.altsOf(p)[0]||"",alts:U.altsOf(p),c:s.c,ab:s.ab,ss:s.ss,club:s.club,cp:compOf(s)};
   S.taken[p.n]=1;S.count++;S.cur=null;S.phase="idle";S.sel=null;
   click();
   if(S.count>=11){S.view="ready";render();toTop();return;}
@@ -1233,7 +1233,7 @@ var OC1=["#0e3bb8","#e8f2ff"],OC2=["#b8340e","#fff0e8"],watch=0;
 function safe(t){return String(t==null?"":t).replace(/[;|=~^"\\]/g," ").replace(/\s+/g," ").trim();}
 function abbr(n){var w=String(n||"?").trim().split(/\s+/),a=(w.length>1?w[0].charAt(0)+w[1].charAt(0):w[0].slice(0,3)).toUpperCase();return a||"OPP";}
 function encodeXI(R){
-  return JSON.stringify({R:R,f:S.fid,s:S.style,p:S.slots.map(function(sl){var p=S.picks[sl.i];return[safe(p.n),p.pos,p.alt||"",p.r,safe(p.ab),safe(p.ss),safe(p.club),p.c[0],p.c[1],p.cp||"ucl"];})});
+  return JSON.stringify({R:R,f:S.fid,s:S.style,p:S.slots.map(function(sl){var p=S.picks[sl.i];return[safe(p.n),p.pos,U.altsOf(p).join(","),p.r,safe(p.ab),safe(p.ss),safe(p.club),p.c[0],p.c[1],p.cp||"ucl"];})});
 }
 function decodeXI(str,R){
   if(!str)return null;
@@ -1242,7 +1242,7 @@ function decodeXI(str,R){
     if(!j||j.R!==R||!U.FORMATIONS[j.f]||U.STYLES.indexOf(j.s)<0||!j.p||j.p.length!==11)return null;
     var slots=U.slotsFor(j.f),picks={},seen={};
     for(var i=0;i<11;i++){
-      var a=j.p[i],p={n:String(a[0]),pos:String(a[1]),alt:String(a[2]||""),r:Math.max(60,Math.min(99,+a[3]||60)),ab:String(a[4]),ss:String(a[5]),club:String(a[6]),c:[String(a[7]),String(a[8])],cp:COMPS[a[9]]?a[9]:"ucl"};
+      var a=j.p[i],p={n:String(a[0]),pos:String(a[1]),alt:String(a[2]||""),alts:String(a[2]||"").split(/[,\/]/).map(function(x){return x.trim();}).filter(Boolean),r:Math.max(60,Math.min(99,+a[3]||60)),ab:String(a[4]),ss:String(a[5]),club:String(a[6]),c:[String(a[7]),String(a[8])],cp:COMPS[a[9]]?a[9]:"ucl"};
       if(U.POS.indexOf(p.pos)<0||seen[p.n]||!U.fits(slots[i].pos,p)||!/^#[0-9a-fA-F]{6}$/.test(p.c[0])||!/^#[0-9a-fA-F]{6}$/.test(p.c[1]))return null;
       seen[p.n]=1;picks[i]=p;
     }

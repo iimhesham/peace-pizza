@@ -84,10 +84,16 @@ function slotsFor(fid){
 function same(a,b){
   return a===b||(a==="RM"&&b==="RW")||(a==="RW"&&b==="RM")||(a==="LM"&&b==="LW")||(a==="LW"&&b==="LM");
 }
-function fits(slotPos,p){return same(slotPos,p.pos)||(!!p.alt&&same(slotPos,p.alt));}
+function altsOf(p){
+  if(!p)return[];
+  if(p.alts&&p.alts.length)return p.alts;
+  var a=String(p.alt||"");
+  return a?a.split(/[,\/]/).map(function(x){return x.replace(/\s+/g,"").toUpperCase();}).filter(Boolean):[];
+}
+function fits(slotPos,p){if(same(slotPos,p.pos))return true;return altsOf(p).some(function(a){return same(slotPos,a);});}
 
 /* 2 = مركزه الأساسي · 1 = مركزه البديل · 0 = مينفعش */
-function fitKind(slotPos,p){return same(slotPos,p.pos)?2:(!!p.alt&&same(slotPos,p.alt))?1:0;}
+function fitKind(slotPos,p){if(same(slotPos,p.pos))return 2;return altsOf(p).some(function(a){return same(slotPos,a);})?1:0;}
 /* لاعب في خانة i: يقدر يروح فين؟ (خانة فاضية مناسبة أو تبديل مع زميل لو الاتنين مناسبين) */
 function relocations(slots,picks,i){
   var p=picks[i],out=[];
@@ -658,7 +664,7 @@ function autoResolvePens(m,rnd){
 
 var API={CFG:CFG,PEN:PEN,penShot:penShot,penSpread:penSpread,penResolve:penResolve,penDuel:penDuel,penDuelVs:penDuelVs,penAutoShot:penAutoShot,penAutoDive:penAutoDive,aiDive:aiDive,aiShot:aiShot,
   applyPen:applyPen,autoPen:autoPen,openPens:openPens,autoResolvePens:autoResolvePens,STYLE_EV:STYLE_EV,styleMu:styleMu,linkedSeason:linkedSeason,POS:POS,WATT:WATT,WDEF:WDEF,FORMATIONS:FORMATIONS,FORMATION_IDS:FORMATION_IDS,STYLES:STYLES,
-  STAGES:STAGES,TOTAL_MATCHES:TOTAL_MATCHES,slotsFor:slotsFor,fits:fits,fitKind:fitKind,relocations:relocations,pickable:pickable,rngFrom:rngFrom,
+  STAGES:STAGES,TOTAL_MATCHES:TOTAL_MATCHES,slotsFor:slotsFor,fits:fits,fitKind:fitKind,altsOf:altsOf,relocations:relocations,pickable:pickable,rngFrom:rngFrom,
   poisson:poisson,lambda:lambda,makeTeam:makeTeam,chemistry:chemistry,seasonStrength:seasonStrength,oppTeam:oppTeam,
   penWinProb:penWinProb,buildLadder:buildLadder,buildRandom:buildRandom,eraPool:eraPool,poolFor:poolFor,compOf:compOf,COMP_IDS:COMP_IDS,
   createCup:createCup,createVs:createVs,buildVs:buildVs,pvpOpp:pvpOpp,beginLeg:beginLeg,finishLeg:finishLeg,settleTie:settleTie,htOptions:htOptions,finishCup:finishCup,

@@ -8,7 +8,7 @@ const S=D.seasons;
 S.forEach(s=>{
   ok(s.p.filter(p=>p.s).length===11,s.id+" must have 11 usual starters");
   ok(s.p.some(p=>p.pos==="GK"),s.id+" has a GK");
-  const seen={};s.p.forEach(p=>{ok(!seen[p.n],s.id+" dup "+p.n);seen[p.n]=1;ok(U.POS.includes(p.pos)&&(!p.alt||U.POS.includes(p.alt)),s.id+" pos "+p.n);ok(p.r>=60&&p.r<=99,s.id+" rating "+p.n);});
+  const seen={};s.p.forEach(p=>{ok(!seen[p.n],s.id+" dup "+p.n);seen[p.n]=1;ok(U.POS.includes(p.pos)&&(!p.alt||U.altsOf(p).every(a=>U.POS.includes(a))),s.id+" pos "+p.n);ok(p.r>=60&&p.r<=99,s.id+" rating "+p.n);});
 });
 /* نفس اللاعب = نفس الاسم، ولاعبين مختلفين مفيش بينهم تضارب: نتأكد إن مفيش اسم واحد ليه مراكز متناقضة جداً */
 const byName={};S.forEach(s=>s.p.forEach(p=>{(byName[p.n]=byName[p.n]||new Set()).add(p.pos);}));
