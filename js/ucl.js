@@ -299,7 +299,7 @@ function compStat(id){
 }
 function cupCard(id){
   var C=COMPS[id],st=compStat(id);
-  return '<div class="u-cup c-'+id+'">'+compIcon(id,42)+'<span class="u-cup-t"><b>'+C.n+'</b><small>'+st.n+(id==="ucl"?' champion + finalist seasons':' title-winning seasons')+' · '+st.a+'–'+st.b+'</small></span></div>';
+  return '<div class="u-cup c-'+id+'">'+compIcon(id,42)+'<span class="u-cup-t"><b>'+C.n+'</b><small>'+st.n+(id==="ucl"?' champion + finalist seasons':' title-winning seasons')+' · '+'<span class="u-yr">'+st.a+'–'+st.b+'</span></small></span></div>';
 }
 var ICO={
   cups:'<path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M10 18h4"/>',

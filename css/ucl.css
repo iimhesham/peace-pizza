@@ -967,3 +967,8 @@ body.ol-open.ucl-online>#ucl#ucl#ucl{display:block!important;position:fixed;top:
   #ucl .u-dock-b .u-big{flex:1 1 auto}
   #ucl .u-dock-b .u-alt{flex:0 0 auto}
 }
+
+/* cup card title: breathing room after the accent bar */
+#ucl .u-cup-t{padding-left:8px}
+
+#ucl .u-cup-t .u-yr{white-space:nowrap}
