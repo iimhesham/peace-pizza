@@ -85,7 +85,7 @@ T("ajx-1995","Ajax","AJX",1995,"1994–95","#f4f4f4","#d2122e","Louis van Gaal",
 T("juv-1996","Juventus","JUV",1996,"1995–96","#f4f4f4","#111111","Marcello Lippi","1–1 Ajax (4–2 pens)",[
  ["Peruzzi","GK","",89,1],["Torricelli","RB","CB",82,1],["Ferrara","CB","",87,1],["Vierchowod","CB","",84,1],
  ["Pessotto","LB","",80,1],["Di Livio","RM","",78,1],["Deschamps","DM","",86,1],["Conte","CM","",85,1],
- ["Del Piero","AM","LW",90,1],["Vialli","ST","",87,1],["Ravanelli","ST","",87,1],["Paulo Sousa","CM","",85,0],["Jugović","CM","",82,0]]);
+ ["Del Piero","AM","LW,ST",90,1],["Vialli","ST","",87,1],["Ravanelli","ST","",87,1],["Paulo Sousa","CM","",85,0],["Jugović","CM","",82,0]]);
 
 T("bvb-1997","Borussia Dortmund","BVB",1997,"1996–97","#fde100","#111111","Ottmar Hitzfeld","3–1 Juventus",[
  ["Klos","GK","",85,1],["Reuter","RB","",83,1],["Kohler","CB","",88,1],["Sammer","CB","DM",92,1],
@@ -94,7 +94,7 @@ T("bvb-1997","Borussia Dortmund","BVB",1997,"1996–97","#fde100","#111111","Ott
 
 T("rma-1998","Real Madrid","RMA",1998,"1997–98","#f4f4f4","#febe10","Jupp Heynckes","1–0 Juventus",[
  ["Illgner","GK","",84,1],["Panucci","RB","",82,1],["Hierro","CB","DM",90,1],["Sanchís","CB","",83,1],
- ["Roberto Carlos","LB","",91,1],["Karembeu","RM","RB",81,1],["Redondo","DM","CM",90,1],["Seedorf","CM","",87,1],
+ ["Roberto Carlos","LB","",91,1],["Karembeu","RM","RB,DM",81,1],["Redondo","DM","CM",90,1],["Seedorf","CM","",87,1],
  ["Raúl","ST","AM",90,1],["Mijatović","ST","",88,1],["Šuker","ST","LW",86,1]]);
 
 T("mun-1999","Manchester United","MUN",1999,"1998–99","#da291c","#fbe122","Alex Ferguson","2–1 Bayern München",[
@@ -146,7 +146,7 @@ T("mil-2007","AC Milan","MIL",2007,"2006–07","#fb090b","#111111","Carlo Ancelo
 T("mun-2008","Manchester United","MUN",2008,"2007–08","#da291c","#fbe122","Alex Ferguson","1–1 Chelsea (6–5 pens)",[
  ["Van der Sar","GK","",89,1],["W. Brown","RB","CB",80,1],["Ferdinand","CB","",90,1],["Vidić","CB","",91,1],
  ["Evra","LB","",88,1],["Hargreaves","DM","RM",85,1],["Carrick","CM","DM",86,1],["Scholes","CM","",88,1],
- ["Giggs","LM","CM",85,0],["C. Ronaldo","RW","LW",97,1],["Rooney","ST","LW",90,1],["Tévez","ST","",86,1],
+ ["Giggs","LM","CM,LW",85,0],["C. Ronaldo","RW","LW",97,1],["Rooney","ST","LW",90,1],["Tévez","ST","",86,1],
  ["Nani","RW","",80,0],["Anderson","CM","",80,0]]);
 
 T("bar-2009","FC Barcelona","BAR",2009,"2008–09","#a50044","#004d98","Pep Guardiola","2–0 Manchester United",[
@@ -167,7 +167,7 @@ T("bar-2011","FC Barcelona","BAR",2011,"2010–11","#a50044","#004d98","Pep Guar
 
 T("che-2012","Chelsea","CHE",2012,"2011–12","#034694","#ffffff","Roberto Di Matteo","1–1 Bayern München (4–3 pens)",[
  ["Čech","GK","",89,1],["Ivanović","RB","CB",84,1],["Terry","CB","",85,1],["D. Luiz","CB","",84,1],
- ["Ashley Cole","LB","",87,1],["Mikel","DM","",80,1],["Lampard","CM","AM",88,1],["Ramires","CM","RM",85,1],
+ ["Ashley Cole","LB","",87,1],["Mikel","DM","",80,1],["Lampard","CM","AM",88,1],["Ramires","CM","RM,DM",85,1],
  ["Mata","AM","RW",87,1],["Malouda","LW","",80,1],["Drogba","ST","",91,1],["Bosingwa","RB","",78,0],
  ["Cahill","CB","",83,0],["Essien","DM","CM",82,0],["Kalou","RW","",78,0],["Torres","ST","",80,0]]);
 
@@ -198,7 +198,7 @@ T("rma-2018","Real Madrid","RMA",2018,"2017–18","#f4f4f4","#febe10","Zinedine 
  ["Navas","GK","",88,1],["Carvajal","RB","",85,1],["Varane","CB","",88,1],["Ramos","CB","",91,1],
  ["Marcelo","LB","",88,1],["Casemiro","DM","",89,1],["Modrić","CM","",92,1],["Kroos","CM","",91,1],
  ["Isco","AM","",87,1],["C. Ronaldo","ST","LW",95,1],["Benzema","ST","",88,1],["Bale","RW","",88,0],
- ["Nacho","CB","",80,0],["Lucas Vázquez","RW","RM",80,0],["Asensio","AM","RW",82,0]]);
+ ["Nacho","CB","",80,0],["Lucas Vázquez","RW","RM,RB",80,0],["Asensio","AM","RW",82,0]]);
 
 T("liv-2019","Liverpool","LIV",2019,"2018–19","#c8102e","#f6eb61","Jürgen Klopp","2–0 Tottenham Hotspur",[
  ["Alisson","GK","",90,1],["Alexander-Arnold","RB","",85,1],["Matip","CB","",82,1],["Van Dijk","CB","",93,1],
