@@ -939,7 +939,8 @@ body.ol-open.ucl-online>#ucl#ucl#ucl{display:block!important;position:fixed;top:
 #ucl .u-draw-t b{overflow-wrap:break-word;hyphens:auto}
 @media (max-width:359px){#ucl .u-draw-t b{font-size:22px}#ucl .u-draw-t em{font-size:11px}}
 #ucl .u-tab{min-width:0}
-@media (max-width:359px){#ucl[data-th] .u-sum{font-size:9.5px;letter-spacing:.05em}
+@media (max-width:359px){#ucl .u-xi li .u-ct{display:none}
+#ucl[data-th] .u-sum{font-size:9.5px;letter-spacing:.05em}
 #ucl .u-tab{overflow:hidden}#ucl .u-tab small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
 #ucl .u-dock-b{min-width:0}
 #ucl .u-dock-b .u-btn{min-width:0}
@@ -976,6 +977,8 @@ body.ol-open.ucl-online>#ucl#ucl#ucl{display:block!important;position:fixed;top:
 #ucl .u-cup-t .u-yr{white-space:nowrap}
 
 /* XI sheet: show the player's second position next to his name */
-#ucl .u-xi li .u-pn{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
-#ucl .u-xi li .u-pn b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ucl .u-xi li .u-pn{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px}
+#ucl .u-xi li .u-pn b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ucl .u-xi li em{flex:0 3 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ucl .u-xi li .u-ct{margin-left:5px}
 #ucl .u-xi li .u-altp{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.06em;line-height:1.5;padding:0 4px;border-radius:5px;border:1px solid var(--ln);color:var(--mu);background:rgba(255,255,255,.04)}
