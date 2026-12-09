@@ -147,7 +147,7 @@ function lobby(ctx,S){
     '<button type="button" class="ol-sw'+(o.three!==0?' on':'')+'" onclick="OLLUDO.opt(\'three\')"><span><b>Three 6s in a row cancel the turn</b><small>The third 6 is lost and the turn passes</small></span><i></i></button>'+
     '<button type="button" class="ol-sw'+(o.full?' on':'')+'" onclick="OLLUDO.opt(\'full\')"><span><b>Play for every place</b><small>Keep playing after the first winner</small></span><i></i></button>':
     '<div class="olu-rules">'+(six?'6-player board · ':'')+(o.three!==0?'Three 6s in a row cancel the turn':'No limit on 6s')+' · '+(o.full?'Playing for every place':'First home wins')+'</div>';
-  I.shell('<div class="ol-ticket" onclick="OL.copy()"><small>Room code · tap to share</small><div class="ol-code">'+e(ctx.code)+'</div><span>Send this code to your friends</span></div>'+
+  I.shell(I.tk({code:ctx.code,small:"Room code · tap to share",sub:"Send this code to your friends"})+
     '<div class="ol-sec">Players ('+n+'/'+cap+')</div>'+rows+set+
     (host?'<button type="button" class="ol-b" '+(n<2?'disabled ':'')+'onclick="OLLUDO.start()">'+(n<2?'Waiting for players...':'Start Game')+'</button><button type="button" class="ol-b r" onclick="OL.close()">Close Room</button>'
          :'<div class="ol-w">Waiting for the host to start...</div><button type="button" class="ol-s" onclick="OLLUDO.leave()">Leave Room</button>')+

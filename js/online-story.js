@@ -55,7 +55,7 @@ function draw(){
   if(!S||!document.getElementById("olRoot"))return;
   var host=role==="host",me=U().uid,p=S.pub||{},c=S.cast||{},O={room:true,code:code,t:NM[S.st]||S.st,playing:S.status==="play",g:"crime",c:S.st};
   if(S.status==="lobby"){
-    shell('<div class="ol-ticket" onclick="OL.copy()"><small>Room code · tap to copy</small><div class="ol-code">'+e(code)+'</div><span>Send the code to the players</span></div><div class="ol-sec">Players ('+ids().length+')</div>'+ids().map(function(u){return'<div class="ol-t"><b>'+(S.crew[u].photo?'<img class="ol-av" referrerpolicy="no-referrer" alt="" src="'+e(S.crew[u].photo)+'">':'<span class="ol-ph"></span>')+(OL.nmu?OL.nmu(u,S.crew[u].name):e(S.crew[u].name))+'</b></div>';}).join("")+(host?'<button type="button" class="ol-b" onclick="OLS.start()">Deal Roles and Start</button>':'<div class="ol-w">Waiting for the GM to deal roles...</div>'),O);
+    shell(OL.ticket({code:code,small:"Room code · tap to copy",sub:"Send the code to the players"})+'<div class="ol-sec">Players ('+ids().length+')</div>'+ids().map(function(u){return'<div class="ol-t"><b>'+(S.crew[u].photo?'<img class="ol-av" referrerpolicy="no-referrer" alt="" src="'+e(S.crew[u].photo)+'">':'<span class="ol-ph"></span>')+(OL.nmu?OL.nmu(u,S.crew[u].name):e(S.crew[u].name))+'</b></div>';}).join("")+(host?'<button type="button" class="ol-b" onclick="OLS.start()">Deal Roles and Start</button>':'<div class="ol-w">Waiting for the GM to deal roles...</div>'),O);
     return;}
   var rd=rg().rounds[S.round]||{},top='<div class="ol-p"><h3>'+e(p.title)+'</h3>'+e(p.text)+(p.evidence?'<br><small>Evidence</small><br>'+e(p.evidence):'')+'</div>'+(S.last?'<div class="ol-bz">'+e(S.last)+'</div>':'');
   if(host){

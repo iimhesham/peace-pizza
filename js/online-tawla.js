@@ -182,7 +182,7 @@ function shellTw(html,o){I.shell('<div class="tw-app tw-ol" lang="ar" dir="rtl">
 
 function lobby(ctx,S,c,host){
   var o={room:true,t:"Tawla",g:"tawla"};
-  var h='<div class="ol-ticket" onclick="OL.copy()"><small>كود الغرفة · اضغط للنسخ</small><div class="ol-code">'+e(ctx.code)+'</div><span>ابعت الكود لصاحبك</span></div>';
+  var h=I.tk({code:ctx.code,small:"كود الغرفة · اضغط للنسخ",sub:"ابعت الكود لصاحبك"});
   if(!c.both){
     h+='<div class="tw-ol-wait"><div class="tw-ol-dots"><i></i><i></i><i></i></div>مستني صاحبك يدخل…</div>';
   }else{

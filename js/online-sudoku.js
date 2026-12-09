@@ -229,7 +229,7 @@ function draw(){
     var chips='<div class="sdo-lab">'+t("diff")+'</div><div class="sdo-chips">'+["easy","medium","hard"].map(function(d){
       return'<button type="button" class="sdo-chip'+(c.diff===d?' on':'')+'"'+(host?' onclick="OLSD.diff(\''+d+'\')"':' disabled')+'><span>'+lvl(d)+'</span><b dir="ltr">+'+C.onlinePoints(d)+'</b></button>';}).join("")+'</div>';
     var ps='<div class="sdo-score">'+pcard(c.a,"a",c)+'<div class="sdo-mid"><small>'+t("round")+'</small><em>'+(c.R||1)+'</em></div>'+pcard(c.b,"b",c)+'</div>';
-    var h=langBtn()+'<div class="ol-ticket" onclick="OL.copy()"><small>'+t("code")+'</small><div class="ol-code">'+e(ctx.code)+'</div><span>'+t("send")+'</span></div>';
+    var h=langBtn()+I.tk({code:ctx.code,small:t("code"),sub:t("send")});
     if(!c.both)h+='<div class="sdo-wait"><div class="sdo-dots"><i></i><i></i><i></i></div>'+t("wait")+'</div>';
     else h+=ps;
     h+=chips+'<p class="sdo-rules">'+(host?t("rules"):t("hostPicks")+' '+t("rules"))+'</p>';

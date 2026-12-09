@@ -67,7 +67,7 @@ function draw(){
   var sk=ctx.code+"_"+(S.created||0);if(host&&c.both&&S.status==="lobby"&&startedFor!==sk){startedFor=sk;I.db().ref("rooms/"+ctx.code).update({status:"play"});}
   var o={room:true,t:"XO",g:"xo",playing:c.both&&!c.over};
   if(!c.both){
-    I.shell('<div class="ol-ticket" onclick="OL.copy()"><small>Room code · tap to share</small><div class="ol-code">'+e(ctx.code)+'</div><span>Send this code to a friend</span></div>'+
+    I.shell(I.tk({code:ctx.code,small:"Room code · tap to share",sub:"Send this code to a friend"})+
       '<div class="xo2-wait"><div class="xo2-dots"><i></i><i></i><i></i></div>Waiting for your friend to join...</div>'+
       '<div class="xo2-rules">Win a game and get <b>+3</b> points in your stats. Draws give nothing.</div>'+
       (host?'<button type="button" class="ol-b r" onclick="OL.close()">Close Room</button>':''),o);return;}

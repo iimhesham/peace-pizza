@@ -119,6 +119,10 @@ CSS+=`
 #olRoot[data-g="story"] .ol-pass:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;z-index:2;opacity:.6;background:repeating-linear-gradient(-45deg,#d4b675 0 6px,#2a0709 6px 12px)}
 #olRoot[data-g="career"] .ol-pass:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;background:repeating-linear-gradient(135deg,#fff 0 1px,transparent 1px 7px)}
 .ol-ticket,.ol-join{border-color:rgba(var(--acr),.5)}
+/* زرار «اعزم صاحبك» جوه تذكرة كود الغرفة (شغال في كل الألعاب) */
+.ol-inv{display:flex;width:max-content;max-width:100%;align-items:center;justify-content:center;gap:8px;margin:14px auto 2px;padding:0 20px;min-height:46px;border:0;border-radius:14px;background:var(--ac);color:var(--on);font:700 16px "IBM Plex Sans Arabic","Tajawal",sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ol-inv svg{width:19px;height:19px;flex:none;stroke:currentColor}
+.ol-inv:active{transform:scale(.97)}
 .ol-b.o,.ol-s{border-style:solid}
 #olRoot input{border-style:dashed;border-color:rgba(var(--acr),.5)}
 .ol-bar{border-bottom-color:rgba(var(--acr),.22)}
@@ -280,7 +284,7 @@ function draw(){
   if(S.status==="lobby"){
     var ps=pl(),rows=ps.map(function(p){return'<div class="ol-t ol-ck" onclick="OL.prof(\''+e(p.uid)+'\')"><b>'+av(p)+nm(p)+'</b>'+IX('user')+'</div>';}).join("")+(ps.length<2?'<div class="ol-t empty">Waiting for a player...</div>':"");
     var set=host?'<div class="ol-sec">First to how many points?</div><div class="ol-chips">'+[5,10,15,20,30,50].map(function(n){return'<button type="button" class="ol-chip'+(op.tg===n?' on':'')+'" onclick="OL.opt(\'tg\','+n+')">'+n+'</button>';}).join("")+'</div><button type="button" class="ol-sw'+(op.neg?' on':'')+'" onclick="OL.opt(\'neg\','+(op.neg?0:1)+')"><span><b>Wrong answers cost 1 point</b><small>'+(op.neg?'A wrong answer takes −1 and the player can try again':'No penalty for wrong answers, but they still count in stats')+'</small></span><i></i></button><div class="ol-hint2">'+(gm.tries?'Each player gets '+gm.tries+' tries per question':'Unlimited tries: a wrong answer can be retried')+'</div>':chips();
-    shell('<div class="ol-ticket" onclick="OL.copy()"><small>Room code · tap to copy</small><div class="ol-code">'+e(code)+'</div><span>Send the code to the players</span></div><div class="ol-sec">Players ('+ps.length+'/2)</div>'+rows+set+
+    shell(ticket({small:"Room code · tap to copy",sub:"Send the code to the players"})+'<div class="ol-sec">Players ('+ps.length+'/2)</div>'+rows+set+
       (host?'<button type="button" class="ol-b" onclick="OL.start()">Start Game</button>':'<div class="ol-w">Waiting for the host to start...</div>'),o);
   }else if(S.status==="play"){
     o.playing=true;
@@ -430,7 +434,32 @@ function shuffle(){var d=(S.deck||[]).slice(),i=S.i,n=d.length;if(n-i<2){T("No m
 function endNow(){if(confirm("End the game now?"))push({status:"end",buzz:null,fin:null});}
 function opt(k,v){if(role!=="host"||!S||S.status!=="lobby")return;var u={};u["opts/"+k]=v;push(u);}
 function buzz(){var u=U();db.ref("rooms/"+code+"/buzz").transaction(function(c){return c?undefined:{uid:u.uid,name:u.displayName||"Player",t:Date.now()};});}
-function copy(){var u=location.origin+location.pathname+"?room="+code;try{if(navigator.share){navigator.share({title:"GAME",text:"Join room "+code,url:u}).catch(function(){});return;}navigator.clipboard.writeText(u).then(function(){T("Room link copied");});}catch(x){}}
+/* ---------- مشاركة الغرفة: كود + لينك بيدخل الغرفة على طول ----------
+   مكان واحد للشير في كل الموقع: navigator.share الأول، وبعده wa.me (واتساب)، وبعده نسخ. */
+function roomLink(c){return location.origin+location.pathname+"?room="+c;}
+function inviteMsg(c){return "تعالى نلعب سوا على بيس بيتزا 🍕\nكود الغرفة: "+c;}
+function shareFallback(c,msg,fb,okMsg){
+  var u=roomLink(c),full=msg+"\n"+u;
+  if(fb==="wa"){try{var w=window.open("https://wa.me/?text="+encodeURIComponent(full),"_blank");if(w)return;}catch(x){}}
+  try{navigator.clipboard.writeText(full).then(function(){T(okMsg);},function(){T(full);});}catch(x){T(full);}
+}
+function share(c0,msg,fb,okMsg){
+  var c=String(c0||code||"").replace(/\D/g,"");if(!c)return;
+  var u=roomLink(c);
+  if(navigator.share){
+    try{navigator.share({title:"بيس بيتزا",text:msg,url:u}).catch(function(e){if(!e||e.name!=="AbortError")shareFallback(c,msg,fb,okMsg);});return;}catch(x){}
+  }
+  shareFallback(c,msg,fb,okMsg);
+}
+function copy(){share(code,"Join room "+code,"copy","Room link copied");}
+function invite(c0){share(c0,inviteMsg(String(c0||code||"").replace(/\D/g,"")),"wa","اتنسخت الدعوة · الصقها في واتساب");}
+/* تذكرة كود الغرفة + زرار «اعزم صاحبك».
+   أي لعبة أونلاين بتستدعي OL.ticket({code,small,sub,dir}) بدل ما تكتب التذكرة بإيديها، فبتاخد الزرار لوحدها. */
+var SENDIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5 2 10.5l7 3 3 7z"/><path d="M21.5 2.5 9 13.5"/></svg>';
+function ticket(o){o=o||{};var c=String(o.code||code||"");
+  return'<div class="ol-ticket" onclick="OL.copy()"><small>'+e(o.small||"كود الغرفة · دوس عشان تشاركه")+'</small>'+
+    '<div class="ol-code"'+(o.dir?' dir="'+o.dir+'"':'')+'>'+e(c)+'</div><span>'+e(o.sub||"ابعت الكود لصحابك")+'</span>'+
+    '<button type="button" class="ol-inv" onclick="event.stopPropagation();OL.invite(\''+e(c)+'\')">'+SENDIC+'<b>اعزم صاحبك</b></button></div>';}
 function exit(){var sh0=document.getElementById("olSheet");if(sh0)sh0.remove();try{if(S&&S.game==="blackjack"&&window.OLBJ)OLBJ.leave(code,role,S);}catch(x){}try{localStorage.removeItem("pp_room");}catch(x){}if(off)off();off=null;code=role=S=null;vw=null;inRoom=playing=busy=false;if(ov){ov.remove();ov=null;}
   if(document.body.classList.contains("ol-open")){document.body.classList.remove("ol-open");try{window.scrollTo(0,sy);}catch(x){}}
   if(hist){hist=false;try{history.back();}catch(x){}}}
@@ -459,15 +488,15 @@ function ensure(go,nowait){
 }
 function open(k){mk=k||"flags";ensure(function(){menu(mk);});}
 function account(){mk=null;ensure(function(){vw="stats";shell('<div class="ol-w ol-skel">Loading...</div>',{t:"Account",g:"base"});stats();},true);}
-window.OL={test:function(){if(window.OLT)return OLT.run();var s=document.createElement("script");s.src="js/online-test.js?v=2";s.onload=function(){OLT.run();};s.onerror=function(){T("Could not load the system check");};document.head.appendChild(s);},mk:mkRoom,nmu:nmu,bdg:bdg,badge:setBadge,uq:function(v){uq=v;un=30;uDraw();},us:function(v){us=v;un=30;uDraw();},uf:function(v){uf=v;un=30;uDraw();},ut:function(v){ut=v;un=30;uDraw();},um:function(){un+=30;uDraw();},uo:function(id){uo=(uo===id?null:id);uDraw();var el=document.getElementById("us_"+id);if(uo&&el&&el.scrollIntoView)el.scrollIntoView({block:"nearest",behavior:"smooth"});},gp:function(id,n){var el=document.getElementById("gc_"+id);if(el)el.value=n;grantCoins(id);},ucp:function(id){try{navigator.clipboard.writeText(id).then(function(){T("ID copied");});}catch(x){T(id);}},grant:grantCoins,shell:shell,users:users,syncAll:syncAll,claim:claim,open:open,account:account,wallet:function(){ensure(function(){loadWallet(function(){SHKUI.render();});});},create:create,join:join,start:start,mark:mark,hint:hint,next:next,buzz:buzz,copy:copy,exit:exit,up:up,back:up,stats:stats,opt:opt,shuffle:shuffle,fin:endNow,
+window.OL={test:function(){if(window.OLT)return OLT.run();var s=document.createElement("script");s.src="js/online-test.js?v=2";s.onload=function(){OLT.run();};s.onerror=function(){T("Could not load the system check");};document.head.appendChild(s);},mk:mkRoom,nmu:nmu,bdg:bdg,badge:setBadge,uq:function(v){uq=v;un=30;uDraw();},us:function(v){us=v;un=30;uDraw();},uf:function(v){uf=v;un=30;uDraw();},ut:function(v){ut=v;un=30;uDraw();},um:function(){un+=30;uDraw();},uo:function(id){uo=(uo===id?null:id);uDraw();var el=document.getElementById("us_"+id);if(uo&&el&&el.scrollIntoView)el.scrollIntoView({block:"nearest",behavior:"smooth"});},gp:function(id,n){var el=document.getElementById("gc_"+id);if(el)el.value=n;grantCoins(id);},ucp:function(id){try{navigator.clipboard.writeText(id).then(function(){T("ID copied");});}catch(x){T(id);}},grant:grantCoins,shell:shell,users:users,syncAll:syncAll,claim:claim,open:open,account:account,wallet:function(){ensure(function(){loadWallet(function(){SHKUI.render();});});},create:create,join:join,start:start,mark:mark,hint:hint,next:next,buzz:buzz,copy:copy,invite:invite,ticket:ticket,exit:exit,up:up,back:up,stats:stats,opt:opt,shuffle:shuffle,fin:endNow,
   prof:function(id,fb){if(!fb&&S){var P=S.players||{};Object.keys(P).forEach(function(k){if(P[k].uid===id)fb={name:P[k].name,photo:P[k].photo};});}if(window.OLX)OLX.prof(id,fb);},rank:function(){if(window.OLX)OLX.go("rank");},queue:function(){if(window.OLX)OLX.queue();},
   sug:function(k){if(!U()){T("Sign in with Google first");return;}if(window.OLX)OLX.sug(k,k?function(){OL.open(k);}:null);},
   rejoin:function(c){ensure(function(){OL.join(c);});},
   signOut:function(){OL.exit();if(window.ppSignOut)window.ppSignOut();},close:function(){if(confirm("Close the room for everyone?"))db.ref("rooms/"+code).remove();}};
-OL.i={db:function(){return db;},e:e,U:U,T:T,IC:IC,IX:IX,bk:bk,nmu:nmu,loadB:loadB,adm:isAdmin,BADGES:BADGES,G:G,META:META,shell:shell,syncLB:syncLB,mkey:mkey,MO:MO,ctx:function(){return{S:S,code:code,role:role};},sv:function(v){vw=v;},mail:mail};
+OL.i={db:function(){return db;},e:e,U:U,T:T,IC:IC,IX:IX,bk:bk,nmu:nmu,loadB:loadB,adm:isAdmin,BADGES:BADGES,G:G,META:META,shell:shell,syncLB:syncLB,mkey:mkey,MO:MO,ctx:function(){return{S:S,code:code,role:role};},sv:function(v){vw=v;},mail:mail,tk:ticket,inv:invite};
 var lx=document.createElement("script");lx.src="js/online-social.js?v=10";document.head.appendChild(lx);
-var ls=document.createElement("script");ls.src="js/online-story.js?v=8";document.head.appendChild(ls);var lp=document.createElement("script");lp.src="js/online-plus.js?v=8";document.head.appendChild(lp);var lo=document.createElement("script");lo.src="js/online-xo.js?v=1";document.head.appendChild(lo);var ll=document.createElement("script");ll.src="js/online-ludo.js?v=5";document.head.appendChild(ll);var lsd=document.createElement("script");lsd.src="js/online-sudoku.js?v=1";document.head.appendChild(lsd);var ltw=document.createElement("script");ltw.src="js/online-tawla.js?v=2";document.head.appendChild(ltw);var lsn=document.createElement("script");lsn.src="js/online-snake.js?v=1";document.head.appendChild(lsn);var luc=document.createElement("script");luc.src="js/online-ucl.js?v=3";document.head.appendChild(luc);
-var lbh=document.createElement("script");lbh.src="js/blackjack-host.js?v=1";lbh.onload=function(){var lbo=document.createElement("script");lbo.src="js/online-blackjack.js?v=7";document.head.appendChild(lbo);};document.head.appendChild(lbh);
+var ls=document.createElement("script");ls.src="js/online-story.js?v=9";document.head.appendChild(ls);var lp=document.createElement("script");lp.src="js/online-plus.js?v=8";document.head.appendChild(lp);var lo=document.createElement("script");lo.src="js/online-xo.js?v=2";document.head.appendChild(lo);var ll=document.createElement("script");ll.src="js/online-ludo.js?v=6";document.head.appendChild(ll);var lsd=document.createElement("script");lsd.src="js/online-sudoku.js?v=2";document.head.appendChild(lsd);var ltw=document.createElement("script");ltw.src="js/online-tawla.js?v=3";document.head.appendChild(ltw);var lsn=document.createElement("script");lsn.src="js/online-snake.js?v=2";document.head.appendChild(lsn);var luc=document.createElement("script");luc.src="js/online-ucl.js?v=4";document.head.appendChild(luc);
+var lbh=document.createElement("script");lbh.src="js/blackjack-host.js?v=1";lbh.onload=function(){var lbo=document.createElement("script");lbo.src="js/online-blackjack.js?v=8";document.head.appendChild(lbo);};document.head.appendChild(lbh);
 /* المحفظة (شنكلولو): بنحمّلها مرة واحدة بس، حتى لو auth.js سبقنا */
 function loadWallet(cb){if(window.SHKUI)return cb&&cb();var n=0;(function w(){if(window.SHK){if(!window.__shkuiP){window.__shkuiP=1;var s=document.createElement("script");s.src="js/shk-ui.js?v=3";s.onload=function(){if(cb)cb();};document.head.appendChild(s);}else if(++n<80)setTimeout(w,150);return;}
   if(!window.__shkP){window.__shkP=1;var s0=document.createElement("script");s0.src="js/shankalolo.js?v=2";document.head.appendChild(s0);}if(++n<80)setTimeout(w,150);})();}

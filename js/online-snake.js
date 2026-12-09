@@ -117,7 +117,7 @@ function lobby(ctx,S){
     '<button type="button" class="ol-sw'+(o.surv&&!o.cls?' on':'')+'" onclick="OLSNK.opt(\'surv\')"><span><b>وضع النجاة</b><small>'+(o.cls?'محتاج وضع الفوضى':'3 قلوب لكل لاعب. التعابين الطويلة والفخاخ واللعنة بتاخد قلب. آخر واحد يفضل يكسب')+'</small></span><i></i></button>'+
     '<button type="button" class="ol-sw'+(o.full?' on':'')+'" onclick="OLSNK.opt(\'full\')"><span><b>العب لكل المراكز</b><small>كمّل اللعب بعد أول فايز</small></span><i></i></button>':
     '<div class="olsn-rules">'+(o.cls?'كلاسيك':'وضع الفوضى')+(o.surv&&!o.cls?' · نجاة':'')+' · '+(o.full?'اللعب لكل المراكز':'أول واحد يوصل 100 يكسب')+'</div>';
-  I.shell('<div class="olsn-ar" dir="rtl" lang="ar"><div class="ol-ticket" onclick="OL.copy()"><small>كود الغرفة · دوس عشان تشاركه</small><div class="ol-code" dir="ltr">'+e(ctx.code)+'</div><span>ابعت الكود لصحابك</span></div>'+
+  I.shell('<div class="olsn-ar" dir="rtl" lang="ar">'+I.tk({code:ctx.code,dir:"ltr",small:"كود الغرفة · دوس عشان تشاركه",sub:"ابعت الكود لصحابك"})+
     '<div class="ol-sec">اللاعبين ('+n+'/4)</div>'+rows+set+
     (host?'<button type="button" class="ol-b" '+(n<2?'disabled ':'')+'onclick="OLSNK.start()">'+(n<2?'مستني لاعبين...':'ابدأ اللعب')+'</button><button type="button" class="ol-b r" onclick="OL.close()">اقفل الغرفة</button>'
          :'<div class="ol-w">مستني المضيف يبدأ...</div><button type="button" class="ol-s" onclick="OLSNK.leave()">اخرج من الغرفة</button>')+

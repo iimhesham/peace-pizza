@@ -86,7 +86,7 @@ function lobby(ctx,S){
       '<button type="button" class="ol-chip'+(era==="all"?' on':'')+'" onclick="OLUCL.opt(\'era\',\'all\')">All history</button>'+
       '<button type="button" class="ol-chip'+(era==="modern"?' on':'')+'" onclick="OLUCL.opt(\'era\',\'modern\')">Modern (1992+)</button></div>'
     :'<div class="ol-sec">Match</div><p class="uco-sum">'+(legs===1?'Single match':'Two legs')+' · All 3 cups · '+(era==="modern"?'Modern era':'All history')+'</p>';
-  I.shell('<div class="ol-ticket" onclick="OL.copy()"><small>Room code · tap to share</small><div class="ol-code">'+e(ctx.code)+'</div><span>Send this code to a friend</span></div>'+
+  I.shell(I.tk({code:ctx.code,small:"Room code \u00b7 tap to share",sub:"Send this code to a friend"})+
     '<div class="uco-wait"><div class="uco-dots"><i></i><i></i><i></i></div>Waiting for your opponent to join...</div>'+set+
     '<div class="uco-rules">Each of you drafts a secret XI from title-winning clubs. Then the same match plays out on both phones, and at half-time you each choose how to play the second half. Winner gets <b>+5</b> points in stats.</div>'+
     (host?'<button type="button" class="ol-b r" onclick="OL.close()">Close Room</button>':'<button type="button" class="ol-s" onclick="OLUCL.leave()">Leave Room</button>'),
