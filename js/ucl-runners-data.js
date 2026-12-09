@@ -31,7 +31,7 @@ T("val-2001-ru","Valencia","VAL",2001,"2000–01","#ee7f00","#f4f4f4","Héctor C
 /* ===================== 2002 ===================== */
 T("b04-2002-ru","Bayer Leverkusen","B04",2002,"2001–02","#e32221","#000000","Klaus Toppmöller","1–2 Real Madrid",[
  ["Butt","GK","",82,1],["Sebescen","RB","RW",78,1],["Lúcio","CB","",87,1],["Živković","CB","",80,1],
- ["Placente","LB","",81,1],["Ramelow","DM","",84,1],["Schneider","RM","",85,1],["Ballack","CM","",91,1],
+ ["Placente","LB","",81,1],["Ramelow","DM","CB",84,1],["Schneider","RM","",85,1],["Ballack","CM","",91,1],
  ["Baştürk","AM","",86,1],["Brdarić","LM","ST",79,1],["Neuville","ST","",85,1],
  ["Berbatov","ST","",80,0],["Kirsten","ST","",81,0],["Babić","CM","LM",77,0]]);
 
@@ -163,7 +163,7 @@ T("psg-2020-ru","Paris Saint-Germain","PSG",2020,"2019–20","#004170","#da291c"
 
 /* ===================== 2021 ===================== */
 T("mci-2021-ru","Manchester City","MCI",2021,"2020–21","#6cabdd","#1c2c5b","Pep Guardiola","0–1 Chelsea",[
- ["Ederson","GK","",88,1],["Walker","RB","",86,1],["Rúben Dias","CB","",88,1],["Stones","CB","",85,1],
+ ["Ederson","GK","",88,1],["Walker","RB","CB",86,1],["Rúben Dias","CB","",88,1],["Stones","CB","",85,1],
  ["Zinchenko","LB","",81,1],["Rodri","DM","",87,1],["Gündoğan","CM","",87,1],["De Bruyne","AM","",93,1],
  ["Mahrez","RW","",87,1],["Foden","LW","AM",84,1],["Sterling","LW","",86,1],
  ["Bernardo Silva","AM","RW",88,0],["Jesus","ST","",83,0],["Cancelo","RB","LB",85,0]]);
@@ -185,7 +185,7 @@ T("int-2023-ru","Inter","INT",2023,"2022–23","#010e80","#000000","Simone Inzag
 /* ===================== 2024 ===================== */
 T("bvb-2024-ru","Borussia Dortmund","BVB",2024,"2023–24","#fde100","#000000","Edin Terzić","0–2 Real Madrid",[
  ["Kobel","GK","",86,1],["Ryerson","RB","",80,1],["Hummels","CB","",84,1],["Schlotterbeck","CB","",85,1],
- ["Maatsen","LB","",81,1],["Emre Can","DM","CM",82,1],["Sabitzer","CM","",83,1],["Brandt","AM","CM",84,1],
+ ["Maatsen","LB","",81,1],["Emre Can","DM","CM,CB",82,1],["Sabitzer","CM","",83,1],["Brandt","AM","CM",84,1],
  ["Sancho","RW","LW",83,1],["Adeyemi","LW","RW",82,1],["Füllkrug","ST","",83,1],
  ["Süle","CB","",81,0],["Reus","AM","",80,0],["Malen","RW","ST",81,0],["Haller","ST","",80,0]]);
 

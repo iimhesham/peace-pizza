@@ -48,7 +48,7 @@ T("nfo-1979","Nottingham Forest","NFO",1979,"1978–79","#dd0000","#ffffff","Bri
  ["Robertson","LW","",89,1],["Francis","ST","RW",88,1],["Birtles","ST","",82,1],["Gemmill","CM","AM",82,0]]);
 
 T("avl-1982","Aston Villa","AVL",1982,"1981–82","#7b003c","#95bfe5","Tony Barton","1–0 Bayern München",[
- ["Rimmer","GK","",80,1],["Swain","RB","",76,1],["Evans","CB","",82,1],["McNaught","CB","",80,1],
+ ["Rimmer","GK","",80,1],["Swain","RB","ST",76,1],["Evans","CB","",82,1],["McNaught","CB","",80,1],
  ["Williams","LB","",77,1],["Mortimer","DM","CM",84,1],["Cowans","CM","",85,1],["Bremner","RM","",78,1],
  ["Morley","LW","RW",82,1],["Shaw","ST","",82,1],["Withe","ST","",83,1],["Spink","GK","",76,0]]);
 
@@ -88,7 +88,7 @@ T("juv-1996","Juventus","JUV",1996,"1995–96","#f4f4f4","#111111","Marcello Lip
  ["Del Piero","AM","LW,ST",90,1],["Vialli","ST","",87,1],["Ravanelli","ST","",87,1],["Paulo Sousa","CM","DM",85,0],["Jugović","CM","",82,0]]);
 
 T("bvb-1997","Borussia Dortmund","BVB",1997,"1996–97","#fde100","#111111","Ottmar Hitzfeld","3–1 Juventus",[
- ["Klos","GK","",85,1],["Reuter","RB","",83,1],["Kohler","CB","",88,1],["Sammer","CB","DM",92,1],
+ ["Klos","GK","",85,1],["Reuter","RB","RM",83,1],["Kohler","CB","",88,1],["Sammer","CB","DM",92,1],
  ["Heinrich","LB","DM",82,1],["Lambert","DM","CM",81,1],["Zorc","DM","CM",81,1],["Paulo Sousa","CM","DM",87,1],
  ["Möller","AM","",89,1],["Riedle","ST","",87,1],["Chapuisat","ST","LW",85,1],["J. César","CB","",82,0],["Ricken","AM","",78,0]]);
 
@@ -209,7 +209,7 @@ T("liv-2019","Liverpool","LIV",2019,"2018–19","#c8102e","#f6eb61","Jürgen Klo
 T("bay-2020","Bayern München","BAY",2020,"2019–20","#dc052d","#0066b2","Hansi Flick","1–0 Paris Saint-Germain",[
  ["Neuer","GK","",93,1],["Pavard","RB","CB",82,1],["Boateng","CB","",85,1],["Alaba","CB","LB",88,1],
  ["Davies","LB","LM",87,1],["Kimmich","DM","RB",89,1],["Goretzka","CM","",87,1],["T. Müller","AM","RW",89,1],
- ["Gnabry","RW","",87,1],["Coman","LW","",86,1],["Lewandowski","ST","",97,1],["Thiago","CM","DM",90,0],
+ ["Gnabry","RW","AM",87,1],["Coman","LW","",86,1],["Lewandowski","ST","",97,1],["Thiago","CM","DM",90,0],
  ["Süle","CB","",82,0],["Perišić","LW","LM",84,0]]);
 
 T("che-2021","Chelsea","CHE",2021,"2020–21","#034694","#ffffff","Thomas Tuchel","1–0 Manchester City",[
@@ -225,7 +225,7 @@ T("rma-2022","Real Madrid","RMA",2022,"2021–22","#f4f4f4","#febe10","Carlo Anc
  ["Camavinga","CM","DM",83,0],["Asensio","RW","AM",82,0],["Nacho","CB","",80,0],["Marcelo","LB","",82,0]]);
 
 T("mci-2023","Manchester City","MCI",2023,"2022–23","#6cabdd","#1c2c5b","Pep Guardiola","1–0 Inter",[
- ["Ederson","GK","",90,1],["Walker","RB","",87,1],["Rúben Dias","CB","",89,1],["Akanji","CB","",84,1],
+ ["Ederson","GK","",90,1],["Walker","RB","CB",87,1],["Rúben Dias","CB","",89,1],["Akanji","CB","",84,1],
  ["Aké","LB","CB",85,1],["Rodri","DM","CM",91,1],["Gündoğan","CM","",88,1],["De Bruyne","AM","CM",94,1],
  ["B. Silva","RW","AM",89,1],["Haaland","ST","",94,1],["Foden","LW","AM",87,1],["Stones","CB","DM",88,0],
  ["Grealish","LW","",85,0],["J. Álvarez","ST","",80,0]]);

@@ -145,7 +145,7 @@ T("ata-2024-uel","Atalanta","ATA",2024,"2023–24","#1e71b8","#111111","Gian Pie
  ["Carnesecchi","GK","",76,0],["Scalvini","CB","",80,0],["Pašalić","CM","AM",79,0],["De Roon","DM","CM",78,0],["Holm","RB","RM",76,0],["Hateboer","RB","",74,0],["Tolói","CB","",76,0],["Touré","ST","",74,0],["Miranchuk","AM","",74,0]]);
 
 T("tot-2025-uel","Tottenham Hotspur","TOT",2025,"2024–25","#f4f4f4","#132257","Ange Postecoglou","1–0 Manchester United",1,[
- ["Vicario","GK","",84,1],["Porro","RB","",82,1],["Romero","CB","",88,1],["Van de Ven","CB","",85,1],["Udogie","LB","",80,1],
+ ["Vicario","GK","",84,1],["Porro","RB","",82,1],["Romero","CB","",88,1],["Van de Ven","CB","LB",85,1],["Udogie","LB","",80,1],
  ["Bissouma","DM","CM",81,1],["Bentancur","CM","DM",83,1],["P. Sarr","CM","",81,1],["B. Johnson","RW","",84,1],["Solanke","ST","",82,1],["Richarlison","LW","ST",83,1],
  ["Son","LW","ST",82,0],["Spence","RB","",72,0],["B. Davies","CB","LB",74,0],["Danso","CB","",76,0],["A. Gray","CM","DM",72,0],["Odobert","LW","AM",72,0],["Tel","ST","",72,0]]);
 

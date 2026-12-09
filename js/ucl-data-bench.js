@@ -27,7 +27,7 @@ var ADD={
  "liv-2005":[["Josemi","RB","",74,0],["Bišćan","DM","CM",74,0],["Sinama Pongolle","ST","",75,0],["A. Núñez","RM","",74,0],["Diao","CM","DM",74,0],["Warnock","LB","",72,0],["Kirkland","GK","",74,0],["Carson","GK","",72,0]],
  "bar-2006":[["Sylvinho","LB","",79,0],["Gabri","CM","",77,0],["Ezquerro","ST","",72,0],["Motta","CM","DM",80,0],["Maxi López","ST","",72,0],["Jorquera","GK","",72,0]],
  "mil-2007":[["R. Oliveira","ST","",78,0],["Borriello","ST","",77,0],["Bonera","CB","RB",77,0],["Brocchi","CM","DM",77,0],["Šimić","CB","",78,0],["Kalac","GK","",76,0],["Gourcuff","AM","CM",80,0],["Favalli","LB","",74,0],["Serginho","LB","LM",76,0],["Storari","GK","",72,0]],
- "mun-2008":[["Kuszczak","GK","",75,0],["G. Neville","RB","",78,0],["O'Shea","CB","LB",78,0],["Silvestre","CB","LB",76,0],["Park","LM","LW",78,0],["Fletcher","CM","",79,0],["Saha","ST","",77,0],["Evans","CB","",74,0],["Simpson","RB","",72,0],["Piqué","CB","",79,0]],
+ "mun-2008":[["Kuszczak","GK","",75,0],["G. Neville","RB","",78,0],["O'Shea","CB","LB,DM",78,0],["Silvestre","CB","LB",76,0],["Park","LM","LW",78,0],["Fletcher","CM","",79,0],["Saha","ST","",77,0],["Evans","CB","",74,0],["Simpson","RB","",72,0],["Piqué","CB","",79,0]],
  "bar-2009":[["Pinto","GK","",75,0],["Cáceres","CB","RB",78,0],["Sylvinho","LB","",77,0],["Hleb","RW","AM",80,0],["Gudjohnsen","ST","",79,0],["Bojan","ST","RW",76,0],["V. Sánchez","DM","",72,0]],
  "int-2010":[["Toldo","GK","",77,0],["Materazzi","CB","",80,0],["Córdoba","CB","",76,0],["Santon","LB","",75,0],["Muntari","CM","",78,0],["Balotelli","ST","",80,0],["Quaresma","RW","",78,0],["Mariga","CM","DM",74,0]],
  "bar-2011":[["Pinto","GK","",76,0],["Maxwell","LB","",77,0],["Adriano","LB","RB",78,0],["Afellay","RW","LW,AM",80,0],["Bojan","ST","",76,0],["Thiago","CM","",76,0],["Milito","CB","",78,0]],
@@ -103,7 +103,7 @@ var NEW=[
   ["Sarti","GK","",86,1],["Burgnich","RB","CB",86,1],["Guarneri","CB","",84,1],["Picchi","CB","",84,1],["Facchetti","LB","CB",92,1],["Bedin","DM","",80,1],
   ["Suárez","CM","AM",93,1],["Mazzola","AM","",91,1],["Jair","RW","",88,1],["Peiró","ST","AM",84,1],["Corso","LW","AM",88,1]]},
  {id:"rma-1966",club:"Real Madrid",ab:"RMA",yr:1966,ss:"1965–66",c:["#f4f4f4","#febe10"],coach:"Miguel Muñoz",fin:"2–1 Partizan",p:[
-  ["Araquistáin","GK","",80,1],["Calpe","RB","",76,1],["Sanchís","CB","",84,1],["Zoco","CB","",80,1],["Pachín","LB","",78,1],["Pirri","DM","CM,CB",86,1],
+  ["Araquistáin","GK","",80,1],["Calpe","RB","",76,1],["Sanchís","CB","",84,1],["Zoco","CB","DM",80,1],["Pachín","LB","",78,1],["Pirri","DM","CM,CB",86,1],
   ["Velázquez","CM","AM",82,1],["Serena","RW","",78,1],["Amancio","ST","RW",88,1],["Grosso","ST","",80,1],["Gento","LW","",88,1]]},
  {id:"cel-1967",club:"Celtic",ab:"CEL",yr:1967,ss:"1966–67",c:["#128a3d","#ffffff"],coach:"Jock Stein",fin:"2–1 Inter",p:[
   ["Simpson","GK","",80,1],["Craig","RB","",78,1],["McNeill","CB","",86,1],["Clark","CB","",78,1],["Gemmell","LB","RB",82,1],["Murdoch","CM","",86,1],
@@ -146,7 +146,7 @@ var NEW=[
   ["Bölöni","CM","",84,1],["Balint","CM","",80,1],["Boldici","RW","",78,1],["Pițurcă","ST","",82,1],["Lăcătuș","LW","",84,1]]},
  {id:"por-1987",club:"FC Porto",ab:"POR",yr:1987,ss:"1986–87",c:["#003d99","#ffffff"],coach:"Artur Jorge",fin:"2–1 Bayern München",p:[
   ["Mlynarczyk","GK","",82,1],["João Pinto","RB","",78,1],["Lima Pereira","CB","",80,1],["Celso","CB","",76,1],["Inácio","LB","",76,1],["Magalhães","DM","",78,1],
-  ["Sousa","CM","",80,1],["André","CM","",78,1],["Madjer","RW","AM,ST",90,1],["Gomes","ST","",92,1],["Futre","LW","",84,1]]},
+  ["Sousa","CM","",80,1],["André","CM","DM",78,1],["Madjer","RW","AM,ST",90,1],["Gomes","ST","",92,1],["Futre","LW","",84,1]]},
  {id:"psv-1988",club:"PSV Eindhoven",ab:"PSV",yr:1988,ss:"1987–88",c:["#ed1c24","#ffffff"],coach:"Guus Hiddink",fin:"0–0 Benfica (6–5 pens)",p:[
   ["Van Breukelen","GK","",90,1],["Gerets","RB","CB",86,1],["R. Koeman","CB","",92,1],["Koot","CB","",78,1],["Van Aerle","LB","RB",80,1],["Heintze","DM","LB",78,1],
   ["Lerby","CM","",84,1],["Vanenburg","AM","",86,1],["Gillhaus","RW","",82,1],["Kieft","ST","",84,1],["Linskens","LW","ST,DM",78,1]]},
