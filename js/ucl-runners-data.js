@@ -52,7 +52,7 @@ T("mon-2004-ru","AS Monaco","MON",2004,"2003–04","#e51b24","#f4f4f4","Didier D
 /* ===================== 2005 ===================== */
 T("mil-2005-ru","AC Milan","MIL",2005,"2004–05","#fb090b","#111111","Carlo Ancelotti","3–3 Liverpool (2–3 pens)",[
  ["Dida","GK","",88,1],["Cafu","RB","",87,1],["Stam","CB","",89,1],["Nesta","CB","",93,1],
- ["Maldini","LB","",92,1],["Gattuso","DM","",87,1],["Pirlo","CM","DM,AM",91,1],["Seedorf","CM","",89,1],
+ ["Maldini","LB","",92,1],["Gattuso","DM","",87,1],["Pirlo","CM","DM",91,1],["Seedorf","CM","",89,1],
  ["Kaká","AM","",94,1],["Shevchenko","ST","",93,1],["Crespo","ST","",89,1],
  ["Serginho","LB","LM",80,0],["Rui Costa","AM","",86,0],["Tomasson","ST","",81,0]]);
 

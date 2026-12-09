@@ -23,7 +23,7 @@ T("rom-2022-uecl","Roma","ROM",2022,"2021–22","#8e1f2f","#f0bc42","José Mouri
 
 T("whu-2023-uecl","West Ham United","WHU",2023,"2022–23","#7a263a","#1bb1e7","David Moyes","2–1 Fiorentina",1,[
  ["Areola","GK","",84,1],["Coufal","RB","",80,1],["Aguerd","CB","",80,1],["Zouma","CB","",80,1],["Emerson","LB","",78,1],
- ["Rice","DM","CM",88,1],["Souček","CM","",81,1],["Bowen","RW","ST",88,1],["Paquetá","AM","",86,1],["Benrahma","LW","AM",83,1],["Antonio","ST","",80,1],
+ ["Rice","DM","CM",88,1],["Souček","CM","",81,1],["Bowen","RW","",88,1],["Paquetá","AM","",86,1],["Benrahma","LW","AM",83,1],["Antonio","ST","",80,1],
  ["Fabiański","GK","",72,0],["Kehrer","CB","RB",74,0],["Ogbonna","CB","",74,0],["Cresswell","LB","CB",74,0],["Downes","CM","DM",72,0],["Fornals","AM","",76,0],["Ings","ST","",72,0],["Scamacca","ST","",72,0]]);
 
 T("oly-2024-uecl","Olympiacos","OLY",2024,"2023–24","#e1000f","#ffffff","José Luis Mendilibar","1–0 Fiorentina (a.e.t.)",1,[
