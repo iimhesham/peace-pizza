@@ -242,6 +242,15 @@ T("psg-2025","Paris Saint-Germain","PSG",2025,"2024–25","#004170","#da291c","L
  ["Doué","RW","AM",86,1],["Kvaratskhelia","LW","",90,1],["Dembélé","ST","RW",94,1],["Barcola","LW","",84,0],
  ["Zaïre-Emery","CM","RB",83,0],["Beraldo","CB","",78,0]]);
 
+/* 2025–26: نهائي بودابست — PSG 1–1 أرسنال (4–3 ترجيح)، 30 مايو 2026 */
+T("psg-2026","Paris Saint-Germain","PSG",2026,"2025–26","#004170","#da291c","Luis Enrique","1–1 Arsenal (4–3 pens)",[
+ ["Safonov","GK","",84,1],["Hakimi","RB","",89,1],["Marquinhos","CB","DM",87,1],["Pacho","CB","",85,1],
+ ["Nuno Mendes","LB","",88,1],["J. Neves","DM","CM",87,1],["Vitinha","CM","",90,1],["Fabián Ruiz","CM","",86,1],
+ ["Doué","RW","AM",88,1],["Dembélé","ST","RW",93,1],["Kvaratskhelia","LW","",90,1],
+ ["Chevalier","GK","",80,0],["Beraldo","CB","",78,0],["Zabarnyi","CB","",82,0],["L. Hernández","CB","LB",81,0],
+ ["Lee Kang-in","AM","RW",79,0],["Mayulu","CM","AM",73,0],["Dro Fernández","CM","",72,0],["Zaïre-Emery","CM","RB",82,0],
+ ["G. Ramos","ST","",80,0],["Barcola","LW","",83,0],["Mbaye","RW","ST",72,0]]);
+
 g.UCL_DATA={version:1,provisional:true,seasons:S};
 })(typeof window!=="undefined"?window:globalThis);
 if(typeof module!=="undefined")module.exports=(typeof window!=="undefined"?window:globalThis).UCL_DATA;

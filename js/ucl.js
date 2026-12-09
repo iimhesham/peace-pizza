@@ -18,13 +18,13 @@ var POSORD=["GK","RB","CB","LB","DM","CM","AM","RM","LM","RW","LW","ST"];
 var GRP={GK:["GK"],DEF:["RB","LB","CB"],MID:["DM","CM","AM","RM","LM"],ATT:["RW","LW","ST"]};
 var STYLE_LABEL={defensive:"Defensive",balanced:"Balanced",attacking:"Attacking"};
 var STYLE_DESC={
-  attacking:"ATT +4.5 · DEF −4.5. More goals at both ends, more own goals and late drama against you.",
+  attacking:"ATT +4.5 · DEF −4.5. Your chances go in more often, and so do theirs. Highest ceiling, most open game.",
   balanced:"No modifiers. The baseline.",
-  defensive:"ATT −4.5 · DEF +4.5. Tight, low-scoring games. A little better in shootouts."
+  defensive:"ATT −4.5 · DEF +4.5. Fewer chances at both ends, less of the ball in your net, and a small edge in shootouts."
 };
-var TIER_RANK={po:1,r16:2,quarter:3,semi:4,finalist:5,champions:6,unbeaten:7,flawless:8,immaculate:9};
-var TIER_STARS={po:0,r16:1,quarter:2,semi:3,finalist:3,champions:4,unbeaten:4,flawless:5,immaculate:5};
-var TIER_NAME={po:"KNOCKED OUT",r16:"LAST 16",quarter:"QUARTER-FINALIST",semi:"SEMI-FINALIST",finalist:"FINALIST",champions:"CHAMPIONS",unbeaten:"UNBEATEN",flawless:"FLAWLESS",immaculate:"IMMACULATE"};
+var TIER_RANK={po:1,r16:2,quarter:3,semi:4,finalist:5,champions:6,unbeaten:7,flawless:8,legendary:9,immaculate:9};
+var TIER_STARS={po:0,r16:1,quarter:2,semi:3,finalist:3,champions:4,unbeaten:4,flawless:4,legendary:5,immaculate:5};
+var TIER_NAME={po:"KNOCKED OUT",r16:"LAST 16",quarter:"QUARTER-FINALIST",semi:"SEMI-FINALIST",finalist:"FINALIST",champions:"CHAMPIONS",unbeaten:"UNBEATEN",flawless:"FLAWLESS",legendary:"LEGENDARY",immaculate:"IMMACULATE"};
 
 var S={
   view:"setup",fid:"4-3-3",style:"balanced",mode:"classic",bracket:"ladder",era:"all",comps:["ucl","uel","uecl"],tab:"cups",pres:"cinematic",manage:true,
@@ -83,7 +83,7 @@ var ACH=[
   {id:"champ",n:"Champions of Europe",d:"Win the Final.",t:function(r){return r.champion;}},
   {id:"unbeaten",n:"Invincible",d:"Win the cup without losing a match.",t:function(r){return r.champion&&r.losses===0;}},
   {id:"flawless",n:"Flawless",d:"Win all 9 matches.",t:function(r){return r.champion&&r.wins===U.TOTAL_MATCHES;}},
-  {id:"immaculate",n:"Immaculate",d:"Win all 9 without conceding.",t:function(r){return r.tier.id==="immaculate";}},
+  {id:"immaculate",n:"Immaculate",d:"Win all 9 without conceding.",t:function(r){return r.champion&&r.wins===U.TOTAL_MATCHES&&r.conceded===0;}},
   {id:"comeback",n:"Never Say Die",d:"Win a match you were losing at half-time.",t:function(r,f){return f.comeback;}},
   {id:"tactician",n:"Tactician",d:"Change the plan at half-time 4 times in one cup.",t:function(r,f){return f.decs>=4;}},
   {id:"gambler",n:"Fortune Favours",d:"Go all-out when trailing, and win the match.",t:function(r,f){return f.gambler;}},
@@ -363,11 +363,25 @@ function statusBar(){
   return '<div class="u-status"><div class="u-prog"><span>PICK <b>'+Math.min(S.count+(S.count<11?1:0),11)+'</b>/11</span><div class="u-segs">'+segs+'</div></div>'+
     '<div class="u-rr"><span>RE-ROLLS · <b>'+S.rerolls+'</b> LEFT</span><div class="u-pips">'+pips+'</div></div></div>';
 }
+/* شيب الرابط على كارت السحب: بيوضّح ليه نادي/موسم انت عندك بيتكرر */
+function linkChip(s){
+  var same=0,club=0;
+  Object.keys(S.picks||{}).forEach(function(k){var p=S.picks[k];if(!p||p.ab!==s.ab)return;if(p.ss===s.ss)same++;else club++;});
+  if(same)return '<span class="u-link">SAME SEASON <b>×'+same+'</b> · +1.0 EACH</span>';
+  if(club)return '<span class="u-link">CLUB LINK <b>×'+club+'</b> · +0.5 EACH</span>';
+  return "";
+}
+/* سطر الكيمياء الوحيد على شاشة الجاهزية */
+function chemLine(t){
+  var c=t&&t.chem;if(!c)return "";
+  if(c.bonus<0.05)return '<p class="u-hint u-chem">No chemistry yet. A second player from a club you own adds <b>+0.5</b> to both ATT and DEF (<b>+1.0</b> if it is the same season).</p>';
+  return '<p class="u-hint u-chem">Chemistry <b>+'+c.bonus.toFixed(1)+'</b> from '+c.linked+' linked players'+(c.strong?' ('+c.strong+' sharing a season)':'')+'. It lifts both ATT and DEF.</p>';
+}
 function drawnCard(s,mode){
   var cls="u-draw"+(mode==="reveal"?" is-reveal":mode==="roll"?" is-flip":"");
   var cid=compOf(s),C=COMPS[cid];
   return '<article class="'+cls+' c-'+cid+'" style="--c0:'+s.c[0]+';--c1:'+s.c[1]+';--cc:'+C.c+';--cl:'+C.l+'"><span class="u-draw-c">'+crest(s.c,s.ab,64,cid)+'</span><div class="u-draw-t"><small>'+(mode==="roll"?"ROLLING…":"DRAWN")+'</small><b>'+esc(s.club)+'</b>'+
-    '<span class="u-ssn">'+esc(s.ss)+'</span><span class="u-cp">'+compIcon(cid,16)+esc(compName(s))+(s.ru?' · FINALIST':'')+'</span><em>'+esc(s.coach)+' · Final '+esc(s.fin)+'</em></div></article>';
+    '<span class="u-ssn">'+esc(s.ss)+'</span><span class="u-cp">'+compIcon(cid,16)+esc(compName(s))+(s.ru?' · FINALIST':'')+'</span>'+linkChip(s)+'<em>'+esc(s.coach)+' · Final '+esc(s.fin)+'</em></div></article>';
 }
 function fltBar(s){
   var o='<div class="u-flt" role="group" aria-label="Filter by position">';
@@ -435,12 +449,12 @@ function setupLine(){
 function viewReady(){
   var t=U.makeTeam(S.slots,S.picks,S.style),hide=S.mode==="memory";
   if(S.on)return'<div class="u-ready"><h2 class="u-label">Squad complete</h2><p class="u-big-t">Lock in your '+S.fid+'</p></div>'+onLine()+
-    pitch(null,true)+'<div class="u-panel">'+bars(t,hide)+(hide?'<p class="u-hint">Ratings are revealed after the match.</p>':'')+'</div>'+
+    pitch(null,true)+'<div class="u-panel">'+bars(t,hide)+(hide?'<p class="u-hint">Ratings are revealed after the match.</p>':'')+chemLine(t)+'</div>'+
     '<p class="u-hint u-c">Once you lock in, your XI is final. Your opponent sees it when the match starts.</p>'+
     '<button type="button" class="u-btn u-big" data-act="olock">Lock in XI</button>'+
     '<button type="button" class="u-btn u-alt u-wide" data-act="again">Redo draft</button>';
   return '<div class="u-ready"><h2 class="u-label">Squad complete</h2><p class="u-big-t">Your '+S.fid+' is ready</p></div>'+setupLine()+
-    pitch(null,true)+'<div class="u-panel">'+bars(t,hide)+(hide?'<p class="u-hint">Ratings are revealed after the cup.</p>':'')+'</div>'+
+    pitch(null,true)+'<div class="u-panel">'+bars(t,hide)+(hide?'<p class="u-hint">Ratings are revealed after the cup.</p>':'')+chemLine(t)+'</div>'+
     '<button type="button" class="u-btn u-big" data-act="sim">Play the knockout</button>'+
     '<button type="button" class="u-btn u-alt u-wide" data-act="again">Redo draft</button>';
 }
@@ -599,13 +613,14 @@ function liveCard(){
   for(j=0;j<S.tieLegs.length;j++){var mm=S.tieLegs[j];prev+='<li><span>'+(j?'2ND LEG':'1ST LEG')+'</span><b>'+mm.us+' – '+mm.them+'</b></li>';}
   var legName=two?(L.k?'2ND LEG':'1ST LEG'):'THE FINAL';
   var clk=wait?'KICK-OFF':L.state==="pens"?'PENALTIES':clockTxt(L.min,L);
-  return '<article class="u-tie u-live'+(wait?' is-wait':'')+(ht?' is-ht':'')+'" id="uLive"><header><b>'+esc(r.name)+'</b><span>'+legName+'</span></header>'+
+  return '<article class="u-tie u-live'+(wait?' is-wait':'')+(ht?' is-ht':'')+(P.on?' is-pen':'')+'" id="uLive"><header><b>'+esc(r.name)+'</b><span>'+legName+'</span></header>'+
     '<div class="u-vs"><div class="u-side">'+XI_CREST+'<b>YOUR XI</b><small>'+S.fid+'</small></div>'+
     '<div class="u-led" id="uLed"><strong id="uSc">'+sc[0]+'–'+sc[1]+'</strong><small id="uClk">'+clk+'</small></div>'+
     '<div class="u-side">'+crest(opp.c,opp.ab,44,compOf(opp))+'<b>'+esc(opp.club)+'</b><small>'+compTag(compOf(opp))+esc(opp.ss)+(S.mode==="memory"?'':' · '+Math.round(opp.O))+'</small></div></div>'+
     (two&&L.k?'<p class="u-agg" id="uAgg">AGG '+(pg[0]+sc[0])+'–'+(pg[1]+sc[1])+'</p>':'')+
     (prev?'<ul class="u-legs">'+prev+'</ul>':'')+
     (L.state==="pens"&&L.etTie&&L.etTie.pens?'<p class="u-tnote"><span>Penalties '+L.etTie.pens.us+'–'+L.etTie.pens.them+'</span></p>':'')+
+    (P.on?penPanel():'')+
     '<ul class="u-feed" id="uFeed">'+(L.m?feedHtml(L,L.min,opp):'')+'</ul>'+
     (wait?'<button type="button" class="u-btn u-play" data-act="kick">▶ Kick off '+(two?(L.k?'2nd leg':'1st leg'):'the final')+'</button>':'')+
     (ht?htPanel(L):'')+'</article>';
@@ -847,6 +862,7 @@ function doSim(){click();startSim();}
 function doRerun(){click();startSim();}  /* نفس التشكيلة، بطولة جديدة */
 function nextMatch(){
   clearTimers();
+  P={on:0};S.noLivePens=0;
   S.live={si:S.reveal,k:S.tieLegs.length,min:0,state:"wait",m:null,h2:false,dec:null};
   render(true);
   if(S.auto)later(startLeg,S.reveal===0?900:700);
@@ -879,6 +895,8 @@ function tick(){
   if(scr)scr.textContent=sc[0]+"–"+sc[1];
   if(fd){fd.innerHTML=feedHtml(L,L.min,opp);fd.scrollTop=fd.scrollHeight;}
   if(ag){var pg=priorAgg(L);ag.textContent="AGG "+(pg[0]+sc[0])+"–"+(pg[1]+sc[1]);}
+  var op=hit.filter(function(e){return e.open;})[0];
+  if(op&&!P.on){L.state="pen";penOpen(op);return;}
   var gl=hit.filter(function(e){return e.t==="goal"||e.t==="og";});
   if(gl.length&&led){
     led.classList.remove("is-g","is-c");void led.offsetWidth;
@@ -920,7 +938,8 @@ function endLeg(){
     S.live={si:si,k:L.k+1,min:0,state:"wait",m:null,h2:false,dec:null};
     render(true);if(S.auto)later(startLeg,msGoal()+500);return;
   }
-  var tie=U.settleTie(S.cup,si,S.tieLegs);
+  var tie=U.settleTie(S.cup,si,S.tieLegs,{livePens:!S.noLivePens});
+  if(tie.pensPending){startShootout(tie,si);return;}
   if(tie.et){
     S.live={si:si,k:L.k,min:90,state:"et",m:L.m,h2:true,etTie:tie};
     render(true);later(tick,msTick()+300);return;
@@ -929,6 +948,7 @@ function endLeg(){
 }
 function endEt(){
   var L=S.live;if(!L||!L.etTie)return;
+  if(L.etTie.pensPending){startShootout(L.etTie,L.si);return;}
   if(L.etTie.pens){L.state="pens";render(true);later(function(){concludeTie(L.etTie,L.si);},msGoal()*2+900);return;}
   concludeTie(L.etTie,L.si);
 }
@@ -968,7 +988,8 @@ function finish(){
 /* تخطّي المباراة الحالية (من غير قرار بين الشوطين) */
 function skipMatch(){
   var L=S.live;if(!L)return;
-  clearTimers();
+  clearTimers();P={on:0};S.noLivePens=1;
+  if(L.m)U.autoResolvePens(L.m,U.rngFrom(((S.cup&&S.cup.seed)||3)+77));
   if(L.etTie){
     if(L.state==="pens"){concludeTie(L.etTie,L.si);return;}
     L.min=120;L.state="et";if(L.etTie.pens){L.state="pens";concludeTie(L.etTie,L.si);}else concludeTie(L.etTie,L.si);return;
@@ -988,7 +1009,8 @@ function playStageQuick(si,legs){
   return U.settleTie(S.cup,si,legs);
 }
 function skipAll(){
-  clearTimers();
+  clearTimers();P={on:0};S.noLivePens=1;
+  if(S.live&&S.live.m)U.autoResolvePens(S.live.m,U.rngFrom(((S.cup&&S.cup.seed)||3)+99));
   var L=S.live,si,adv;
   if(!L)return;
   if(L.etTie){si=L.si;adv=pushTie(L.etTie,si);}
@@ -1166,6 +1188,9 @@ root.addEventListener("click",function(e){
     case"oskip":click();skipPb();break;
     case"olineups":if(S.on){S.on.showXI=S.on.showXI?"":"1";click();render(true);}break;
     case"onext":if(S.on){click();S.on.cfg.onNext(S.on.snap.R);}break;
+    case"penfire":penFire();break;
+    case"penlock":doPenLock();break;
+    case"pennext":penNext();break;
   }
 });
 /* معاينة حية للخانات (ماوس/كيبورد) */
@@ -1174,6 +1199,16 @@ root.addEventListener("mouseout",function(e){if(e.target.closest(".u-row[data-n]
 root.addEventListener("focusin",function(e){var r=e.target.closest(".u-row[data-n]");if(r&&!r.disabled&&!S.sel)previewFor(r.getAttribute("data-n"));});
 root.addEventListener("focusout",function(e){if(e.target.closest(".u-row[data-n]")&&!S.sel)clearPreview();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S.sheet&&root.offsetParent!==null){S.sheet=null;render(true);}});
+root.addEventListener("pointerdown",function(e){var svg=e.target.closest?e.target.closest("#uPenSvg"):null;if(!svg||!P.on||P.phase!=="aim")return;e.preventDefault();P.drag=1;penPointer(e);try{svg.setPointerCapture(e.pointerId);}catch(x){}});
+root.addEventListener("pointermove",function(e){if(P.drag&&P.on&&P.phase==="aim"){e.preventDefault();penPointer(e);}});
+root.addEventListener("pointerup",function(){P.drag=0;});
+root.addEventListener("pointercancel",function(){P.drag=0;});
+root.addEventListener("input",function(e){
+  if(!e.target||e.target.id!=="uPenPw")return;
+  P.p=Math.max(0,Math.min(1,+e.target.value/100));
+  var v=document.getElementById("uPenPwv");if(v)v.textContent=Math.round(P.p*100)+"%";
+  penMove();
+});
 
 /* =========================================================
    أونلاين: لاعب ضد لاعب (Head to head) — الاتنين بيعملوا مسودة لتشكيلتهم لوحدهم،
@@ -1228,14 +1263,34 @@ function mountOn(cfg){
   if(watch)clearInterval(watch);
   watch=setInterval(function(){if(S.on&&!document.body.classList.contains("ol-open"))unmountOn();},800);
 }
+function parsePd(s){
+  var o={};if(!s)return o;
+  String(s).split(";").forEach(function(p){var i=p.indexOf("=");if(i>0)o[p.slice(0,i)]=p.slice(i+1);});
+  return o;
+}
+function pdVal(s){
+  var a=String(s||"").split(",");
+  return{x:+a[0]||0,y:+a[1]||0,z:+a[2]||0};
+}
 function refreshVs(){
   var O=S.on,sn=O.snap,R=sn.R,legs=+((sn.opts||{}).legs)===1?1:2;
   var hA=parseHd(sn.a.hd,R),hB=parseHd(sn.b.hd,R),fA=parseFw(sn.a.fw,R),fB=parseFw(sn.b.fw,R),stay={opt:"stay",key:null};
   O.hd={a:hA,b:hB};O.fw={a:fA,b:fB};O.legs=legs;
   /* لو واحد كمّل من غير التاني، قرار التاني "ما تغيّرش" مهما حصل بعد كده (نفس النتيجة عند الاتنين) */
+  O.pd={a:parsePd((sn.a||{}).pd),b:parsePd((sn.b||{}).pd)};
+  O.pdt=sn.pdt||{};O.penAuto={};
   O.vs=U.buildVs(rseed(sn),O.dA.team,O.dB.team,legs,{name:sn.b.name,ab:abbr(sn.b.name),c:OC2},function(k){
     var da=fB[k]?stay:(hA[k]||null),db=fA[k]?stay:(hB[k]||null);
     return{ready:!!(da&&db),a:da,b:db};
+  },function(k,i,e){
+    var key=R+"."+k+"."+i,aShoots=!!e.us;
+    var sd=O.pd[aShoots?"a":"b"][key+"S"],kd=O.pd[aShoots?"b":"a"][key+"K"];
+    var dl=+O.pdt[key]||0,late=dl&&Date.now()>dl;
+    var shot=sd?pdVal(sd):(late?U.penAutoShot():null);
+    var dive=kd?pdVal(kd):(late?U.penAutoDive(rseed(sn),k,i):null);
+    if(!shot||!dive)return{pending:true};
+    if(!sd||!kd)O.penAuto[key]=!(sd&&kd);
+    return{ready:true,res:U.penDuelVs(rseed(sn),k,i,{x:shot.x,y:shot.y,p:shot.z},{x:dive.x,y:dive.y,s:dive.z},e.sk,e.kr)};
   });
 }
 function onSync(sn){
@@ -1254,7 +1309,7 @@ function onSync(sn){
     O.dA=me==="a"?mine:theirs;O.dB=me==="a"?theirs:mine;
     refreshVs();
     if(S.view!=="omatch"||!O.pb){S.view="omatch";S.sheet=null;startPb();}
-    else softMatch();
+    else{softMatch();if(O.pb.state==="pen")afterPenSync();}
     return;
   }
   if(mine){if(S.view!=="owait"){S.view="owait";S.sheet=null;}render(true);return;}
@@ -1291,6 +1346,9 @@ function pbTick(){
   var O=S.on;if(!O||S.view!=="omatch"||!O.pb)return;
   var pb=O.pb;if(pb.state!=="play"&&pb.state!=="et")return;
   if(!O.vs.legs[pb.k])return;
+  var nxt=pb.min+1,opn=null;
+  (O.vs.legs[pb.k].ev||[]).forEach(function(e){if(!opn&&e.open&&e.t==="pen"&&e.min===nxt)opn=e;});
+  if(opn&&pb.state==="play"){openOPen(opn,pb);return;}
   pb.min++;
   var hit=updateLive();
   if(pb.state==="play"&&pb.min===45&&O.vs.pending===pb.k){
@@ -1477,9 +1535,424 @@ function viewOMatch(){
   var ctl='<div class="u-ctl u-ctl-c"><div class="u-seg u-spd">'+["normal","fast","ultra"].map(function(v){return'<button type="button" class="u-seg-b'+(S.speed===v?' is-on':'')+'" data-act="speed" data-v="'+v+'">'+({normal:"Normal",fast:"Fast",ultra:"Ultra"})[v]+'</button>';}).join("")+'</div></div>';
   var tabs=mtabs([["live","Live","play",pb.state==="ht"],["xi","Both XIs","pitch"]],S.mtab);
   var body=S.mtab==="live"?
-    roster(O.snap)+ctl+onCard()+(pb.state==="play"||pb.state==="et"?'<button type="button" class="u-btn u-ghostb u-wide" data-act="oskip">Skip ahead</button>':''):
+    roster(O.snap)+ctl+onCard()+(pb.state==="pen"&&P.on?penPanel():"")+(pb.state==="play"||pb.state==="et"?'<button type="button" class="u-btn u-ghostb u-wide" data-act="oskip">Skip ahead</button>':''):
     lineups();
   return tabs+'<div class="u-mp">'+body+'</div>';
+}
+
+/* =========================================================
+   ركلة الجزاء — شاشة واحدة: مرمى SVG بيتحط فيه دايرة، والحارس بيختار نطته.
+   الحسم كله في ucl-engine.js (penResolve) عشان يبقى حتمي في الأونلاين كمان.
+========================================================= */
+var P={on:0};
+function penXY(x,y){return{x:180+x*150,y:155-y*105};}
+function penMX(sx){return(sx-180)/150;}
+function penMY(sy){return(155-sy)/105;}
+function penTeam(){return S.team||U.makeTeam(S.slots,S.picks,S.style);}
+function penShooterR(){return P.ev&&P.ev.sk?P.ev.sk:(penTeam().ovr||82);}
+function penKeeperR(){return P.ev&&P.ev.kr?P.ev.kr:80;}
+function penRnd(salt){
+  var s=((S.cup&&S.cup.seed)||7)*31+((P.si||0)+1)*977+((P.min||0)+1)*13+((P.seq=(P.seq||0)+1))*7919+salt;
+  return U.rngFrom((s>>>0)||1);
+}
+
+/* ---------- المشهد ---------- */
+function penDiveT(kx,ky){
+  var s=kx>0?1:-1;
+  var tx=180+kx*150*0.80-s*48, ty=Math.max(72,Math.min(150,155-(ky||0.1)*105*0.80));
+  var ang=s*(76+Math.min(1,Math.abs(kx))*10);
+  return "translate("+tx.toFixed(1)+","+ty.toFixed(1)+") rotate("+ang.toFixed(1)+")";
+}
+function penKeeperFig(shadow,dive){
+  var o="";
+  if(shadow)o+='<ellipse cx="0" cy="2" rx="17" ry="4.4" fill="#000" opacity=".34"/>';
+  o+='<path d="M-11.8 -2.2h8.4l1.6 4.4h-10z" fill="#151d2e"/><path d="M3.4 -2.2h8.4l1.6 4.4h-10z" fill="#151d2e"/>'+
+     '<rect x="-10.8" y="-19.8" width="8.8" height="18.2" rx="3.4" fill="url(#pgSock)"/><rect x="2" y="-19.8" width="8.8" height="18.2" rx="3.4" fill="url(#pgSock)"/>'+
+     '<path d="M-10.6 -18.2H-2v3h-8.6zM2 -18.2h8.6v3H2z" fill="#1b2740" opacity=".9"/>'+
+     '<rect x="-11.2" y="-36.8" width="22.4" height="20.4" rx="5" fill="#1b2740"/>'+
+     '<path d="M-10.9 -36.4H10.9l-.5 5.2H-10.4z" fill="#26334f" opacity=".9"/>'+
+     '<rect x="-10.4" y="-61.6" width="20.8" height="26.4" rx="6" fill="url(#pgShirt)"/>'+
+     '<path d="M2 -60.6h7.4a6 6 0 0 1 1 3.4v19.4a6 6 0 0 1-6 6H2z" fill="#000" opacity=".08"/>'+
+     (dive
+       ? '<path d="M-8.6 -58.2L-14.6 -74" stroke="url(#pgShirt)" stroke-width="6.6" stroke-linecap="round"/>'+
+         '<circle cx="-15.4" cy="-76.6" r="3.9" fill="#ff8f3a"/>'+
+         '<path d="M8.6 -58.2L17.4 -40" stroke="url(#pgShirt)" stroke-width="6.2" stroke-linecap="round"/>'+
+         '<circle cx="18.4" cy="-37.6" r="3.5" fill="#ff8f3a"/>'
+       : '<path d="M-9.4 -59.6L-16.6 -44.4" stroke="url(#pgShirt)" stroke-width="6.4" stroke-linecap="round"/>'+
+         '<path d="M9.4 -59.6L16.6 -44.4" stroke="url(#pgShirt)" stroke-width="6.4" stroke-linecap="round"/>'+
+         '<path d="M-16.6 -46.6l-1 6.4M16.6 -46.6l1 6.4" stroke="#e9c9a4" stroke-width="4.4" stroke-linecap="round"/>'+
+         '<circle cx="-17.8" cy="-39.4" r="3.6" fill="#ff8f3a"/><circle cx="17.8" cy="-39.4" r="3.6" fill="#ff8f3a"/>')+
+     '<path d="M-2.8 -62.6h5.6v5.4h-5.6z" fill="#e0bf9b"/>'+
+     '<circle cx="0" cy="-69.6" r="7.6" fill="#e9c9a4"/>'+
+     '<path d="M-7.6 -71.4a7.6 7.6 0 0 1 15.2 0l-.6 2.6h-14z" fill="#242c3c"/>'+
+     '<path d="M-7.4 -64.4a7.6 7.6 0 0 0 3.4 2.6l1.2-3.6z" fill="#d8b795" opacity=".8"/>';
+  return o;
+}
+function penScene(){
+  var a=penXY(P.x,P.y),sh=penShooterR(),sp=U.penSpread(P,sh);
+  var ring=Math.max(10,Math.min(96,sp.ex*150)),ringY=Math.max(10,Math.min(96,sp.ey*105));
+  var kx=P.kx||0,dived=P.phase==="run"||P.phase==="done",ky=P.ky||0.1;
+  var kxT=180+(dived?kx*150*0.9:0);
+  var ktr="translate("+kxT.toFixed(1)+",155) scale(1.05)";
+  var i,j,netB="",netL="",netR="",netT="";
+  /* الشبكة الخلفية: انحناء بسيط */
+  for(i=1;i<25;i++){var bx=46+i*10.75;netB+='<path d="M'+bx.toFixed(1)+' 61Q'+(bx+2.2).toFixed(1)+' 102 '+(bx-0.6).toFixed(1)+' 143"/>';}
+  for(j=1;j<10;j++){var by=61+j*8.2;netB+='<path d="M46 '+by.toFixed(1)+'Q180 '+(by+3.2).toFixed(1)+' 314 '+by.toFixed(1)+'"/>';}
+  /* الشبكة الجانبية */
+  for(i=1;i<7;i++){var tt=i/7;
+    netL+='<path d="M'+(30+16*tt).toFixed(1)+' '+(50+11*tt).toFixed(1)+'L'+(30+16*tt).toFixed(1)+' '+(155-12*tt).toFixed(1)+'"/>';
+    netR+='<path d="M'+(330-16*tt).toFixed(1)+' '+(50+11*tt).toFixed(1)+'L'+(330-16*tt).toFixed(1)+' '+(155-12*tt).toFixed(1)+'"/>';}
+  for(j=1;j<7;j++){var u=j/7;
+    netL+='<path d="M30 '+(50+105*u).toFixed(1)+'L46 '+(61+82*u).toFixed(1)+'"/>';
+    netR+='<path d="M330 '+(50+105*u).toFixed(1)+'L314 '+(61+82*u).toFixed(1)+'"/>';}
+  for(i=1;i<13;i++){var vt=i/13;netT+='<path d="M'+(30+300*vt).toFixed(1)+' 50L'+(46+268*vt).toFixed(1)+' 61"/>';}
+  var trail="";
+  if(dived&&Math.abs(kx)>0.15){
+    var hx=180+kx*150*0.80, hy=Math.max(72,Math.min(150,155-ky*105*0.80));
+    trail='<path class="u-pk-trail" d="M180 128Q'+((180+hx)/2).toFixed(0)+' '+(Math.min(128,hy)-34).toFixed(0)+' '+hx.toFixed(0)+' '+hy.toFixed(0)+'"/>'+
+      '<ellipse cx="'+hx.toFixed(0)+'" cy="157" rx="34" ry="7.5" fill="#000" opacity=".2"/>';
+  }
+  var o='<svg class="u-pen-svg" id="uPenSvg" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Penalty goal">'+
+    '<defs>'+
+      '<linearGradient id="pgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a16"/><stop offset="1" stop-color="#0c1526"/></linearGradient>'+
+      '<linearGradient id="pgGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8551"/><stop offset=".42" stop-color="#1f5f38"/><stop offset="1" stop-color="#0c2c19"/></linearGradient>'+
+      '<linearGradient id="pgIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2740"/><stop offset=".55" stop-color="#101a2c"/><stop offset="1" stop-color="#0a1120"/></linearGradient>'+
+      '<linearGradient id="pgFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14401f"/><stop offset="1" stop-color="#1b5a2c"/></linearGradient>'+
+      '<radialGradient id="pgGlow" cx="50%" cy="2%" r="64%"><stop offset="0" stop-color="#b9d4ff" stop-opacity=".34"/><stop offset=".55" stop-color="#7aa7ff" stop-opacity=".08"/><stop offset="1" stop-color="#7aa7ff" stop-opacity="0"/></radialGradient>'+
+      '<radialGradient id="pgVig" cx="50%" cy="44%" r="74%"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>'+
+      '<linearGradient id="pgPost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef3fb"/><stop offset="1" stop-color="#cdd8e9"/></linearGradient>'+
+      '<linearGradient id="pgShirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2ff8e"/><stop offset=".5" stop-color="#dcf451"/><stop offset="1" stop-color="#b6d51c"/></linearGradient>'+
+      '<linearGradient id="pgSock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ff72"/><stop offset="1" stop-color="#c6e12b"/></linearGradient>'+
+      '<radialGradient id="pgBallSh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'+
+      '<filter id="pgSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.4"/></filter>'+
+      '<filter id="pgSoft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6"/></filter>'+
+      '<clipPath id="pgClip"><path d="M30 50H330V155H30z"/></clipPath>'+
+    '</defs>'+
+    '<rect width="360" height="240" fill="url(#pgSky)"/>'+
+    '<g opacity=".5"><rect y="0" width="360" height="36" fill="#080e1c"/>'+
+      '<g fill="#8fb4ff" opacity=".28">'+
+        '<circle cx="12" cy="12" r="1.5"/><circle cx="33" cy="22" r="1.2"/><circle cx="52" cy="10" r="1.7"/><circle cx="74" cy="20" r="1.1"/><circle cx="95" cy="11" r="1.4"/>'+
+        '<circle cx="118" cy="23" r="1.1"/><circle cx="140" cy="13" r="1.6"/><circle cx="162" cy="24" r="1.1"/><circle cx="186" cy="10" r="1.4"/><circle cx="208" cy="22" r="1.2"/>'+
+        '<circle cx="232" cy="12" r="1.5"/><circle cx="255" cy="23" r="1.1"/><circle cx="278" cy="9" r="1.6"/><circle cx="300" cy="21" r="1.1"/><circle cx="322" cy="12" r="1.4"/><circle cx="344" cy="22" r="1.2"/>'+
+      '</g></g>'+
+    '<rect width="360" height="240" fill="url(#pgGlow)"/>'+
+    /* الملعب */
+    '<rect y="146" width="360" height="94" fill="url(#pgGrass)"/>'+
+    '<g fill="#ffffff" opacity=".028"><path d="M0 146h360v18H0z"/><path d="M0 182h360v22H0z"/></g>'+
+    '<path d="M0 176h360" stroke="#ffffff" stroke-opacity=".08" stroke-width="1.2"/>'+
+    '<path d="M0 218h360" stroke="#ffffff" stroke-opacity=".06" stroke-width="1.2"/>'+
+    /* منطقة الست ياردات */
+    '<path d="M78 155v17h204v-17" fill="none" stroke="#ffffff" stroke-opacity=".15" stroke-width="1.7"/>'+
+    '<path d="M120 172a60 26 0 0 1 120 0" fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="1.5"/>'+
+    /* أرضية المرمى (عمق) */
+    '<path d="M46 143H314L330 155H30z" fill="url(#pgFloor)" opacity=".92"/>'+
+    '<path d="M46 143H314L330 155H30z" fill="#000" opacity=".22"/>'+
+    /* الشبكة الخلفية */
+    '<path d="M46 61H314V143H46z" fill="url(#pgIn)"/>'+
+    '<g stroke="#cfe0ff" stroke-opacity=".16" stroke-width=".6" fill="none">'+netB+'</g>'+
+    /* الشبكة الجانبية */
+    '<path d="M30 50L46 61V143L30 155z" fill="#0c1526" opacity=".55"/>'+
+    '<path d="M330 50L314 61V143L330 155z" fill="#0c1526" opacity=".55"/>'+
+    '<g stroke="#cfe0ff" stroke-opacity=".13" stroke-width=".55" fill="none">'+netL+netR+'</g>'+
+    /* الشبكة العلوية */
+    '<path d="M30 50H330L314 61H46z" fill="#0a1322" opacity=".65"/>'+
+    '<g stroke="#cfe0ff" stroke-opacity=".11" stroke-width=".5" fill="none">'+netT+'</g>'+
+    /* ظل داخل المرمى */
+    '<path d="M30 50H330V155H30z" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="9" filter="url(#pgSoft)"/>'+
+    /* القوائم */
+    '<path d="M30 156V50H330V156" fill="none" stroke="#ffffff" stroke-opacity=".30" stroke-width="9" filter="url(#pgSoft)"/>'+
+    '<path d="M30 156V50H330V156" fill="none" stroke="url(#pgPost)" stroke-width="6.2" stroke-linecap="round"/>'+
+    '<path d="M30 156V50H330V156" fill="none" stroke="#ffffff" stroke-opacity=".9" stroke-width="1.7" stroke-linecap="round"/>'+
+    '<path d="M33 54V152M327 54V152" stroke="#8fa6c6" stroke-opacity=".5" stroke-width="1.1"/>'+
+    trail+
+    '<g transform="'+ktr+'" class="u-pk-stand"'+(dived&&Math.abs(kx)>0.15?' style="opacity:0"':'')+'>'+penKeeperFig(1)+'</g>'+
+    '<g class="u-pk-dive" id="uPenKeeperDive" transform="'+(dived&&Math.abs(kx)>0.15?penDiveT(kx,ky):'translate(180,152)')+'"'+(dived&&Math.abs(kx)>0.15?'':' style="opacity:0"')+'><g transform="translate(0,34) scale(1.05)">'+penKeeperFig(0,1)+'</g></g>'+
+    '<ellipse id="uPenBallSh" cx="180" cy="203" rx="9" ry="3.4" fill="url(#pgBallSh)"'+(P.phase==="done"?' opacity=".5"':'')+'/>'+
+    '<g id="uPenBall" transform="'+((P.phase==="done"&&P.res)?('translate('+penXY(Math.max(-1.06,Math.min(1.06,P.res.x)),0).x.toFixed(1)+','+penXY(0,Math.max(-0.06,Math.min(1.06,P.res.y))).y.toFixed(1)+') scale(.72)'):'translate(180,203)')+'"><circle r="6.6" fill="#fff"/>'+
+      '<path d="M0 -4.7L4.5 -1.4L2.8 4.1H-2.8L-4.5 -1.4Z" fill="#1b2233"/>'+
+      '<circle cx="-2" cy="-2.4" r="1.7" fill="#fff" opacity=".9"/>'+
+      '<circle r="6.6" fill="none" stroke="#000" stroke-opacity=".3"/></g>'+
+    (P.phase!=="aim"?"":(P.side==="keep"
+      ?'<g id="uPenAim" transform="translate('+a.x.toFixed(1)+','+a.y.toFixed(1)+')"><circle r="17" fill="rgba(233,255,114,.14)" stroke="#e9ff72" stroke-width="2"/><circle r="2.6" fill="#e9ff72"/><path d="M-24 0h7M24 0h-7M0 -24v7M0 24v-7" stroke="#e9ff72" stroke-width="1.6" opacity=".9"/></g>'
+      :'<g id="uPenAim" transform="translate('+a.x.toFixed(1)+','+a.y.toFixed(1)+')">'+
+       '<ellipse id="uPenSpr" rx="'+ring.toFixed(1)+'" ry="'+ringY.toFixed(1)+'" fill="rgba(255,255,255,.05)" stroke="'+(ring>104||ringY>92?'rgba(255,120,110,.9)':'rgba(160,225,255,.6)')+'" stroke-dasharray="3 4" stroke-width="1.3"/>'+
+       '<circle r="13" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="1.8"/><circle r="2.4" fill="#fff"/>'+
+       '<path d="M-19.5 0h6.5M19.5 0h-6.5M0 -19.5v6.5M0 19.5v-6.5" stroke="#fff" stroke-width="1.5" opacity=".9"/></g>'))+
+    '<rect width="360" height="240" fill="url(#pgVig)"/>'+
+    (P.stamp?'<g class="u-pen-stamp"><rect x="118" y="9" width="124" height="30" rx="15" fill="#04070f" opacity=".62"/><rect x="118" y="9" width="124" height="30" rx="15" fill="none" stroke="#ffffff" stroke-opacity=".10"/><text x="180" y="30" text-anchor="middle" class="st-'+P.stamp.o+'">'+P.stamp.t+'</text></g>':'')+
+  '</svg>';
+  return o;
+}
+
+/* ---------- اللوحة ---------- */
+function penPanel(){
+  if(!P.on)return"";
+  var shoot=P.side!=="keep",ev=P.ev||{},head="",sub="",dots="";
+  if(P.mode==="sho"){
+    head="PENALTY SHOOTOUT";sub="Kick "+(P.so.uK+P.so.tK+1)+" · You "+P.so.us+"–"+P.so.them;
+  }else if(P.mode==="online"){
+    head=shoot?"PENALTY · YOU SHOOT":"PENALTY · YOU\u2019RE IN GOAL";
+    sub=esc(ev.n||"")+(shoot?" steps up":" is over the ball");
+  }else{
+    head=shoot?"PENALTY TO YOU":"PENALTY TO THEM";sub=esc(ev.n||"")+" steps up";
+  }
+  if(P.mode==="sho"){
+    var so2=P.so,i;
+    dots='<div class="u-pen-so"><div class="u-pen-row"><small>YOU</small>';
+    for(i=0;i<5;i++){var r1=so2.log[i]&&so2.log[i].us;dots+='<i class="'+(r1===undefined||r1===null?"":r1?"ok":"no")+'">'+(r1===true?"✓":r1===false?"✕":"")+'</i>';}
+    dots+='</div><div class="u-pen-row"><small>THEM</small>';
+    for(i=0;i<5;i++){var r2=so2.log[i]&&so2.log[i].them;dots+='<i class="'+(r2===undefined||r2===null?"":r2?"no":"ok")+'">'+(r2===true?"✓":r2===false?"✕":"")+'</i>';}
+    dots+='</div></div>';
+  }
+  var names='<div class="u-pen-names"><div><b>'+esc(ev.n||"")+'</b><small>'+(shoot?"TAKER":"SHOOTER")+'</small></div>'+
+    '<span class="u-pen-vs">vs</span>'+
+    '<div class="u-pen-nr"><b>'+esc(P.gkName||"Keeper")+'</b><small>'+(shoot?"KEEPER":"YOU IN GOAL")+'</small></div></div>';
+  if(P.mode==="online"){
+    var left=P.deadline?Math.max(0,Math.ceil((P.deadline-Date.now())/1000)):25;
+    names+='<div class="u-pen-clock"><span id="uPenClk">'+left+'s</span><i>'+(P.phase==="aim"?"to lock your pick":"waiting")+'</i></div>';
+  }
+  var ctl="";
+  if(P.mode==="online"&&P.phase==="locked"){
+    ctl='<p class="u-pen-tip u-pen-wait2">'+(shoot?"Locked in. He picks his dive blind.":"Locked in. He places his shot blind.")+'</p>'+
+      '<div class="u-pen-res2"><b>WAITING</b><span>'+(shoot?"He can\u2019t see where you put it.":"You can\u2019t see where he put it.")+'</span></div>'+
+      '<p class="u-pen-hintx">If he doesn\u2019t answer in time, the kick is played for him and it will say so.</p>';
+  }else if(P.phase==="aim"){
+    ctl='<p class="u-pen-tip">'+(shoot?"Tap inside the goal to place the circle. Where it lands is where it goes.":"Tap where you will dive. You pick the spot and the speed, blind.")+'</p>'+
+      '<div class="u-pen-pw"><div class="u-pen-pw-h"><span>'+(shoot?"POWER":"DIVE SPEED")+'</span><b id="uPenPwv">'+Math.round(P.p*100)+'%</b></div>'+
+      '<input id="uPenPw" type="range" min="0" max="100" step="1" value="'+Math.round(P.p*100)+'" aria-label="'+(shoot?"Power":"Dive speed")+'">'+
+      '<div class="u-pen-pw-l"><i>Placed</i><i>Driven</i><i>Blasted</i></div></div>'+
+      '<button type="button" class="u-btn u-pen-go" data-act="'+(P.mode==="online"?"penlock":"penfire")+'">'+(shoot?"STRIKE":"DIVE")+'</button>';
+  }else if(P.phase==="run"){
+    ctl='<p class="u-pen-tip u-pen-wait">…</p>';
+  }else{
+    ctl='<div class="u-pen-res"><b class="'+(P.stamp?P.stamp.o:"")+'">'+(P.stamp?P.stamp.t:"")+'</b><span>'+(P.stamp?P.stamp.s:"")+'</span>'+
+      ((P.mode==="online"&&S.on&&S.on.penAuto&&S.on.penAuto[P.key])?'<em class="u-pen-auto">He ran out of time \u00b7 that kick was played for him</em>':'')+'</div>'+
+      '<button type="button" class="u-btn u-pen-go" data-act="pennext">Continue</button>';
+  }
+  return '<div class="u-pen"><div class="u-pen-top"><i>'+head+'</i><span>'+sub+'</span></div>'+
+    '<div class="u-pen-wrap">'+penScene()+'</div>'+names+dots+ctl+'</div>';
+}
+
+/* ---------- الفتح ---------- */
+function penOpen(ev){
+  var L=S.live;
+  P={on:1,mode:"match",ev:ev,x:0.62,y:0.5,p:0.55,phase:"aim",stamp:null,kx:0,ky:0.12,
+     side:ev.us?"shoot":"keep",gkName:ev.gk||"Keeper",si:L?L.si:0,min:L?L.min:0,seq:0};
+  render(true);
+  later(function(){var el=document.getElementById("uPenSvg");if(el&&el.scrollIntoView)el.scrollIntoView({block:"start",behavior:"smooth"});},80);
+}
+function penTakers(){
+  var xi=penTeam().xi.filter(function(p){return p.pos!=="GK";}).slice().sort(function(a,b){return b.r-a.r;});
+  return xi.length?xi:[{n:"Taker",r:80}];
+}
+function penEvFor(side){
+  var t=penTeam(),me=side==="us",out=[],gkMe=t.xi.filter(function(p){return p.pos==="GK";})[0]||{n:"Keeper",r:80},gkOp=null;
+  var opp=S.cup&&S.cup.ladder?S.cup.ladder[P.si]:null;
+  if(opp)(opp.xi||[]).forEach(function(p){if(p.pos==="GK")gkOp=p;});
+  gkOp=gkOp||{n:"Keeper",r:80};
+  out=(me?t.xi:(opp?opp.xi:[])).filter(function(p){return p.pos!=="GK";}).sort(function(a,b){return b.r-a.r;});
+  var n=out.length?out[(me?P.so.uK:P.so.tK)%out.length]:{n:"Taker",r:82};
+  return me?{us:1,n:n.n,sk:n.r,gk:gkOp.n,kr:gkOp.r}:{us:0,n:n.n,sk:n.r,gk:gkMe.n,kr:gkMe.r};
+}
+function startShootout(tie,si){
+  var L=S.live;
+  if(L)L.state="pens";
+  P={on:1,mode:"sho",so:{us:0,them:0,uK:0,tK:0,log:[],tie:tie,si:si},si:si,min:0,seq:0,
+     phase:"aim",stamp:null,kx:0,ky:0.12,side:"shoot",x:0.62,y:0.5,p:0.55,ev:null};
+  P.ev=penEvFor("us");P.gkName=P.ev.gk;
+  render(true);toTop();
+}
+
+/* ---------- الحركة ---------- */
+function penMove(){
+  var a=penXY(P.x,P.y),el=document.getElementById("uPenAim");
+  if(el)el.setAttribute("transform","translate("+a.x.toFixed(1)+","+a.y.toFixed(1)+")");
+  var sp=U.penSpread(P,penShooterR()),ring=document.getElementById("uPenSpr");
+  if(ring){
+    var rx=Math.max(9,Math.min(110,sp.ex*150)),ry=Math.max(9,Math.min(110,sp.ey*100));
+    ring.setAttribute("rx",rx.toFixed(1));ring.setAttribute("ry",ry.toFixed(1));
+    ring.setAttribute("stroke",(rx>105||ry>95)?"rgba(255,120,110,.9)":(rx>80?"rgba(255,205,120,.8)":"rgba(160,225,255,.55)"));
+  }
+}
+function penPointer(e){
+  var svg=document.getElementById("uPenSvg");if(!svg)return;
+  var r=svg.getBoundingClientRect();if(!r.width)return;
+  var sx=(e.clientX-r.left)/r.width*360,sy=(e.clientY-r.top)/r.height*240;
+  P.x=Math.max(-0.97,Math.min(0.97,penMX(sx)));
+  P.y=Math.max(0.04,Math.min(0.96,penMY(sy)));
+  penMove();
+}
+function penAnimBall(tx,ty,cb){
+  var el=document.getElementById("uPenBall");
+  if(!el){cb();return;}
+  var t0=0,dur=520;
+  function step(ts){
+    if(!t0)t0=ts;
+    var k=Math.min(1,(ts-t0)/dur),e=k*k*(3-2*k);
+    var x=180+(tx-180)*e,y=208+(ty-208)*e-Math.sin(Math.PI*k)*16,sc=1-0.3*e;
+    el.setAttribute("transform","translate("+x.toFixed(1)+","+y.toFixed(1)+") scale("+sc.toFixed(3)+")");
+    var sh=document.getElementById("uPenBallSh");
+    if(sh){var g=Math.max(0,Math.min(1,(206-y)/120));
+      sh.setAttribute("cx",x.toFixed(1));sh.setAttribute("cy",(203-58*g).toFixed(1));
+      sh.setAttribute("rx",(9-4.4*g).toFixed(1));sh.setAttribute("ry",(3.4-1.5*g).toFixed(1));
+      sh.setAttribute("opacity",(0.5-0.3*g).toFixed(2));}
+    if(k<1)requestAnimationFrame(step);else cb();
+  }
+  requestAnimationFrame(step);
+}
+function penFire(){
+  if(!P.on||P.phase!=="aim")return;
+  click();
+  var shoot=P.side==="shoot",r1=penRnd(1),r2=penRnd(2),res,dive,shot;
+  if(shoot){
+    dive=U.aiDive(r1);
+    res=U.penResolve(r2,{x:P.x,y:P.y,p:P.p},dive,penKeeperR(),penShooterR());
+  }else{
+    shot=U.aiShot(r1,penShooterR());
+    dive={x:P.x,y:P.y,s:P.p};
+    res=U.penResolve(r2,shot,dive,penKeeperR(),penShooterR());
+  }
+  P.res=res;P.kx=dive.x;P.ky=dive.y;P.phase="run";
+  var st=document.querySelector("#uPenSvg .u-pk-stand");
+  var dv=document.getElementById("uPenKeeperDive");
+  if(Math.abs(dive.x)>0.15&&dv){
+    dv.style.transition="transform .42s cubic-bezier(.22,.78,.3,1),opacity .1s linear";
+    dv.style.transform=penDiveT(dive.x,dive.y);
+    dv.style.opacity="1";
+    if(st){st.style.transition="opacity .1s linear";st.style.opacity="0";}
+  }else if(st){
+    st.style.transition="transform .34s ease-out";
+    st.style.transform="translate("+(180+dive.x*150*0.42).toFixed(1)+",155) translateY("+((dive.y||0)*7).toFixed(1)+")";
+  }
+  var aim=document.getElementById("uPenAim");if(aim)aim.style.opacity="0";
+  var tx=Math.max(-1.07,Math.min(1.07,res.x)),ty=Math.max(-0.07,Math.min(1.07,res.y)),to=penXY(tx,ty);
+  penAnimBall(to.x,to.y,function(){
+    var o=res.outcome==="goal"?"goal":res.outcome==="save"?"save":(res.y>1?"over":"wide");
+    P.stamp={o:o,t:o==="goal"?"GOAL":o==="save"?"SAVED":o==="over"?"OVER":"WIDE",
+      s:o==="goal"?"The net ripples.":o==="save"?"The keeper gets a hand to it.":"He put it past the frame."};
+    P.phase="done";render(true);
+  });
+}
+function penNext(){
+  if(!P.on||P.phase!=="done")return;
+  click();
+  if(P.mode==="online"){penContinueOnline();return;}
+  if(P.mode==="sho"){soAdvance();return;}
+  var L=S.live;
+  if(L&&L.m&&P.ev)U.applyPen(L.m,P.ev,P.res);
+  P={on:0};
+  if(L){L.state="play";}
+  render(true);
+  later(tick,msGoal());
+}
+
+/* ---------- ركلات الترجيح ---------- */
+function soDone(so){
+  var u=so.us,t=so.them,uk=so.uK,tk=so.tK;
+  if(uk<=5&&tk<=5){
+    if(u>t+(5-tk))return"us";
+    if(t>u+(5-uk))return"them";
+    if(uk===5&&tk===5)return u===t?null:(u>t?"us":"them");
+    return null;
+  }
+  if(uk===tk&&u!==t)return u>t?"us":"them";
+  return null;
+}
+function soAdvance(){
+  var so=P.so,shoot=P.side==="shoot",goal=P.res.outcome==="goal",round;
+  if(shoot){so.uK++;if(goal)so.us++;}
+  else{so.tK++;if(goal)so.them++;}
+  round=Math.max(so.uK,so.tK)-1;
+  so.log[round]=so.log[round]||{};
+  so.log[round][shoot?"us":"them"]=goal;
+  var w=soDone(so);
+  if(w){
+    so.tie.pens={us:so.us,them:so.them,win:w==="us",log:so.log};
+    so.tie.adv=(w==="us");
+    var si=so.si;P={on:0};
+    concludeTie(so.tie,si);
+    return;
+  }
+  var next=shoot?"them":"us";
+  P={on:1,mode:"sho",so:so,si:so.si,min:0,seq:P.seq,phase:"aim",stamp:null,kx:0,ky:0.12,
+     side:next,x:next==="us"?0.62:0.6,y:next==="us"?0.5:0.25,p:0.55,ev:null};
+  P.ev=penEvFor(next);P.gkName=P.ev.gk;
+  render(true);
+}
+
+/* =========================================================
+   مبارزة الجزاء أونلاين: قفل من الطرفين على نفس المحاكاة.
+   مفيش أي تسريب: كل تليفون بيكتب اختياره في خانه وبس،
+   ومش بيقرا اختيار الخصم غير لما الاتنين يقفلوا.
+========================================================= */
+var PEN_MS=25000,OPN=0;
+function clearOpn(){if(OPN){clearInterval(OPN);OPN=0;}}
+function openOPen(ev,pb){
+  var O=S.on,sn=O.snap,me=sn.me;
+  var opens=(O.vs.legs[pb.k].ev||[]).filter(function(e){return e.open;});
+  var i=opens.indexOf(ev),aShoots=!!ev.us;
+  var mineShoots=(aShoots&&me==="a")||(!aShoots&&me==="b");
+  var key=sn.R+"."+pb.k+"."+i;
+  pb.state="pen";pb.penK=pb.k;pb.penI=i;pb.penMin=ev.min;
+  var dl=+((O.pdt||{})[key])||0;
+  if(!dl){dl=Date.now()+PEN_MS;try{if(O.cfg.onPenClock)O.cfg.onPenClock(sn.R,pb.k,i,PEN_MS);}catch(e){}}
+  var mine=(O.pd[me]||{})[key+(mineShoots?"S":"K")];
+  P={on:1,mode:"online",side:mineShoots?"shoot":"keep",phase:mine?"locked":"aim",
+     x:0.62,y:0.5,p:0.55,kx:0,ky:0.12,stamp:null,ev:{n:ev.n,gk:ev.gk,sk:ev.sk,kr:ev.kr},
+     gkName:ev.gk,seq:0,pk:pb.k,pi:i,key:key,deadline:dl};
+  if(mine){var v=pdVal(mine);P.x=v.x;P.y=v.y;P.p=v.z;}
+  clearOpn();OPN=setInterval(penClock,500);
+  render(true);
+}
+function penClock(){
+  if(!P.on||P.mode!=="online"){clearOpn();return;}
+  var left=Math.max(0,Math.ceil((P.deadline-Date.now())/1000)),el=document.getElementById("uPenClk");
+  if(el)el.textContent=left+"s";
+  if(left<=0){clearOpn();refreshVs();afterPenSync();}
+}
+function doPenLock(){
+  var O=S.on;
+  if(!O||!P.on||P.mode!=="online"||P.phase!=="aim")return;
+  click();
+  var val=[P.x,P.y,P.p].map(function(v){return (+v).toFixed(3);}).join(",");
+  P.phase="locked";
+  try{if(O.cfg.onPen)O.cfg.onPen(O.snap.R,P.pk,P.pi,P.side==="shoot"?"S":"K",val);}catch(e){}
+  render(true);
+}
+function penPlayResult(res){
+  var st=document.querySelector("#uPenSvg .u-pk-stand"),dv=document.getElementById("uPenKeeperDive");
+  if(Math.abs(res.kx)>0.15&&dv){
+    dv.style.transition="transform .42s cubic-bezier(.22,.78,.3,1),opacity .1s linear";
+    dv.style.transform=penDiveT(res.kx,res.ky);dv.style.opacity="1";
+    if(st){st.style.transition="opacity .1s linear";st.style.opacity="0";}
+  }
+  var aim=document.getElementById("uPenAim");if(aim)aim.style.opacity="0";
+  var tx=Math.max(-1.07,Math.min(1.07,res.x)),ty=Math.max(-0.07,Math.min(1.07,res.y)),to=penXY(tx,ty);
+  penAnimBall(to.x,to.y,function(){
+    var o=res.o==="goal"?"goal":res.o==="save"?"save":(res.y>1?"over":"wide");
+    P.stamp={o:o,t:o==="goal"?"GOAL":o==="save"?"SAVED":o==="over"?"OVER":"WIDE",
+      s:o==="goal"?"The net ripples.":o==="save"?"The keeper gets a hand to it.":"He put it past the frame."};
+    P.phase="done";render(true);
+  });
+}
+function afterPenSync(){
+  var O=S.on,pb=O&&O.pb;
+  if(!pb||pb.state!=="pen")return;
+  var leg=O.vs.legs[pb.penK];if(!leg)return;
+  var opens=(leg.ev||[]).filter(function(e){return e.open;});
+  if(opens.length)return;
+  var ev=(leg.ev||[]).filter(function(e){return e.t==="pen"&&e.min===pb.penMin;})[0];
+  if(!ev||!ev.res)return;
+  if(P.on&&P.phase==="run")return;
+  clearOpn();
+  if(!P.on||P.mode!=="online")return;
+  P.phase="run";P.res=ev.res;P.kx=ev.res.kx;P.ky=ev.res.ky;
+  render(true);
+  penPlayResult(ev.res);
+}
+function penContinueOnline(){
+  var O=S.on,pb=O&&O.pb;if(!pb)return;
+  clearOpn();P={on:0};pb.state="play";render(true);later(pbTick,msTick());
 }
 
 window.UCLO={

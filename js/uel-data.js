@@ -19,7 +19,7 @@ function T(id,club,ab,yr,ss,c1,c2,coach,fin,v,pl){
     p:pl.map(function(a){return{n:a[0],pos:a[1],alt:a[2]||"",r:a[3],s:a[4]?1:0};})});
 }
 
-T("gal-2000-uel","Galatasaray","GAL",2000,"1999–00","#e8112d","#ffb81c","Fatih Terim","0–0 Arsenal (4–1 pens)",0,[
+T("gal-2000-uel","Galatasaray","GAL",2000,"1999–00","#e8112d","#ffb81c","Fatih Terim","0–0 Arsenal (4–1 pens)",1,[
  ["Taffarel","GK","",88,1],["Capone","RB","",76,1],["Popescu","CB","",82,1],["Bülent","CB","",78,1],["Ergün","LB","",76,1],
  ["Suat","DM","",75,1],["Okan","RM","CM",79,1],["Davala","LM","",80,1],["Hagi","AM","",91,1],["Arif","ST","",78,1],["Şükür","ST","",86,1],
  ["Kerem","GK","",68,0],["Akyel","RB","CB",70,0],["Ünsal","CB","RB",72,0],["Şaş","LW","LM",78,0],["Mixirica","ST","",70,0]]);
@@ -119,37 +119,37 @@ T("che-2019-uel","Chelsea","CHE",2019,"2018–19","#034694","#ffffff","Maurizio 
  ["Jorginho","DM","CM",86,1],["Kanté","CM","DM",86,1],["Kovačić","CM","",82,1],["Pedro","RW","LW",83,1],["Giroud","ST","",89,1],["Hazard","LW","AM",95,1],
  ["Willian","RW","LW",83,0],["Barkley","CM","AM",78,0],["Zappacosta","RB","RM",74,0],["M. Alonso","LB","LM",77,0],["Higuaín","ST","",74,0]]);
 
-T("sev-2020-uel","Sevilla","SEV",2020,"2019–20","#f4f4f4","#d4001f","Julen Lopetegui","3–2 Inter",0,[
+T("sev-2020-uel","Sevilla","SEV",2020,"2019–20","#f4f4f4","#d4001f","Julen Lopetegui","3–2 Inter",1,[
  ["Bono","GK","",87,1],["J. Navas","RB","RM",82,1],["Koundé","CB","",85,1],["Diego Carlos","CB","",85,1],["Reguilón","LB","",81,1],
  ["Fernando","DM","CM",84,1],["J. Jordán","CM","",80,1],["Banega","CM","AM",86,1],["Ocampos","RW","",86,1],["Suso","LW","RW",80,1],["De Jong","ST","",88,1],
  ["Vaclík","GK","",72,0],["Sergi Gómez","CB","",74,0],["Gudelj","CB","DM",75,0],["Óliver Torres","CM","AM",74,0],["F. Vázquez","AM","CM",76,0],["Munir","ST","",72,0],["En-Nesyri","ST","",80,0]]);
 
-T("vil-2021-uel","Villarreal","VIL",2021,"2020–21","#ffe667","#005187","Unai Emery","1–1 Manchester United (11–10 pens)",0,[
- ["Rulli","GK","",89,1],["Gaspar","RB","",76,1],["Albiol","CB","",84,1],["Pau Torres","CB","",87,1],["Pedraza","LB","",79,1],
- ["Parejo","CM","DM",86,1],["Capoue","DM","CM",83,1],["Pino","RW","",81,1],["Trigueros","AM","CM",81,1],["G. Moreno","LW","ST",90,1],["Alcácer","ST","",79,1],
- ["Asenjo","GK","",76,0],["Foyth","CB","RB",78,0],["Moreno","LB","",76,0],["Moi Gómez","RW","",76,0],["Raba","CM","",72,0],["Bacca","ST","",78,0]]);
+T("vil-2021-uel","Villarreal","VIL",2021,"2020–21","#ffe667","#005187","Unai Emery","1–1 Manchester United (11–10 pens)",1,[
+ ["Rulli","GK","",89,1],["Foyth","RB","CB",80,1],["Albiol","CB","",84,1],["Pau Torres","CB","",87,1],["Pedraza","LB","",79,1],
+ ["Parejo","CM","DM",86,1],["Capoue","DM","CM",83,1],["Trigueros","CM","AM",81,1],["Pino","RW","LW",81,1],["G. Moreno","LW","ST",90,1],["Bacca","ST","",79,1],
+ ["Asenjo","GK","",76,0],["Gaspar","RB","",75,0],["A. Moreno","LB","",76,0],["Estupiñán","LB","LM",76,0],["Coquelin","DM","CM",76,0],["Moi Gómez","RW","AM",76,0],["Raba","CM","",72,0],["Alcácer","ST","",79,0]]);
 
-T("sge-2022-uel","Eintracht Frankfurt","SGE",2022,"2021–22","#111111","#e1000f","Oliver Glasner","1–1 Rangers (5–4 pens)",0,[
- ["Trapp","GK","",88,1],["Knauff","RB","RM",78,1],["Tuta","CB","",79,1],["Hinteregger","CB","",81,1],["Ndicka","LB","CB",81,1],
- ["Sow","CM","",80,1],["Rode","CM","DM",78,1],["Lindstrøm","RW","",82,1],["Kamada","AM","CM",86,1],["Kostić","LW","LM",86,1],["Borré","ST","",85,1],
- ["Grahl","GK","",68,0],["A. Touré","RB","",74,0],["Hasebe","CB","",74,0],["Chandler","RB","",70,0],["Jakić","CM","",76,0],["Hauge","LW","",76,0],["Paciência","ST","",75,0]]);
+T("sge-2022-uel","Eintracht Frankfurt","SGE",2022,"2021–22","#111111","#e1000f","Oliver Glasner","1–1 Rangers (5–4 pens)",1,[
+ ["Trapp","GK","",88,1],["Knauff","RM","RB",78,1],["Tuta","CB","",79,1],["A. Touré","CB","RB",76,1],["Ndicka","CB","LB",81,1],
+ ["Sow","CM","",80,1],["Rode","CM","DM",78,1],["Lindstrøm","AM","RW",82,1],["Kamada","AM","CM",86,1],["Kostić","LM","LW",86,1],["Borré","ST","",85,1],
+ ["Grahl","GK","",68,0],["Hinteregger","CB","",80,0],["Hasebe","CB","DM",74,0],["Chandler","RB","",70,0],["Jakić","CM","DM",76,0],["Hauge","LW","",76,0],["Paciência","ST","",75,0]]);
 
-T("sev-2023-uel","Sevilla","SEV",2023,"2022–23","#f4f4f4","#d4001f","José Luis Mendilibar","1–1 Roma (4–1 pens)",0,[
- ["Bono","GK","",88,1],["J. Navas","RB","",78,1],["Badé","CB","",81,1],["Gudelj","CB","DM",79,1],["Acuña","LB","LM",81,1],
- ["Fernando","DM","CM",76,1],["Rakitić","CM","",82,1],["Suso","RW","",76,1],["Lamela","AM","",78,1],["En-Nesyri","ST","LW",84,1],["Rafa Mir","ST","",76,1],
- ["Dmitrović","GK","",72,0],["Montiel","RB","",76,0],["Carmona","RB","",72,0],["J. Jordán","CM","",76,0],["Óliver Torres","CM","AM",74,0],["Ocampos","LW","RW",78,0],["Papu Gómez","AM","",76,0]]);
+T("sev-2023-uel","Sevilla","SEV",2023,"2022–23","#f4f4f4","#d4001f","José Luis Mendilibar","1–1 Roma (4–1 pens)",1,[
+ ["Bono","GK","",88,1],["J. Navas","RB","",78,1],["Badé","CB","",81,1],["Gudelj","CB","DM",79,1],["Telles","LB","",77,1],
+ ["Fernando","DM","CM",76,1],["Rakitić","CM","",82,1],["Ocampos","RW","LW",79,1],["Óliver Torres","AM","CM",76,1],["B. Gil","LW","AM",76,1],["En-Nesyri","ST","LW",84,1],
+ ["Dmitrović","GK","",72,0],["Montiel","RB","",76,0],["Acuña","LB","LM",80,0],["Carmona","RB","",72,0],["J. Jordán","CM","",76,0],["Lamela","AM","RW",77,0],["Suso","RW","",76,0],["Rafa Mir","ST","",76,0],["Papu Gómez","AM","",76,0]]);
 
 T("ata-2024-uel","Atalanta","ATA",2024,"2023–24","#1e71b8","#111111","Gian Piero Gasperini","3–0 Bayer Leverkusen",1,[
  ["Musso","GK","",85,1],["Djimsiti","CB","",82,1],["Hien","CB","",82,1],["Kolašinac","CB","LB",80,1],["Zappacosta","RB","RM",81,1],
  ["Éderson","CM","DM",83,1],["Koopmeiners","CM","AM",87,1],["Ruggeri","LB","LM",79,1],["De Ketelaere","AM","LW",84,1],["Lookman","LW","RW",95,1],["Scamacca","ST","",85,1],
  ["Carnesecchi","GK","",76,0],["Scalvini","CB","",80,0],["Pašalić","CM","AM",79,0],["De Roon","DM","CM",78,0],["Holm","RB","RM",76,0],["Hateboer","RB","",74,0],["Tolói","CB","",76,0],["Touré","ST","",74,0],["Miranchuk","AM","",74,0]]);
 
-T("tot-2025-uel","Tottenham Hotspur","TOT",2025,"2024–25","#f4f4f4","#132257","Ange Postecoglou","1–0 Manchester United",0,[
+T("tot-2025-uel","Tottenham Hotspur","TOT",2025,"2024–25","#f4f4f4","#132257","Ange Postecoglou","1–0 Manchester United",1,[
  ["Vicario","GK","",84,1],["Porro","RB","",82,1],["Romero","CB","",88,1],["Van de Ven","CB","",85,1],["Udogie","LB","",80,1],
  ["Bissouma","DM","CM",81,1],["Bentancur","CM","DM",83,1],["P. Sarr","CM","",81,1],["B. Johnson","RW","",84,1],["Solanke","ST","",82,1],["Richarlison","LW","ST",83,1],
  ["Son","LW","ST",82,0],["Spence","RB","",72,0],["B. Davies","CB","LB",74,0],["Danso","CB","",76,0],["A. Gray","CM","DM",72,0],["Odobert","LW","",72,0],["Tel","ST","",72,0]]);
 
-T("avl-2026-uel","Aston Villa","AVL",2026,"2025–26","#7b003c","#95bfe5","Unai Emery","3–0 Freiburg",0,[
+T("avl-2026-uel","Aston Villa","AVL",2026,"2025–26","#7b003c","#95bfe5","Unai Emery","3–0 Freiburg",1,[
  ["E. Martínez","GK","",87,1],["Cash","RB","",81,1],["Konsa","CB","",82,1],["Pau Torres","CB","",83,1],["Digne","LB","",80,1],
  ["Lindelöf","DM","CB",80,1],["Tielemans","CM","",86,1],["McGinn","CM","RW",83,1],["Rogers","AM","",88,1],["Buendía","LW","AM",85,1],["Watkins","ST","",86,1],
  ["Bizot","GK","",70,0],["Mings","CB","",75,0],["Maatsen","LB","",75,0],["Elliott","CM","AM",74,0],["Sancho","RW","LW",76,0],["Douglas Luiz","CM","DM",76,0],["Onana","DM","CM",80,0],["Abraham","ST","",74,0],["Bailey","RW","",76,0]]);

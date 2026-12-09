@@ -196,6 +196,15 @@ T("int-2025-ru","Inter","INT",2025,"2024–25","#010e80","#000000","Simone Inzag
  ["Dimarco","LM","LB",85,1],["Thuram","ST","",86,1],["Lautaro","ST","",90,1],
  ["De Vrij","CB","",81,0],["Frattesi","CM","",80,0],["Darmian","RB","CB",78,0],["Arnautović","ST","",77,0],["Zieliński","CM","AM",80,0]]);
 
+/* ===================== 2026 ===================== */
+T("ars-2026-ru","Arsenal","ARS",2026,"2025–26","#ef0107","#ffffff","Mikel Arteta","1–1 Paris Saint-Germain (3–4 pens)",[
+ ["Raya","GK","",87,1],["Mosquera","RB","CB",81,1],["Saliba","CB","",89,1],["Gabriel","CB","",88,1],
+ ["Hincapié","LB","CB",84,1],["Rice","CM","DM",89,1],["Lewis-Skelly","CM","LB",82,1],["Saka","RW","",90,1],
+ ["Ødegaard","AM","CM",87,1],["Trossard","LW","ST",84,1],["Havertz","ST","AM",85,1],
+ ["Kepa","GK","",78,0],["Timber","RB","CB",84,0],["Calafiori","LB","CB",80,0],["Eze","AM","LW",84,0],
+ ["Nørgaard","DM","CM",76,0],["Madueke","RW","LW",79,0],["Merino","CM","ST",82,0],["Zubimendi","DM","CM",84,0],
+ ["Dowman","AM","RW",72,0],["G. Jesus","ST","",78,0],["Martinelli","LW","ST",82,0],["Gyökeres","ST","",85,0]]);
+
 g.UCL_RUNNERS_DATA={version:1,provisional:true,seasons:S};
 })(typeof window!=="undefined"?window:globalThis);
 if(typeof module!=="undefined")module.exports=(typeof window!=="undefined"?window:globalThis).UCL_RUNNERS_DATA;

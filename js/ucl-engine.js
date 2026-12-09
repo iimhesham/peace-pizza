@@ -16,9 +16,12 @@
 var CFG={
   base:1.4,slope:0.08,minL:0.15,maxL:5,
   chemMax:3.5,        /* أقصى بونص كيمياء على الهجوم والدفاع (XI كامل من نفس الموسم) */
-  chemSeason:1,chemClub:0.5,chemCap:3, /* نقاط الرابط: زميل من نفس الموسم = 1، من نفس النادي في موسم تاني = 0.5، سقف اللاعب 3 */
+  chemSeason:1,chemClub:0.5,chemCap:2, /* نقاط الرابط: زميل من نفس الموسم = 1، من نفس النادي في موسم تاني = 0.5، سقف اللاعب 2 */
+  legendConceded:3,   /* سقف الأهداف اللي بتتقبل في «LEGENDARY»: 9 انتصارات وعدد أهداف قليل */
+  chemDraw:0.3,      /* نسبة السحبات اللي بترجع لنادي/موسم عندك أصلاً (عشان الكيمياء تبقى قابلة للبناء) */
   oppOffset:0,        /* بيتضاف على قوة كل خصم (معايرة الصعوبة) */
   styleAdj:4.5,       /* هجومي: هجوم +4.5 ودفاع −4.5، والعكس للدفاعي */
+  atkMu:1.05,defMu:0.92, /* حسم الفرص: الهجومي بيحوّل فرصه أحسن، الدفاعي أقل شراسة قدام المرمى */
   penBase:0.5,penSlope:0.012,penMin:0.1,penMax:0.9,defPen:0.04, /* الدفاعي أحسن شوية في الركلات */
   h1Rate:0.95,h2Rate:1.05, /* الأهداف أكتر شوية في الشوط التاني (المجموع = λ) */
   /* الأحداث العشوائية: احتمال حدوثها في مباراة 90 دقيقة (بتتوزع على الدقايق) */
@@ -28,10 +31,12 @@ var CFG={
 };
 /* الأسلوب بيغيّر شخصية المباراة: احتمال هدف عكسي، كارت أحمر علينا، دراما متأخرة، ومعاناة آخر الوقت */
 var STYLE_EV={
-  attacking:{og:0.045,redUs:0.018,late:0.18,lateConcede:1.25},
+  attacking:{og:0.032,redUs:0.014,late:0.18,lateConcede:1.12},
   balanced:{og:0.025,redUs:0.012,late:0.11,lateConcede:1},
   defensive:{og:0.02,redUs:0.010,late:0.08,lateConcede:1}
 };
+/* الأسلوب بيغيّر حسم الفرص كمان، مش الشكل بس */
+function styleMu(st){return st==="attacking"?CFG.atkMu:st==="defensive"?CFG.defMu:1;}
 
 /* ---------- المراكز والأوزان ---------- */
 var POS=["GK","RB","LB","CB","DM","CM","AM","RM","LM","RW","LW","ST"];
@@ -134,7 +139,7 @@ function chemistry(slots,picks){
     var ks=p.ab+"|"+(p.ss||"");
     club[p.ab]=(club[p.ab]||0)+1;seas[ks]=(seas[ks]||0)+1;
   });
-  var tot=0,n=0,per={};
+  var tot=0,n=0,per={},linked=0,strong=0;
   slots.forEach(function(s){
     var p=picks[s.i];if(!p)return;
     n++;
@@ -142,9 +147,11 @@ function chemistry(slots,picks){
     var ks=p.ab+"|"+(p.ss||""),sameS=seas[ks]-1,sameC=club[p.ab]-seas[ks];
     var pts=Math.min(CFG.chemCap,sameS*CFG.chemSeason+sameC*CFG.chemClub);
     per[s.i]=pts;tot+=pts;
+    if(pts>0)linked++;
+    if(sameS>0)strong++;
   });
   var frac=n?tot/(n*CFG.chemCap):0;
-  return{frac:frac,bonus:frac*CFG.chemMax,per:per,max:CFG.chemCap};
+  return{frac:frac,bonus:frac*CFG.chemMax,per:per,max:CFG.chemCap,linked:linked,strong:strong,n:n};
 }
 function makeTeam(slots,picks,style){
   var xi=[],a=0,aw=0,d=0,dw=0,sum=0;
@@ -276,14 +283,23 @@ function playPeriod(rnd,m,from,to,T){
       }
     }else if((x-=E.penUs)<0){
       var tk=scorerPick(team.xi,rnd,m.focus,m.out);
-      T.ev.push({min:min,t:"pen",us:1,n:tk.n});
-      if(rnd()<E.penConv)goalEv(T,1,min,tk.n,{pen:1});
-      else T.ev.push({min:min,t:"pen-miss",us:1,n:tk.n,gk:oppGK.n});
+      if(m.livePen&&T===m){
+        /* ركلة جزاء بيلعبها اللاعب بنفسه: الحسم في الواجهة، مش هنا */
+        T.ev.push({min:min,t:"pen",us:1,n:tk.n,open:1,gk:oppGK.n,sk:tk.r,kr:oppGK.r});
+      }else{
+        T.ev.push({min:min,t:"pen",us:1,n:tk.n,gk:oppGK.n});
+        if(rnd()<E.penConv)goalEv(T,1,min,tk.n,{pen:1});
+        else T.ev.push({min:min,t:"pen-miss",us:1,n:tk.n,gk:oppGK.n});
+      }
     }else if((x-=E.penThem)<0){
       var tt=scorerPick(opp.xi,rnd,m.focusB,m.outB);
-      T.ev.push({min:min,t:"pen",us:0,n:tt.n});
-      if(rnd()<E.penConv)goalEv(T,0,min,tt.n,{pen:1});
-      else T.ev.push({min:min,t:"pen-miss",us:0,n:tt.n,gk:ourGK.n});
+      if(m.livePen&&T===m){
+        T.ev.push({min:min,t:"pen",us:0,n:tt.n,open:1,gk:ourGK.n,sk:tt.r,kr:ourGK.r});
+      }else{
+        T.ev.push({min:min,t:"pen",us:0,n:tt.n,gk:ourGK.n});
+        if(rnd()<E.penConv)goalEv(T,0,min,tt.n,{pen:1});
+        else T.ev.push({min:min,t:"pen-miss",us:0,n:tt.n,gk:ourGK.n});
+      }
     }
   }
 }
@@ -299,6 +315,10 @@ function beginLeg(cup,si,k,prior){
     pre:prior||{us:0,them:0},sched:[],decision:null,ht:null,carried:cup.carry.A||0};
   cup.carry.A=0;
   m.Ao=pvp?opp.A+(cup.carryB||0):m.O;m.Do=pvp?opp.D:m.O;
+  /* حسم الفرص حسب الأسلوب (الهجومي بيحوّل أحسن، الدفاعي أقل) */
+  m.mu*=styleMu(team.style);m.mt*=styleMu(opp.style);
+  /* ركلات الجزاء التفاعلية: من ربع النهائي وطالع (أو أي مباراة أونلاين) */
+  m.livePen=!!(cup.opts&&cup.opts.pens==="live"&&(si>=2||(cup.stages&&cup.stages[0]&&cup.stages[0].id==="VS")));
   if(pvp)cup.carryB=0;
   if(rnd()<(pvp?E.pvpGk:E.gkUs))m.sched.push({min:20+Math.floor(rnd()*60),t:"gk",us:1});
   if(rnd()<(pvp?E.pvpGk:E.gkThem))m.sched.push({min:20+Math.floor(rnd()*60),t:"gk",us:0});
@@ -357,18 +377,21 @@ function playPens(rnd,team,opp){
 }
 
 /* ---------- نهاية المواجهة: وقت إضافي + ركلات + إحصاء ---------- */
-function settleTie(cup,si,L){
-  var rnd=cup.rnd,team=cup.team,opp=cup.ladder[si],legs=L.length,aggUs=0,aggThem=0,et=null,pens=null;
+function settleTie(cup,si,L,opts){
+  var rnd=cup.rnd,team=cup.team,opp=cup.ladder[si],legs=L.length,aggUs=0,aggThem=0,et=null,pens=null,pensPending=false;
   L.forEach(function(m){aggUs+=m.us;aggThem+=m.them;});
   if(aggUs===aggThem){
     var last=L[legs-1];
-    last.mu=1;last.mt=1;last.late=false;last.sched=[];           /* القرار ما بيكملش للوقت الإضافي */
+    last.mu=styleMu(team.style);last.mt=styleMu(opp.style);last.late=false;last.sched=[];           /* القرار ما بيكملش للوقت الإضافي */
     et={us:0,them:0,gUs:[],gThem:[],ev:[]};
     playPeriod(rnd,last,91,120,et);
     aggUs+=et.us;aggThem+=et.them;
-    if(aggUs===aggThem)pens=playPens(rnd,team,opp);
+    if(aggUs===aggThem){
+      if(opts&&opts.livePens)pensPending=true;      /* ركلات الترجيح بيلعبها اللاعب */
+      else pens=playPens(rnd,team,opp);
+    }
   }
-  var adv=pens?pens.win:aggUs>aggThem;
+  var adv=pensPending?null:pens?pens.win:aggUs>aggThem;
   var wins=0,draws=0,losses=0,conceded=0,scored=0;
   L.forEach(function(m,k){
     var fu=m.us+(k===legs-1&&et?et.us:0),ft=m.them+(k===legs-1&&et?et.them:0);
@@ -376,7 +399,7 @@ function settleTie(cup,si,L){
     if(fu>ft)wins++;else if(fu<ft)losses++;else draws++;
   });
   L.forEach(function(m){delete m.team;delete m.opp;delete m.sched;delete m.out;delete m.outB;});
-  return{legs:L,aggUs:aggUs,aggThem:aggThem,et:et,pens:pens,adv:adv,
+  return{legs:L,aggUs:aggUs,aggThem:aggThem,et:et,pens:pens,pensPending:pensPending,adv:adv,
     wins:wins,draws:draws,losses:losses,scored:scored,conceded:conceded};
 }
 
@@ -421,7 +444,7 @@ function poolFor(seasons,era,comps){
 /* ---------- نتيجة البطولة والمستوى ---------- */
 function tierOf(r){
   if(r.champion){
-    if(r.wins===TOTAL_MATCHES&&r.conceded===0)return{id:"immaculate",label:"IMMACULATE",sub:"9 wins · 0 goals against"};
+    if(r.wins===TOTAL_MATCHES&&r.conceded<=CFG.legendConceded)return{id:"legendary",label:"LEGENDARY",sub:TOTAL_MATCHES+" wins · "+CFG.legendConceded+" or fewer conceded"};
     if(r.wins===TOTAL_MATCHES)return{id:"flawless",label:"FLAWLESS",sub:"Won all "+TOTAL_MATCHES+" matches"};
     if(r.losses===0)return{id:"unbeaten",label:"UNBEATEN CHAMPIONS",sub:"Champions of Europe, no defeats"};
     return{id:"champions",label:"CHAMPIONS OF EUROPE",sub:"You won the Final"};
@@ -463,22 +486,43 @@ function pvpOpp(team,meta){
     style:team.style,club:meta.name||"Opponent",ab:meta.ab||"OPP",ss:meta.ss||"",c:meta.c||["#4f7cff","#ffffff"]};
 }
 function createVs(seed,tA,tB,legs,metaB){
-  var cup=newCup(tA,seed,[pvpOpp(tB,metaB)],{});
+  var cup=newCup(tA,seed,[pvpOpp(tB,metaB)],{pens:"live"});
   cup.stages=[{id:"VS",name:"Head to head",short:"MATCH",legs:legs}];
   return cup;
 }
 /* بيبني المباراة من الصفر بالقرارات المعروفة لحد دلوقتي. لو قرار ناقص بيقف عند الاستراحة (pending).
    decide(k) → {a:{opt,key}|null, b:{opt,key}|null, ready:bool}. نفس المدخلات = نفس النتيجة عند الطرفين. */
-function buildVs(seed,tA,tB,legs,metaB,decide){
+/* ---------- مبارزة الجزاء (أونلاين): نفس البذرة = نفس النتيجة على التليفونين ---------- */
+function penDuelVs(seed,k,i,shot,dive,sk,kr){
+  var s=((((seed||7)*2654435761)^((k+1)*977)^((i+1)*131))>>>0)||1;
+  return penResolve(rngFrom(s),shot,dive,kr,sk);
+}
+function penAutoShot(){return{x:0,y:0.55,p:0.55};}
+function penAutoDive(seed,k,i){
+  var s=(((((seed||7)*40503)^((k+1)*7919)^((i+1)*104729))>>>0)||1);
+  var r=rngFrom(s);
+  return{x:(r()*1.5)-0.75,y:0.35+r()*0.45,s:0.55};
+}
+
+function buildVs(seed,tA,tB,legs,metaB,decide,penDecide){
   var cup=createVs(seed,tA,tB,legs,metaB),L=[],k;
   for(k=0;k<legs;k++){
     var pr={us:0,them:0};L.forEach(function(x){pr.us+=x.us;pr.them+=x.them;});
     var m=U_begin(cup,k,pr),d=decide(k);
     L.push(m);
-    if(!d||!d.ready)return{cup:cup,legs:L,tie:null,pending:k};
+    if(!d||!d.ready)return{cup:cup,legs:L,tie:null,pending:k,penK:-1};
     finishLeg(cup,m,d.a||null,d.b||null);
+    /* ركلات الجزاء: لو فيه مبارزة مفتوحة، اللعب بيقف عندها لحد ما الاتنين يختاروا */
+    var ops=openPens(m),i,e;
+    for(i=0;i<ops.length;i++){
+      e=ops[i];
+      var pd=penDecide?penDecide(k,i,e):null;
+      if(pd&&pd.ready)applyPen(m,e,pd.res);
+      else if(pd&&pd.pending)return{cup:cup,legs:L,tie:null,pending:k,penK:k,penI:i,penMin:e.min};
+      else autoPen(m,e,cup.rnd);
+    }
   }
-  return{cup:cup,legs:L,tie:settleTie(cup,0,L),pending:-1};
+  return{cup:cup,legs:L,tie:settleTie(cup,0,L),pending:-1,penK:-1};
 }
 function U_begin(cup,k,pr){return beginLeg(cup,0,k,pr);}
 
@@ -514,7 +558,23 @@ function firstWithPick(cands,rnd,slots,picks,taken){
   }
   return null;
 }
+/* موسم لنادي عندك أصلاً في التشكيلة: ده اللي بيخلي الكيمياء قابلة للبناء.
+   لو النادي ليه أكتر من موسم بطل، جزء من السحبات بيرجع نفس الموسم (رابط أقوى). */
+function linkedSeason(rnd,seasons,slots,picks,taken){
+  var clubs={},same={},k;
+  for(k in picks){var p=picks[k];if(p&&p.ab){clubs[p.ab]=1;if(p.ss)same[p.ab+"|"+p.ss]=1;}}
+  if(!Object.keys(clubs).length)return null;
+  var cand=seasons.filter(function(s){return clubs[s.ab]&&pickable(s,slots,picks,taken).length;});
+  if(!cand.length)return null;
+  var deep=cand.filter(function(s){return same[s.ab+"|"+s.ss];});
+  var pool=deep.length&&rnd()<0.4?deep:cand;
+  return pool[Math.floor(rnd()*pool.length)];
+}
 function drawSeason(rnd,seasons,used,slots,picks,taken){
+  if(Object.keys(picks).length>=2&&rnd()<CFG.chemDraw){
+    var l=linkedSeason(rnd,seasons,slots,picks,taken);
+    if(l)return l;
+  }
   var fresh=seasons.filter(function(s){return !used[s.id];});
   return firstWithPick(fresh,rnd,slots,picks,taken)||firstWithPick(seasons,rnd,slots,picks,taken);
 }
@@ -534,7 +594,70 @@ function rerollSeason(rnd,seasons,cur,used,slots,picks,taken){
   return c.length?c[Math.floor(rnd()*c.length)]:null;
 }
 
-var API={CFG:CFG,STYLE_EV:STYLE_EV,POS:POS,WATT:WATT,WDEF:WDEF,FORMATIONS:FORMATIONS,FORMATION_IDS:FORMATION_IDS,STYLES:STYLES,
+/* =========================================================
+   ركلات الجزاء — مبارزة بين الشات والحارس.
+   الشات: دايرة في المرمى (x من -1 ليسار لـ +1 لليمين، y من 0 للأرض لـ 1 للعارضة) + قوة p.
+   الحارس: نطة (x,y) وسرعة s. السرعة العالية = تغطية أوسع بس من غير تصحيح (التزم بدري)،
+   والبطيئة = مساحة أصغر بس بيتحرك ناحية الكورة. القوة بتصعّب الصدّ وبتزوّد احتمال إنها تطلع برة.
+========================================================= */
+var PEN={
+  errBase:0.030,errPow:0.205,errCorner:0.082,errSkill:0.30,
+  rx0:0.30,rxS:0.26,ry0:0.18,ryS:0.30,react:0.45,pwReach:0.22,pwReact:0.45
+};
+function penShot(rnd,shot,sr){
+  var sk=clamp(((sr||80)-70)/25,0,1),e=1-PEN.errSkill*sk;
+  var ex=(rnd()*2-1)*(PEN.errBase+PEN.errPow*shot.p*shot.p+PEN.errCorner*shot.x*shot.x)*e;
+  var ey=(rnd()*2-1)*(PEN.errBase*1.3+PEN.errPow*1.12*shot.p*shot.p+PEN.errCorner*3.2*shot.y*shot.y)*e;
+  return{x:shot.x+ex,y:Math.max(0.02,shot.y+ey)};
+}
+function penResolve(rnd,shot,dive,kr,sr){
+  var pl=penShot(rnd,shot,sr),off=Math.abs(pl.x)>1||pl.y>1,q=clamp(((kr||80)-70)/25,0,1);
+  var pw=clamp(shot.p,0,1);
+  var s=clamp(dive.s,0,1),sz=(1-PEN.pwReach*pw),rx=(PEN.rx0+PEN.rxS*s)*(0.88+0.26*q)*sz,ry=(PEN.ry0+PEN.ryS*s)*(0.88+0.26*q)*sz;
+  var react=(1-s)*PEN.react*(1-PEN.pwReact*pw),kx=dive.x*(1-react)+pl.x*react,ky=dive.y+(pl.y-dive.y)*react*0.5;
+  var save=!off&&Math.pow((pl.x-kx)/rx,2)+Math.pow((pl.y-ky)/ry,2)<1;
+  return{outcome:off?"off":save?"save":"goal",x:pl.x,y:pl.y,kx:kx,ky:ky,rx:rx,ry:ry};
+}
+function penSpread(shot,sr){
+  var sk=clamp(((sr||80)-70)/25,0,1),e=1-PEN.errSkill*sk;
+  return{ex:(PEN.errBase+PEN.errPow*shot.p*shot.p+PEN.errCorner*shot.x*shot.x)*e,
+         ey:(PEN.errBase*1.3+PEN.errPow*1.12*shot.p*shot.p+PEN.errCorner*3.2*shot.y*shot.y)*e};
+}
+function penDuel(seed,shot,dive,kr,sr){return penResolve(rngFrom((seed>>>0)||1),shot,dive,kr,sr);}
+/* اختيارات الخصم (حتمية بالـ seed): الحارس بيخمّن ناحية، والشات الآلي بيحط في الركن */
+function aiDive(rnd){
+  var r=rnd(),x=r<0.38?-0.60:r<0.76?0.60:0;
+  x+=(rnd()-0.5)*(x?0.34:0.12);
+  var s=0.20+rnd()*0.80,h=rnd(),y=h<0.52?0.08+rnd()*0.20:h<0.78?0.30+rnd()*0.25:0.60+rnd()*0.25;
+  return{x:clamp(x,-0.95,0.95),y:y,s:s};
+}
+function aiShot(rnd,sr){
+  var sk=clamp(((sr||80)-70)/25,0,1),side=rnd()<0.5?-1:1;
+  var hi=rnd()<0.42;
+  return{x:side*(0.40+rnd()*0.52),y:hi?0.55+rnd()*0.34:0.06+rnd()*0.26,p:0.35+rnd()*0.55+0.1*sk};
+}
+/* تسجيل نتيجة الركلة على المباراة: هدف أو تصدّي/برة */
+function applyPen(m,e,res){
+  e.open=0;
+  e.res={x:+res.x.toFixed(3),y:+res.y.toFixed(3),kx:+res.kx.toFixed(3),ky:+res.ky.toFixed(3),o:res.outcome};
+  if(res.outcome==="goal")goalEv(m,!!e.us,e.min,e.n,{pen:1});
+  else m.ev.push({min:e.min,t:"pen-miss",us:e.us?1:0,n:e.n,gk:e.gk,how:res.outcome});
+  return e;
+}
+/* ركلة جزاء بيلعبها الحاسوب (تخطي/محاكاة سريعة) */
+function autoPen(m,e,rnd){
+  var d=e.us?aiDive(rnd):null,s=e.us?null:aiShot(rnd,e.sk);
+  var res=e.us?penResolve(rnd,s||{x:0.6,y:0.4,p:0.6},d||{x:0,y:0.2,s:0.6},e.kr,e.sk)
+              :penResolve(rnd,aiShot(rnd,e.sk),aiDive(rnd),e.kr,e.sk);
+  return applyPen(m,e,res);
+}
+function openPens(m){var o=[];(m.ev||[]).forEach(function(e){if(e.open)o.push(e);});return o;}
+function autoResolvePens(m,rnd){
+  openPens(m).forEach(function(e){autoPen(m,e,rnd||rngFrom(7));});
+}
+
+var API={CFG:CFG,PEN:PEN,penShot:penShot,penSpread:penSpread,penResolve:penResolve,penDuel:penDuel,penDuelVs:penDuelVs,penAutoShot:penAutoShot,penAutoDive:penAutoDive,aiDive:aiDive,aiShot:aiShot,
+  applyPen:applyPen,autoPen:autoPen,openPens:openPens,autoResolvePens:autoResolvePens,STYLE_EV:STYLE_EV,styleMu:styleMu,linkedSeason:linkedSeason,POS:POS,WATT:WATT,WDEF:WDEF,FORMATIONS:FORMATIONS,FORMATION_IDS:FORMATION_IDS,STYLES:STYLES,
   STAGES:STAGES,TOTAL_MATCHES:TOTAL_MATCHES,slotsFor:slotsFor,fits:fits,fitKind:fitKind,relocations:relocations,pickable:pickable,rngFrom:rngFrom,
   poisson:poisson,lambda:lambda,makeTeam:makeTeam,chemistry:chemistry,seasonStrength:seasonStrength,oppTeam:oppTeam,
   penWinProb:penWinProb,buildLadder:buildLadder,buildRandom:buildRandom,eraPool:eraPool,poolFor:poolFor,compOf:compOf,COMP_IDS:COMP_IDS,
