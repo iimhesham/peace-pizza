@@ -126,7 +126,7 @@ T("mil-2003","AC Milan","MIL",2003,"2002–03","#fb090b","#111111","Carlo Ancelo
 
 T("liv-2005","Liverpool","LIV",2005,"2004–05","#c8102e","#f6eb61","Rafael Benítez","3–3 AC Milan (3–2 pens)",[
  ["Dudek","GK","",82,1],["Finnan","RB","",80,1],["Carragher","CB","RB",87,1],["Hyypiä","CB","",87,1],
- ["Riise","LB","LM",82,1],["Hamann","DM","",82,1],["X. Alonso","CM","DM",88,1],["Gerrard","CM","AM",93,1],
+ ["Riise","LB","LM,LW",82,1],["Hamann","DM","",82,1],["X. Alonso","CM","DM",88,1],["Gerrard","CM","AM",93,1],
  ["Luis García","AM","LW",84,1],["Baroš","ST","",82,1],["Cissé","ST","",83,0],["Kewell","LW","",82,1],
  ["Šmicer","RM","",80,0],["Traoré","LB","",73,0]]);
 /* ↑ Baroš/Kewell: بدايتهم في النهائي متأكد منها من صفحة النهائي (ويكيبيديا) */
@@ -172,13 +172,13 @@ T("che-2012","Chelsea","CHE",2012,"2011–12","#034694","#ffffff","Roberto Di Ma
  ["Cahill","CB","",83,0],["Essien","DM","CM",82,0],["Kalou","RW","",78,0],["Torres","ST","",80,0]]);
 
 T("bay-2013","Bayern München","BAY",2013,"2012–13","#dc052d","#0066b2","Jupp Heynckes","2–1 Borussia Dortmund",[
- ["Neuer","GK","",92,1],["Lahm","RB","DM",91,1],["Dante","CB","",84,1],["Boateng","CB","",85,1],
- ["Alaba","LB","",85,1],["J. Martínez","DM","CB",87,1],["Schweinsteiger","CM","DM",90,1],["T. Müller","RW","AM",88,1],
+ ["Neuer","GK","",92,1],["Lahm","RB","DM,LB",91,1],["Dante","CB","",84,1],["Boateng","CB","",85,1],
+ ["Alaba","LB","CB",85,1],["J. Martínez","DM","CB",87,1],["Schweinsteiger","CM","DM",90,1],["T. Müller","RW","AM",88,1],
  ["Robben","RW","",93,1],["Ribéry","LW","",93,1],["Mandžukić","ST","",87,1],["Kroos","CM","AM",87,0],["Gómez","ST","",85,0]]);
 
 T("rma-2014","Real Madrid","RMA",2014,"2013–14","#f4f4f4","#febe10","Carlo Ancelotti","4–1 Atlético Madrid (a.e.t.)",[
  ["Casillas","GK","",88,1],["Carvajal","RB","",82,1],["Varane","CB","",84,1],["Ramos","CB","",90,1],
- ["Marcelo","LB","",87,1],["X. Alonso","DM","CM",90,1],["Modrić","CM","",90,1],["Di María","RW","CM",90,1],
+ ["Marcelo","LB","",87,1],["X. Alonso","DM","CM",90,1],["Modrić","CM","",90,1],["Di María","RW","CM,AM",90,1],
  ["Bale","RW","LW",92,1],["Benzema","ST","",90,1],["C. Ronaldo","LW","ST",97,1],["Pepe","CB","",85,0],
  ["Khedira","CM","DM",85,0],["Isco","AM","",84,0],["Coentrão","LB","",80,0]]);
 
@@ -221,7 +221,7 @@ T("che-2021","Chelsea","CHE",2021,"2020–21","#034694","#ffffff","Thomas Tuchel
 T("rma-2022","Real Madrid","RMA",2022,"2021–22","#f4f4f4","#febe10","Carlo Ancelotti","1–0 Liverpool",[
  ["Courtois","GK","",94,1],["Carvajal","RB","",87,1],["Militão","CB","",87,1],["Alaba","CB","LB",87,1],
  ["F. Mendy","LB","",84,1],["Casemiro","DM","",89,1],["Kroos","CM","",90,1],["Modrić","CM","",91,1],
- ["Valverde","CM","RW",87,1],["Benzema","ST","",96,1],["Vinícius","LW","",91,1],["Rodrygo","RW","",84,0],
+ ["Valverde","CM","RW,RB",87,1],["Benzema","ST","",96,1],["Vinícius","LW","",91,1],["Rodrygo","RW","",84,0],
  ["Camavinga","CM","",83,0],["Asensio","RW","AM",82,0],["Nacho","CB","",80,0],["Marcelo","LB","",82,0]]);
 
 T("mci-2023","Manchester City","MCI",2023,"2022–23","#6cabdd","#1c2c5b","Pep Guardiola","1–0 Inter",[
@@ -232,9 +232,9 @@ T("mci-2023","Manchester City","MCI",2023,"2022–23","#6cabdd","#1c2c5b","Pep G
 
 T("rma-2024","Real Madrid","RMA",2024,"2023–24","#f4f4f4","#febe10","Carlo Ancelotti","2–0 Borussia Dortmund",[
  ["Courtois","GK","",91,1],["Carvajal","RB","",87,1],["Rüdiger","CB","",88,1],["Nacho","CB","",83,1],
- ["F. Mendy","LB","",83,1],["Tchouaméni","DM","CB",86,1],["Kroos","CM","",91,1],["Valverde","CM","RW",89,1],
+ ["F. Mendy","LB","",83,1],["Tchouaméni","DM","CB",86,1],["Kroos","CM","",91,1],["Valverde","CM","RW,RB",89,1],
  ["Bellingham","AM","CM",93,1],["Vinícius","LW","",93,1],["Rodrygo","RW","",87,1],["Modrić","CM","",89,0],
- ["Camavinga","CM","LB",85,0],["Joselu","ST","",78,0],["Lunin","GK","",82,0]]);
+ ["Camavinga","CM","LB,DM",85,0],["Joselu","ST","",78,0],["Lunin","GK","",82,0]]);
 
 T("psg-2025","Paris Saint-Germain","PSG",2025,"2024–25","#004170","#da291c","Luis Enrique","5–0 Inter",[
  ["Donnarumma","GK","",91,1],["Hakimi","RB","",89,1],["Marquinhos","CB","DM",88,1],["Pacho","CB","",83,1],
