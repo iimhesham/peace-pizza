@@ -71,7 +71,7 @@ T("sha-2009-uel","Shakhtar Donetsk","SHA",2009,"2008–09","#f58220","#111111","
 
 T("atm-2010-uel","Atlético Madrid","ATM",2010,"2009–10","#cb3524","#1d2a6b","Quique Sánchez Flores","2–1 Fulham (a.e.t.)",1,[
  ["De Gea","GK","",85,1],["Perea","RB","CB",77,1],["Ujfaluši","CB","RB",81,1],["Á. Domínguez","CB","",76,1],["Antonio López","LB","",79,1],
- ["Assunção","DM","",80,1],["Raúl García","CM","",79,1],["Reyes","RM","LW",85,1],["Simão","LM","RW",84,1],["Forlán","ST","",93,1],["Agüero","ST","",89,1],
+ ["Assunção","DM","",80,1],["Raúl García","CM","AM,ST",79,1],["Reyes","RM","LW",85,1],["Simão","LM","RW",84,1],["Forlán","ST","",93,1],["Agüero","ST","",89,1],
  ["Jurado","AM","",76,0],["Salvio","LW","",74,0],["Valera","RB","",70,0],["Camacho","DM","",68,0]]);
 
 T("por-2011-uel","FC Porto","POR",2011,"2010–11","#003d99","#ffffff","André Villas-Boas","1–0 Braga",1,[

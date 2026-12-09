@@ -61,7 +61,7 @@ var FIX={
  "rma-2002":{"Casillas":{s:0},"Solari":{s:1},"McManaman":{s:0}},
  "mil-2003":{"Costacurta":{s:1,pos:"CB",alt:"RB"},"Pancaro":{s:0}},
  "por-2004":{"Pedro Mendes":{s:1},"Alenichev":{s:0}},
- "liv-2005":{"Hamann":{s:0},"Traoré":{s:1},"Riise":{pos:"LM",alt:"LB,LW"},"Kewell":{pos:"RM",alt:"LW,AM"}},
+ "liv-2005":{"Hamann":{s:0},"Traoré":{s:1},"Riise":{pos:"LM",alt:"LB,LW"},"Kewell":{pos:"RM",alt:"LW,AM,ST"}},
  "bar-2006":{"Oleguer":{s:1,pos:"RB",alt:"CB"},"Belletti":{s:0}},
  "mil-1990":{"Donadoni":{s:0},"Evani":{s:1,pos:"LM",alt:"CM"}},
  "crv-1991":{"Šabanadžović":{s:0},"Savićević":{pos:"AM",alt:"LW"},"Mihajlović":{s:1,pos:"CM",alt:"LB"},"Binić":{pos:"ST",alt:"CM"},"Marović":{pos:"RB",alt:"RM"}},

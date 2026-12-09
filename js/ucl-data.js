@@ -127,7 +127,7 @@ T("mil-2003","AC Milan","MIL",2003,"2002–03","#fb090b","#111111","Carlo Ancelo
 T("liv-2005","Liverpool","LIV",2005,"2004–05","#c8102e","#f6eb61","Rafael Benítez","3–3 AC Milan (3–2 pens)",[
  ["Dudek","GK","",82,1],["Finnan","RB","",80,1],["Carragher","CB","RB",87,1],["Hyypiä","CB","",87,1],
  ["Riise","LB","LM,LW",82,1],["Hamann","DM","",82,1],["X. Alonso","CM","DM",88,1],["Gerrard","CM","AM",93,1],
- ["Luis García","AM","LW",84,1],["Baroš","ST","",82,1],["Cissé","ST","",83,0],["Kewell","LW","AM",82,1],
+ ["Luis García","AM","LW",84,1],["Baroš","ST","",82,1],["Cissé","ST","",83,0],["Kewell","LW","AM,ST",82,1],
  ["Šmicer","RM","",80,0],["Traoré","LB","",73,0]]);
 /* ↑ Baroš/Kewell: بدايتهم في النهائي متأكد منها من صفحة النهائي (ويكيبيديا) */
 
@@ -202,7 +202,7 @@ T("rma-2018","Real Madrid","RMA",2018,"2017–18","#f4f4f4","#febe10","Zinedine 
 
 T("liv-2019","Liverpool","LIV",2019,"2018–19","#c8102e","#f6eb61","Jürgen Klopp","2–0 Tottenham Hotspur",[
  ["Alisson","GK","",90,1],["Alexander-Arnold","RB","",85,1],["Matip","CB","",82,1],["Van Dijk","CB","",93,1],
- ["Robertson","LB","",87,1],["Fabinho","DM","CM",87,1],["Henderson","CM","",84,1],["Wijnaldum","CM","",84,1],
+ ["Robertson","LB","",87,1],["Fabinho","DM","CM,CB",87,1],["Henderson","CM","",84,1],["Wijnaldum","CM","",84,1],
  ["Salah","RW","ST",92,1],["Mané","LW","ST",91,1],["Firmino","ST","AM",87,1],["Gomez","CB","RB",78,0],
  ["Milner","CM","LB",80,0],["Origi","ST","",74,0],["Shaqiri","RW","AM",78,0],["Keïta","CM","",80,0]]);
 
