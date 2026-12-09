@@ -29,7 +29,7 @@ T("whu-2023-uecl","West Ham United","WHU",2023,"2022–23","#7a263a","#1bb1e7","
 T("oly-2024-uecl","Olympiacos","OLY",2024,"2023–24","#e1000f","#ffffff","José Luis Mendilibar","1–0 Fiorentina (a.e.t.)",1,[
  ["Tzolakis","GK","",83,1],["Rodinei","RB","",78,1],["Retsos","CB","",76,1],["D. Carmo","CB","",80,1],["Ortega","LB","",75,1],
  ["Hezze","DM","CM",78,1],["Iborra","DM","CM",75,1],["Podence","RW","LW",85,1],["Chiquinho","AM","CM",80,1],["Fortounis","AM","LW",84,1],["El Kaabi","ST","",92,1],
- ["Paschalakis","GK","",70,0],["Horta","CM","AM",76,0],["El-Arabi","ST","",72,0],["Alexandropoulos","CM","",70,0],["Quini","LB","",72,0],["Masouras","RW","",74,0],["J. Carvalho","CM","",72,0],["Jovetić","ST","",76,0],["O. Richards","LB","",72,0]]);
+ ["Paschalakis","GK","",70,0],["Horta","CM","AM",76,0],["El-Arabi","ST","",72,0],["Alexandropoulos","CM","DM",70,0],["Quini","LB","",72,0],["Masouras","RW","",74,0],["J. Carvalho","CM","AM",72,0],["Jovetić","ST","AM",76,0],["O. Richards","LB","",72,0]]);
 
 T("che-2025-uecl","Chelsea","CHE",2025,"2024–25","#034694","#ffffff","Enzo Maresca","4–1 Real Betis",1,[
  ["Jørgensen","GK","",82,1],["Gusto","RB","",78,1],["Chalobah","CB","",79,1],["Badiashile","CB","",77,1],["Cucurella","LB","",81,1],
@@ -38,8 +38,8 @@ T("che-2025-uecl","Chelsea","CHE",2025,"2024–25","#034694","#ffffff","Enzo Mar
 
 T("cry-2026-uecl","Crystal Palace","CRY",2026,"2025–26","#1b458f","#c4122e","Oliver Glasner","1–0 Rayo Vallecano",1,[
  ["Henderson","GK","",88,1],["Canvot","CB","RB",78,1],["Lacroix","CB","",84,1],["Riad","CB","",77,1],["Muñoz","RB","RM",84,1],
- ["Wharton","CM","",87,1],["Kamada","CM","AM",82,1],["Mitchell","LB","LM",80,1],["Sarr","RW","ST",91,1],["Mateta","ST","",88,1],["Pino","LW","RW",84,1],
- ["Matthews","GK","",66,0],["Benítez","GK","",68,0],["Clyne","RB","",68,0],["Sosa","LB","",72,0],["Richards","CB","",80,0],["Lerma","DM","CM",76,0],["B. Johnson","RW","",78,0],["Hughes","CM","",74,0],["Strand Larsen","ST","",78,0],["Guessand","ST","RW",74,0],["Devenny","CM","",68,0]]);
+ ["Wharton","CM","",87,1],["Kamada","CM","AM",82,1],["Mitchell","LB","LM",80,1],["Sarr","RW","ST",91,1],["Mateta","ST","",88,1],["Pino","LW","RW,AM",84,1],
+ ["Matthews","GK","",66,0],["Benítez","GK","",68,0],["Clyne","RB","",68,0],["Sosa","LB","",72,0],["Richards","CB","",80,0],["Lerma","DM","CM",76,0],["B. Johnson","RW","",78,0],["Hughes","CM","",74,0],["Strand Larsen","ST","",78,0],["Guessand","ST","RW",74,0],["Devenny","CM","AM",68,0]]);
 
 D.seasons.sort(function(a,b){return a.yr-b.yr;});
 })(typeof window!=="undefined"?window:globalThis);
