@@ -17,8 +17,8 @@ function T(id,club,ab,yr,ss,c1,c2,coach,fin,v,pl){
 }
 
 T("rom-2022-uecl","Roma","ROM",2022,"2021–22","#8e1f2f","#f0bc42","José Mourinho","1–0 Feyenoord",1,[
- ["Rui Patrício","GK","",82,1],["Karsdorp","RB","RM",76,1],["Smalling","CB","",82,1],["Mancini","CB","",80,1],["Ibañez","CB","DM",78,1],
- ["Zalewski","LB","AM",76,1],["Cristante","DM","CM",78,1],["Mkhitaryan","CM","AM",84,1],["Zaniolo","RW","AM",85,1],["Pellegrini","AM","CM",86,1],["Abraham","ST","",90,1],
+ ["Rui Patrício","GK","",82,1],["Karsdorp","RB","RM",76,1],["Smalling","CB","",82,1],["Mancini","CB","",80,1],["Ibañez","CB","LB,DM",78,1],
+ ["Zalewski","LB","LM,AM",76,1],["Cristante","DM","CM",78,1],["Mkhitaryan","CM","DM,AM",84,1],["Zaniolo","RW","AM",85,1],["Pellegrini","AM","CM",86,1],["Abraham","ST","",90,1],
  ["Fuzato","GK","",68,0],["Viña","LB","LM",75,0],["Spinazzola","LB","LM",76,0],["Maitland-Niles","RB","DM",72,0],["Kumbulla","CB","",74,0],["Oliveira","CM","",79,0],["Veretout","CM","",78,0],["Bove","CM","",72,0],["Shomurodov","ST","",74,0],["El Shaarawy","LW","",78,0]]);
 
 T("whu-2023-uecl","West Ham United","WHU",2023,"2022–23","#7a263a","#1bb1e7","David Moyes","2–1 Fiorentina",1,[
