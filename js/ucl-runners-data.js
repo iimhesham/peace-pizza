@@ -30,10 +30,10 @@ T("val-2001-ru","Valencia","VAL",2001,"2000–01","#ee7f00","#f4f4f4","Héctor C
 
 /* ===================== 2002 ===================== */
 T("b04-2002-ru","Bayer Leverkusen","B04",2002,"2001–02","#e32221","#000000","Klaus Toppmöller","1–2 Real Madrid",[
- ["Butt","GK","",82,1],["Sebescen","RB","",78,1],["Lúcio","CB","",87,1],["Živković","CB","",80,1],
+ ["Butt","GK","",82,1],["Sebescen","RB","RW",78,1],["Lúcio","CB","",87,1],["Živković","CB","",80,1],
  ["Placente","LB","",81,1],["Ramelow","DM","",84,1],["Schneider","RM","",85,1],["Ballack","CM","",91,1],
- ["Baştürk","AM","",86,1],["Brdarić","LM","",79,1],["Neuville","ST","",85,1],
- ["Berbatov","ST","",80,0],["Kirsten","ST","",81,0],["Babić","CM","",77,0]]);
+ ["Baştürk","AM","",86,1],["Brdarić","LM","ST",79,1],["Neuville","ST","",85,1],
+ ["Berbatov","ST","",80,0],["Kirsten","ST","",81,0],["Babić","CM","LM",77,0]]);
 
 /* ===================== 2003 ===================== */
 T("juv-2003-ru","Juventus","JUV",2003,"2002–03","#000000","#f4f4f4","Marcello Lippi","0–0 AC Milan (2–3 pens)",[
@@ -52,7 +52,7 @@ T("mon-2004-ru","AS Monaco","MON",2004,"2003–04","#e51b24","#f4f4f4","Didier D
 /* ===================== 2005 ===================== */
 T("mil-2005-ru","AC Milan","MIL",2005,"2004–05","#fb090b","#111111","Carlo Ancelotti","3–3 Liverpool (2–3 pens)",[
  ["Dida","GK","",88,1],["Cafu","RB","",87,1],["Stam","CB","",89,1],["Nesta","CB","",93,1],
- ["Maldini","LB","",92,1],["Gattuso","DM","",87,1],["Pirlo","CM","",91,1],["Seedorf","CM","",89,1],
+ ["Maldini","LB","",92,1],["Gattuso","DM","",87,1],["Pirlo","CM","DM,AM",91,1],["Seedorf","CM","",89,1],
  ["Kaká","AM","",94,1],["Shevchenko","ST","",93,1],["Crespo","ST","",89,1],
  ["Serginho","LB","LM",80,0],["Rui Costa","AM","",86,0],["Tomasson","ST","",81,0]]);
 
@@ -66,9 +66,9 @@ T("ars-2006-ru","Arsenal","ARS",2006,"2005–06","#ef0107","#f4f4f4","Arsène We
 /* ===================== 2007 ===================== */
 T("liv-2007-ru","Liverpool","LIV",2007,"2006–07","#c8102e","#f6eb61","Rafa Benítez","1–2 AC Milan",[
  ["Reina","GK","",86,1],["Finnan","RB","",81,1],["Carragher","CB","",86,1],["Agger","CB","",83,1],
- ["Riise","LB","",82,1],["Mascherano","DM","",86,1],["Alonso","CM","",87,1],["Gerrard","CM","",91,1],
+ ["Riise","LB","LW",82,1],["Mascherano","DM","",86,1],["Alonso","CM","",87,1],["Gerrard","CM","",91,1],
  ["Pennant","RW","",80,1],["Zenden","LW","",78,1],["Kuyt","ST","RW",83,1],
- ["Kewell","AM","LW",81,0],["Crouch","ST","",80,0],["Arbeloa","RB","",78,0]]);
+ ["Kewell","AM","LW,ST",81,0],["Crouch","ST","",80,0],["Arbeloa","RB","",78,0]]);
 
 /* ===================== 2008 ===================== */
 T("che-2008-ru","Chelsea","CHE",2008,"2007–08","#034694","#ffffff","Avram Grant","1–1 Manchester United (5–6 pens)",[
@@ -86,7 +86,7 @@ T("mun-2009-ru","Manchester United","MUN",2009,"2008–09","#da291c","#fbe122","
 
 /* ===================== 2010 ===================== */
 T("bay-2010-ru","Bayern München","BAY",2010,"2009–10","#dc052d","#0066b2","Louis van Gaal","0–2 Inter",[
- ["Butt","GK","",82,1],["Lahm","RB","",88,1],["van Buyten","CB","",84,1],["Demichelis","CB","",83,1],
+ ["Butt","GK","",82,1],["Lahm","RB","",88,1],["van Buyten","CB","",84,1],["Demichelis","CB","DM",83,1],
  ["Badstuber","LB","",81,1],["Altıntop","RM","",80,1],["van Bommel","DM","",85,1],["Schweinsteiger","CM","",88,1],
  ["Robben","RW","",92,1],["Müller","AM","",84,1],["Olić","ST","",83,1],
  ["Klose","ST","",85,0],["Gómez","ST","",84,0],["Tymoshchuk","DM","",81,0]]);
@@ -158,7 +158,7 @@ T("tot-2019-ru","Tottenham Hotspur","TOT",2019,"2018–19","#132257","#ffffff","
 T("psg-2020-ru","Paris Saint-Germain","PSG",2020,"2019–20","#004170","#da291c","Thomas Tuchel","0–1 Bayern München",[
  ["Navas","GK","",88,1],["Kehrer","RB","",78,1],["Thiago Silva","CB","",87,1],["Kimpembe","CB","",84,1],
  ["Bernat","LB","",81,1],["Marquinhos","DM","CB",86,1],["Gueye","DM","",83,1],["Verratti","CM","",87,1],
- ["Di María","RW","",87,1],["Mbappé","ST","RW",92,1],["Neymar","LW","AM",91,1],
+ ["Di María","RW","AM",87,1],["Mbappé","ST","RW",92,1],["Neymar","LW","AM",91,1],
  ["Herrera","CM","",82,0],["Sarabia","AM","",81,0],["Choupo-Moting","ST","",78,0]]);
 
 /* ===================== 2021 ===================== */

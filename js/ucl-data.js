@@ -127,7 +127,7 @@ T("mil-2003","AC Milan","MIL",2003,"2002–03","#fb090b","#111111","Carlo Ancelo
 T("liv-2005","Liverpool","LIV",2005,"2004–05","#c8102e","#f6eb61","Rafael Benítez","3–3 AC Milan (3–2 pens)",[
  ["Dudek","GK","",82,1],["Finnan","RB","",80,1],["Carragher","CB","RB",87,1],["Hyypiä","CB","",87,1],
  ["Riise","LB","LM,LW",82,1],["Hamann","DM","",82,1],["X. Alonso","CM","DM",88,1],["Gerrard","CM","AM",93,1],
- ["Luis García","AM","LW",84,1],["Baroš","ST","",82,1],["Cissé","ST","",83,0],["Kewell","LW","",82,1],
+ ["Luis García","AM","LW",84,1],["Baroš","ST","",82,1],["Cissé","ST","",83,0],["Kewell","LW","AM,ST",82,1],
  ["Šmicer","RM","",80,0],["Traoré","LB","",73,0]]);
 /* ↑ Baroš/Kewell: بدايتهم في النهائي متأكد منها من صفحة النهائي (ويكيبيديا) */
 
@@ -240,14 +240,14 @@ T("psg-2025","Paris Saint-Germain","PSG",2025,"2024–25","#004170","#da291c","L
  ["Donnarumma","GK","",91,1],["Hakimi","RB","",89,1],["Marquinhos","CB","DM",88,1],["Pacho","CB","",83,1],
  ["Nuno Mendes","LB","",88,1],["Vitinha","CM","",89,1],["J. Neves","CM","DM",86,1],["Fabián Ruiz","CM","",86,1],
  ["Doué","RW","AM",86,1],["Kvaratskhelia","LW","",90,1],["Dembélé","ST","RW",94,1],["Barcola","LW","",84,0],
- ["Zaïre-Emery","CM","RB",83,0],["Beraldo","CB","",78,0]]);
+ ["Zaïre-Emery","CM","RB",83,0],["Beraldo","CB","DM",78,0]]);
 
 /* 2025–26: نهائي بودابست — PSG 1–1 أرسنال (4–3 ترجيح)، 30 مايو 2026 */
 T("psg-2026","Paris Saint-Germain","PSG",2026,"2025–26","#004170","#da291c","Luis Enrique","1–1 Arsenal (4–3 pens)",[
  ["Safonov","GK","",84,1],["Hakimi","RB","",89,1],["Marquinhos","CB","DM",87,1],["Pacho","CB","",85,1],
  ["Nuno Mendes","LB","",88,1],["J. Neves","DM","CM",87,1],["Vitinha","CM","",90,1],["Fabián Ruiz","CM","",86,1],
  ["Doué","RW","AM",88,1],["Dembélé","ST","RW",93,1],["Kvaratskhelia","LW","",90,1],
- ["Chevalier","GK","",80,0],["Beraldo","CB","",78,0],["Zabarnyi","CB","",82,0],["L. Hernández","CB","LB",81,0],
+ ["Chevalier","GK","",80,0],["Beraldo","CB","DM",78,0],["Zabarnyi","CB","",82,0],["L. Hernández","CB","LB",81,0],
  ["Lee Kang-in","AM","RW",79,0],["Mayulu","CM","AM",73,0],["Dro Fernández","CM","",72,0],["Zaïre-Emery","CM","RB",82,0],
  ["G. Ramos","ST","",80,0],["Barcola","LW","",83,0],["Mbaye","RW","ST",72,0]]);
 
