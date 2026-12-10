@@ -3251,7 +3251,7 @@ function resolveMoment(s,i){
   /* الاسم اللاتيني بيسافر كوحدة واحدة: مسافة غير فاصلة جواه وقبل القوس،
      عشان ما يتقسمش على سطرين ويوقع '.' لوحده في أول السطر اللي بعده */
   const NB="\u00A0";
-  const venueShowAr=/[A-Za-z]/.test(venueAr)?("«"+venueAr.replace(/ /g,NB)+NB+"»"):venueAr;
+  const venueShowAr=/[A-Za-z]/.test(venueAr)?("«"+venueAr.replace(/ /g,NB)+"»"):venueAr;
   const line=LB2(
     ()=>dbyAr?("في "+dbyAr+" على "+venueShowAr+"، "+text[0]+m.opp+'.'):(text[0]+m.opp+" على "+venueShowAr+'.'),
     ()=>dbyEn?("In "+dbyEn+" at "+venueEn+", "+text[1].charAt(0).toLowerCase()+text[1].slice(1)+(m.oppEn||m.opp)+'.'):(text[1]+(m.oppEn||m.opp)+" at "+venueEn+'.'));
