@@ -218,7 +218,9 @@ function contCampaign(s,st,ovr,rating,share=1){
   // مش بيلعب دوري أبطال، حتى لو ناديه كبير
   const lp=s.clubLastPos;
   if(lp&&lp.league===s.club.league&&lp.idx===s.club.idx){
-    const slots=conf==="UEFA"?4:(conf==="CONMEBOL"?6:2);
+    /* البطولة القارية بتيجي من مركز الدوري، بس السلّم كله: دوري أبطال + كأس + كونفرنس.
+       قطع الرحلة عند ٤ مراكز بس كان بيمنع نص الفرق من أي كورة قارية. */
+    const slots=conf==="UEFA"?7:(conf==="CONMEBOL"?12:4);
     if(lp.pos>slots)return null;
   }
   const field=confField(conf);
