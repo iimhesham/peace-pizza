@@ -475,7 +475,7 @@ const TXEN={
 "سعادة +\u0001 · لياقة -\u0001 · علاقتك بالنادي -\u0001.\u0001":"Happiness +\u0001 · fitness -\u0001 · your standing at the club -\u0001.\u0001",
 "أروح التمرين":"Go to training",
 "انضباط +\u0001 · علاقتك بالنادي +\u0001.\u0001 · سعادة -\u0001":"Discipline +\u0001 · your standing at the club +\u0001.\u0001 · happiness -\u0001",
-"قعدت مع أهلك. حسيت إنك لسه إنسان.":"a",
+"قعدت مع أهلك. حسيت إنك لسه إنسان.":"You sat with your family. For a moment you felt like a person again.",
 "السوشيال ميديا":"Social media",
 "اللاعب عنده حساب كبير. في ليلة، حد نشر محادثات قديمة له، والكلام بقى قضية رأي عام. النادي بيتابع، والاتحاد كمان.":"i",
 "يمسح الحساب ويعتذر":"Delete the account and apologise",
@@ -1164,6 +1164,15 @@ function tx(t){
   }
   let i=0;return latDig(pat.replace(/\u0001/g,()=>nums[i++]||""));
 }
+/* إنجليزي بغض النظر عن لغة الواجهة — للأسطر اللي بتتبني بلغتين في نفس اللحظة */
+tx.en=function(t){
+  if(t==null||t==="")return t;
+  const str=String(t);
+  const nums=str.match(NUMRE)||[];
+  const pat=TXEN[txKey(str)];
+  if(pat==null){const eff=txEff(str);return eff||str;}
+  let i=0;return latDig(pat.replace(/\u0001/g,()=>nums[i++]||""));
+};
 tx.missing=()=>Object.keys(TXMISS).map(k=>TXMISS[k]);
 tx.coverage=()=>({translated:Object.keys(TXEN).length,missing:Object.keys(TXMISS).length});
 root.CS_TX=tx;

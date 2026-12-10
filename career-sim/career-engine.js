@@ -67,12 +67,19 @@ function clubStrength(leagueId,idx){
 let LFORCE=null; // لما بنبني سطر بلغتين، كل نص بيتبني بلغته هو
 function EN(){if(LFORCE)return LFORCE==="en";try{return typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en";}catch(e){return false;}}
 function D(ar,en){return EN()?en:ar;}
+/* إنجليزي دايمًا — يتنادى جوّه الفرع الإنجليزي مهما كانت لغة الواجهة وقت الحساب */
+function txEn(x){
+  if(x==null)return x;
+  try{const t=(typeof CS_TX!=="undefined"&&CS_TX.en)?CS_TX.en(x):x;if(t!==x)return t;}catch(e){}
+  try{const c=compEnRaw(x);if(c!==x)return c;}catch(e){}
+  return x;
+}
 function t1(x){
   if(!EN())return x;
   try{const t=typeof CS_TX!=="undefined"?CS_TX(x):x;if(t!==x)return t;}catch(e){}
   try{return compEn(x);}catch(e){return x;}
 }
-const STAGE_EN={"دور المجموعات":"group stage","دور 16":"round of 16","ربع النهائي":"quarter-final","نصف النهائي":"semi-final","النهائي":"final"};
+const STAGE_EN={"دور المجموعات":"group stage","دور 32":"round of 32","دور 16":"round of 16","ربع النهائي":"quarter-final","نصف النهائي":"semi-final","النهائي":"final","دور الـ32":"round of 32","دور الـ16":"round of 16","دور الـ64":"round of 64"};
 function stageEn(t){return STAGE_EN[t]||CONT_STAGE_EN[t]||t;}
 /* اللابل الإنجليزي في نص جملة لازم يبدأ بحرف كبير زي باقي اللابلات */
 function stageEnCap(t){const q=stageEn(t);return q.charAt(0).toUpperCase()+q.slice(1);}
@@ -248,7 +255,7 @@ function contCampaign(s,st,ovr,rating,share=1){
   let line;
   const gpart=myGoals>0?(" · سجلت "+cnt(myGoals,"goal")):"";
   const gpartEn=myGoals>0?(" · scored "+myGoals+(myGoals===1?" goal":" goals")):"";
-  const cNameEn=compEn(comp.name),opEn=lostTo?ar2en(lostTo.name):"";
+  const cNameEn=compEnRaw(comp.name),opEn=lostTo?ar2en(lostTo.name):"";
   if(won){
     line=LB2(()=>"بطل "+comp.name+"!"+gpart,()=>"Won the "+cNameEn+"!"+gpartEn);
   }else if((stage||2)===2){
@@ -615,7 +622,8 @@ function rivalUpdate(s,h){
   r.rating=clamp(5.4+(r.ovr-50)*.07+(simHash(p.seed+s.season+"r2")-.5)*.75,4,9.5);
   r.apps=Math.round(clamp(14+(r.ovr-40)*.38+(simHash(p.seed+s.season+"r3")-.5)*14,6,42));
   r.season=s.season;
-  r.ahead=r.rating+(r.apps-24)/38>h.rating+(h.apps-24)/38;
+  // فارق واضح، مش تعادل بيتقلب كل موسم
+  r.ahead=(r.rating+(r.apps-24)/38)-(h.rating+(h.apps-24)/38)>0.12;
   return r;
 }
 
@@ -807,6 +815,8 @@ function cleanOutcome(t){
   return null;
 }
 function pushLog(s,t,kind){
+  /* سطر عربي خام (من داتا القصص) لسه بياخد نسخة إنجليزي — الصفحة بتختار الفرع */
+  if(typeof t==="string"&&/[\u0600-\u06FF]/.test(t)){const raw=t;t=LB2(()=>raw,()=>txEn(raw));}
   // مفيش سطر مكرر في نفس الموسم — بنبص على الموسم كله مش على آخر سطر بس
   for(let i=s.log.length-1;i>=0;i--){
     const e=s.log[i];
@@ -887,7 +897,7 @@ function agentNode(s){
   return {kind:"agent",title:rep?"وكيل جديد":"اختار وكيلك",
     sub:rep?"فصلت وكيلك القديم. اختار بديل قبل ما الموسم يكمل — كل وكيل بيجيب عروض بشكل مختلف.":"الوكيل هو اللي بيجيب العروض ويفاوض مكانك. اختيارك هنا هيحدد شكل مسيرتك كلها.",
     agents:AGENTS.map(a=>({id:a.id,name:a.name,trait:a.trait,desc:a.desc})),
-    choices:AGENTS.map((a,i)=>({label:a.name+" — "+a.trait}))};
+    choices:AGENTS.map((a,i)=>({label:LB2(()=>a.name+" — "+a.trait,()=>(a.nameEn||a.name)+" — "+(a.traitEn||a.trait))}))};
 }
 
 function preseasonNode(s){
@@ -975,7 +985,7 @@ function offersNode(s){
      خيار الاستمرار في الحالة دي كان بيخلي الخروج الإجباري ينتهي بالبقاء. */
   const stay={label:LB2(()=>"أكمّل في ناديي",()=>"Stay at my club")};
   return {kind:"offers",title:"عروض الانتقالات",sub:p.note||"",offers:p.offers,noStay:!!p.noStay,
-    choices:p.offers.map(o=>({label:"انتقل إلى "+o.club})).concat(p.noStay?[]:[stay])};
+    choices:p.offers.map(o=>({label:LB2(()=>"انتقل إلى "+o.club,()=>"Move to "+(o.clubEn||o.club))})).concat(p.noStay?[]:[stay])};
 }
 
 function contractNode(s){
@@ -1036,11 +1046,11 @@ const ORD=["","الأول","التاني","التالت","الرابع","الخ�
 "التاسع عشر","العشرين","الحادي والعشرين","الثاني والعشرين","الثالث والعشرين","الرابع والعشرين"];
 function ordinal(n){n=Math.round(n||0);return ORD[n]||("الـ"+n);}
 function legacyLabel(v){
-  if(v>=92)return {t:"أسطورة",d:"اسمك هيتقال مع أساطير الكورة."};
-  if(v>=74)return {t:"نجم كبير",d:"الناس هتفضل تفتكرك وتتكلم عنك سنين."};
-  if(v>=55)return {t:"لاعب محترم",d:"مسيرة كويسة، وناس ناديك افتكرتك."};
-  if(v>=36)return {t:"مسيرة عادية",d:"لعبت وقبضت وخلصت. مش كل الناس بتفتكر."};
-  return {t:"نسيوه بسرعة",d:"مسيرة عدت من غير ما حد ياخد باله."};
+  if(v>=92)return {t:"أسطورة",tEn:"A legend",d:"اسمك هيتقال مع أساطير الكورة.",dEn:"Your name gets said next to the greats."};
+  if(v>=74)return {t:"نجم كبير",tEn:"A big star",d:"الناس هتفضل تفتكرك وتتكلم عنك سنين.",dEn:"People will remember you and talk about you for years."};
+  if(v>=55)return {t:"لاعب محترم",tEn:"A respected player",d:"مسيرة كويسة، وناس ناديك افتكرتك.",dEn:"A good career, and your club's people remember you."};
+  if(v>=36)return {t:"مسيرة عادية",tEn:"An ordinary career",d:"لعبت وقبضت وخلصت. مش كل الناس بتفتكر.",dEn:"You played, you got paid, you finished. Not everyone gets remembered."};
+  return {t:"نسيوه بسرعة",tEn:"Forgotten quickly",d:"مسيرة عدت من غير ما حد ياخد باله.",dEn:"A career that went by without anyone noticing."};
 }
 
 function retiredNode(s){
@@ -1129,7 +1139,7 @@ function retiredNode(s){
   // بياخدوا رقمين مختلفين. ٩٩ مش بتوصلها غير مسيرة كملت كل بند.
   if(legacy>96)legacy=96+3.5*(legacy-96)/((legacy-96)+6);   // سقف ٩٩٫٥
   legacy=clamp(Math.round(legacy),5,99);
-  return {kind:"retired",title:"اعتزلت",summary:{
+  return {kind:"retired",title:LB2(()=>"اعتزلت",()=>"Retired"),summary:{
     name:s.name,age:s.age,pos:POSITIONS[s.pos].name,posEn:POSITIONS[s.pos].en||POSITIONS[s.pos].name,
     clubs:clubList,
     clubsLine:clubsLine,clubsLineEn:clubsLineEn,
@@ -1162,9 +1172,9 @@ function retiredNode(s){
       if(!h.length)return [];
       const out=[];
       const byGoals=h.slice().sort((a,b)=>(b.goals||0)-(a.goals||0))[0];
-      if(byGoals&&byGoals.goals)out.push(["أكتر موسم تهديف",(uiEn()?(byGoals.clubEn||byGoals.club):byGoals.club)+" · "+byGoals.season+" — "+cnt(byGoals.goals,"goal")]);
+      if(byGoals&&byGoals.goals)out.push([LB2(()=>"أكتر موسم تهديف",()=>"Most goals in a season"),(uiEn()?(byGoals.clubEn||byGoals.club):byGoals.club)+" · "+byGoals.season+" — "+cnt(byGoals.goals,"goal")]);
       const byApps=h.slice().sort((a,b)=>(b.apps||0)-(a.apps||0))[0];
-      if(byApps&&byApps.apps)out.push(["أكتر موسم مشاركة",(uiEn()?(byApps.clubEn||byApps.club):byApps.club)+" · "+byApps.season+" — "+cnt(byApps.apps,"match")]);
+      if(byApps&&byApps.apps)out.push([LB2(()=>"أكتر موسم مشاركة",()=>"Most appearances in a season"),(uiEn()?(byApps.clubEn||byApps.club):byApps.club)+" · "+byApps.season+" — "+cnt(byApps.apps,"match")]);
       // أطول إقامة في نادي واحد
       let best={club:null,en:null,n:0},cur={club:null,en:null,n:0};
       for(const r of h){
@@ -1172,9 +1182,9 @@ function retiredNode(s){
         else cur={club:r.club,en:r.clubEn||r.club,n:1};
         if(cur.n>best.n)best={club:cur.club,en:cur.en,n:cur.n};
       }
-      if(best.club)out.push(["أطول إقامة",(uiEn()?best.en:best.club)+" — "+cnt(best.n,"season")]);
+      if(best.club)out.push([LB2(()=>"أطول إقامة",()=>"Longest stay at one club"),(uiEn()?best.en:best.club)+" — "+cnt(best.n,"season")]);
       const peakClub=h.slice().sort((a,b)=>(b.st||0)-(a.st||0))[0];
-      if(peakClub)out.push(["أعلى نادي لعبت فيه",uiEn()?(peakClub.clubEn||peakClub.club):peakClub.club]);
+      if(peakClub)out.push([LB2(()=>"أعلى نادي لعبت فيه",()=>"Biggest club you played for"),uiEn()?(peakClub.clubEn||peakClub.club):peakClub.club]);
       return out;
     })(),
     after:s.after||null
@@ -1598,17 +1608,17 @@ function choose(s,i){
       s.usedDecisions=s.usedDecisions||[];s.usedDecisions.push(d.id);
       // قرار بيت واحد كل موسمين على الأقل — البيت مش سلسلة كروت
       if(FAMILY_NEEDS.indexOf(d.trig&&d.trig.need)>=0){s.familyCooldown=s.season+2;s.firedFamily=s.firedFamily||[];s.firedFamily.push(d.id);}
-      pushLog(s,LB2(()=>"قرار: "+d.title+".",()=>"Decision: "+t1(d.title)+"."),"choice");
+      pushLog(s,LB2(()=>"قرار: "+d.title+".",()=>"Decision: "+txEn(d.titleEn||d.title)+"."),"choice");
       if(o.delayed){
         s.delayed=s.delayed||[];
-        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title,out:o.out});
+        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title,titleEn:d.titleEn,out:o.out});
       }
     }
     return finishPeriod(s);
   }
   if(p.kind==="agent"){
     const a=AGENTS[i]||AGENTS[1];
-    s.agent={id:a.id,name:a.name,trait:a.trait,greed:a.greed,dealRisk:a.dealRisk,rel:a.rel,offers:a.offers||0};
+    s.agent={id:a.id,name:a.name,nameEn:a.nameEn,trait:a.trait,traitEn:a.traitEn,greed:a.greed,dealRisk:a.dealRisk,rel:a.rel,offers:a.offers||0};
     pushLog(s,LB2(()=>"اخترت "+a.name+" وكيل ليك ("+a.trait+").",()=>"You took "+(a.nameEn||a.name)+" as your agent ("+(a.traitEn||a.trait)+")."),"good");
     if(s.flags&&s.flags.repickAgent){s.flags.repickAgent=false;return finishPeriod(s);}
     if(!s.shirt){s.pending={kind:"shirt"};return node(s);}
@@ -1678,14 +1688,19 @@ function choose(s,i){
   }
   if(p.kind==="aftercareer"){
     const pick4=[
-      {role:"مدرب",roleEn:"a coach",ep:()=>s.rep>=55?"بدأت مدرب في أكاديمية، وبعد 4 سنين قعدت على دكة فريق أول في الدوري. اللعيبة بتسمعك لأنك عشت نفس الحكاية.":"درّبت أكاديمية صغيرة في حيّك. الفلوس قليلة، بس أول لاعب طلع من تحت إيدك بيسلم عليك كل مرة."},
-      {role:"محلل تلفزيوني",roleEn:"a TV pundit",ep:()=>s.fame>=45?"بقيت وش من وشوش الاستوديو. بتتكلم عن الكورة اللي كنت بتلعبها، والناس بتسمع.":"اشتغلت محلل في قناة محلية. صوتك بقى مألوف في البيت المصري وقت الماتشات."},
-      {role:"مدير رياضي",roleEn:"a sporting director",ep:()=>s.edu>=60?"دخلت إدارة نادي وديرت ملفات الانتقالات. الملايين بقت بتعدي على مكتبك.":"اشتغلت في إدارة أكاديمية. شغل مكتبي هادي، بس بتبني فريق من فوق."},
-      {role:"بعيد عن الكورة",roleEn:"out of football",ep:()=>"قفلت باب الكورة وراك. المشروع اللي بدأته بفلوسك كبر، والملعب بقى ذكرى."}
+      {role:"مدرب",roleEn:"a coach",ep:()=>s.rep>=55?"بدأت مدرب في أكاديمية، وبعد 4 سنين قعدت على دكة فريق أول في الدوري. اللعيبة بتسمعك لأنك عشت نفس الحكاية.":"درّبت أكاديمية صغيرة في حيّك. الفلوس قليلة، بس أول لاعب طلع من تحت إيدك بيسلم عليك كل مرة.",
+        epEn:()=>s.rep>=55?"You started as an academy coach, and four years later you were on a first-team bench in the league. The players listen because you lived the same story.":"You coached a small academy in your neighbourhood. The money is thin, but the first player who came through shakes your hand every time."},
+      {role:"محلل تلفزيوني",roleEn:"a TV pundit",ep:()=>s.fame>=45?"بقيت وش من وشوش الاستوديو. بتتكلم عن الكورة اللي كنت بتلعبها، والناس بتسمع.":"اشتغلت محلل في قناة محلية. صوتك بقى مألوف في البيت المصري وقت الماتشات.",
+        epEn:()=>s.fame>=45?"You became one of the faces in the studio. You talk about the game you played, and people listen.":"You worked as a pundit on a local channel. Your voice became part of match nights at home."},
+      {role:"مدير رياضي",roleEn:"a sporting director",ep:()=>s.edu>=60?"دخلت إدارة نادي وديرت ملفات الانتقالات. الملايين بقت بتعدي على مكتبك.":"اشتغلت في إدارة أكاديمية. شغل مكتبي هادي، بس بتبني فريق من فوق.",
+        epEn:()=>s.edu>=60?"You joined a club's board and ran the transfer files. Millions started passing over your desk.":"You worked in an academy's office. Quiet work, but you build a team from above."},
+      {role:"بعيد عن الكورة",roleEn:"out of football",ep:()=>"قفلت باب الكورة وراك. المشروع اللي بدأته بفلوسك كبر، والملعب بقى ذكرى.",
+        epEn:()=>"You closed the door on football behind you. The business you started with your money grew, and the pitch became a memory."}
     ][i]||null;
     if(pick4){
       const ep=typeof pick4.ep==="function"?pick4.ep():pick4.ep;
-      s.after={role:pick4.role,ep};
+      const epEn=pick4.epEn?(typeof pick4.epEn==="function"?pick4.epEn():pick4.epEn):txEn(ep);
+      s.after={role:pick4.role,roleEn:pick4.roleEn||pick4.role,ep,epEn};
       pushLog(s,LB2(()=>"بعد الاعتزال: "+pick4.role+".",()=>"After football: "+(pick4.roleEn||pick4.role)+"."),"info");
     }
     s.pending={kind:"retired"};
@@ -2843,7 +2858,7 @@ function endSeason(s){
       // لو الكاتب كتب النتيجة بنفسه (out) بنطبعها زي ما هي، وإلا التأثير بالأرقام
       const arBody=dd.out?(Array.isArray(dd.out)?dd.out[0]:dd.out):shortEffect(dd.d||{},false);
       const enBody=dd.out?(Array.isArray(dd.out)?dd.out[1]:t1(dd.out)):shortEffect(dd.d||{},true);
-      pushLog(s,LB2(()=>"بعد سنتين من قرار «"+dd.title+"»: "+arBody,()=>"Two years on from the «"+t1(dd.title)+"» decision: "+enBody),"info");
+      pushLog(s,LB2(()=>"بعد سنتين من قرار «"+dd.title+"»: "+arBody,()=>"Two years on from the «"+txEn(dd.titleEn||dd.title)+"» decision: "+enBody),"info");
     }
   }
 
@@ -2861,7 +2876,10 @@ function endSeason(s){
   s.ballotSeason={season:s.season,ovr,apps,rating,league:h.leagueId,club:h.club,cont:cont&&{conf:cont.conf,tier:cont.tier,won:cont.won,apps:cont.apps,stage:cont.stage},leagueWon:trophy.includes(h.league),cupWon:trophy.some(x=>x===cupName(playedClub.league)),awards:aw.map(x=>x.t)};
   if(!s.ntTour){const ballot=closeBallot(s,null);if(ballot)lines.push(ballot);}
   if(s.coachLow>=2)lines.push(LB2(()=>"ثقة المدرب فضلت قليلة. دورك بقى أصغر، وتقدر تطلب انتقال أو إعارة.",()=>"Coach trust stayed low. Your role shrank, and you can ask for a move or a loan."));
-  if(s.age>=18)lines.push(LB2(()=>rival.name[0]+(rival.ahead?" سابقك في سباق المركز الموسم ده.":" وراك في سباق المركز الموسم ده."),()=>rival.name[1]+(rival.ahead?" is ahead of you at your position this season.":" is behind you at your position this season.")));
+  if(s.age>=18&&s.rivalShown!==rival.ahead){
+    s.rivalShown=rival.ahead;
+    lines.push(LB2(()=>rival.name[0]+(rival.ahead?" سابقك في سباق المركز الموسم ده.":" وراك في سباق المركز الموسم ده."),()=>rival.name[1]+(rival.ahead?" is ahead of you at your position this season.":" is behind you at your position this season.")));
+  }
   const gains=Object.entries(development(s).gains).filter(([,v])=>v>=.5);
   if(gains.length){
     const marks=en=>gains.map(([k,v])=>(en?ATTR_EN[k]:ATTR_NAMES[k])+" +"+(Math.round(v*10)/10)).join(" · ");
@@ -3264,7 +3282,7 @@ function ntTourNode(s){
     return {kind:"nt",title:t.dec.title,sub:t.dec.text,lines:t.lines.slice(-4),
       choices:t.dec.opts.map(o=>({label:o.label,sub:o.fx}))};
   }
-  return {kind:"nt",title:t.title||t.compEd,sub:t.sub||"",lines:t.lines.slice(-5),
+  return {kind:"nt",title:t.title||LB2(()=>t.compEd,()=>compEnRaw(t.comp)+" "+t.ed),sub:t.sub||"",lines:t.lines.slice(-5),
     choices:[{label:LB2(()=>"كمّل",()=>"Continue")}]};
 }
 function ntTourChoose(s,i){
@@ -3353,10 +3371,12 @@ function ntFinals(s,ed,current){
   const inSquad=ntInSquad(s,current);
   if(!inSquad){
     // مش في القائمة: البطولة بتتلعب من غيرك، والنتيجة سطر في التقرير
-    const run=ntRun(s,n.str,ed.comp==="wc"?NT_STAGES_WC:NT_STAGES);
+    const ST=ed.comp==="wc"?NT_STAGES_WC:NT_STAGES;
+    const run=ntRun(s,n.str,ST);
+    const exitS=ntExitStage(run,ST)||run.stage;
     if(run.won)pushLog(s,LB2(()=>"كسبوا "+compEd+" من غيرك.",()=>"They won the "+compEnRaw(comp)+" "+ed.ed+" without you."),"info");
-    else if(run.reached>=2)pushLog(s,LB2(()=>compEd+": وصلوا "+run.stage+" وخرجوا.",()=>compEnRaw(comp)+": out in the "+stageEn(run.stage)+"."),"info");
-    return LB2(()=>compEd+" — "+run.stage,()=>compEnRaw(comp)+" "+ed.ed+" · "+stageEn(run.stage));
+    else if(run.reached>=2)pushLog(s,LB2(()=>compEd+": وصلوا "+exitS+" وخرجوا.",()=>compEnRaw(comp)+": out in the "+stageEn(exitS)+"."),"info");
+    return LB2(()=>compEd+" — "+exitS,()=>compEnRaw(comp)+" "+ed.ed+" · "+stageEn(exitS));
   }
   // انت في القائمة: البطولة بقت أدوار بتمشي فيها
   ntTourStart(s,ed);
@@ -3427,9 +3447,9 @@ function nationCheck(s,current){
   }else if(read.selected&&s.season%2===1){
     // Legacy regional sim is limited to an Asian national side, never allocated by club nationality.
     if(["SA","AE","QA","KW","BH","OM","IQ","JO","LB","SY","JP","KR","CN","AU"].includes(s.nat)){
-      const comp="كأس آسيا", run=ntRun(s,n.str,NT_STAGES);
+      const comp="كأس آسيا", run=ntRun(s,n.str,NT_STAGES), exitS=ntExitStage(run,NT_STAGES)||run.stage;
       if(run.won){s.trophies.push({t:comp,club:n.name,season:s.season,nat:true});nt.comps.push(comp+" "+s.season);}
-      parts.push(LB2(()=>comp+" · "+run.stage,()=>compEnRaw(comp)+" · "+stageEn(run.stage)));
+      parts.push(LB2(()=>comp+" · "+exitS,()=>compEnRaw(comp)+" · "+stageEn(exitS)));
     }
   }
   return parts.length?LB2(()=>parts.map(x=>x.__l[0]).join(" · "),()=>parts.map(x=>x.__l[1]).join(" · ")):null;
@@ -3445,6 +3465,12 @@ function recentForm(s,n){
 }
 /* ---------- مشوار المنتخب في البطولة: دور بدور مش سطر واحد ---------- */
 const NT_STAGES=["دور المجموعات","دور 16","ربع النهائي","نصف النهائي","النهائي"];
+/* الدور اللي خرجوا فيه فعلاً — مش آخر دور عدّوه */
+function ntExitStage(run,stages){
+  const S=stages||NT_STAGES;
+  if(run.won)return null;
+  return S[Math.min(S.length-1,(run.reached|0)+1)]||S[0];
+}
 function ntRun(s,nstr,stages){
   // احتمال تعدية كل دور: قوة المنتخب + سمعتك + مستواك
   const ST=stages||NT_STAGES;
@@ -3455,7 +3481,7 @@ function ntRun(s,nstr,stages){
     if(chance(p))reached=i;else break;
   }
   const won=reached===ST.length-1&&chance(clamp(base-.05,.15,.8));
-  return {reached,won,stage:reached>=0?ST[reached]:null};
+  return {reached,won,stage:reached>=0?ST[reached]:ST[0]};
 }
 // أسماء البطولات والجوايز بالإنجليزي — مجموعات مقفولة، مش جُمل مولّدة
 const COMP_EN={"كأس أمم إفريقيا":"Africa Cup of Nations","كأس آسيا":"AFC Asian Cup","كأس الخليج":"Gulf Cup",
@@ -3466,6 +3492,7 @@ const COMP_EN={"كأس أمم إفريقيا":"Africa Cup of Nations","كأس آ
  "هداف الدوري":"League top scorer","أفضل لاعب في الدوري":"League Player of the Season",
  "أفضل لاعب شاب":"Young Player of the Year","أحسن لاعب شاب في الدوري":"League Young Player of the Year","حارس الموسم":"Goalkeeper of the Season",
  "أفضل لاعب في أفريقيا":"African Player of the Year","أفضل لاعب في أوروبا":"European Player of the Year",
+ "كأس آسيا الثانية":"AFC Champions League Two","أفضل لاعب في الكونكاكاف":"CONCACAF Player of the Year","أفضل لاعب في أمريكا الشمالية":"CONCACAF Player of the Year","أفضل لاعب في أوقيانوسيا":"Oceania Player of the Year",
  "أفضل لاعب في آسيا":"Asian Player of the Year","أفضل لاعب في أمريكا الجنوبية":"South American Player of the Year","كأس الولايات المتحدة":"US Open Cup","كأس الكونفدرالية الأفريقية":"CAF Confederation Cup","كأس الكونفدرالية":"CAF Confederation Cup","كأس السعودية":"King's Cup","كأس إنجلترا":"FA Cup","كأس إسبانيا":"Copa del Rey"};
 function compEnRaw(t){
   if(!t)return t;
@@ -3593,6 +3620,10 @@ function ladderLine(s){
   const read=scoutRead(s,tier);
   const words={level:["مستواك لسه أقل من المطلوب","your level is still below the standard"],reputation:["اسمك لسه مش واصل","your profile is still too low"],minutes:["محتاج دقايق ثابتة على موسمين","you need regular minutes over two seasons"],form:["محتاج أداء أقوى على موسمين","you need stronger form over two seasons"],record:["محتاج تثبت نفسك في نادي أقوى الأول","you need to prove yourself at a stronger club first"],age:["فرصة الطلوع بتضيق مع السن","upward moves are harder at your age"]};
   const why=read.issues.slice(0,2).map(k=>words[k]);
+  /* نفس السبب موسم ورا موسم مش خبر — السطر بيطلع لما السبب يتغير */
+  const key=(why.length?read.issues.slice(0,2).join("+"):"ready");
+  if(s.ladderKey===key)return null;
+  s.ladderKey=key;
   return why.length?LB2(()=>"الخطوة الأكبر: "+why.map(x=>x[0]).join("، ")+".",()=>"The next step up: "+why.map(x=>x[1]).join(", ")+"."):
     LB2(()=>"ملفك على مستوى الخطوة الأكبر. العرض نفسه مش مضمون.",()=>"Your record is good enough for the next step up. An offer isn't guaranteed.");
 }
@@ -3786,9 +3817,9 @@ function acceptOffer(s,o){
 function afterReport(s){
   // الوكيل بيسيبك لو العلاقة وصلت لآخرها
   if(s.agent&&s.agent.rel<15&&chance(.6)){
-    const nm=s.agent.name;
+    const nm=s.agent.name, nmEn=s.agent.nameEn||ar2en(nm);
     s.agent=null;
-    pushLog(s,nm+" سابك. قال إنه مش قادر يشتغل في الظروف دي.","bad");
+    pushLog(s,LB2(()=>nm+" سابك. قال إنه مش قادر يشتغل في الظروف دي.",()=>nmEn+" has left you. He said he could not work in these conditions."),"bad");
     s.flags.repickAgent=true;
     s.pending={kind:"agent",repick:true};
     return;

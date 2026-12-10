@@ -275,7 +275,7 @@ function renderProfile(){
     const pair={ar:["العربية","Arabic"],en:["الإنجليزية","English"],es:["الإسبانية","Spanish"],it:["الإيطالية","Italian"],de:["الألمانية","German"],fr:["الفرنسية","French"]}[k]||[k,k];
     return `<span>${esc(P(pair[0],pair[1]))} ${Math.round(s.langs[k])}%</span>`;}).join("");
   const hist=(s.history||[]).slice(-8).reverse().map(h=>
-    `<tr><td>${h.season}</td><td>${esc(h.club)}</td><td>${h.apps}</td><td>${h.goals}</td><td>${h.rating}</td></tr>`).join("");
+    `<tr><td>${h.season}</td><td>${esc(P(h.club,h.clubEn||h.club))}</td><td>${h.apps}</td><td>${h.goals}</td><td>${h.rating}</td></tr>`).join("");
   $("csProfileBody").innerHTML=`
     <div class="cs-attrs">${attrs}</div>
     ${CS.scars(s).length?`<div class="cs-line">${esc(P("آخر إصابة سيبت أثر","Latest lasting injury"))}: ${esc(CS.scarLabels(CS.scars(s).at(-1)))} · ${esc(CS.scars(s).at(-1).severity>0?P("لسه مأثرة","Still affecting you"):P("تأهلت منها","Rehabilitated"))}</div>`:""}
@@ -570,22 +570,22 @@ function modalFor(n){
       <div class="cs-retire">
         <div class="big">${esc(r.name)}</div>
         <div class="cs-line">${CS.cnt(r.age,"year")} · ${esc(CS_LANG.get()==="en"?(r.posEn||r.pos):r.pos)} · ${CS.cnt(r.seasons,"season")}</div>
-        <div class="cs-legacy"><b>${r.legacy}</b><span>${esc("تقييم المسيرة")}</span></div>
-        ${r.label?`<div class="cs-llabel"><b>${esc(r.label.t)}</b><span>${esc(r.label.d)}</span></div>`:""}
+        <div class="cs-legacy"><b>${r.legacy}</b><span>${esc(P("تقييم المسيرة","Career rating"))}</span></div>
+        ${r.label?`<div class="cs-llabel"><b>${esc(P(r.label.t,r.label.tEn||r.label.t))}</b><span>${esc(P(r.label.d,r.label.dEn||r.label.d))}</span></div>`:""}
         <div class="cs-report">
-          <div>${esc("الأندية:")} ${esc(CS_LANG.get()==="en"?(r.clubsLineEn||r.clubsLine):r.clubsLine)}</div>
-          <div>${esc("أحسن موسم:")} ${esc(CS_LANG.get()==="en"?(r.bestClubEn||r.bestClub):r.bestClub)} ${r.bestSeason} — ${esc("تقييم")} ${Number(r.bestRating).toFixed(1)}</div>
-          <div>${esc("البطولات:")} ${r.trophies.length?esc(r.trophies.join(" · ")):esc("مفيش")}</div>
-          <div>${esc("الجوايز الفردية:")} ${(r.awards&&r.awards.length)?esc(r.awards.join(" · ")):esc("مفيش")}</div>
-          ${(r.ntStage&&r.ntStage!=="none")?`<div>${esc("المنتخب:")} ${esc(CS_LANG.get()==="en"?(r.ntNameEn||r.ntName):r.ntName)} — ${CS.cnt(r.caps,"match")}${r.comps?" · "+esc("شارك في:")+" "+esc(r.comps):""}</div>`:""}
-          <div>${esc("المسيرة:")} ${CS.cnt(r.totalApps||0,"match")} · ${CS.cnt(r.totalGoals||0,"goal")} · ${CS.cnt(r.totalAssists||0,"assist")}</div>
-          <div>${esc("كسبت")} ${CS.money(r.earned)} · ${esc("السمعة")} ${Math.round(r.rep)} · ${esc("الشهرة")} ${Math.round(r.fame)}</div>
+          <div>${esc(P("الأندية:","Clubs:"))} ${esc(CS_LANG.get()==="en"?(r.clubsLineEn||r.clubsLine):r.clubsLine)}</div>
+          <div>${esc(P("أحسن موسم:","Best season:"))} ${esc(CS_LANG.get()==="en"?(r.bestClubEn||r.bestClub):r.bestClub)} ${r.bestSeason} — ${esc(P("تقييم","rating"))} ${Number(r.bestRating).toFixed(1)}</div>
+          <div>${esc(P("البطولات:","Trophies:"))} ${r.trophies.length?esc(r.trophies.join(" · ")):esc(P("مفيش","none"))}</div>
+          <div>${esc(P("الجوايز الفردية:","Individual awards:"))} ${(r.awards&&r.awards.length)?esc(r.awards.join(" · ")):esc(P("مفيش","none"))}</div>
+          ${(r.ntStage&&r.ntStage!=="none")?`<div>${esc(P("المنتخب:","National team:"))} ${esc(CS_LANG.get()==="en"?(r.ntNameEn||r.ntName):r.ntName)} — ${CS.cnt(r.caps,"match")}${r.comps?" · "+esc(P("شارك في:","Competed in:"))+" "+esc(r.comps):""}</div>`:""}
+          <div>${esc(P("المسيرة:","Career:"))} ${CS.cnt(r.totalApps||0,"match")} · ${CS.cnt(r.totalGoals||0,"goal")} · ${CS.cnt(r.totalAssists||0,"assist")}</div>
+          <div>${esc(P("كسبت","You earned"))} ${CS.money(r.earned)} · ${esc(P("السمعة","Reputation"))} ${Math.round(r.rep)} · ${esc(P("الشهرة","Fame"))} ${Math.round(r.fame)}</div>
           <div>${esc(P("غرفة الملابس في الآخر: "+r.roomWord+" ("+Math.round(r.room||50)+")","The dressing room at the end: "+r.roomWord+" ("+Math.round(r.room||50)+")"))}</div>
           ${(r.records&&r.records.length)?`<div class="cs-records">${r.records.map(x=>`<div><i>${esc(x[0])}</i> ${esc(x[1])}</div>`).join("")}</div>`:""}
         </div>
         ${(r.chapters||[]).length?`<div class="cs-report cs-legacy-chapters">${r.chapters.map(c=>`<div><b>${esc(c.title)}</b> · ${esc(c.line)}</div>`).join("")}</div>`:""}
-        ${r.after?`<div class="cs-after"><b>${esc("بعد الاعتزال:")} ${esc(r.after.role)}</b><p>${esc(r.after.ep)}</p></div>`:""}
-        ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:12px">${esc("مسيرة جديدة")}</button>`:choiceList([{label:"كمّل"}],0)}
+        ${r.after?`<div class="cs-after"><b>${esc(P("بعد الاعتزال:","After football:"))} ${esc(P(r.after.role,r.after.roleEn||r.after.role))}</b><p>${esc(P(r.after.ep,r.after.epEn||r.after.ep))}</p></div>`:""}
+        ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:12px">${esc(P("مسيرة جديدة","New career"))}</button>`:choiceList([{label:"كمّل"}],0)}
       </div>`};
   }
   return {html:`<h3>...</h3>`};
