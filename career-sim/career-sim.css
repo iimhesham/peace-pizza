@@ -197,3 +197,19 @@ body{
 #csDreamChips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #csPosChips .cs-chip,#csLeagueChips .cs-chip,#csDreamChips .cs-chip{justify-content:center;text-align:center;padding:13px 8px}
 @media(max-width:360px){#csPosChips{grid-template-columns:repeat(2,1fr)}}
+
+/* ---- إضافات: لحظة الدقيقة 90، شروط العقد، ما بعد الاعتزال ---- */
+.b-ovr{background:linear-gradient(90deg,#0d6b50,#a8813a)}
+.cs-moment{border:1px solid rgba(168,129,58,.35);background:linear-gradient(180deg,#fffdf6,#f7f1e3);border-radius:16px;padding:14px 14px 6px}
+.cs-mtag{display:inline-block;background:#0d6b50;color:#fff;font-size:12px;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.cs-moment h2{margin:2px 0 6px}
+.cs-terms{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px}
+.cs-terms>div{display:flex;justify-content:space-between;gap:8px;background:#faf7ef;border:1px solid #ece4d3;border-radius:10px;padding:6px 9px}
+.cs-terms dt{color:#6b6255;font-size:12px;margin:0}
+.cs-terms dd{margin:0;font-weight:700;font-size:13px;color:#1d2b26}
+.cs-llabel{margin:10px 0 4px;padding:12px;border-radius:14px;background:linear-gradient(180deg,#0d6b50,#0a5741);color:#fff;text-align:center}
+.cs-llabel b{display:block;font-size:20px}
+.cs-llabel span{font-size:13px;opacity:.9}
+.cs-after{margin-top:10px;padding:12px;border-radius:14px;background:#faf7ef;border:1px solid #ece4d3}
+.cs-after b{display:block;color:#0d6b50;margin-bottom:4px}
+.cs-after p{margin:0;font-size:13.5px;line-height:1.7;color:#3a3a34}

@@ -7,7 +7,9 @@ let state=null;
 let sel={name:"",pos:"AM",league:"EG",dream:"ES"};
 
 const $=id=>document.getElementById(id);
-const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// عزل الأرقام والعلامات في اتجاه RTL عشان "-6" ما تظهرش "6-"
+const isoNum=t=>String(t==null?"":t).replace(/[+\u2212-]?\d+(?:[.,]\d+)?%?/g,m=>"\u2066"+m+"\u2069");
+const esc=t=>isoNum(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function load(){try{const raw=localStorage.getItem(KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}}
@@ -37,12 +39,15 @@ function startGame(){
 }
 
 /* ---------- الهيدر ---------- */
-function bar(cls,val){return `<u><span class="${cls}" style="width:${Math.round(val)}%"></span></u>`;}
+function bar(cls,val){const w=Math.max(6,Math.min(100,Math.round(val)));return `<u><span class="${cls}" style="width:${w}%"></span></u>`;}
 function renderHud(){
   const s=state;
-  const cl=CS.clubName(s.club.league,s.club.idx);
+  const cl=CS.clubLabel?CS.clubLabel(s):CS.clubName(s.club.league,s.club.idx);
   const lg=CS.leagueName(s.club.league);
   const ovr=Math.round(CS.overall(s));
+  const nt=s.nt||{stage:"none",caps:0};
+  const natNm=(CS.NATION[s.nat]||{name:"مصر"}).name;
+  const ntLine=nt.stage==="none"?"":("المنتخب: "+natNm+" — "+nt.caps+" مباراة"+(nt.stage==="youth"?" (شباب)":""));
   $("csHud").innerHTML=`
    <div class="cs-hud-top">
      <div class="cs-who">
@@ -52,19 +57,21 @@ function renderHud(){
      <div class="cs-ovr"><b>${ovr}</b><span>المستوى</span></div>
    </div>
    <div class="cs-bars">
+     <div class="cs-bar"><i>المستوى</i>${bar("b-ovr",ovr)}<b>${ovr}</b></div>
      <div class="cs-bar"><i>اللياقة</i>${bar("b-en",s.energy)}<b>${Math.round(s.energy)}</b></div>
      <div class="cs-bar"><i>الانضباط</i>${bar("b-rep",s.prof)}<b>${Math.round(s.prof)}</b></div>
      <div class="cs-bar"><i>السمعة</i>${bar("b-rep",s.rep)}<b>${Math.round(s.rep)}</b></div>
      <div class="cs-bar"><i>الشهرة</i>${bar("b-fame",s.fame)}<b>${Math.round(s.fame)}</b></div>
      <div class="cs-bar"><i>السعادة</i>${bar("b-mor",s.morale)}<b>${Math.round(s.morale)}</b></div>
-     <div class="cs-bar"><i>الفلوس</i>${bar("b-cash",Math.min(100,(s.money/Math.max(1,s.contract.wage*30))*100))}<b>${CS.money(s.money)}</b></div>
+     <div class="cs-bar"><i>الفلوس</i>${bar("b-cash",Math.min(100,s.money/25*100))}<b>${CS.money(s.money)}</b></div>
    </div>
    <div class="cs-meta">
      <span>${s.contract.years>0?("عقد: "+s.contract.years+" سنة"):"عقد: خلص"}</span>
      <span>مرتبك: ${CS.money(s.contract.wage||0)}</span>
      <span>وكيل: ${s.agent?esc(s.agent.name):"—"}${s.agent?" ("+Math.round(s.agent.rel)+"%)":""}</span>
+     ${ntLine?`<span>${esc(ntLine)}</span>`:""}
+     ${s.after?`<span>بعد الاعتزال: ${esc(s.after.role)}</span>`:""}
      <span>خبرة ${Math.round(s.exp)} · عقلية ${Math.round(s.mental)} · احترافية ${Math.round(s.prof)}</span>
-     <span>فلوسك: ${CS.money(s.money)}</span>
    </div>`;
 }
 
@@ -153,6 +160,19 @@ function renderAction(){
       `<div class="cs-choices"><button class="cs-choice primary" data-i="0">${num(0)}<span class="lbl">كمّل</span></button></div>`;
     bindChoices(box);return;
   }
+  if(n.kind==="moment"){
+    box.innerHTML=`<div class="cs-moment"><span class="cs-mtag">دقيقة 90</span><h2>${esc(n.title)}</h2>
+      <p><b style="color:var(--gold3)">${esc(n.sub||"")}</b><br>${esc(n.text)}</p></div>`+
+      `<div class="cs-choices">`+n.choices.map((c,i)=>
+        `<button class="cs-choice ${i===1?"primary":""}" data-i="${i}">${num(i)}<span class="lbl">${esc(c.label)}${c.sub?`<span class="sub">${esc(c.sub)}</span>`:""}</span></button>`).join("")+`</div>`;
+    bindChoices(box);return;
+  }
+  if(n.kind==="aftercareer"){
+    box.innerHTML=`<h2>${esc(n.title)}</h2><p><b style="color:var(--gold3)">${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+
+      `<div class="cs-choices">`+n.choices.map((c,i)=>
+        `<button class="cs-choice ${i===0?"primary":""}" data-i="${i}">${num(i)}<span class="lbl">${esc(c.label)}${c.sub?`<span class="sub">${esc(c.sub)}</span>`:""}</span></button>`).join("")+`</div>`;
+    bindChoices(box);return;
+  }
   if(n.kind==="offers"){
     box.innerHTML=`<h2>${esc(n.title)}</h2><p>${esc(n.sub||"")}</p>`+
       n.offers.map((o,i)=>`<div class="cs-offer">
@@ -160,9 +180,13 @@ function renderAction(){
           <div><h3>${esc(o.club)}</h3><div class="lg">${esc(o.league)}</div></div>
           <div class="band">${esc(o.strengthLabel)}</div>
         </div>
-        <dl>
-          <div><dt>المرتب</dt><dd>${CS.money(o.wage)}</dd></div>
-          <div><dt>بونص</dt><dd>${CS.money(o.bonus)}</dd></div>
+        <dl class="cs-terms">
+          <div><dt>المرتب</dt><dd>${CS.money(o.wage)}/سنة</dd></div>
+          <div><dt>مدة العقد</dt><dd>${o.years||3} سنين</dd></div>
+          <div><dt>بونص توقيع</dt><dd>${CS.money(o.sign||0)}</dd></div>
+          <div><dt>بونص هدف</dt><dd>${CS.money(o.goalB||0)}</dd></div>
+          <div><dt>بونص بطولة</dt><dd>${CS.money(o.trophyB||0)}</dd></div>
+          <div><dt>شرط جزائي</dt><dd>${CS.money(o.release||0)}</dd></div>
           <div><dt>قوة النادي</dt><dd>${o.strength}</dd></div>
         </dl>
         ${o.note?`<div class="cs-warn">${esc(o.note)}</div>`:""}
@@ -183,6 +207,8 @@ function renderAction(){
       <div class="big">${esc(r.name)}</div>
       <p>${r.age} سنة · ${esc(r.pos)} · ${r.seasons} موسم</p>
       <div class="cs-legacy"><b>${r.legacy}</b><span>تقييم المسيرة</span></div>
+      ${r.label?`<div class="cs-llabel"><b>${esc(r.label.t)}</b><span>${esc(r.label.d)}</span></div>`:""}
+      ${(r.ntStage&&r.ntStage!=="none")?`<div class="cs-report" style="text-align:right"><div>المنتخب: ${esc(r.ntName)} — ${r.caps} مباراة${r.comps&&r.comps.length?" · "+r.comps.map(esc).join(" · "):""}</div></div>`:""}
       <div class="cs-report" style="text-align:right">
         <div>الأندية: ${r.clubs.map(esc).join(" ← ")}</div>
         <div>أحسن موسم: ${esc(r.bestClub)} ${r.bestSeason} — تقييم ${r.bestRating}</div>
@@ -190,8 +216,12 @@ function renderAction(){
         <div>الفلوس اللي كسبتها: ${CS.money(r.earned)}</div>
         <div>السمعة ${Math.round(r.rep)} · الشهرة ${Math.round(r.fame)}</div>
       </div>
-      <div class="cs-choices"><button class="cs-choice primary" data-i="0"><span class="lbl">مسيرة جديدة</span></button></div></div>`;
-    box.querySelector(".cs-choice").onclick=()=>{state=null;localStorage.removeItem(KEY);renderStart();};
+      ${r.after?`<div class="cs-after"><b>${esc(r.after.role)}</b><p>${esc(r.after.ep)}</p></div>`:""}
+      <div class="cs-choices"><button class="cs-choice primary" data-i="0"><span class="lbl">${r.after?"مسيرة جديدة":"كمّل"}</span></button></div></div>`;
+    box.querySelector(".cs-choice").onclick=()=>{
+      if(!state.after){act(0);return;}
+      state=null;localStorage.removeItem(KEY);renderStart();
+    };
     return;
   }
   box.innerHTML=`<h2>...</h2>`;

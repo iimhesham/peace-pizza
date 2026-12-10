@@ -43,6 +43,7 @@ function clubStrength(leagueId,idx){
 }
 function clubName(leagueId,idx){const c=clubAt(leagueId,idx);return c?c[0]:"—";}
 function clubNameEn(leagueId,idx){const c=clubAt(leagueId,idx);return c?c[1]:"—";}
+function clubLabel(s){return (s.academy?"أكاديمية ":"")+clubName(s.club.league,s.club.idx);}
 function leagueName(leagueId){const lg=leagueById(leagueId);return lg?lg.name:"—";}
 function clubCountry(leagueId){const lg=leagueById(leagueId);return lg?lg.id:"EG";}
 
@@ -252,6 +253,9 @@ function newGame(o){
     fame:2,rep:5,exp:0,
     langs:{ar:100},
     agent:null,dream:o.dream||"EN",
+    academy:true,
+    nt:{stage:"none",caps:0,goals:0,comps:[]},
+    after:null,
     money:0,earned:0,
     squadNeed:R(.2,.9),
     history:[],log:[],trophies:[],
@@ -310,6 +314,8 @@ function node(s){
   if(p.kind==="offers")return offersNode(s);
   if(p.kind==="nego")return negoNode(s);
   if(p.kind==="contract")return contractNode(s);
+  if(p.kind==="moment")return momentNode(s);
+  if(p.kind==="aftercareer")return afterCareerNode(s);
   return {kind:"report",title:"—",lines:["..."],choices:[{label:"كمّل"}]};
 }
 
@@ -406,16 +412,39 @@ function contractNode(s){
     ]};
 }
 
+function legacyLabel(v){
+  if(v>=92)return {t:"أسطورة",d:"اسمك هيتقال جنب أحسن اللي لعبوا الكورة."};
+  if(v>=74)return {t:"نجم كبير",d:"الناس هتفضل تفتكرك وتتكلم عنك سنين."};
+  if(v>=55)return {t:"لاعب محترم",d:"مسيرة كويسة، وناس ناديك افتكرتك."};
+  if(v>=36)return {t:"مسيرة عادية",d:"لعبت وقبضت وخلصت. مش كل الناس بتفتكر."};
+  return {t:"نسيوه بسرعة",d:"مسيرة عدت من غير ما حد ياخد باله."};
+}
+
 function retiredNode(s){
   const best=s.history.reduce((a,h)=>h.rating>a.rating?h:a,s.history[0]||{rating:0,club:"—",season:0});
+  const legacy=Math.round(s.rep*.5+s.fame*.3+s.trophies.length*4+s.earned*.4+s.edu*.1);
+  const nt=s.nt||{stage:"none",caps:0,goals:0,comps:[]};
   return {kind:"retired",title:"اعتزلت",summary:{
     name:s.name,age:s.age,pos:POSITIONS[s.pos].name,
     clubs:s.history.reduce((a,h)=>{if(a[a.length-1]!==h.club)a.push(h.club);return a;},[]),
     seasons:s.history.length,
     bestRating:best.rating,bestSeason:best.season,bestClub:best.club,
     earned:s.earned,trophies:s.trophies,fame:s.fame,rep:s.rep,
-    legacy:Math.round(s.rep*.5+s.fame*.3+s.trophies.length*4+s.earned*.4+s.edu*.1)
-  },choices:[{label:"مسيرة جديدة"}]};
+    caps:nt.caps,ntStage:nt.stage,ntName:(NATION[s.nat]||NATION.EG).name,
+    comps:(nt.comps||[]).slice(-4),
+    legacy,label:legacyLabel(legacy),
+    after:s.after||null
+  },choices:[{label:"كمّل"}]};
+}
+
+function afterCareerNode(s){
+  return {kind:"aftercareer",title:"بعد الاعتزال",sub:"المسيرة خلصت — بس الحكاية لسه فيها فصول.",
+    text:"عندك خبرة "+Math.round(s.exp)+"، وتعليم "+Math.round(s.edu)+"، وسمعة "+Math.round(s.rep)+". هتعمل إيه بعد الكورة؟",
+    choices:[
+      {label:"أبقى مدرب",sub:"تبدأ في أكاديمية وتوصل لفريق أول"},
+      {label:"أبقى محلل تلفزيوني",sub:"وشك على الشاشة، وفلوس أسرع"},
+      {label:"أدير الكورة من المكتب",sub:"إدارة نادي أو وكالة لاعبين"},
+      {label:"أبعد عن الكورة خلاص",sub:"حياة تانية بعيد عن الملعب"}]};
 }
 
 /* ---------- الاختيار ---------- */
@@ -464,6 +493,24 @@ function choose(s,i){
   if(p.kind==="nego"){
     return resolveNego(s,i);
   }
+  if(p.kind==="moment"){
+    return resolveMoment(s,i);
+  }
+  if(p.kind==="aftercareer"){
+    const pick4=[
+      {role:"مدرب",ep:()=>s.rep>=55?"بدأت مدرب في أكاديمية، وبعد 4 سنين قعدت على دكة فريق أول في الدوري. اللعيبة بتسمعك لأنك عشت نفس الحكاية.":"درّبت أكاديمية صغيرة في حيّك. الفلوس قليلة، بس أول لاعب طلع من تحت إيدك بيسلم عليك كل مرة."},
+      {role:"محلل تلفزيوني",ep:()=>s.fame>=45?"بقيت وش من وشوش الاستوديو. بتتكلم عن الكورة اللي كنت بتلعبها، والناس بتسمع.":"اشتغلت محلل في قناة محلية. صوتك بقى مألوف في البيت المصري وقت الماتشات."},
+      {role:"مدير رياضي",ep:()=>s.edu>=60?"دخلت إدارة نادي وديرت ملفات الانتقالات. الملايين بقت بتعدي على مكتبك.":"اشتغلت في إدارة أكاديمية. شغل مكتبي هادي، بس بتبني فريق من فوق."},
+      {role:"بعيد عن الكورة",ep:()=>"قفلت باب الكورة وراك. المشروع اللي بدأته بفلوسك كبر، والملعب بقى ذكرى."}
+    ][i]||null;
+    if(pick4){
+      const ep=typeof pick4.ep==="function"?pick4.ep():pick4.ep;
+      s.after={role:pick4.role,ep};
+      pushLog(s,"بعد الاعتزال: "+pick4.role+".","info");
+    }
+    s.pending={kind:"retired"};
+    return node(s);
+  }
   if(p.kind==="contract"){
     if(i<3){
       const years=[2,3,4][i];
@@ -480,6 +527,7 @@ function choose(s,i){
     return node(s);
   }
   if(p.kind==="retired"){
+    if(!s.after)s.pending={kind:"aftercareer"};
     return node(s);
   }
   return node(s);
@@ -495,25 +543,25 @@ function renewWage(s){
 /* ---------- قرارات الفترة (5 مجموعات) ---------- */
 const PERIOD_ACTIONS={
  train:{label:"التمرين",opts:[
-  {id:"t1",label:"تمرين عادي",sub:"مستوى + · لياقة -6",e:{attrs:{tech:.6,pass:.6,pos:.5},energy:-6,prof:1},log:"اتمرنت تمرين عادي."},
-  {id:"t2",label:"تمرين إضافي",sub:"مستوى ++ · لياقة -14 · إصابة أقرب",e:{attrs:{tech:1.2,pass:1.1,shoot:.7,pos:.7},energy:-14,prof:2,injury:.12},log:"قعدت بعد التمرين لوحدك على الملعب — تمرين زيادة."},
-  {id:"t3",label:"جيم",sub:"بنية + · لياقة -10",e:{attrs:{phys:1.8,pace:.7},energy:-10,prof:1},log:"نزلت الجيم ورفعت أوزان."},
-  {id:"t4",label:"راحة",sub:"لياقة +14 · سعادة +2",e:{energy:14,morale:2,prof:-1},log:"ارتحت النهارده من غير تمرين."}]},
+  {id:"t1",label:"تمرين عادي",sub:"مستوى أعلى · لياقة تنقص 6",e:{attrs:{tech:.6,pass:.6,pos:.5},energy:-6,prof:1},log:"اتمرنت تمرين عادي."},
+  {id:"t2",label:"تمرين إضافي",sub:"مستوى أعلى بكتير · لياقة تنقص 14 · إصابة أقرب",e:{attrs:{tech:1.2,pass:1.1,shoot:.7,pos:.7},energy:-14,prof:2,injury:.12},log:"قعدت بعد التمرين لوحدك على الملعب — تمرين زيادة."},
+  {id:"t3",label:"جيم",sub:"بنية تزيد · لياقة تنقص 10",e:{attrs:{phys:1.8,pace:.7},energy:-10,prof:1},log:"نزلت الجيم ورفعت أوزان."},
+  {id:"t4",label:"راحة",sub:"لياقة تزيد 14 · سعادة تزيد 2",e:{energy:14,morale:2,prof:-1},log:"ارتحت النهارده من غير تمرين."}]},
  sleep:{label:"النوم",opts:[
-  {id:"s1",label:"أنام بدري",sub:"لياقة +10 · سعادة -1",e:{energy:10,morale:-1},log:"نمت بدري."},
-  {id:"s2",label:"نوم عادي",sub:"لياقة +3",e:{energy:3},log:"نمت عادي."},
-  {id:"s3",label:"سهر وخروجات",sub:"سعادة +6 · لياقة -12 · انضباط -3",e:{morale:6,energy:-12,prof:-3},log:"سهّرت مع صحابك لحد الفجر."}]},
+  {id:"s1",label:"أنام بدري",sub:"لياقة تزيد 10 · سعادة تنقص 1",e:{energy:10,morale:-1},log:"نمت بدري."},
+  {id:"s2",label:"نوم عادي",sub:"لياقة تزيد 3",e:{energy:3},log:"نمت عادي."},
+  {id:"s3",label:"سهر وخروجات",sub:"سعادة تزيد 6 · لياقة تنقص 12 · انضباط ينقص 3",e:{morale:6,energy:-12,prof:-3},log:"سهّرت مع صحابك لحد الفجر."}]},
  disc:{label:"الانضباط",opts:[
-  {id:"d1",label:"التزام بالمواعيد",sub:"انضباط +4 · ثقة المدرب +",e:{prof:4,rel:.6},log:"حضرت كل حاجة في معادها — المدرب لاحظ."},
-  {id:"d2",label:"نظام أكل",sub:"لياقة +6 · انضباط +2",e:{energy:6,prof:2},log:"مشيت على نظام أكل."},
-  {id:"d3",label:"مشاكل مع المدرب",sub:"سعادة +4 · انضباط -5 · ثقة -",e:{morale:4,prof:-5,rel:-1.4},log:"دخلت في كلام مع المدرب قدام الكل."}]},
+  {id:"d1",label:"التزام بالمواعيد",sub:"انضباط يزيد 4 · ثقة المدرب تزيد",e:{prof:4,rel:.6},log:"حضرت كل حاجة في معادها — المدرب لاحظ."},
+  {id:"d2",label:"نظام أكل",sub:"لياقة تزيد 6 · انضباط يزيد 2",e:{energy:6,prof:2},log:"مشيت على نظام أكل."},
+  {id:"d3",label:"مشاكل مع المدرب",sub:"سعادة تزيد 4 · انضباط ينقص 5 · ثقة المدرب تنقص",e:{morale:4,prof:-5,rel:-1.4},log:"دخلت في كلام مع المدرب قدام الكل."}]},
  lang:{label:"تعلم لغة",opts:[
-  {id:"l1",label:"درس لغة",sub:"اللغة +12 · لياقة -4",e:{lang:1,energy:-4},log:"خدت درس في اللغة."},
-  {id:"l2",label:"قراية وثقافة",sub:"تعليم +3 · عقلية +1",e:{edu:3,mental:1},log:"قريت كتاب."}]},
+  {id:"l1",label:"درس لغة",sub:"اللغة تزيد 12 · لياقة تنقص 4",e:{lang:1,energy:-4},log:"خدت درس في اللغة."},
+  {id:"l2",label:"قراية وثقافة",sub:"تعليم يزيد 3 · عقلية تزيد 1",e:{edu:3,mental:1},log:"قريت كتاب."}]},
  social:{label:"السوشيال والصحاب",opts:[
-  {id:"c1",label:"أنزل محتوى",sub:"شهرة +2.5 · ممكن أزمة",e:{fame:2.5,energy:-3,risky:"social"},log:"نزلت محتوى على السوشيال ميديا."},
-  {id:"c2",label:"خروج مع الصحاب",sub:"سعادة +5 · لياقة -8",e:{morale:5,energy:-8,fame:.4},log:"خرجت مع صحابك."},
-  {id:"c3",label:"أقعد أرتاح",sub:"سعادة +2 · عقلية +1",e:{morale:2,mental:1},log:"قعدت لوحدك ترتاح."}]}
+  {id:"c1",label:"أنزل محتوى",sub:"شهرة تزيد 2.5 · ممكن أزمة",e:{fame:2.5,energy:-3,risky:"social"},log:"نزلت محتوى على السوشيال ميديا."},
+  {id:"c2",label:"خروج مع الصحاب",sub:"سعادة تزيد 5 · لياقة تنقص 8",e:{morale:5,energy:-8,fame:.4},log:"خرجت مع صحابك."},
+  {id:"c3",label:"أقعد أرتاح",sub:"سعادة تزيد 2 · عقلية تزيد 1",e:{morale:2,mental:1},log:"قعدت لوحدك ترتاح."}]}
 };
 function periodNode(s){
   const groups=Object.keys(PERIOD_ACTIONS).map(g=>({
@@ -560,12 +608,62 @@ function finishPeriod(s){
     s.pending={kind:"period"};
     return node(s);
   }
+  if(maybeMoment(s))return node(s);
+  endSeason(s);
+  return node(s);
+}
+
+/* ---------- لحظة حاسمة في الدقيقة 90 ---------- */
+function maybeMoment(s){
+  if(s.momentDone)return false;
+  const taker=(s.pos==="ST"||s.pos==="AM"||s.pos==="W")||s.rep>45;
+  if(!taker||!chance(.55))return false;
+  const lg=leagueById(s.club.league);
+  let oi=RI(0,lg.clubs.length-1);
+  if(oi===s.club.idx)oi=(oi+1)%lg.clubs.length;
+  s.pending={kind:"moment",moment:{
+    opp:clubName(s.club.league,oi),
+    comp:chance(.7)?"الدوري":"الكأس",
+    score:RI(0,2)
+  }};
+  return true;
+}
+function momentNode(s){
+  const m=s.pending.moment||{opp:"—",comp:"الدوري",score:1};
+  return {kind:"moment",title:"الدقيقة 90",
+    sub:m.comp+" · "+clubName(s.club.league,s.club.idx)+" ضد "+m.opp,
+    text:"النتيجة "+m.score+"-"+m.score+" وفاضل ضربة جزاء في الدقيقة الأخيرة. الكابتن بيبصلك، والملعب كله واقف. تختار اتجاه التسديدة.",
+    choices:[{label:"أضرب شمال",sub:"على شمال الحارس"},
+      {label:"أضرب يمين",sub:"على يمين الحارس"},
+      {label:"في النص بقوة",sub:"أوضح اتجاه، بس أسهل على الحارس لو وقف مكانه"}]};
+}
+function resolveMoment(s,i){
+  const m=s.pending.moment||{opp:"—",score:1};
+  const dirs=["شمال","يمين","النص"];
+  const dir=dirs[i]||"النص";
+  const keeper=chance(.45)?"شمال":(chance(.85)?"يمين":"النص");
+  const nerve=clamp((s.mental-45)/110+(s.prof-50)/140,-.3,.35);
+  const hit=(dir===keeper)?chance(0.22+nerve):chance(0.86+nerve);
+  let line;
+  if(hit){
+    s.rep=clamp(s.rep+2.4,0,100);s.fame=clamp(s.fame+2.8,0,100);
+    s.morale=clamp(s.morale+7,0,100);s.mental=clamp(s.mental+1.5,0,100);
+    line="جبت ضربة الجزاء في الدقيقة 90 ضد "+m.opp+" ("+dir+"). الملعب انفجر.";
+    pushLog(s,line,"good");
+  }else{
+    s.rep=clamp(s.rep-.7,0,100);s.morale=clamp(s.morale-6,0,100);
+    s.fame=clamp(s.fame+.5,0,100);s.mental=clamp(s.mental+.8,0,100);
+    line=(dir===keeper?"الحارس صد ضربة الجزاء":"ضربتها بره المرمى")+" في الدقيقة 90 ضد "+m.opp+" ("+dir+").";
+    pushLog(s,line,"bad");
+  }
+  s.momentLine=line;s.momentDone=true;
   endSeason(s);
   return node(s);
 }
 
 function startSeason(s){
   s.phase="season";
+  s.momentDone=false;s.momentLine=null;
   s.period=1;s.actionsLeft=3;s.usedGroups={};
   s.squadNeed=R(.15,.95);
   s.pending={kind:"period"};
@@ -632,6 +730,7 @@ function endSeason(s){
   const wage=(s.contract.wage||.05);
   s.money+=wage*.7; s.earned+=wage*.7;
   if(pos<=3&&chance(.5)){const b=wage*.4;s.money+=b;s.earned+=b;}
+  if(goals&&s.contract.goalB){const gb=goals*s.contract.goalB;s.money+=gb;s.earned+=gb;}
 
   // بطولات
   const trophy=[];
@@ -647,7 +746,15 @@ function endSeason(s){
   s.contract.years=Math.max(0,(s.contract.years||0)-1);
   s.seasons++;
 
-  const h={season:s.season,age:s.age,club:clubName(s.club.league,s.club.idx),league:leagueName(s.club.league),
+  if(trophy.length&&s.contract.trophyB){const tb=s.contract.trophyB*trophy.length;s.money+=tb;s.earned+=tb;}
+
+  // التخرج من الأكاديمية
+  if(s.academy&&(s.age>=18||apps>=6)){
+    s.academy=false;
+    pushLog(s,"وقّعت أول عقد احترافي مع "+clubName(s.club.league,s.club.idx)+" — خلصت مرحلة الأكاديمية.","good");
+  }
+
+  const h={season:s.season,age:s.age,club:clubLabel(s),league:leagueName(s.club.league),
     apps,goals,assists,rating:Math.round(rating*10)/10,pos,ovr:Math.round(ovr),wage:Math.round(wage*100)/100};
   s.history.push(h);
 
@@ -657,9 +764,10 @@ function endSeason(s){
   if(trophy.length)lines.push("بطولات: "+trophy.join(" و "));
   if(s.squadNeed>0.72&&minutes>0.6){lines.push("مركزك كان ناقص في الفريق، فكنت أساسي وده زوّد شهرتك");}
   if(nt)lines.push("المنتخب: "+nt);
+  if(s.momentLine)lines.push(s.momentLine);
   const dRep=Math.round((s.rep-repBefore)*10)/10, dFame=Math.round((s.fame-fameBefore)*10)/10;
   lines.push("السمعة "+(dRep>=0?"زادت ":"قلّت ")+Math.abs(dRep)+" · الشهرة "+(dFame>=0?"زادت ":"قلّت ")+Math.abs(dFame)+" · مرتبك "+money(wage)+" في السنة");
-  pushLog(s,"— موسم "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" · "+clubName(s.club.league,s.club.idx)+" —","season");
+  pushLog(s,"— موسم "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" · "+clubLabel(s)+" —","season");
   lines.forEach(l=>pushLog(s,l,"report"));
   s.lastReport={kind:"report",title:"نهاية موسم "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0"),
     lines,stats:h,choices:[{label:"كمّل"}]};
@@ -690,16 +798,74 @@ function grow(s,minutes,rating){
 
 function nationCheck(s){
   const n=NATION[s.nat]||NATION.EG;
-  const threshold=45+(70-n.str);
-  if(s.rep>=threshold&&chance(.65)){
-    const caps=RI(2,9);
-    s.caps=(s.caps||0)+caps;
-    s.fame=clamp(s.fame+2,0,100);
-    if(s.rep>78&&chance(.12)){s.trophies.push({t:"بطولة مع المنتخب",club:n.name,season:s.season});return "انضممت للمنتخب ("+caps+" مباراة) وشاركت في بطولة قارية";}
-    return "انضممت لمنتخب "+n.name+" — "+caps+" مباراة";
+  s.nt=s.nt||{stage:"none",caps:0,goals:0,comps:[]};
+  const nt=s.nt;
+  const seniorTh=45+(70-n.str);
+
+  // 1) منتخب الشباب
+  if(nt.stage==="none"){
+    if(s.age<=20&&s.rep>=8&&chance(.85)){
+      nt.stage="youth";nt.caps+=RI(3,8);
+      s.fame=clamp(s.fame+1.4,0,100);
+      pushLog(s,"اتعينت في منتخب "+n.name+" للشباب.","good");
+      return "منتخب الشباب — "+nt.caps+" مباراة";
+    }
+    return null;
   }
-  if(s.rep>=threshold-12)return "كنت قريب من المنتخب، بس الاختيار وقع على غيرك";
-  return null;
+  if(nt.stage==="youth"){
+    if(s.age<=21&&s.rep<seniorTh){
+      nt.caps+=RI(2,6);
+      return "منتخب الشباب — "+nt.caps+" مباراة";
+    }
+    if(s.rep>=seniorTh*.85&&chance(.75)){
+      nt.stage="senior";nt.caps+=RI(1,3);
+      s.fame=clamp(s.fame+3.5,0,100);
+      pushLog(s,"أول استدعاء للمنتخب الأول بتاع "+n.name+".","good");
+      return "أول مباراة مع المنتخب الأول — "+n.name;
+    }
+    nt.caps+=RI(1,4);
+    return "منتخب الشباب — "+nt.caps+" مباراة";
+  }
+
+  // 2) المنتخب الأول
+  const caps=RI(2,8);nt.caps+=caps;
+  nt.goals+=Math.round(caps*(({ST:.5,AM:.3,W:.3,CM:.12}[s.pos]||.03))*R(.4,1.2));
+  const parts=[n.name+" — "+caps+" مباراة"];
+  const african=["EG","MA","DZ","TN"].indexOf(s.nat)>=0;
+
+  // تصفيات كأس العالم
+  if(s.season%4===1||s.season%4===2){
+    if(chance(clamp((n.str-62)/60+s.rep/260,.12,.7))){
+      nt.comps.push("تصفيات كأس العالم "+s.season);
+      if(s.season%4===2){nt.comps.push("كأس العالم "+s.season);parts.push("تأهلنا لكأس العالم");s.fame=clamp(s.fame+4,0,100);}
+    }
+  }
+
+  // البطولة القارية كل سنتين
+  if(s.season%2===1){
+    const comp=african?"كأس أمم إفريقيا":(chance(.5)?"كأس آسيا":"كأس الخليج");
+    const win=chance(clamp((n.str-66)/90+s.rep/320,.06,.5));
+    if(win){
+      s.trophies.push({t:comp,club:n.name,season:s.season});
+      nt.comps.push(comp+" "+s.season);
+      s.fame=clamp(s.fame+8,0,100);s.rep=clamp(s.rep+4,0,100);
+      pushLog(s,"كسبت "+comp+" مع "+n.name+".","good");
+      parts.push(comp+" — كسبناها");
+    }else if(chance(.7)){
+      nt.comps.push(comp+" "+s.season);
+      parts.push(comp+" — خرجنا بدري");
+    }
+  }
+
+  // كأس العرب
+  if(s.season%4===2&&chance(.5)){
+    if(chance(clamp((n.str-64)/80,.1,.6))){
+      s.trophies.push({t:"كأس العرب",club:n.name,season:s.season});
+      s.fame=clamp(s.fame+5,0,100);
+      parts.push("كأس العرب — كسبناها");
+    }else parts.push("كأس العرب — مشاركة");
+  }
+  return parts.join(" · ");
 }
 
 /* ---------- الانتقالات ---------- */
@@ -743,6 +909,9 @@ function openOffers(s,force){
       league:leagueName(c.league),leagueId:c.league,idx:c.idx,
       strength:c.st,strengthLabel:stLabel(c.st),
       wage:Math.round(w*100)/100,bonus:Math.round(w*.1*100)/100,
+      years:RI(2,4),sign:Math.round(w*.12*100)/100,
+      goalB:Math.round(w*.03*100)/100,trophyB:Math.round(w*.15*100)/100,
+      release:Math.round(valueFor(c.st,ovr,s.age)*R(1.4,2.1)*100)/100,
       lang:lang,langName:(CO[clubCountry(c.league)].langName),knows:know,
       note:lang!=="ar"&&!know?("لازم تبدأ تتعلم "+CO[clubCountry(c.league)].langName+" قبل ما تروح"):""
     });
@@ -763,7 +932,9 @@ function stLabel(st){
 function acceptOffer(s,o){
   const prev=clubName(s.club.league,s.club.idx);
   s.club={league:o.leagueId,idx:o.idx};
-  s.contract={years:3,wage:o.wage,bonus:o.bonus,rel:50};
+  s.contract={years:o.years||3,wage:o.wage,bonus:o.bonus,sign:(o.sign||o.wage*.1),
+    goalB:o.goalB||0,trophyB:o.trophyB||0,release:o.release||0,rel:50};
+  if(o.sign){s.money+=o.sign;s.earned+=o.sign;}
   s.squadNeed=R(.2,.9);
   const lang=CO[clubCountry(o.leagueId)].lang;
   if(lang!=="ar"&&!(s.langs[lang]>0)){
@@ -795,8 +966,8 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,ability,overall,clubStrength,clubName,clubNameEn,leagueName,money,wageFor,valueFor,
-  POSITIONS,ATTR_NAMES,AGENTS,L,CO,POSITIONS_LIST:Object.keys(POSITIONS)};
+const API={newGame,node,choose,act,advance,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,wageFor,valueFor,
+  POSITIONS,ATTR_NAMES,AGENTS,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS)};
 root.CS=API;
 if(typeof module!=="undefined")module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);
