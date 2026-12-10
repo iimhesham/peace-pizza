@@ -7417,7 +7417,1047 @@ const decisions=[
    "chance": 0.3,
    "once": true
   }
+ },
+{
+ "id": "d200",
+ "n": 134,
+ "sec": "extra",
+ "title": "عرض من نادي أكبر في سن القمة",
+ "titleEn": "A bigger club comes at your peak",
+ "text": "عندك ٢٧ سنة، وده آخر باب ليك تدخل نادي من العيار الأول. النادي عارض ضعف مرتبك، والمدرب بتاعك بيقول إنه مش هيلاقي بديل ليك بسهولة.",
+ "textEn": "You are 27, and this is the last door into a top club. They are offering double your wage, and your coach says he will not replace you easily.",
+ "options": [
+  {
+   "label": "أروح — ده آخر باب",
+   "labelEn": "Go — this is the last door",
+   "d": {
+    "m": 6,
+    "t": 4,
+    "f": -3,
+    "r": 2,
+    "k": 4,
+    "$": 60,
+    "h": -2
+   },
+   "delayed": "الفريق الجديد بيديك دقايق أقل في الأول، والمدرب القديم مش هيسامح.",
+   "why": ""
+  },
+  {
+   "label": "أطلب زيادة وأفضل",
+   "labelEn": "Ask for a raise and stay",
+   "d": {
+    "m": 0,
+    "t": 4,
+    "f": 0,
+    "r": 0,
+    "k": 0,
+    "$": 25,
+    "h": 2
+   },
+   "delayed": "بتاخد جزء من الفلوس وبتحافظ على مكانك، بس النادي الكبير مش هيرجع تاني.",
+   "why": ""
+  },
+  {
+   "label": "أرفض وأكمل هنا",
+   "labelEn": "Turn it down and stay",
+   "d": {
+    "m": 0,
+    "t": 3,
+    "f": 1,
+    "r": 0,
+    "k": 0,
+    "$": -10,
+    "h": 3
+   },
+   "delayed": "وفاء بيتبني عليه فريق، وفي سن القمة ده نادر.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 27,
+  "maxAge": 27,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
  }
+},
+{
+ "id": "d201",
+ "n": 135,
+ "sec": "extra",
+ "title": "الشريط: الكابتن بيسيب الفريق",
+ "titleEn": "The armband: the captain is leaving",
+ "text": "عندك ٢٨ سنة، والكابتن بيسيب الفريق. المدرب بيسأل مين يستحق الشريط، وفيه صوتين في الأوضة: ناس عايزاك، وناس شايفاك لسه جديد.",
+ "textEn": "You are 28 and the captain is leaving. The coach is asking who deserves the armband, and the dressing room is split: some want you, some think you are still new.",
+ "options": [
+  {
+   "label": "أطلب الشريط",
+   "labelEn": "Ask for the armband",
+   "d": {
+    "m": 2,
+    "t": 4,
+    "f": -1,
+    "r": 3,
+    "k": 0,
+    "$": 0,
+    "h": -2
+   },
+   "delayed": "مسؤولية زيادة، وكل خسارة بقت عليك.",
+   "why": ""
+  },
+  {
+   "label": "أرفض الشريط",
+   "labelEn": "Turn it down",
+   "d": {
+    "m": 0,
+    "t": 1,
+    "f": 0,
+    "r": -2,
+    "k": 0,
+    "$": 0,
+    "h": 2
+   },
+   "delayed": "بتفضل جوه المجموعة، وبتبعد عن النار.",
+   "why": ""
+  },
+  {
+   "label": "أسيب المدرب يقرر",
+   "labelEn": "Let the coach decide",
+   "d": {
+    "m": 0,
+    "t": 2,
+    "f": 0,
+    "r": 1,
+    "k": 0,
+    "$": 0,
+    "h": 0
+   },
+   "delayed": "الهدوء بيحسب لصالحك، بس الشريط بيروح لحد تاني.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 28,
+  "maxAge": 28,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d202",
+ "n": 136,
+ "sec": "extra",
+ "title": "نادي كبير: الجمهور عايز ألقاب",
+ "titleEn": "A big club: the crowd wants trophies",
+ "text": "عندك ٢٩ سنة، في نادي بيلعب على البطولات. الجمهور بدأ يطلب منك الألقاب بالاسم، والصحافة بتكتب إنك \"مش بتوصل في الماتشات الكبيرة\".",
+ "textEn": "You are 29 at a club that plays for trophies. The crowd is demanding titles by name now, and the press writes that you do not turn up in the big matches.",
+ "options": [
+  {
+   "label": "أزود شغل بدني على حساب جسمي",
+   "labelEn": "Add extra work at the cost of your body",
+   "d": {
+    "m": 8,
+    "t": 3,
+    "f": -5,
+    "r": 1,
+    "k": 0,
+    "$": 0,
+    "h": -2
+   },
+   "delayed": "دقايق أكتر وثقة أكتر، وجسم بيدفع التمن بعدين.",
+   "why": ""
+  },
+  {
+   "label": "أرد على الصحافة",
+   "labelEn": "Answer the press",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 4,
+    "k": 0,
+    "$": 0,
+    "h": 1
+   },
+   "delayed": "الرد بيجيب كلام أكتر، مش أهداف أكتر.",
+   "why": ""
+  },
+  {
+   "label": "أسكت وألعب",
+   "labelEn": "Say nothing and play",
+   "d": {
+    "m": 2,
+    "t": 1,
+    "f": 1,
+    "r": -1,
+    "k": 0,
+    "$": 0,
+    "h": 1
+   },
+   "delayed": "أهدى طريق، وأبطأ طريق.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 29,
+  "maxAge": 29,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d203",
+ "n": 137,
+ "sec": "extra",
+ "title": "جسمك بيبطّأ",
+ "titleEn": "Your body is slowing down",
+ "text": "عندك ٣٠ سنة، وأول مرة بتحس إن السرعة اللي كانت بتعديك من مدافع بقت بتخلي المدافع يلحقك. المدرب لسه بيحسبك أساسي، بس الأرقام بتقول حاجة تانية.",
+ "textEn": "You are 30, and for the first time the pace that used to take you past a defender lets him catch you. The coach still counts you as a starter, but the numbers say otherwise.",
+ "options": [
+  {
+   "label": "أعدّل طريقة لعبي",
+   "labelEn": "Change how I play",
+   "d": {
+    "m": 2,
+    "t": 2,
+    "f": 2,
+    "r": 0,
+    "k": -2,
+    "$": 0,
+    "h": 1
+   },
+   "delayed": "أقل سرعة وأكتر تمركز — تعديل بيدوم سنين.",
+   "why": ""
+  },
+  {
+   "label": "أزود تدريب بدني",
+   "labelEn": "Train harder physically",
+   "d": {
+    "m": 4,
+    "t": 1,
+    "f": -6,
+    "r": 0,
+    "k": 0,
+    "$": 0,
+    "h": -1
+   },
+   "delayed": "بتحافظ على الدقايق، وجسمك بيقرب من الإصابة.",
+   "why": ""
+  },
+  {
+   "label": "أستشير مختص وأدفع",
+   "labelEn": "Pay a specialist",
+   "d": {
+    "m": 1,
+    "t": 1,
+    "f": 3,
+    "r": 0,
+    "k": 0,
+    "$": -15,
+    "h": 2
+   },
+   "delayed": "فلوس بتشتري سنين، وده أرخص استثمار في السن ده.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 30,
+  "maxAge": 30,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d204",
+ "n": 138,
+ "sec": "extra",
+ "title": "إصابة في نفس المكان كل موسم",
+ "titleEn": "The same injury every season",
+ "text": "عندك ٣١ سنة، ونفس العضلة بتتقطع كل موسم. الدكتور بيقول إن الحل عملية بتخليك بعيد ٤ شهور، أو حقن وترجع تلعب بعد أسبوع.",
+ "textEn": "You are 31 and the same muscle goes every season. The doctor says it is surgery and four months out, or injections and back in a week.",
+ "options": [
+  {
+   "label": "أعمل العملية",
+   "labelEn": "Have the surgery",
+   "d": {
+    "m": -30,
+    "t": 1,
+    "f": 8,
+    "r": -1,
+    "k": -1,
+    "$": -5,
+    "h": 1
+   },
+   "delayed": "٤ شهور بره، وموسم كامل من عمرك.",
+   "why": ""
+  },
+  {
+   "label": "حقن وأكمل",
+   "labelEn": "Injections and carry on",
+   "d": {
+    "m": 10,
+    "t": 2,
+    "f": -6,
+    "r": 1,
+    "k": 0,
+    "$": 0,
+    "h": -1
+   },
+   "delayed": "بتلعب، والخطر بيكبر.",
+   "why": ""
+  },
+  {
+   "label": "أرتاح شهر كامل",
+   "labelEn": "Rest a full month",
+   "d": {
+    "m": -12,
+    "t": 0,
+    "f": 4,
+    "r": 0,
+    "k": 0,
+    "$": 0,
+    "h": 2
+   },
+   "delayed": "أقل خطر، وأقل دقايق.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 31,
+  "maxAge": 31,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d205",
+ "n": 139,
+ "sec": "extra",
+ "title": "آخر عرض كبير في الخليج",
+ "titleEn": "The last big offer from the Gulf",
+ "text": "عندك ٣٢ سنة، ونادي في الخليج عارض ٣ أضعاف مرتبك لعقد سنتين. وكيلك بيقول دي آخر مرة رقم زي ده هيجي، والناس في أوروبا بيسألوك: هتكمل ولا هتاخد الفلوس؟",
+ "textEn": "You are 32 and a Gulf club is offering three times your wage on a two-year deal. Your agent says a number like this will not come again, and people in Europe are asking whether you will stay or take the money.",
+ "options": [
+  {
+   "label": "آخد العرض",
+   "labelEn": "Take the offer",
+   "d": {
+    "m": 6,
+    "t": -3,
+    "f": -2,
+    "r": -3,
+    "k": 0,
+    "$": 120,
+    "h": 1
+   },
+   "delayed": "فلوس بتغيّر حياة عيلتك، والكورة الأوروبية بتقفل بابها.",
+   "why": ""
+  },
+  {
+   "label": "أرفض وأكمل في أوروبا",
+   "labelEn": "Turn it down and stay in Europe",
+   "d": {
+    "m": 2,
+    "t": 3,
+    "f": 0,
+    "r": 2,
+    "k": 2,
+    "$": -10,
+    "h": 3
+   },
+   "delayed": "سمعة الوفاء، وفلوس بتضيع.",
+   "why": ""
+  },
+  {
+   "label": "أفاوض على سنة زيادة وأروح",
+   "labelEn": "Negotiate a year and then go",
+   "d": {
+    "m": 3,
+    "t": -1,
+    "f": -1,
+    "r": 0,
+    "k": 0,
+    "$": 70,
+    "h": 0
+   },
+   "delayed": "بتحصل حاجة من الاتنين، ومحدش مبسوط.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 32,
+  "maxAge": 32,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d206",
+ "n": 140,
+ "sec": "extra",
+ "title": "مدرب جديد مش شايفك أساسي",
+ "titleEn": "A new coach does not see you as a starter",
+ "text": "عندك ٣٣ سنة، وجه مدرب جديد. أول اجتماع قال إنه \"بيفكر في المستقبل\"، واسمك مش في التشكيل الأول في التمرين.",
+ "textEn": "You are 33 and a new coach has arrived. At the first meeting he said he is thinking about the future, and your name was not in the first XI in training.",
+ "options": [
+  {
+   "label": "أقعد معاه وأفهم دوري",
+   "labelEn": "Sit with him and learn my role",
+   "d": {
+    "m": 2,
+    "t": 4,
+    "f": 0,
+    "r": 0,
+    "k": 0,
+    "$": 0,
+    "h": -1
+   },
+   "delayed": "وضوح، ودقايق أقل.",
+   "why": ""
+  },
+  {
+   "label": "أطلب إعارة",
+   "labelEn": "Ask for a loan",
+   "d": {
+    "m": 5,
+    "t": -3,
+    "f": 0,
+    "r": 0,
+    "k": -1,
+    "$": 0,
+    "h": 0
+   },
+   "delayed": "بتلعب كل أسبوع، وبتسيب النادي اللي بناك.",
+   "why": ""
+  },
+  {
+   "label": "أستنى الفرصة",
+   "labelEn": "Wait for the chance",
+   "d": {
+    "m": -3,
+    "t": 0,
+    "f": 1,
+    "r": 0,
+    "k": 0,
+    "$": 0,
+    "h": 1
+   },
+   "delayed": "الصبر بيكلّف دقايق، وممكن يخلّص الموسم.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 33,
+  "maxAge": 33,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d207",
+ "n": 141,
+ "sec": "extra",
+ "title": "مستقبلك بعد الكورة",
+ "titleEn": "Your life after football",
+ "text": "عندك ٣٤ سنة، والفلوس اللي كسبتها في البنك. وكيلك عارض عليك تدخل شريك في شركة، وصاحبك عارض عليك مشروع صغير إنت تفهمه.",
+ "textEn": "You are 34 and the money you earned is in the bank. Your agent offers you a share in a company, and a friend offers a small business you actually understand.",
+ "options": [
+  {
+   "label": "أدخل مع الوكيل",
+   "labelEn": "Go in with the agent",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 0,
+    "k": 1,
+    "$": -50,
+    "h": 1
+   },
+   "delayed": "فرصة كبيرة، وشريك بيفهم الفلوس مش الكورة.",
+   "why": ""
+  },
+  {
+   "label": "أفتح مشروع صغير أفهمه",
+   "labelEn": "Open a small business I understand",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 0,
+    "k": 0,
+    "$": -25,
+    "h": 2
+   },
+   "delayed": "أقل ربح وأقل خطر.",
+   "why": ""
+  },
+  {
+   "label": "أسيب الفلوس في البنك",
+   "labelEn": "Leave the money in the bank",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 0,
+    "k": 0,
+    "$": 0,
+    "h": 0
+   },
+   "delayed": "آمن، ومفيش حاجة بتكبر.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 34,
+  "maxAge": 34,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d208",
+ "n": 142,
+ "sec": "extra",
+ "title": "متى تعتزل؟",
+ "titleEn": "When do you stop?",
+ "text": "عندك ٣٥ سنة. النادي عارض عليك سنة كمان بدقايق قليلة، وجسمك بيقوم من الماتش في تلات أيام.",
+ "textEn": "You are 35. The club offers another year with few minutes, and your body needs three days to recover from a match.",
+ "options": [
+  {
+   "label": "أكمل موسم كمان",
+   "labelEn": "Play one more season",
+   "d": {
+    "m": 6,
+    "t": 0,
+    "f": -4,
+    "r": 0,
+    "k": 0,
+    "$": 20,
+    "h": -1
+   },
+   "delayed": "سنة زيادة في اللعبة، وجسم بيدفع.",
+   "why": ""
+  },
+  {
+   "label": "أعلن إن ده آخر موسم",
+   "labelEn": "Announce this is the last season",
+   "d": {
+    "m": 0,
+    "t": 1,
+    "f": 2,
+    "r": 3,
+    "k": 0,
+    "$": 0,
+    "h": 3
+   },
+   "delayed": "وداع بيتبني عليه احترام، وضغط أقل.",
+   "why": ""
+  },
+  {
+   "label": "أستنى عرض وأقرر",
+   "labelEn": "Wait for an offer",
+   "d": {
+    "m": 2,
+    "t": 0,
+    "f": 0,
+    "r": 0,
+    "k": 0,
+    "$": 0,
+    "h": 0
+   },
+   "delayed": "القرار بيأجل نفسه.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 35,
+  "maxAge": 35,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d209",
+ "n": 143,
+ "sec": "extra",
+ "title": "بعد الكورة: أول خطوة",
+ "titleEn": "After football: the first step",
+ "text": "عندك ٣٦ سنة، والكورة خلصت. قدامك التدريب، أو الإعلام، أو أكاديمية باسمك.",
+ "textEn": "You are 36 and football is over. In front of you: coaching, media, or an academy with your name on it.",
+ "options": [
+  {
+   "label": "أبدأ في التدريب",
+   "labelEn": "Start coaching",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 1,
+    "k": 0,
+    "$": -20,
+    "h": 2
+   },
+   "delayed": "سكة طويلة من تحت.",
+   "why": ""
+  },
+  {
+   "label": "أشتغل في الإعلام",
+   "labelEn": "Go into media",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 4,
+    "k": 0,
+    "$": 25,
+    "h": 1
+   },
+   "delayed": "فلوس وشهرة أسرع، وسمعة بتتحسب على كلامك.",
+   "why": ""
+  },
+  {
+   "label": "أفتح أكاديمية",
+   "labelEn": "Open an academy",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 2,
+    "k": 0,
+    "$": -80,
+    "h": 3
+   },
+   "delayed": "ميراث في بلدك، ومصاريف كبيرة.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 36,
+  "maxAge": 36,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d210",
+ "n": 144,
+ "sec": "extra",
+ "title": "أول مرة تبقى نجم: الإعلانات",
+ "titleEn": "The first time you are a name",
+ "text": "عندك ٢٤ سنة، وشركة عايزة صورتك في إعلان. الفلوس حلوة، والمدرب قال جملة واحدة: \"مش عايز أشوفك في التليفزيون أكتر مني في التمرين\".",
+ "textEn": "You are 24 and a company wants your face in an advert. The money is good, and the coach said one thing: he does not want to see you on television more than on the training pitch.",
+ "options": [
+  {
+   "label": "أوقّع الإعلان",
+   "labelEn": "Sign the advert",
+   "d": {
+    "m": 0,
+    "t": -2,
+    "f": 0,
+    "r": 5,
+    "k": 1,
+    "$": 45,
+    "h": -1
+   },
+   "delayed": "فلوس وشهرة، وضغط من المدرب.",
+   "why": ""
+  },
+  {
+   "label": "أرفض وأركّز في الكورة",
+   "labelEn": "Turn it down and focus",
+   "d": {
+    "m": 1,
+    "t": 2,
+    "f": 1,
+    "r": -1,
+    "k": 0,
+    "$": -5,
+    "h": 1
+   },
+   "delayed": "المدرب بيحسبها ليك، والفلوس بتفوت.",
+   "why": ""
+  },
+  {
+   "label": "أوقّع إعلان واحد صغير",
+   "labelEn": "One small advert only",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 2,
+    "k": 0,
+    "$": 15,
+    "h": 0
+   },
+   "delayed": "نص الطريق، ونص الفلوس.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 24,
+  "maxAge": 24,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d211",
+ "n": 145,
+ "sec": "extra",
+ "title": "نادي أصغر بيديك الأساسي",
+ "titleEn": "A smaller club offers you the shirt",
+ "text": "عندك ٢٥ سنة، وقاعد على الدكة في نادي أكبر. نادي متوسط عارض عليك تكون أساسي كل أسبوع، بفلوس أقل شوية.",
+ "textEn": "You are 25, sitting on the bench at a bigger club. A mid-table side offers you a start every week, for a little less money.",
+ "options": [
+  {
+   "label": "أنزل وألعب",
+   "labelEn": "Drop down and play",
+   "d": {
+    "m": 8,
+    "t": -1,
+    "f": 0,
+    "r": 1,
+    "k": -1,
+    "$": -8,
+    "h": 2
+   },
+   "delayed": "دقايق بتبني مسيرة، وسمعة النادي بتنزل.",
+   "why": ""
+  },
+  {
+   "label": "أفضل وأقاتل على مكاني",
+   "labelEn": "Stay and fight for the place",
+   "d": {
+    "m": -4,
+    "t": 1,
+    "f": 0,
+    "r": 0,
+    "k": 1,
+    "$": 4,
+    "h": 0
+   },
+   "delayed": "مكانك ممكن يفضل زي ما هو.",
+   "why": ""
+  },
+  {
+   "label": "أطلب إعارة لنص موسم",
+   "labelEn": "Ask for a half-season loan",
+   "d": {
+    "m": 6,
+    "t": 0,
+    "f": 0,
+    "r": 0,
+    "k": -1,
+    "$": -2,
+    "h": 1
+   },
+   "delayed": "نص الموسم بره، ونصه جوّه.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 25,
+  "maxAge": 25,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d212",
+ "n": 146,
+ "sec": "extra",
+ "title": "وكيلك عايز يغيّر صورتك",
+ "titleEn": "Your agent wants to change your image",
+ "text": "عندك ٢٦ سنة، ووكيلك بيقول صورتك \"مش بتتبيع\": عايزك تظهر أكتر، تتكلم أكتر، وتشتغل مع فريق إعلامي.",
+ "textEn": "You are 26 and your agent says your image does not sell: he wants you out more, talking more, with a media team behind you.",
+ "options": [
+  {
+   "label": "أمشي على خطته",
+   "labelEn": "Follow his plan",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 5,
+    "k": 1,
+    "$": 30,
+    "h": -1
+   },
+   "delayed": "شهرة أسرع، وحياة أقل هدوء.",
+   "why": ""
+  },
+  {
+   "label": "أرفض وأكمل زي ما أنا",
+   "labelEn": "Refuse and stay as I am",
+   "d": {
+    "m": 0,
+    "t": 1,
+    "f": 1,
+    "r": -2,
+    "k": 0,
+    "$": -5,
+    "h": 2
+   },
+   "delayed": "هدوء، وصورة أصغر.",
+   "why": ""
+  },
+  {
+   "label": "أوافق على جزء صغير",
+   "labelEn": "Agree to a small part",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 2,
+    "k": 0,
+    "$": 10,
+    "h": 0
+   },
+   "delayed": "تغيير بسيط، وأثر بسيط.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 26,
+  "maxAge": 26,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d213",
+ "n": 147,
+ "sec": "extra",
+ "title": "المدرب عايزك تلعب مصاب",
+ "titleEn": "The coach wants you out there hurt",
+ "text": "عندك ٢٩ سنة، وماتش حاسم الأسبوع الجاي. المدرب بيقولك إن الفريق محتاجك، والدكتور بيقول إن العضلة مش جاهزة.",
+ "textEn": "You are 29 and there is a decisive match next week. The coach says the team needs you, and the doctor says the muscle is not ready.",
+ "options": [
+  {
+   "label": "ألعب وأنا مصاب",
+   "labelEn": "Play hurt",
+   "d": {
+    "m": 7,
+    "t": 3,
+    "f": -7,
+    "r": 1,
+    "k": 0,
+    "$": 0,
+    "h": -1
+   },
+   "delayed": "ثقة المدرب بتبني، وجسمك بيتهد.",
+   "why": ""
+  },
+  {
+   "label": "أقول للمدرب إني مش جاهز",
+   "labelEn": "Tell him I am not ready",
+   "d": {
+    "m": -3,
+    "t": -2,
+    "f": 3,
+    "r": 0,
+    "k": 0,
+    "$": 0,
+    "h": 1
+   },
+   "delayed": "صح، ومكلف.",
+   "why": ""
+  },
+  {
+   "label": "ألعب نص ساعة بس",
+   "labelEn": "Play thirty minutes only",
+   "d": {
+    "m": 3,
+    "t": 1,
+    "f": -3,
+    "r": 0,
+    "k": 0,
+    "$": 0,
+    "h": 0
+   },
+   "delayed": "حل وسط، ومخاطرة أصغر.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 29,
+  "maxAge": 29,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d214",
+ "n": 148,
+ "sec": "extra",
+ "title": "دوري أقل قوة بفلوس أكتر",
+ "titleEn": "A weaker league, more money",
+ "text": "عندك ٣١ سنة، ونادي في دوري أقل قوة عارض ضعف مرتبك. المستوى أسهل، والدقايق مضمونة، والناس هتقول إنك رحت تتفسّح.",
+ "textEn": "You are 31 and a club in a weaker league offers double your wage. The level is easier, the minutes are guaranteed, and people will say you went to coast.",
+ "options": [
+  {
+   "label": "أروح",
+   "labelEn": "Go",
+   "d": {
+    "m": 7,
+    "t": 1,
+    "f": -1,
+    "r": -2,
+    "k": -1,
+    "$": 70,
+    "h": 0
+   },
+   "delayed": "فلوس ودقايق، وسمعة بتنزل.",
+   "why": ""
+  },
+  {
+   "label": "أفضل في المستوى الأعلى",
+   "labelEn": "Stay at the higher level",
+   "d": {
+    "m": -2,
+    "t": 2,
+    "f": 0,
+    "r": 2,
+    "k": 1,
+    "$": -5,
+    "h": 2
+   },
+   "delayed": "تحدي أكبر، وفلوس أقل.",
+   "why": ""
+  },
+  {
+   "label": "أروح بسنة واحدة",
+   "labelEn": "Go for one year",
+   "d": {
+    "m": 4,
+    "t": 0,
+    "f": -1,
+    "r": -1,
+    "k": 0,
+    "$": 35,
+    "h": 0
+   },
+   "delayed": "تجربة قصيرة، وقرار مؤجل.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 31,
+  "maxAge": 31,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+},
+{
+ "id": "d215",
+ "n": 149,
+ "sec": "extra",
+ "title": "المنتخب: أول معسكر حقيقي",
+ "titleEn": "The national team: first real camp",
+ "text": "عندك ٢٤ سنة، وأول مرة بتتقعد في معسكر المنتخب الأول. فيه لاعبين أكبر منك بسنين، ومحدش فيهم عارفك كويس.",
+ "textEn": "You are 24 and it is your first senior national camp. The others are years older, and none of them knows you well.",
+ "options": [
+  {
+   "label": "أقعد مع الكبار وأتعلم",
+   "labelEn": "Sit with the seniors and learn",
+   "d": {
+    "m": 1,
+    "t": 1,
+    "f": -2,
+    "r": 0,
+    "k": 0,
+    "$": 0,
+    "h": 2
+   },
+   "delayed": "بتتعلم، وبتدفع من جسمك.",
+   "why": ""
+  },
+  {
+   "label": "ألعب على نفسي في التمرين",
+   "labelEn": "Play for myself in training",
+   "d": {
+    "m": 2,
+    "t": 0,
+    "f": -1,
+    "r": 2,
+    "k": 0,
+    "$": 0,
+    "h": -1
+   },
+   "delayed": "بتلفت النظر، وبتقعد لوحدك.",
+   "why": ""
+  },
+  {
+   "label": "أسكت وأعمل شغلي",
+   "labelEn": "Keep quiet and do my job",
+   "d": {
+    "m": 0,
+    "t": 0,
+    "f": 0,
+    "r": 0,
+    "k": 0,
+    "$": 0,
+    "h": 0
+   },
+   "delayed": "محايد، ومحدش هيلاحظ.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 24,
+  "maxAge": 24,
+  "where": "any",
+  "need": "",
+  "chance": 1.0,
+  "once": true
+ }
+}
 ];
 root.CS_DECISIONS=decisions;
 })(typeof window!=="undefined"?window:globalThis);
