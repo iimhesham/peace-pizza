@@ -854,3 +854,24 @@ Measured with the career engine in this repo, 40 careers per run, seeds 1-40, a 
 90+ OVR seasons: before 0 of 19 at a big-5 club, 10 of 19 in the Gulf; after 6 of 6 at big-5 clubs.
 Offer composition at 85+ OVR, age 22-29: 6 of 6 offer windows carried at least one big-5 offer, average 4.3 offers per window.
 These are outputs of this simulator, labelled as such. Nothing here is a sourced real-world rate.
+
+## Elite club strength, the continental path, and the award (own simulation, not a sourced rate)
+The audited database rates clubs on one common 1-10 scale (`meta.strength_scale`): 9-10 Champions League sides, 6-7 mid-table in the big five, 8 for Egypt's top clubs. The engine maps that to a 20-102 working strength, so one point of database rating becomes about sixteen points of engine strength. That is why Serie A's best (Inter, rated 9) sits at 89 and the Premier League's best (Arsenal, rated 10) at 105: it is a fact of the data and of our linear expansion, not a separate per-league scale.
+
+Six clubs share the database's top rating of 10 (Arsenal, Manchester City, Real Madrid, Barcelona, Paris Saint-Germain and one more), so before v157 the top of every league was a tie broken by the noise term. `ELITE_TIE` in career-engine.js breaks it with a fixed offset of 0 to +4 keyed on the club's English name, applied to clubs at 86 strength or above, from recent European record. **That table is our estimate, not data from the audited file, and it does not change between seasons.**
+
+Continental knockout: the per-tie probability is `0.5 + (edge)/56`, clamped to 8-92%. Measured over 4000 brackets per confederation:
+
+| confederation | strongest entrant wins | fourth-ranked entrant wins | top-five clubs take |
+| --- | --- | --- | --- |
+| UEFA | 23.8% | 13.8% | 89% of editions |
+| CONMEBOL | 34.2% | 5.1% | 99% |
+| AFC | 36.4% | 5.6% | 99% |
+| CONCACAF | 37.0% | 6.1% | 97% |
+| CAF | 20.0% | 13.5% | 89% |
+
+Before v157 a top European club won the Champions League about once in 70 seasons in the career sample (11 wins in 734 big-five seasons, 1.5%).
+
+CAF is flatter than the others because six CAF clubs share the database's next band at 76.5 while the seventh is 66: the same tie the UEFA top had, not yet broken for non-European clubs.
+
+Ballon d'Or sample after v157, 500 careers, 9860 seasons, 3019 at a big-five club, 124 seasons at 92+ OVR: 1st 6, 2nd 3, 3rd 8, 4th-10th 58, 11th-26th 40, not nominated 3. Win rate 4.8%, top-three 13.7%. The highest club strength ever offered to a 92+ player is 106, and 28 of the 124 seasons were played at a club of 102 or more. All figures on this page are outputs of this simulator, labelled as such; no real-world rate is claimed except where a source is named.

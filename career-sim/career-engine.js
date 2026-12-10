@@ -56,13 +56,34 @@ function clubRawStrength(leagueId,idx){
    قوة مقاتل الهبوط في الممتاز. ده تعديل في المحرك مش في الداتا، وكل أندية الدوري
    نفس الدرجة فترتيبهم جوّه الدوري ما بيتأثرش. */
 const TIER_PENALTY=7, TIER_FLOOR=18;
+/* الداتا المحققة بتحط ستة أندية على نفس القمة (١٠٢): أرسنال ومان سيتي وريال وبرشا
+   وباريس وسادس. القمة المتعادلة بتخلّي جدول الدوري والقرعة الأوروبية يتحددوا بالضوضاء،
+   فبنكسر التعادل بترتيب ثابت مبني على السجل الأوروبي الحديث — تقدير من عندنا، مش من الداتا،
+   ومش بيتغير بين المواسم. الفروق صغيرة (٠ إلى ٤ نقاط) وبتتطبق على أندية القمة بس. */
+const ELITE_TIE={
+  "Real Madrid":4,"Bayern Munich":3.5,"Manchester City":3,"Barcelona":2.5,
+  "Liverpool":2,"Paris Saint-Germain":1.8,"Arsenal":1.4,"Inter":1.2,"Internazionale":1.2,
+  "AC Milan":1,"Juventus":.9,"Bayer Leverkusen":.8,"Borussia Dortmund":.7,"Napoli":.6,
+  "Atletico Madrid":.5,"Atlético Madrid":.5,"Chelsea":.4,"Manchester United":.3,
+  "Ajax":.3,"Benfica":.2,"Porto":.15,"Sporting CP":.1,"Sporting Lisbon":.1
+};
+const ELITE_CACHE={};
+function eliteTieBreak(leagueId,idx,base){
+  if(base<86)return 0;   // الأندية الكبيرة اللي بتتعادل على القمة
+  const k=leagueId+":"+idx;
+  if(ELITE_CACHE[k]!=null)return ELITE_CACHE[k];
+  let v=0;
+  try{const en=clubNameEn(leagueId,idx);if(en&&ELITE_TIE[en]!=null)v=ELITE_TIE[en];}catch(e){}
+  ELITE_CACHE[k]=v;return v;
+}
 function clubStrength(leagueId,idx){
   const lg=leagueById(leagueId), c=clubAt(leagueId,idx);
   const raw=clubRawStrength(leagueId,idx);
   const b=c&&STATUS_BAND[c[5]];
   const base=b?clamp(raw,b[0],b[1]):raw;
   const tier=(lg&&lg.tier)||1;
-  return Math.round(Math.max(TIER_FLOOR,base-TIER_PENALTY*(tier-1))*10)/10;
+  const core=Math.max(TIER_FLOOR,base-TIER_PENALTY*(tier-1));
+  return Math.round((core+eliteTieBreak(leagueId,idx,core))*10)/10;
 }
 let LFORCE=null; // لما بنبني سطر بلغتين، كل نص بيتبني بلغته هو
 function EN(){if(LFORCE)return LFORCE==="en";try{return typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en";}catch(e){return false;}}
@@ -219,7 +240,9 @@ function poisson(l){
 function expGoals(a,b){return clamp(1.30*Math.pow(clamp(a/Math.max(b,1),.45,2.3),3.0),.18,4.6);}
 function playTie(A,B){
   // فرق القوة بيحدد احتمال العبور، والنتيجة بتتولد منه عشان تبقى متسقة
-  const p=clamp(0.5+(A.ef-B.ef)/62,0.10,0.90);
+  /* الفرق في القوة بيترجم لاحتمال عبور أشد من الأول: مع /62 كان أقوى فريق
+     بيكسب البطولة مرة كل ٧٠ موسم. /50 بيخلي القمة تكسب حوالي واحدة من خمسة. */
+  const p=clamp(0.5+(A.ef-B.ef)/56,0.08,0.92);
   const aWin=chance(p);
   const hi=RI(1,3),lo=RI(0,Math.max(0,hi-1));
   return {winner:aWin?A:B,aggA:aWin?hi:lo,aggB:aWin?lo:hi};
@@ -260,7 +283,7 @@ function contCampaign(s,st,ovr,rating,share=1){
   const me=teams.find(t=>t.league===s.club.league&&t.idx===s.club.idx);
   if(!me)return null;
   // وزن اللاعب في فريقه: نجيب فريق أحسن منه بكتير بيشيله، واللي أقل من مستواه بيبطّأه
-  me.ef=st+share*(clamp((ovr-st)*.30,-8,9)+(rating-6.6)*2);
+  me.ef=st+share*(clamp((ovr-st)*.60,-10,10)+(rating-6.5)*2.5);
   const rounds=Math.round(Math.log2(n));
   let alive=teams,stage=0,lostTo=null,myGoals=0,myApps=0,alive_me=true;
   for(let r=0;r<rounds;r++){
@@ -4126,7 +4149,9 @@ function openOffers(s,force){
   // أندية من مستواك وشوية فوقك؛ والأندية اللي تحتك بكتير مش بتفكر فيك
   /* سقف العرض: النادي الأقوى منك بيدور عليك برضه. القفل القديم كان عند مستواك +٢،
      فلاعب ٩٠ كان مستحيل يوصله نادي ٩٥. */
-  const maxSt=clamp(Math.max(ovr+2,lvl+3,ovr>=85?ovr+5:0),20,102);
+  /* سقف العرض بيتبع مكانة النادي مش فرق ثابت من قدرتك: أندية القمة بقت ١٠٤-١٠٦،
+     وovr+5 كانت بتسقّف لاعب ٩٢ عند ٩٧ فمش بيوصل لأكبر نادي في أوروبا أبدًا. */
+  const maxSt=clamp(Math.max(ovr+2,lvl+3,ovr>=85?ovr+14:0),20,108);
   // أعلى مستوى نادي لعبت فيه فعلاً — الأندية العملاقة بتشتري من مستوى مش من فراغ
   const maxPlayed=(s.history||[]).reduce((a,h)=>Math.max(a,h.st||0),0);
   const minSt=Math.max(20,Math.min(mySt-8,lvl-20));
