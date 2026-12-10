@@ -95,9 +95,11 @@ html[data-theme="dark"] body::before{opacity:.06;mix-blend-mode:screen}
 
 /* الهيدر ما يزاحمش زر اللغة (أعلى اليمين) */
 .cs-head .cs-badge{margin-inline-start:100px;max-width:calc(100% - 212px);white-space:normal;line-height:1.35}
-.cs-head .cs-back{margin-inline-end:100px}
 .cs-head .cs-title{margin-top:6px;padding-inline-start:100px}
-.cs-head .cs-sub{padding-inline-start:100px}
+.cs-head .cs-sub{padding-inline-start:100px;padding-inline-end:100px}
+/* الإنجليزي في هيدر عربي: العنوان اللاتيني يتكتب من الشمال بعيد عن الزراير */
+html[lang="en"] .cs-head .cs-title{direction:ltr;text-align:start;justify-self:start;margin-inline-end:auto;margin-right:100px;max-width:calc(100% - 108px)}
+html[lang="en"] .cs-head .cs-back{justify-self:start}
 html.cs-framed .cs-back{display:none}
 
 /* ===== كارت اللاعب: ستيكر بانيني ===== */
@@ -424,7 +426,7 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-terms-line{font-family:var(--cond);font-size:.58rem;letter-spacing:.04em;color:var(--mut);margin:2px 0 4px}
 
 /* مفتاح اللغة: واجهة بس — مش بوابة اللغة في اللعبة */
-.cs-langbtn{position:absolute;top:8px;right:6px;z-index:5;
+.cs-langbtn{position:absolute;top:8px;right:6px;z-index:7;background:var(--paper);
   font-family:var(--cond);font-size:12px;letter-spacing:.12em;
   background:transparent;border:1px solid rgba(20,33,26,.35);color:#14211A;
   border-radius:3px;min-width:40px;height:40px;display:grid;place-items:center;
@@ -432,9 +434,9 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-langbtn::after,.cs-themebtn::after{content:"";position:absolute;inset:-2px}
 .cs-langbtn:hover{background:rgba(20,33,26,.08)}
 /* زرار الثيم جنب زرار اللغة — بيفتح قايمة الأربعة */
-.cs-themebtn{position:absolute;top:8px;right:52px;z-index:5;
+.cs-themebtn{position:absolute;top:8px;right:52px;z-index:7;
   width:40px;height:40px;display:grid;place-items:center;
-  background:transparent;border:1px solid rgba(20,33,26,.35);color:#14211A;border-radius:3px;cursor:pointer}
+  background:var(--paper);border:1px solid rgba(20,33,26,.35);color:#14211A;border-radius:3px;cursor:pointer}
 .cs-themebtn:hover{background:rgba(20,33,26,.08)}
 html[data-cs] .cs-themebtn,html[data-cs] .cs-langbtn{border-color:var(--line);color:var(--ink)}
 /* القايمة */
@@ -600,7 +602,7 @@ html[data-cs="c"] .cs-ovr b{color:var(--ink)}
 /* ——— الجنسية: خانة بحث + سطور بالمجموعات ——— */
 .cs-natwrap{display:flex;flex-direction:column;gap:6px}
 .cs-natsearch{font:inherit;font-family:var(--body);font-size:.82rem;line-height:1.4;
-  min-height:40px;padding:8px 10px;background:var(--paper-deep);color:var(--ink);
+  min-height:40px;height:40px;padding:0 10px;background:var(--paper-deep);color:var(--ink);
   border:var(--bw) solid var(--line);border-radius:var(--rad-sm);-webkit-appearance:none;appearance:none}
 .cs-natsearch::placeholder{color:var(--mut)}
 .cs-natlist{max-height:318px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
