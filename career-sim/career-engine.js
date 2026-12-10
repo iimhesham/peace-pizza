@@ -3039,6 +3039,65 @@ const NT_WORLD_POOL=[
 ["NOR","النرويج","Norway",75],["URU","أوروغواي","Uruguay",75]
 ];
 NT_WORLD_POOL.forEach(x=>{ if(!NT_NAT[x[0]])NT_NAT[x[0]]={ar:x[1],en:x[2],str:x[3]}; });
+/* كأس العالم بمقاعد فيفا: ٤٨ فريق — أوروبا ١٦، أفريقيا ٩، آسيا ٨،
+   أمريكا الجنوبية ٦، أمريكا الشمالية ٦، أوقيانوسيا ١، وملحق لاتنين.
+   المضيفون بيدخلوا في مقاعد قارتهم زي الواقع. كأس أمم أفريقيا تفضل أفريقية. */
+const NT_WC_SLOTS={UEFA:16,CAF:9,AFC:8,CONMEBOL:6,CONCACAF:6,OFC:1};
+const NT_WC_POOL=[
+  ["ESP","إسبانيا","Spain",87,"UEFA"],["FRA","فرنسا","France",87,"UEFA"],["ENG","إنجلترا","England",87,"UEFA"],
+  ["POR","البرتغال","Portugal",83,"UEFA"],["BEL","بلجيكا","Belgium",83,"UEFA"],["NED","هولندا","Netherlands",83,"UEFA"],
+  ["GER","ألمانيا","Germany",80,"UEFA"],["SUI","سويسرا","Switzerland",80,"UEFA"],["ITA","إيطاليا","Italy",77,"UEFA"],
+  ["CRO","كرواتيا","Croatia",77,"UEFA"],["DEN","الدنمارك","Denmark",76,"UEFA"],["NOR","النرويج","Norway",75,"UEFA"],
+  ["AUT","النمسا","Austria",75,"UEFA"],["TUR","تركيا","Turkey",74,"UEFA"],["SRB","صربيا","Serbia",73,"UEFA"],
+  ["POL","بولندا","Poland",73,"UEFA"],["UKR","أوكرانيا","Ukraine",72,"UEFA"],["SWE","السويد","Sweden",72,"UEFA"],
+  ["HUN","المجر","Hungary",71,"UEFA"],["CZE","التشيك","Czechia",70,"UEFA"],["GRE","اليونان","Greece",69,"UEFA"],
+  ["SCO","اسكتلندا","Scotland",69,"UEFA"],["ROU","رومانيا","Romania",68,"UEFA"],["WAL","ويلز","Wales",67,"UEFA"],
+  ["IRL","أيرلندا","Ireland",66,"UEFA"],["SVK","سلوفاكيا","Slovakia",66,"UEFA"],["SVN","سلوفينيا","Slovenia",65,"UEFA"],
+  ["ALB","ألبانيا","Albania",65,"UEFA"],["ISL","أيسلندا","Iceland",64,"UEFA"],["FIN","فنلندا","Finland",64,"UEFA"],
+  ["ARG","الأرجنتين","Argentina",87,"CONMEBOL"],["BRA","البرازيل","Brazil",83,"CONMEBOL"],["COL","كولومبيا","Colombia",80,"CONMEBOL"],
+  ["URU","أوروغواي","Uruguay",75,"CONMEBOL"],["ECU","الإكوادور","Ecuador",74,"CONMEBOL"],["PAR","باراغواي","Paraguay",70,"CONMEBOL"],
+  ["CHI","تشيلي","Chile",69,"CONMEBOL"],["PER","بيرو","Peru",66,"CONMEBOL"],["VEN","فنزويلا","Venezuela",64,"CONMEBOL"],
+  ["BOL","بوليفيا","Bolivia",58,"CONMEBOL"],
+  ["MEX","المكسيك","Mexico",80,"CONCACAF"],["USA","الولايات المتحدة","United States",77,"CONCACAF"],["CAN","كندا","Canada",73,"CONCACAF"],
+  ["CRC","كوستاريكا","Costa Rica",66,"CONCACAF"],["PAN","بنما","Panama",66,"CONCACAF"],["JAM","جامايكا","Jamaica",64,"CONCACAF"],
+  ["HON","هندوراس","Honduras",62,"CONCACAF"],["SLV","السلفادور","El Salvador",58,"CONCACAF"],["GUA","غواتيمالا","Guatemala",56,"CONCACAF"],
+  ["HAI","هايتي","Haiti",54,"CONCACAF"],
+  ["JPN","اليابان","Japan",77,"AFC"],["IRN","إيران","Iran",74,"AFC"],["KOR","كوريا الجنوبية","South Korea",74,"AFC"],
+  ["AUS","أستراليا","Australia",73,"AFC"],["KSA","السعودية","Saudi Arabia",71,"AFC"],["QAT","قطر","Qatar",69,"AFC"],
+  ["IRQ","العراق","Iraq",68,"AFC"],["UAE","الإمارات","United Arab Emirates",67,"AFC"],["UZB","أوزبكستان","Uzbekistan",67,"AFC"],
+  ["JOR","الأردن","Jordan",66,"AFC"],["OMA","عمان","Oman",64,"AFC"],["CHN","الصين","China",62,"AFC"],
+  ["BHR","البحرين","Bahrain",60,"AFC"],["VIE","فيتنام","Vietnam",58,"AFC"],["THA","تايلاند","Thailand",57,"AFC"],
+  ["IDN","إندونيسيا","Indonesia",55,"AFC"],
+  ["NZL","نيوزيلندا","New Zealand",60,"OFC"],["FIJ","فيجي","Fiji",48,"OFC"],["NCL","كاليدونيا الجديدة","New Caledonia",47,"OFC"],
+  ["PNG","بابوا غينيا الجديدة","Papua New Guinea",44,"OFC"],["SOL","جزر سليمان","Solomon Islands",42,"OFC"],["VAN","فانواتو","Vanuatu",41,"OFC"]
+];
+NT_WC_POOL.forEach(x=>{if(!NT_NAT[x[0]])NT_NAT[x[0]]={ar:x[1],en:x[2],str:x[3]};});
+/* المضيفون — تلات مضيفين لكل نسخة، وبيدخلوا في مقاعد قارتهم */
+const NT_WC_HOSTS={2029:["ESP","POR","MAR"],2033:["USA","MEX","CAN"],2037:["ARG","URU","PAR"],2041:["GER","NED","BEL"]};
+function wcField(ed){
+  const byConf={};
+  for(const x of NT_WC_POOL)(byConf[x[4]]=byConf[x[4]]||[]).push(x);
+  const hosts=(NT_WC_HOSTS[ed]||NT_WC_HOSTS[2033]).slice();
+  const out=[];
+  for(const conf in NT_WC_SLOTS){
+    let left=NT_WC_SLOTS[conf];
+    const pool=(byConf[conf]||[]).slice().sort((a,b)=>b[3]-a[3]);
+    for(const h of hosts){
+      if(left<=0)break;
+      if(pool.some(x=>x[0]===h)&&out.indexOf(h)<0){out.push(h);left--;}
+    }
+    for(const x of pool){
+      if(left<=0)break;
+      if(out.indexOf(x[0])>=0)continue;
+      out.push(x[0]);left--;
+    }
+  }
+  // ملحق: أقوى فريقين لسه بره القائمة
+  const rest=NT_WC_POOL.slice().sort((a,b)=>b[3]-a[3]).filter(x=>out.indexOf(x[0])<0);
+  for(let i=0;i<2&&i<rest.length;i++)out.push(rest[i][0]);
+  return out;
+}
+
 const NT_STAGES_WC=["دور المجموعات","دور 32","دور 16","ربع النهائي","نصف النهائي","النهائي"];
 function ntIsCaf(s){return !!(CO[s.nat]&&NT_CAF_POOL.some(x=>x[2].toLowerCase()===(CO[s.nat].latin||"").toLowerCase()))||s.nat==="EG"||s.nat==="MA"||s.nat==="DZ"||s.nat==="TN";}
 function ntStrOf(s,code){
@@ -3216,23 +3275,24 @@ function injuryChance(s){
 function ntTourStages(comp){
   return (comp==="wc"?NT_STAGES_WC:NT_STAGES).slice(1);
 }
-function ntTourField(s,comp){
+function ntTourField(s,comp,ed){
   const myEn=((CO[s.nat]&&CO[s.nat].latin)||"").toLowerCase();
-  const seen={},out=[];
-  const push=x=>{
-    const en=NT_NAT[x[0]].en.toLowerCase();
-    if(en===myEn||seen[en])return;
-    seen[en]=1;out.push(x[0]);
-  };
-  NT_CAF_POOL.slice().sort((a,b)=>b[3]-a[3]).forEach(push);
-  if(comp==="wc")NT_WORLD_POOL.slice().sort((a,b)=>b[3]-a[3]).forEach(push);
-  return out;
+  const out=(comp==="wc"?wcField(ed):NT_CAF_POOL.slice().sort((a,b)=>b[3]-a[3]).map(x=>x[0]));
+  return out.filter(c=>((NT_NAT[c]&&NT_NAT[c].en)||"").toLowerCase()!==myEn);
 }
-function ntTourOpponent(s,comp,round){
-  const field=ntTourField(s,comp);
-  const topK=(comp==="wc"?[32,20,12,6,3]:[16,10,6,3])[Math.min(round,4)]||8;
-  const bag=field.slice(0,Math.min(field.length,topK));
-  return bag.length?bag[Math.floor(Math.random()*bag.length)]:(field[0]||"MAR");
+function ntTourOpponent(s,comp,round,ed){
+  const field=ntTourField(s,comp,ed);
+  const faced=(s.ntTour&&s.ntTour.faced)||[];
+  // مفيش فريق بيتقابل مرتين في نفس البطولة، وأول ما المجال يخلص بنفتحه
+  const fresh=field.filter(c=>faced.indexOf(c)<0);
+  const pool=fresh.length>=4?fresh:field;
+  const str=c=>((NT_NAT[c]&&NT_NAT[c].str)||60);
+  const sorted=pool.slice().sort((a,b)=>str(b)-str(a));
+  const topK=(comp==="wc"?[32,16,8,4,2]:[16,8,4,2])[Math.min(round,4)]||6;
+  const cut=sorted.slice(0,Math.min(sorted.length,topK));
+  const opp=cut[Math.floor(Math.random()*cut.length)]||field[0]||"MAR";
+  if(s.ntTour){s.ntTour.faced=s.ntTour.faced||[];s.ntTour.faced.push(opp);}
+  return opp;
 }
 function ntTourScore(s,opp,gf,ga,st){
   // الدور مكتوب على النتيجة: "دور ١٦: مصر ٣ – ٢ غينيا" — مش رقم سايح
@@ -3317,7 +3377,7 @@ function ntTourPlayRound(s){
   const st=t.stages[t.i];
   const d=ntTourDecision(s);
   if(d){t.dec=d;return ntTourNode(s);}
-  const opp=ntTourOpponent(s,t.comp==="كأس العالم"?"wc":"afcon",t.i);
+  const opp=ntTourOpponent(s,t.comp==="كأس العالم"?"wc":"afcon",t.i,t.ed);
   // قوة الفرقة: قوة المنتخب + مستواك انت (أهم حاجة) + سمعتك + تأثير قرار الدور
   const ready=t.restThis?0:clamp((s.energy-35)/50,.3,1);
   const role=matchTools(s);
