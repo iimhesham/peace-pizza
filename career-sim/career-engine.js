@@ -1826,11 +1826,71 @@ const COND_GROUPS=[
     {id:"md2",label:LB2(()=>"اسكت الفترة دي",()=>"Stay quiet this period"),sub:"سعادة تزيد 2 · مفيش مخاطرة",e:{morale:2},log:LB2(()=>"سِبت الميكروفون لواحد تاني.",()=>"You left the microphone to someone else.")},
     {id:"md3",label:LB2(()=>"خرج تصريح قوي",()=>"Drop a strong line"),sub:"شهرة تزيد 3 · سمعة تنقص 1 · ممكن أزمة",e:{fame:3,rep:-1,risky:"social"},log:LB2(()=>"تصريحك عمل ترند في السوشيال.",()=>"Your line trended everywhere.")}]}
 ];
+/* ---------- سحب شرائح الفترة ----------
+   الصفوف الخمسة ثابتة ومكانها معروف، وجواها شريحتان أساسيتان دايماً
+   (عشان مايقفلش على نفسه)، والباقي بيتسحب من بُليّة كل صف حسب حالته.
+   السحب متزرّع على (الموسم، الفترة) فالفترة تفضل زي ما هي لو رجع للشاشة،
+   ومش ممكن يعيد السحب عشان يشوف حاجة أحسن. */
+const POOL_CHIPS={
+  train:[
+    {id:"p_tr1",label:LB2(()=>"تدريب فردي مع مدرب اللياقة",()=>"One-to-one with the fitness coach"),sub:"بنية وسرعة يزيدوا · لياقة تنقص 8",e:{attrs:{phys:1.2,pace:.6},energy:-8,prof:1},when:s=>s.energy>=50&&(s.trust==null?50:s.trust)<60,w:2,log:LB2(()=>"قعدت مع مدرب اللياقة على الحركة والوزن.",()=>"You worked with the fitness coach on movement and weight.")},
+    {id:"p_tr2",label:LB2(()=>"تحليل ماتشاتك بالفيديو",()=>"Video work on your own games"),sub:"عقلية وتعليم يزيدوا",e:{mental:1,edu:1},when:s=>s.age<=24||s.morale<50,w:1.6,log:LB2(()=>"قعدت تتفرج على ماتشاتك وتاخد ملاحظات.",()=>"You watched your own games back and took notes.")},
+    {id:"p_tr3",label:LB2(()=>"تمرين مع الفريق الأول",()=>"Train with the first team"),sub:"ثقة المدرب تزيد · سمعة تزيد 1 · لياقة تنقص 10",e:{trust:3,rep:1,energy:-10},when:s=>s.age<=20,w:2.2,log:LB2(()=>"طلّعوك تتمرن مع الفريق الأول — الكبار شافوك.",()=>"They pulled you up to train with the first team — the seniors saw you.")}],
+  sleep:[
+    {id:"p_sl1",label:LB2(()=>"قيلولة قبل التمرين",()=>"A nap before training"),sub:"لياقة تزيد 6",e:{energy:6},when:s=>s.energy<55,w:1.8,log:LB2(()=>"خدت قيلولة قبل التمرين وجسمك رجع.",()=>"You napped before training and the body came back.")},
+    {id:"p_sl2",label:LB2(()=>"نوم منظم 8 ساعات",()=>"Eight hours, on a schedule"),sub:"لياقة تزيد 8 · انضباط يزيد 1",e:{energy:8,prof:1},when:s=>s.energy<75,w:1.4,log:LB2(()=>"ظبطت مواعيد نومك — 8 ساعات كل ليلة.",()=>"You fixed your sleep — eight hours every night.")}],
+  disc:[
+    {id:"p_ds1",label:LB2(()=>"كلام مع المدرب عن دورك",()=>"Talk to the coach about your role"),sub:"ثقة المدرب تزيد 3 · عقلية تزيد 1",e:{trust:3,mental:1},when:s=>(s.trust==null?50:s.trust)<55,w:2,log:LB2(()=>"قعدت مع المدرب تسأله إيه اللي ناقص في دورك.",()=>"You sat with the coach and asked what your role is missing.")},
+    {id:"p_ds2",label:LB2(()=>"التزام بالوزن",()=>"Make the weight target"),sub:"انضباط يزيد 2 · لياقة تزيد 2",e:{prof:2,energy:2},when:s=>s.age>=27,w:1.2,log:LB2(()=>"وزنت وانت داخل النادي وانت ماشي على الرقم.",()=>"You made weight before every session.")}],
+  lang:[
+    {id:"p_lg1",label:LB2(()=>"مكالمة مع زميل أجنبي",()=>"Call a foreign teammate"),sub:"اللغة تزيد · سعادة تزيد 1",e:{lang:1,morale:1},when:s=>clubCountry(s.club.league)!=="EG",w:2,log:LB2(()=>"اتكلمت مع زميلك الأجنبي بلغته نص ساعة.",()=>"You spent half an hour on the phone with a foreign teammate, in his language.")},
+    {id:"p_lg2",label:LB2(()=>"ماتشات بلغة البلد",()=>"Watch games in the local language"),sub:"اللغة تزيد · عقلية تزيد 1",e:{lang:1,mental:1},w:1,log:LB2(()=>"قعدت تتفرج على ماتشات باللغة اللي بتتعلمها.",()=>"You watched games in the language you are learning.")}],
+  social:[
+    {id:"p_sc1",label:LB2(()=>"زيارة عائلية",()=>"A family visit"),sub:"سعادة تزيد 3 · لياقة تنقص 1",e:{morale:3,energy:-1},when:s=>(s.kids||[]).length>0||isMarried(s),w:2,log:LB2(()=>"قعدت يوم مع العيلة من غير كورة.",()=>"You spent a day with the family, no football.")},
+    {id:"p_sc2",label:LB2(()=>"بوست مع الجمهور",()=>"Post with the fans"),sub:"شهرة تزيد 1 · سمعة تزيد 0.5",e:{fame:1,rep:.5,energy:-2},when:s=>s.fame>=30,w:1.6,log:LB2(()=>"نزلت بوست مع الجمهور — الكومنتات كانت حلوة.",()=>"You posted with the fans — the replies were kind.")}]
+};
+const BASE_KEEP=2;   // شريحتين أساسيتين مايخرجوش من الصف أبداً
+function periodSeed(s){return ((s.season||0)*7919)+((s.period||1)*104729)+((s.club&&s.club.idx)||0);}
+function seededRand(seed){let x=seed||1;return function(){x=(x*1103515245+12345)&0x7fffffff;return x/0x7fffffff;};}
+function drawnChips(s,gid,baseCount){
+  const pool=(POOL_CHIPS[gid]||[]).filter(o=>!o.when||o.when(s));
+  if(!pool.length)return [];
+  const rnd=seededRand(periodSeed(s)+gid.length*131+gid.charCodeAt(0));
+  // وزن + سحب بدون تكرار
+  const bag=pool.map(o=>({o,w:o.w||1}));
+  const out=[];
+  const want=Math.min(pool.length,1+(rnd()<.45?1:0));
+  while(out.length<want&&bag.length){
+    let total=bag.reduce((a,b)=>a+b.w,0),r=rnd()*total,pickI=0;
+    for(let i=0;i<bag.length;i++){r-=bag[i].w;if(r<=0){pickI=i;break;}}
+    out.push(bag[pickI].o);bag.splice(pickI,1);
+  }
+  return out;
+}
+function periodKey(s){return (s.season||0)*2+((s.period||1)-1);}
+function chipRepeat(s,key){
+  const use=s.chipUse||[],prev=periodKey(s)-1;
+  return use.some(u=>u.k===prev&&u.id===key);
+}
+function scaleEffect(e,f){
+  const out={};
+  for(const k in e){
+    const v=e[k];
+    if(k==="attrs"&&v&&typeof v==="object"){out.attrs={};for(const a in v)out.attrs[a]=v[a]*f;}
+    else if(typeof v==="number")out[k]=v*f;
+    else out[k]=v;
+  }
+  return out;
+}
 function groupList(s){
   const out=[];
   Object.keys(PERIOD_ACTIONS).forEach(g=>{
     const grp=PERIOD_ACTIONS[g];
-    const opts=grp.opts.filter(o=>!o.when||o.when(s));
+    const base=grp.opts.filter(o=>!o.when||o.when(s));
+    // الأساسي الأول (شريحتين على الأقل)، وبعده اللي اتسحب من البُليّة
+    const keep=base.slice(0,BASE_KEEP);
+    const extra=base.slice(BASE_KEEP);
+    const opts=keep.concat(extra,drawnChips(s,g,keep.length));
     if(!opts.length)return;
     out.push({id:g,label:grp.label,legend:GROUP_LEGEND[g]||"",opts});
   });
@@ -1881,9 +1941,16 @@ function act(s,g,id){
   s.usedGroups=s.usedGroups||{};
   if(s.usedGroups[g]||s.actionsLeft<=0)return node(s);
   s.usedGroups[g]=id;s.actionsLeft--;
-  applyEffects(s,o.e);
-  if(o.e.injury)s.injuryRisk=clamp((s.injuryRisk||0)+o.e.injury,0,1);
-  if(o.e.risky==="social"&&chance(.28)){
+  /* نفس الشريحة تالت فترة ورا بعض بتدفع أقل — التكرار مش خطة */
+  const ck=g+":"+id;
+  const repeated=chipRepeat(s,ck);
+  const eff=repeated?scaleEffect(o.e||{},0.55):(o.e||{});
+  s.chipUse=s.chipUse||[];
+  s.chipUse.push({k:periodKey(s),id:ck});
+  if(s.chipUse.length>24)s.chipUse.shift();
+  applyEffects(s,eff);
+  if(eff.injury)s.injuryRisk=clamp((s.injuryRisk||0)+eff.injury,0,1);
+  if(eff.risky==="social"&&chance(.28)){
     const hit=RI(1,3);
     s.fame=clamp(s.fame-hit*1.2,0,100);s.rep=clamp(s.rep-hit,0,100);
     pushLog(s,LB2(()=>"محتواك عمل أزمة صغيرة — ناس كتير هاجمتك.",()=>"Your content caused a small crisis — a lot of people attacked you."),"bad");
