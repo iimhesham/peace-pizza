@@ -447,3 +447,12 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-ntopen{background:none;border:0;border-bottom:1px solid var(--gold);color:var(--pitch);font-family:var(--cond);
   font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 2px 1px;cursor:pointer}
 .cs-ntopen:active{opacity:.7}
+
+/* ---------- الفصال: صندوق رقم ---------- */
+.cs-num{display:flex;align-items:center;gap:8px;margin:10px 0 4px;border:1px solid var(--line);background:var(--paper2);padding:8px 10px}
+.cs-num input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:var(--disp);
+  font-size:1.25rem;font-variant-numeric:tabular-nums;outline:none;direction:ltr;text-align:center}
+.cs-num input::-webkit-outer-spin-button,.cs-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cs-num span{font-family:var(--cond);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cs-short{color:var(--stamp);font-size:.72rem;line-height:1.5;margin:2px 0 0}
+.cs-say{font-size:.8rem;line-height:1.65;color:var(--ink);margin:8px 0 2px}

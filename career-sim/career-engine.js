@@ -543,6 +543,7 @@ function newGame(o){
     retired:false
   };
   seedLog(s);
+  setCur(s);
   return s;
 }
 
@@ -1053,6 +1054,90 @@ function buy(s,id){
   applyEffects(s,it.e||{});
   pushLog(s,LB2(()=>"اشتريت "+it.label+" بـ"+money(price,false)+".",()=>"You bought a "+((it.labelEn)||it.label)+" for "+money(price,true)+"."),"good");
   return node(s);
+}
+/* ===== الفصال: هو بيحدد الميزانية بنفسه، والبائع بيرد =====
+   مفيش تلات أزرار جاهزة: بيكتب رقم، واللعبة بتقول الرقم ده بيجيب إيه، وبعدها فصال حقيقي
+   البائع بيطلب، هو بيعارض أو بيمشي، البائع بيرد أو بيرفض. */
+const HAGGLE_TIERS={
+  car:[{p:0.015,label:"عربية مستعملة",labelEn:"a used car",morale:2,fame:0},
+       {p:0.04,label:"عربية جديدة",labelEn:"a new car",morale:6,fame:2},
+       {p:0.09,label:"عربية فارهة",labelEn:"a luxury car",morale:9,fame:5}],
+  flat:[{p:0.06,label:"شقة صغيرة",labelEn:"a small flat",morale:6,fame:0},
+        {p:0.15,label:"شقة",labelEn:"a flat",morale:9,fame:1},
+        {p:0.35,label:"شقة كبيرة",labelEn:"a big flat",morale:12,fame:2}],
+  villa:[{p:0.25,label:"فيلا صغيرة",labelEn:"a small villa",morale:10,fame:2},
+         {p:0.5,label:"فيلا",labelEn:"a villa",morale:12,fame:4},
+         {p:1.2,label:"فيلا كبيرة",labelEn:"a big villa",morale:15,fame:6}],
+  wedding:[{p:0.012,label:"فرح صغير",labelEn:"a small wedding",morale:3,rep:-0.5},
+           {p:0.03,label:"فرح في البلد",labelEn:"a wedding back home",morale:6,rep:1},
+           {p:0.07,label:"فرح كبير",labelEn:"a big wedding",morale:9,rep:2}]
+};
+function haggleTierOf(id){return HAGGLE_TIERS[id]||null;}
+function curRate(){return PPP[CO_NOW]||PPP_CUR[CUR_NOW]||1;}
+function haggleOpen(s,id,budget){
+  const tiers=HAGGLE_TIERS[id];
+  if(!tiers)return {ok:false,msg:LB2(()=>"مفيش حاجة بالفصال هنا.",()=>"Nothing to haggle over here.")};
+  const b=Math.max(0,+budget||0);
+  let idx=-1;
+  tiers.forEach((t,i)=>{if(b>=t.p)idx=i;});
+  if(idx<0){
+    const cheapest=tiers[0].p;
+    return {ok:false,need:cheapest,
+      msg:LB2(()=>"مفيش حاجة بالسعر ده. أرخص حاجة "+money(cheapest,false)+" — تقدر تزوّد الميزانية؟",
+        ()=>"Nothing at that price. The cheapest is "+money(cheapest,true)+" — can you raise the budget?")};
+  }
+  const tier=tiers[idx];
+  const ask=Math.round(tier.p*1.18*1000)/1000;
+  s.haggle={id,tierIdx:idx,ask,floor:Math.round(tier.p*0.86*1000)/1000,round:0,patience:3,budget:b};
+  return {ok:true,tier:tier.label,tierEn:tier.labelEn,ask,
+    msg:LB2(()=>"بميزانية "+money(b,false)+" تقدر تجيب "+tier.label+" — البائع طالب "+money(ask,false)+".",
+      ()=>"A budget of "+money(b,true)+" gets you "+tier.labelEn+" — the seller is asking "+money(ask,true)+".")};
+}
+function haggleClose(s,price){
+  const h=s.haggle;if(!h)return null;
+  if(price>s.money){s.haggle=null;pushLog(s,LB2(()=>"اتفقت على السعر بس الفلوس مش مكفية — الصفقة وقعت.",()=>"You agreed a price you cannot cover — the deal fell through."),"bad");return node(s);}
+  const tier=HAGGLE_TIERS[h.id][h.tierIdx];
+  s.money=Math.round((s.money-price)*1000)/1000;
+  const it=PURCHASES.find(x=>x.id===h.id);
+  const keep=it?keepOf(s,it):0;
+  if(keep)s.upkeep=Math.round(((s.upkeep||0)+keep)*1000)/1000;
+  if(h.id!=="wedding"){
+    s.items=s.items||[];
+    s.items.push({id:h.id,label:tier.label,price,keep,season:s.season});
+  }else{
+    s.marriedByDeal=true;
+  }
+  applyEffects(s,{morale:tier.morale,fame:tier.fame||0,rep:tier.rep||0});
+  const saved=Math.round((h.ask-price)*1000)/1000;
+  pushLog(s,LB2(()=>"اتفقت على "+tier.label+" بـ"+money(price,false)+(saved>0?" — وفّرت "+money(saved,false)+" عن طلبه":"")+".",
+    ()=>"You settled on "+tier.labelEn+" for "+money(price,true)+(saved>0?" — "+money(saved,true)+" under the asking price":"")+"."),"good");
+  s.haggle=null;
+  return node(s);
+}
+function haggleCounter(s,amount){
+  const h=s.haggle;if(!h)return {state:"none"};
+  const a=Math.max(0,+amount||0);
+  if(a>s.money)return {state:"broke",ask:h.ask,
+    msg:LB2(()=>"الرقم ده أكبر من اللي في جيبك.",()=>"That is more than you have.")};
+  h.round++;
+  // البائع بيقبل لو العرض قريب من طلبه، أو لو استنى كتير ووقف عند حده
+  if(a>=h.ask)return {state:"accept",price:h.ask,
+    msg:LB2(()=>"قبل على طول — بس هو كان طالب أقل من اللي عرضته.",()=>"He takes it at once — you offered more than he asked.")};
+  if(a>=h.floor&&(a>=h.ask*0.94||h.round>=2)){
+    const price=Math.round(a*1000)/1000;
+    return {state:"accept",price,
+      msg:LB2(()=>"قبل. الرقم ده مش بعيد عن اللي كان عايزه.",()=>"He accepts. That number is close enough to what he wanted.")};
+  }
+  h.patience--;
+  if(h.patience<=0||a<h.floor*0.75){
+    const walk=true;
+    s.haggle=null;
+    return {state:"walk",msg:LB2(()=>"البائع قفل الكلام ومشي — الصفقة اتلغت.",()=>"The seller walked away — the deal is off.")};
+  }
+  const mid=Math.round(((h.ask+a)/2)*1000)/1000;
+  h.ask=mid;
+  return {state:"counter",ask:mid,patience:h.patience,
+    msg:LB2(()=>"قال: "+money(mid,false)+" وأنا مش هقدر أنزل أكتر من كده.",()=>"He says "+money(mid,true)+" and he cannot go lower.")};
 }
 function socialDo(s,id){
   const a=SOCIAL.find(x=>x.id===id);
@@ -2616,7 +2701,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
