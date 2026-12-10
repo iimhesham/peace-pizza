@@ -4001,7 +4001,9 @@ function openOffers(s,force){
   const lvl=playerLevel(s,ovr);
   const mySt=clubStrength(s.club.league,s.club.idx);
   // أندية من مستواك وشوية فوقك؛ والأندية اللي تحتك بكتير مش بتفكر فيك
-  const maxSt=clamp(Math.max(ovr+2,lvl+3),20,102);
+  /* سقف العرض: النادي الأقوى منك بيدور عليك برضه. القفل القديم كان عند مستواك +٢،
+     فلاعب ٩٠ كان مستحيل يوصله نادي ٩٥. */
+  const maxSt=clamp(Math.max(ovr+2,lvl+3,ovr>=85?ovr+5:0),20,102);
   // أعلى مستوى نادي لعبت فيه فعلاً — الأندية العملاقة بتشتري من مستوى مش من فراغ
   const maxPlayed=(s.history||[]).reduce((a,h)=>Math.max(a,h.st||0),0);
   const minSt=Math.max(20,Math.min(mySt-8,lvl-20));
@@ -4009,6 +4011,13 @@ function openOffers(s,force){
   const rfa=recentForm(s,3);
   const formBias=rfa.n>=2?clamp((rfa.rating-6.6)*0.9,-0.6,0.8):0;
   const count=Math.round(clamp((s.rep-8)/11+(agent.offers||0)+(lastR>7?1:0)+formBias-(s.agentCooldown||0),0,5));
+  /* مين اللاعب اللي الأندية الكبيرة بتشوفه؟ نجم في سن القمة وبفورم حلو.
+     القاعدة: في السن ده أوروبا هي العرض الأساسي، والخليج اختيار مش مصير. */
+  const BIG5C=["EN","ES","IT","DE","FR"],GULFC=["SA","AE","QA","KW","OM","BH"];
+  const isBig5=c=>BIG5C.includes(clubCountry(c.league));
+  const star=ovr>=85;
+  const topForm=(rfa.n>=2&&rfa.rating>=7.0)||lastR>=7.2;
+  const prime=star&&s.age>=22&&s.age<=29&&topForm;
   const pool=[],scoutWindows={};
   for(const lg of L){
     for(let i=0;i<lg.clubs.length;i++){
@@ -4050,7 +4059,8 @@ function openOffers(s,force){
       if(st>=78&&maxPlayed<50&&s.age>21)continue;
       // الأجر: نادي بيدفع أقل من نص اللي بتقبضه مش هيعرض عليك
       // مع السن اللاعب بيقبل ينزل بأجره عشان يلعب — النادي الصغير مش هيدفع رقم كبير
-      const wf=s.age>=33?0.15:(s.age>=30?0.30:0.55);
+      // نادي كبير بيدفع أقل من عقد خليجي كبير: النجم الشاب مش بيترفض عشان الفلوس
+      const wf=s.age>=33?0.15:(s.age>=30?0.30:(st>=85?0.28:0.55));
       if(s.contract.years>0&&s.askingPrice&&s.askingPrice>valueFor(st,ovr,s.age)*(1.45+Math.max(0,st-mySt)/70))continue;
       const wv=wageFor(st,ovr,s.age,lg.id);
       if(s.contract&&s.contract.wage>0.05&&wv<s.contract.wage*wf)continue;
@@ -4084,11 +4094,13 @@ function openOffers(s,force){
     }
     return out;
   }
-  const nHome=homeP.length?Math.max(1,Math.round(count*0.6)):0;
+  // نسبة عروض البلد: نجم شاب بيلعب برة بيشوف أوروبا، مش نادي بلده
+  const homeShare=prime?0.22:(star&&s.age<=29?0.30:0.6);
+  const nHome=homeP.length?Math.max(prime?0:1,Math.round(count*homeShare)):0;
   // بعد ٣١ العروض بتبدأ تنزل مع السن، عشان المسيرة تنتهي تحت القمة مش عليها
-  const tgt=Math.min(102,lvl+4-(s.age>=31?(s.age-30)*1.8:0));
+  const tgt=Math.min(102,lvl+4+(prime?3:0)-(s.age>=31?(s.age-30)*1.8:0));
   const picked=drawFrom(homeP,nHome,tgt,7,1.35)
-    .concat(drawFrom(awayP,count-nHome,tgt,7,1));
+    .concat(drawFrom(awayP,Math.max(0,count-nHome),tgt,prime?9:7,prime?1.35:1));
   if(!picked.length&&pool.length)picked.push(pool[RI(0,pool.length-1)]);
   // بعد ٣٢ لازم يكون فيه عرض نزول فعلي لو موجود — عشان المسيرة تنتهي تحت القمة
   const elite=pool.filter(c=>c.st>=92&&c.st>mySt);
@@ -4100,6 +4112,34 @@ function openOffers(s,force){
   if(s.age>=31&&!picked.some(c=>c.st<=mySt-2)){
     const low=pool.filter(c=>c.st<=mySt-2);
     if(low.length)picked.push(low[RI(0,low.length-1)]);
+  }
+  /* في سن القمة: أوروبا هي العرض الأساسي.
+     - لو مفيش عرض من دوري أوروبي كبير واللاعب مؤهل، بنحط واحد مكان آخر عرض
+     - والخليج عرض واحد بالكتير في السن ده
+     - ولو أندية كبيرة بتتابع من غير عرض، الاهتمام ده بيبان في أخبار الوكيل */
+  if(star&&s.age<=29){
+    const big5picked=picked.filter(isBig5);
+    const candBig=pool.filter(c=>isBig5(c)&&c.st>=mySt+2).sort((a,b)=>b.st-a.st)[0]
+      ||pool.filter(c=>isBig5(c)&&c.st>=78).sort((a,b)=>b.st-a.st)[0];
+    if(!big5picked.length&&candBig){
+      const gi=picked.findIndex(c=>GULFC.includes(clubCountry(c.league)));
+      if(gi>=0)picked[gi]=candBig;else if(picked.length)picked[picked.length-1]=candBig;else picked.push(candBig);
+    }
+    const gulfPicked=picked.filter(c=>GULFC.includes(clubCountry(c.league)));
+    if(gulfPicked.length>1){
+      const drop=gulfPicked.sort((a,b)=>a.st-b.st).slice(0,1);
+      for(const d of drop){const k=picked.indexOf(d);if(k>=0)picked.splice(k,1);}
+    }
+    const watching=pool.filter(c=>c.st>=88&&c.st>mySt&&!picked.some(p=>p.league===c.league&&p.idx===c.idx))
+      .sort((a,b)=>b.st-a.st).slice(0,2);
+    if(watching.length){
+      for(const w of watching)markMarket(s,w.league,w.idx,"watch");
+      if(s.lastReport&&!s.__watchLine){
+        s.__watchLine=1;
+        s.lastReport.lines.push(LB2(()=>"أندية كبيرة بتتابعك: "+watching.map(w=>nm(w.league,w.idx)).join(" و ")+" — اهتمام مش عرض لسه.",
+          ()=>"Big clubs are watching you: "+watching.map(w=>nm(w.league,w.idx)).join(" and ")+" — interest, not an offer yet."));
+      }
+    }
   }
   picked.sort((a,b)=>b.st-a.st);
   for(const c of picked){
