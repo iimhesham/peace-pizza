@@ -355,8 +355,9 @@ function showTactics(){
   const roleRows=t.roles.map(id=>{const f=CS.TACTICS[id];return `<button class="cs-choice${id===t.role?" primary":""}" data-tactic="${id}" aria-pressed="${id===t.role}" ${t.locked||t.changed||t.role===id?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(tacticName(id))}</span><span class="sub">${esc(P(...f.hint))}</span></span></button>`;}).join("");
   const trust=state.trust??50;
   const posName=id=>P(CS.POSITIONS[id].name,CS.POSITIONS[id].en);
+  const positionTrade={CB:P("تمركز والتحامات أكتر، وطلوع أقل مع الهجمة.","More positioning and duels, fewer runs forward."),FB:P("طلوع ورجوع على الخط، والسُرعة عليها الحمل.","Runs both ways on the flank, with more demand on your pace."),DM:P("حماية الدفاع وأول تمريرة، من غير طلوع كتير.","Shield the defence and start moves, with fewer runs forward."),CM:P("تمرير ورؤية أكتر، وتركيز أقل على التسديد.","More passing and vision, less emphasis on shooting."),AM:P("صناعة لعب أكتر، لازم رؤية وتحكم تحت ضغط.","Create more chances; vision and close control matter."),W:P("مساحات أكتر على الخط، والسرعة والمهارة أهم.","More space out wide; pace and technique matter more."),ST:P("تسديد أكتر، والتمركز قدام المرمى بيعلي تقييمك.","Take more shots; positioning in the box matters more.")};
   const trial=t.conversion?`<p>${esc(P("بتجرّب مركز", "Trying a new position"))}: ${esc(posName(t.conversion.to))} · ${esc(t.conversion.left===2?P("فترتين تدريب", "two training periods"):P("فترة تدريب واحدة", "one training period"))}</p>`:
-    t.positions.length?`<p class="cs-sheet-section"><b>${esc(P("تجربة مركز جديد", "Try a new position"))}</b> · ${esc(trust<42?P("المدرب لسه مش واثق فيك كفاية.","The manager doesn't trust you enough yet."):P("محتاجة فترتين وانت جاهز بدنيًا.","Takes two periods when you're fit."))}</p><div class="cs-choices">${t.positions.map(id=>`<button class="cs-choice" data-convert="${id}" ${t.locked||trust<42?"disabled":""}><span class="lbl">${esc(posName(id))}</span></button>`).join("")}</div>`:"";
+    t.positions.length?`<p class="cs-sheet-section"><b>${esc(P("تجربة مركز جديد", "Try a new position"))}</b> · ${esc(trust<42?P("المدرب لسه مش واثق فيك كفاية.","The manager doesn't trust you enough yet."):P("محتاجة فترتين وانت جاهز بدنيًا.","Takes two periods when you're fit."))}</p><div class="cs-choices">${t.positions.map(id=>`<button class="cs-choice" data-convert="${id}" ${t.locked||trust<42?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(posName(id))}</span><span class="sub">${esc(positionTrade[id])}</span></span></button>`).join("")}</div>`:"";
   openModal(`<h3>${esc(P("دورك في الملعب","Your role on the pitch"))}</h3><p>${esc(t.changed?P("الدور اتسجّل. تقدر تغيّره الفترة الجاية.","Role set. You can change it next period."):P("دورك يغيّر طريقة لعبك على مدار الموسم.","Your role changes how you play across the season."))}</p><div class="cs-choices">${roleRows}</div>${trial}<div class="cs-sheet-footer"><button class="cs-big" id="csTacticsBack">${esc(P("ارجع للفترة","Back to the period"))}</button></div>`,box=>{
     const refresh=()=>{save();renderPeriod(CS.node(state));showTactics();};
     box.querySelectorAll('[data-tactic]').forEach(b=>b.onclick=()=>{if(CS.setTactic(state,b.dataset.tactic))refresh();});
@@ -372,6 +373,17 @@ function marketHtml(s){
   const rows=(xs,fmt)=>xs.length?`<div class="cs-report">${xs.map(x=>`<div>${fmt(x)}</div>`).join("")}</div>`:`<p>${esc(P("لسه مفيش حاجة هنا.", "Nothing here yet."))}</p>`;
   return `<h3>${esc(P("السوق والوعود", "Market and promises"))}</h3><p><b>${esc(P("أخبار الوكيل", "Agent's market notes"))}</b></p>${rows(m.rumours,r=>`${esc(club(r))} · ${esc(rText[r.status])}`)}<p><b>${esc(P("وعود الأندية", "Club promises"))}</b></p>${rows(m.promises,p=>`${esc(club(p))} · ${esc(pText[p.status])} · ${esc(P(CS.cnt(p.target,"match"),p.target+" matches"))}${p.status==="open"?"":` (${p.apps}/${p.target})`}`)}`;
 }
+function showStories(){
+  const st=CS.storyPreview(state);
+  const names={media:P("الصحافة","Press"),room:P("غرفة الملابس","Dressing room"),mentor:P("الزميل الكبير","Senior teammate"),apprentice:P("الناشئ","Young player")};
+  const detail={calm:P("ردّيت في الملعب","Answered on the pitch"),own:P("اتحملت المسؤولية","Took responsibility"),fire:P("ردّيت في الإعلام","Hit back in the press"),talk:P("صفيت الجو جوه الأوضة","Cleared the air"),protect:P("الكابتن اتكلم","The captain spoke"),public:P("طلّعت الكلام بره","Went public"),study:P("اتعلمت بعد التمرين","Learned after training"),pair:P("اتمرنت معاه","Trained together"),pass:P("فضّلت تمرين الفريق","Stayed with the team routine"),guide:P("درّبت الناشئ","Mentored the youngster"),help:P("وصلته بمدرب","Found a coach for him"),skip:P("ركزت في مسيرتي","Focused on my career"),breakthrough:P("التدريب بان في الملعب","Training paid off on the pitch"),debut:P("الناشئ خد فرصته","The youngster got his chance"),response:P("الملعب رد على الكلام","Football changed the story")};
+  const recap=st.record.length?`<div class="cs-report">${st.record.map(r=>`<div>${esc(names[r.id])} · ${esc(detail[r.detail])}</div>`).join("")}</div>`:"";
+  const section=st.chapter?`<p><b>${esc(st.title)}</b></p><p>${esc(st.text)}</p><div class="cs-choices">${st.choices.map(c=>`<button class="cs-choice" data-story="${c.id}" ${st.locked?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(c.label)}</span><span class="sub">${esc(c.sub)}</span></span></button>`).join("")}</div>`:`<p>${esc(st.used?P("الحكاية دي اتسجلت.","That choice is on the record."):P("مفيش قصة جديدة الفترة دي.","No new story this period."))}</p>`;
+  openModal(`<h3>${esc(P("الصحافة والأوضة","Press and dressing room"))}</h3><p>${esc(P("ثقة غرفة الملابس","Dressing-room trust"))}: ${Math.round(st.room)}</p>${section}${recap}<div class="cs-sheet-footer"><button class="cs-big" id="csStoryBack">${esc(P("ارجع للفترة","Back to the period"))}</button></div>`,box=>{
+    box.querySelectorAll("[data-story]").forEach(b=>b.onclick=()=>{if(CS.chooseStory(state,b.dataset.story)){save();renderHud();renderFeed();renderPeriod(CS.node(state));showStories();}});
+    $("csStoryBack").onclick=()=>{closeModal();$("csStoryBtn").focus({preventScroll:true});};
+  });
+}
 function showMarket(){
   openModal(marketHtml(state)+`<div class="cs-sheet-footer"><button class="cs-big" id="csMarketBack">${esc(P("ارجع للفترة","Back to the period"))}</button></div>`,()=>{
     $("csMarketBack").onclick=()=>{closeModal();$("csMarketBtn").focus({preventScroll:true});};
@@ -383,6 +395,7 @@ function renderPeriod(n){
   const box=$("csAction");
   const left=(state.selfLeft==null?CS.SELF_PER_PERIOD:state.selfLeft);
   const dev=CS.developmentPreview(state);
+  const story=CS.storyPreview(state);
   box.innerHTML=
     `<div class="cs-dec-head"><span>${esc("قرارات الفترة")} <b>${n.actionsLeft}</b> ${esc("من")} 3</span>
        <span class="cs-mini">
@@ -394,11 +407,12 @@ function renderPeriod(n){
          <button class="cs-selfbtn" id="csQuickBtn">${esc(P("كمّل الموسم","Finish the season"))}</button>
        </span></div>`+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csDevBtn"><span>${esc(P("خطة التطوير","Development"))}</span><b>${esc(focusLabel(dev.focus))}</b></button><button class="cs-devbtn" id="csTacticsBtn"><span>${esc(P("دورك في الملعب","Tactical role"))}</span><b>${esc(tacticName(CS.tacticsPreview(state).role))}</b></button></div>`+
-    (n.why?`<div class="cs-why">${esc(n.why)}</div>`:"")+
+    `<div class="cs-career-pair cs-context-pair">${n.why?`<div class="cs-why">${esc(n.why)}</div>`:"<span></span>"}<button class="cs-devbtn" id="csStoryBtn"><span>${esc(P("الصحافة والأوضة","Press & dressing room"))}</span><b>${esc(story.chapter?P("قصة مفتوحة","New story"):P("السجل","Story record"))}</b></button></div>`+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period board"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b aria-hidden="true">${CS_LANG.get()==="en"?"›":"‹"}</b></button></div>`;
   $("csBoardBtn").onclick=()=>periodBoardModal();
   $("csTacticsBtn").onclick=()=>showTactics();
   $("csMarketBtn").onclick=()=>showMarket();
+  $("csStoryBtn").onclick=()=>showStories();
   $("csDevBtn").onclick=()=>{developmentModal();$("csDevBack").focus({preventScroll:true});};
   const sb=$("csSelfBtn");
   if(sb)sb.onclick=()=>selfModal();

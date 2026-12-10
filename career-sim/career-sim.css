@@ -661,3 +661,6 @@ html[data-cs="c"] .cs-ovr b{color:var(--ink)}
 .cs-career-pair .cs-devbtn span,.cs-career-pair .cs-devbtn b{min-width:0;overflow-wrap:anywhere}
 
 .cs-box .cs-sheet-section{margin-top:8px}
+
+.cs-context-pair{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);margin:3px 0;align-items:stretch}
+.cs-context-pair .cs-why{font-size:.65rem;margin:0;align-self:center;line-height:1.25}
