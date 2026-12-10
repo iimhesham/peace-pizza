@@ -166,16 +166,22 @@ function renderHud(){
       ${bar(CS_T("hud.morale"),s.morale)}
     </div>
     <div class="cs-bar cs-bar-money"><i>${esc(CS_T("hud.cash"))}</i><b class="cs-cash">${CS.money(s.money)}</b></div>
-    <div class="cs-line">${[
-      s.contract.years>0?CS_T("hud.years",{n:CS.cnt(s.contract.years,"year")}):((s.contract.wage||0)>0.05?CS_T("hud.expiring"):CS_T("hud.noContract")),
-      CS.money(s.contract.wage||0),
-      s.agent?(s.agent.name+" "+Math.round(s.agent.rel)+"%"):CS_T("hud.noAgent"),
-      nt.stage!=="none"?CS_T("hud.nt",{name:natNm,caps:nt.caps}):"",
-      (s.followers||0)>0?CS_T("hud.followers",{n:fmtNum(s.followers)}):"",
-      s.partner?(s.partner.married?CS_T("hud.married",{name:s.partner.name}):CS_T("hud.partner",{name:s.partner.name})):"",
-      (s.kids||[]).length?CS_T("hud.kids",{n:s.kids.length}):"",
-      s.after?("بعد الاعتزال: "+s.after.role):""
-    ].filter(Boolean).map(esc).join(" · ")}</div>`;
+    <div class="cs-line">${(()=>{
+      /* أي خانة ناقصة في الحفظ القديم بتتشال من السطر بدل ما تطبع undefined */
+      const ok=v=>{const t=typeof v==="string"?v.trim():(v==null?"":String(v));
+        return (!t||/undefined|null|NaN/i.test(t))?"":t;};
+      const agentTxt=s.agent?(ok(s.agent.name)?ok(s.agent.name)+" "+Math.round(Number(s.agent.rel)||0)+"%":CS_T("hud.noAgent")):CS_T("hud.noAgent");
+      return [
+        s.contract&&s.contract.years>0?CS_T("hud.years",{n:CS.cnt(s.contract.years,"year")}):(((s.contract&&s.contract.wage)||0)>0.05?CS_T("hud.expiring"):CS_T("hud.noContract")),
+        CS.money((s.contract&&s.contract.wage)||0),
+        agentTxt,
+        nt.stage!=="none"?CS_T("hud.nt",{name:natNm,caps:nt.caps}):"",
+        (s.followers||0)>0?CS_T("hud.followers",{n:fmtNum(s.followers)}):"",
+        s.partner&&ok(s.partner.name)?(s.partner.married?CS_T("hud.married",{name:s.partner.name}):CS_T("hud.partner",{name:s.partner.name})):"",
+        (s.kids||[]).length?CS_T("hud.kids",{n:s.kids.length}):"",
+        s.after&&ok(s.after.role)?CS_T("hud.after",{role:s.after.role}):""
+      ].map(ok).filter(Boolean).map(esc).join(" · ");
+    })()}</div>`;
 }
 
 /* ---------- سجل الحياة ---------- */

@@ -78,8 +78,6 @@ html[data-theme="dark"] body::before{opacity:.06;mix-blend-mode:screen}
 .cs-title{
   font-family:var(--dispAr);font-weight:900;font-size:1.35rem;line-height:1.05;letter-spacing:-.01em;color:var(--ink);
   display:inline-block;padding-bottom:3px;
-  background-image:repeating-linear-gradient(to right,var(--gold) 0 4px,transparent 4px 7px);
-  background-repeat:repeat-x;background-size:100% 2px;background-position:0 100%;
 }
 .cs-head .cs-sub{
   grid-column:1/-1;font-family:var(--cond);font-size:.66rem;font-weight:600;letter-spacing:.09em;
@@ -129,8 +127,9 @@ html.cs-framed .cs-back{display:none}
 }
 .cs-stick-name{
   grid-area:name;font-family:var(--dispAr);font-weight:900;font-size:1.02rem;line-height:1.1;
-  background:linear-gradient(var(--gold-lt),var(--gold));color:#241a06;
-  padding:1px 7px;border-radius:1px;justify-self:start;max-width:100%;
+  background:var(--plate-bg);color:var(--plate-ink);
+  border:1px solid var(--plate-edge);border-radius:var(--plate-rad);
+  padding:1px 7px;justify-self:start;max-width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .cs-stick-meta{grid-area:meta;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
@@ -506,6 +505,8 @@ html[data-cs] .cs-themebtn,html[data-cs] .cs-langbtn{border-color:var(--line);co
   --big-bg:linear-gradient(var(--gold-lt),var(--gold)); --big-ink:#241a06; --big-edge:#a9852f;
   --big-shadow:0 2px 0 #a9852f,0 8px 16px -12px rgba(20,33,26,.7);
   --card-shadow:0 1px 0 rgba(20,33,26,.10),0 10px 22px -14px rgba(20,33,26,.45);
+  --plate-bg:linear-gradient(var(--gold-lt),var(--gold)); --plate-ink:#241a06;
+  --plate-edge:rgba(36,26,6,.35); --plate-rad:2px;
   --grain-op:.045;
 }
 /* أ — ألبوم: ورق فاتح، برتقالي مداري، حدود حبر بظل صلب */
@@ -522,6 +523,7 @@ html[data-cs="a"]{
   --big-bg:#F26B21;--big-ink:#FFF6EE;--big-edge:#1B1A17;
   --big-shadow:4px 4px 0 #1B1A17;
   --card-shadow:4px 4px 0 rgba(27,26,23,.85);
+  --plate-bg:#F26B21; --plate-ink:#1B1A17; --plate-edge:#1B1A17; --plate-rad:6px;
   --grain-op:.03;
 }
 /* ب — ليل الملاعب: كانفس قريب من الأسود، خطوط شعرية، أزرق للفعل، عنبري للتقييم بس */
@@ -537,6 +539,7 @@ html[data-cs="b"]{
   --sel-bg:rgba(61,123,255,.16);--sel-ink:#BBD2FF;--bar:#3D7BFF;
   --big-bg:#3D7BFF;--big-ink:#FFFFFF;--big-edge:#3D7BFF;
   --big-shadow:none;--card-shadow:none;--grain-op:.02;
+  --plate-bg:#16202B; --plate-ink:#E9EFF7; --plate-edge:rgba(61,123,255,.55); --plate-rad:6px;
 }
 /* ج — الجريدة: ورق كريمي، أحمر طباعة، مساطر شعرية، عمارة للعناوين الكبيرة بس */
 html[data-cs="c"]{
@@ -550,6 +553,7 @@ html[data-cs="c"]{
   --sel-bg:#141310;--sel-ink:#F3EEE2;--bar:#B2202A;
   --big-bg:#B2202A;--big-ink:#FBF7EE;--big-edge:#B2202A;
   --big-shadow:none;--card-shadow:none;--grain-op:.05;
+  --plate-bg:#B2202A; --plate-ink:#FBF7EE; --plate-edge:#141310; --plate-rad:0px;
 }
 
 /* ——— القواعد المشتركة اللي بتقرا التوكنز ——— */
