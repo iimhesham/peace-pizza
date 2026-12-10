@@ -214,6 +214,13 @@ function contGoalsFor(s,ovr){
 function contCampaign(s,st,ovr,rating,share=1){
   const conf=confOf(s.club.league), C=CONF[conf];
   if(!C)return null;
+  // الأهلية القارية بترتيب الموسم اللي فات، مش بقوة النادي: اللي خلص عاشر
+  // مش بيلعب دوري أبطال، حتى لو ناديه كبير
+  const lp=s.clubLastPos;
+  if(lp&&lp.league===s.club.league&&lp.idx===s.club.idx){
+    const slots=conf==="UEFA"?4:(conf==="CONMEBOL"?6:2);
+    if(lp.pos>slots)return null;
+  }
   const field=confField(conf);
   const idx=field.findIndex(c=>c.league===s.club.league&&c.idx===s.club.idx);
   if(idx<0)return null;
@@ -225,6 +232,8 @@ function contCampaign(s,st,ovr,rating,share=1){
   if(raw.length<4)return null;
   let n=1;while(n*2<=raw.length)n*=2;
   const teams=raw.slice(0,n).map(c=>({league:c.league,idx:c.idx,st:c.st,ef:c.st,name:clubName(c.league,c.idx)}));
+  // سحب متغيّر كل موسم: نفس الوصيف مش بيقابل نفس الفريق كل سنة
+  for(let i=teams.length-1;i>0;i--){const j=Math.floor(simHash("cont:"+s.season+":"+conf+":"+i)* (i+1));const t=teams[i];teams[i]=teams[j];teams[j]=t;}
   const me=teams.find(t=>t.league===s.club.league&&t.idx===s.club.idx);
   if(!me)return null;
   // وزن اللاعب في فريقه: نجيب فريق أحسن منه بكتير بيشيله، واللي أقل من مستواه بيبطّأه
@@ -1232,9 +1241,12 @@ function freeAdvance(s,i){
     pushLog(s,LB2(()=>"شهر من غير نادي — المصاريف بتمشي ومفيش ماتشات.",()=>"A month without a club — the bills keep coming and there are no matches."),"bad");
   }
   if(i===1)s.free.months++;
-  if(s.free.months>=6){retireState(s,"free");s.pending={kind:"retired"};return node(s);}
-  // عروض الأندية الصغيرة
-  if(s.free.months>=1&&chance(.58+(s.rep/225))){
+  /* الاعتزال من غير نادي مش قاعدة واحدة: لاعب ٣٠+ يقعد ٦ شهور بره الملعب وخلاص،
+     لكن ابن ١٩ عنده عروض وبيعاود. الشاب مش بيعتزل بعد نص سنة، بيدور على نادي أصغر. */
+  if(s.free.months>=6&&s.age>=30){retireState(s,"free");s.pending={kind:"retired"};return node(s);}
+  if(s.free.months>=18){retireState(s,"free");s.pending={kind:"retired"};return node(s);}
+  // عروض الأندية الصغيرة — الشاب بيلاقي حد ياخده أسرع
+  if(s.free.months>=1&&chance(clamp(.58+(s.rep/225)+(s.age<23?.22:0),0,.97))){
     const pool=[];
     const current=clubStrength(s.club.league,s.club.idx);
     const max=Math.max(23,current-2);
@@ -2885,6 +2897,7 @@ function endSeason(s){
     leagueId:playedClub.league,league:leagueTitle(playedClub.league),st:Math.round(st),
     apps,goals,assists,coachKey:coach.seed,rating:Math.round(rating*10)/10,pos,ovr:Math.round(ovr),wage:Math.round(wage*100)/100};
   s.history.push(h);
+  s.clubLastPos={league:playedClub.league,idx:playedClub.idx,pos};
   const rival=rivalUpdate(s,h);
   const storyLine=storyWatch(s,h);
 
