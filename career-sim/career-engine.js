@@ -483,8 +483,8 @@ function effectText(e){
 /* أسماء قصيرة لمفاتيح تأثيرات القرار المتأخر (m,t,f,r,k,$,h) */
 const SHORT_LABEL={m:"دقائق",t:"ثقة المدرب",f:"خطر إصابة",r:"سمعة",k:"قيمة",$:"فلوس",h:"سعادة"};
 const SHORT_LABEL_EN={m:"minutes",t:"coach trust",f:"injury risk",r:"reputation",k:"value",$:"money",h:"morale"};
-function shortEffect(d){
-  const L=EN()?SHORT_LABEL_EN:SHORT_LABEL,out=[];
+function shortEffect(d,en){
+  const L=en?SHORT_LABEL_EN:SHORT_LABEL,out=[];
   for(const k in L){
     const v=d[k];
     if(typeof v!=="number"||!v)continue;
@@ -1019,7 +1019,7 @@ function choose(s,i){
       pushLog(s,D("قرار: "+d.title+" — "+o.label+".","Decision: "+t1(d.title)+" — "+t1(o.label)+"."),"choice");
       if(o.delayed){
         s.delayed=s.delayed||[];
-        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title});
+        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title,out:o.out});
       }
     }
     return finishPeriod(s);
@@ -1742,8 +1742,10 @@ function endSeason(s){
       applyDecision(s,{d:half});
       // السجل بيحكي اللي حصل للاعب، مش البحث اللي ورا الميكانيكا
       // سطر السجل: نتيجة اللاعب نفسها. o.out لو مكتوبة، وإلا تأثير القرار بالأرقام.
-      const body=dd.out?t1(dd.out):shortEffect(dd.d||{});
-      pushLog(s,LB("بعد سنتين من قرار «"+dd.title+"»: "+body,"Two years on from the «"+t1(dd.title)+"» decision: "+body),"info");
+      // لو الكاتب كتب النتيجة بنفسه (out) بنطبعها زي ما هي، وإلا التأثير بالأرقام
+      const arBody=dd.out?(Array.isArray(dd.out)?dd.out[0]:dd.out):shortEffect(dd.d||{},false);
+      const enBody=dd.out?(Array.isArray(dd.out)?dd.out[1]:t1(dd.out)):shortEffect(dd.d||{},true);
+      pushLog(s,LB("بعد سنتين من قرار «"+dd.title+"»: "+arBody,"Two years on from the «"+t1(dd.title)+"» decision: "+enBody),"info");
     }
   }
 

@@ -18,6 +18,7 @@ const decisions=[
   "options": [
    {
     "label": "يكمل كورة ويسيب العيلة تقلق",
+    "out": ["بعد سنتين، العيلة بقت بتسأل عن جدول الماتشات مش عن الشهادة.", "Two years on, the family asks about the fixture list, not the certificate."],
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -138,6 +139,7 @@ const decisions=[
   "options": [
    {
     "label": "يمضي للنادي الصغير: فلوس + دقائق",
+    "out": ["لعب كل أسبوع، ورقمه بقى مكشوف، والأندية الكبيرة بدأت تسأل عن اسمه.", "He played every week, his numbers were out in the open, and bigger clubs started asking his name."],
     "d": {
      "m": 60.0,
      "t": 1.0,
@@ -152,6 +154,7 @@ const decisions=[
    },
    {
     "label": "يمضي للأهلي: مكانة + طريق أوروبي",
+    "out": ["قعد على الدكة أغلب الموسم، والناس نسيت إنه موجود.", "He sat on the bench most of the season, and people forgot he was there."],
     "d": {
      "m": -70.0,
      "t": -1.0,
@@ -198,6 +201,7 @@ const decisions=[
   "options": [
    {
     "label": "يقعد ويستنى بصبر ويشتغل في الصامت",
+    "out": ["موسم تاني وهو بيتفرج من الدكة، والمدرب لسه مش شايفه.", "Another season watching from the bench, and the coach still doesn't see him."],
     "d": {
      "m": -40.0,
      "t": 0.0,
@@ -212,6 +216,7 @@ const decisions=[
    },
    {
     "label": "يطلب إعارة لنادي أصغر",
+    "out": ["رجع بلعب منتظم وثقة، والمدرب اللي كان بيقعدّه مشي خلاص.", "He came back playing every week and believing again, and the coach who benched him is gone."],
     "d": {
      "m": 80.0,
      "t": 0.0,
@@ -226,6 +231,7 @@ const decisions=[
    },
    {
     "label": "يواجه المدرب ويطلب توضيح قدام المدير الرياضي",
+    "out": ["الاجتماع خلص بكلام حلو، والدقايق زي ما هي.", "The meeting ended with kind words and the minutes stayed exactly where they were."],
     "d": {
      "m": -10.0,
      "t": -2.0,
@@ -258,6 +264,7 @@ const decisions=[
   "options": [
    {
     "label": "يمضي ويستنى لما يكمل ١٨",
+    "out": ["لما تم الـ18، العقد بقى صفقة حقيقية والناس عرفت اسمه.", "The day he turned 18 the contract became a real transfer, and people learned his name."],
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -318,6 +325,7 @@ const decisions=[
   "options": [
    {
     "label": "يوافق ويلعب في المركز الجديد",
+    "out": ["بقى ظهير بيلعب كل أسبوع، بس محدش بيتكلم عنه في الأخبار.", "He became a full-back who plays every week, and nobody talks about him on the news."],
     "d": {
      "m": 50.0,
      "t": 2.0,
@@ -378,6 +386,7 @@ const decisions=[
   "options": [
    {
     "label": "يستنى ويشتغل في الصامت",
+    "out": ["الفلوس اللي في الجيب بقت تساوي أقل كل سنة، والشغل الصامت محدش شافه.", "The money in the pocket bought less every year, and nobody saw the quiet work."],
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -466,6 +475,7 @@ const decisions=[
    },
    {
     "label": "يفضل في مصر موسمين كمان ويصطاد أوروبا",
+    "out": ["موسمين عدّوا، والعرض الأوروبي جه متأخر وبمبلغ أقل.", "Two seasons passed, and the European offer came late and smaller."],
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -526,6 +536,7 @@ const decisions=[
    },
    {
     "label": "يرفض ويستنى نهاية العقد ويمشي مجاناً",
+    "out": ["مشي حر وخد مقدم كبير، والنادي القديم لسه زعلان.", "He left on a free with a big signing-on fee, and the old club is still sore about it."],
     "d": {
      "m": -50.0,
      "t": -3.0,
@@ -572,6 +583,7 @@ const decisions=[
   "options": [
    {
     "label": "يلعب طبيعي وياخد المخاطرة",
+    "out": ["الماتش عدّى، والغلطة فضلت في دماغ الناس سنين.", "The match passed, and the mistake stayed in people's heads for years."],
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -660,6 +672,7 @@ const decisions=[
    },
    {
     "label": "يروح لدكتور نفسي/معدّ ذهني",
+    "out": ["بقى ينام قبل الماتشات، والجمهور بقى بيفرق معاه أقل.", "He sleeps before matches now, and the crowd matters less."],
     "d": {
      "m": 5.0,
      "t": 0.0,
@@ -766,6 +779,7 @@ const decisions=[
    },
    {
     "label": "يفطر في أيام الماتشات بس",
+    "out": ["لعب كويس، والسوشيال ميديا فتحت عليه كلام مش عن الكورة.", "He played well, and social media opened a conversation that wasn't about football."],
     "d": {
      "m": 5.0,
      "t": 1.0,
@@ -812,6 +826,7 @@ const decisions=[
   "options": [
    {
     "label": "عملية فوراً",
+    "out": ["رجع بعد شهور، والركبة استحملت، بس مستواه خد وقت.", "He came back months later, the knee held, and his level took its time."],
     "d": {
      "m": -100.0,
      "t": 0.0,
@@ -826,6 +841,7 @@ const decisions=[
    },
    {
     "label": "حقن ومسكنات ويكمّل الموسم",
+    "out": ["كمّل الموسم، وبعدها الركبة خدت سنتين مش سنة.", "He finished the season, and the knee took two years instead of one."],
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -840,6 +856,7 @@ const decisions=[
    },
    {
     "label": "عملية، بس يروح يشيل جزء من الغضروف كمان عشان يرجع أسرع",
+    "out": ["رجع أسرع، وبعد التلاتين بقى بيحس بالمفصل كل شتا.", "He came back quicker, and after thirty he feels the joint every winter."],
     "d": {
      "m": -100.0,
      "t": 0.0,
@@ -992,6 +1009,7 @@ const decisions=[
   "options": [
    {
     "label": "ياخد الحقنة ويلعب",
+    "out": ["لعب وهو مصاب، والإصابة الحادة بقت مزمنة.", "He played hurt, and the sharp injury turned chronic."],
     "d": {
      "m": 0.0,
      "t": 2.0,
@@ -1020,6 +1038,7 @@ const decisions=[
    },
    {
     "label": "يلعب وهو مقتنع إنه مصاب وميقولش لحد",
+    "out": ["لعب وهو بيكدب على نفسه، والنادي اكتشف إنه كان عارف.", "He played while lying to himself, and the club found out he knew."],
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -1232,6 +1251,7 @@ const decisions=[
   "options": [
    {
     "label": "يكمّل ويأقلم روتينه (طبقات، فيتامين د، نوم منتظم)",
+    "out": ["الشتا التاني عدّى عادي، والجسم اتطبّع.", "The second winter passed like nothing, and his body adjusted."],
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -1380,6 +1400,7 @@ const decisions=[
    },
    {
     "label": "يقبل الإعارة بشرط بند شراء منخفض",
+    "out": ["نجح في الإعارة، وناديه الجديد خده برقم رخيص، والنادي الأم ندم.", "He did well on loan, his new club bought him cheap, and the parent club regretted it."],
     "d": {
      "m": 120.0,
      "t": 1.0,
@@ -1412,6 +1433,7 @@ const decisions=[
   "options": [
    {
     "label": "يشتغل دفاعياً ويلعب بسيط لحد ما يثقوا فيه",
+    "out": ["بعد شهور، الفريق بقى بيثق فيه ويوصّله الكورة.", "Months later the team trusts him and looks for him with the ball."],
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -1472,6 +1494,7 @@ const decisions=[
   "options": [
    {
     "label": "يقعد في أوروبا ويحاول",
+    "out": ["قعد، والسن عدّى، والسوق قفل قبل ما يجي العرض الكبير.", "He stayed, the years went by, and the market closed before the big offer came."],
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -1592,6 +1615,7 @@ const decisions=[
   "options": [
    {
     "label": "يلعب كل الماتشات",
+    "out": ["لعب كل حاجة، وبعدين العضلة قالت كلمتها في أسوأ وقت.", "He played everything, and then the muscle spoke up at the worst time."],
     "d": {
      "m": 30.0,
      "t": 2.0,
@@ -1740,6 +1764,7 @@ const decisions=[
    },
    {
     "label": "يعتزل فوراً",
+    "out": ["مشي وهو في القمة، والناس فضلت تفتكره كده.", "He walked out at the top, and that is how people remember him."],
     "d": {
      "m": -100.0,
      "t": 0.0,
@@ -1786,6 +1811,7 @@ const decisions=[
    },
    {
     "label": "يعتزل ويدوّر على شغل تاني",
+    "out": ["بعد الكورة لقى نفسه بيدوّر على شغل عادي زي أي حد.", "After football he found himself looking for ordinary work like anyone else."],
     "d": {
      "m": -100.0,
      "t": 0.0,
@@ -1892,6 +1918,7 @@ const decisions=[
   "options": [
    {
     "label": "ياخده",
+    "out": ["الأمان المالي وصل، والمسيرة هديت.", "The money came, and the career went quiet."],
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -1920,6 +1947,7 @@ const decisions=[
    },
    {
     "label": "يحاول أوروبا مرة أخيرة",
+    "out": ["حاول، والباب كان مقفول.", "He tried, and the door was shut."],
     "d": {
      "m": -40.0,
      "t": 0.0,
@@ -1966,6 +1994,7 @@ const decisions=[
    },
    {
     "label": "يمشي لوكيل تاني",
+    "out": ["الوكيل القديم مشي، والملف كله اتأخر موسم.", "The old agent left, and the whole file slipped a season."],
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -2012,6 +2041,7 @@ const decisions=[
   "options": [
    {
     "label": "يشتغل على نفسه وينتظر فرصة",
+    "out": ["اشتغل في الصامت، والفرصة جت لما المدرب اتغير.", "He worked quietly, and the chance came when the coach changed."],
     "d": {
      "m": -45.0,
      "t": 0.0,
@@ -2206,6 +2236,7 @@ const decisions=[
    },
    {
     "label": "يكمّل زي ما هو",
+    "out": ["الغرامات زادت، والمدرب لقى بديل.", "The fines piled up, and the coach found someone else."],
     "d": {
      "m": -25.0,
      "t": -2.0,
@@ -2312,6 +2343,7 @@ const decisions=[
   "options": [
    {
     "label": "ياخد المكمل",
+    "out": ["العينة طلعت إيجابية، والإيقاف خد سنين من عمره.", "The sample came back positive, and the ban took years off his career."],
     "d": {
      "m": 10.0,
      "t": 0.0,
@@ -2552,6 +2584,7 @@ const decisions=[
   "options": [
    {
     "label": "يقبل",
+    "out": ["لعب دقايق حقيقية، ورجع أقوى.", "He played real minutes, and came back stronger."],
     "d": {
      "m": 90.0,
      "t": 0.0,
@@ -2566,6 +2599,7 @@ const decisions=[
    },
    {
     "label": "يرفض ويقعد",
+    "out": ["قعد نص سنة من غير ماتشات.", "He sat out half a year without a match."],
     "d": {
      "m": -60.0,
      "t": -1.0,
@@ -2612,6 +2646,7 @@ const decisions=[
   "options": [
    {
     "label": "يوقّع من غير ما يقول",
+    "out": ["الخبر طلع، والصفقة انفجرت في وشه.", "The news got out, and the deal blew up in his face."],
     "d": {
      "m": -20.0,
      "t": -1.0,
@@ -2640,6 +2675,7 @@ const decisions=[
    },
    {
     "label": "يستنى نهاية العقد",
+    "out": ["مشي حر وخد أكبر رقم في مسيرته.", "He left on a free and took the biggest money of his career."],
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -3272,6 +3308,7 @@ const decisions=[
   "options": [
    {
     "label": "يكمّل دراسته",
+    "out": ["الشهادة في إيده، والكورة بقت أسهل بعدها.", "The certificate is in his hand, and football got easier after it."],
     "d": {
      "$": -5.0,
      "h": 1.0,
@@ -3300,6 +3337,7 @@ const decisions=[
    },
    {
     "label": "يكمّل دراساته أونلاين/بعد الاعتزال",
+    "out": ["خلّص دراسته بالليل، والنهار للكورة.", "He finished his studies at night and kept the days for football."],
     "d": {
      "$": 0.0,
      "h": 0.0,
@@ -3512,6 +3550,7 @@ const decisions=[
   "options": [
    {
     "label": "تيجي العيلة كلها",
+    "out": ["البيت استقر، والمستوى طلع.", "The home settled, and his level went up."],
     "d": {
      "$": -15.0,
      "h": 2.0,
@@ -3526,6 +3565,7 @@ const decisions=[
    },
    {
     "label": "تسيب العيلة في مصر ويبعت فلوس",
+    "out": ["قعد لوحده، والمستوى نزل من غير ما حد يعرف السبب.", "He sat alone, and his level dropped without anyone knowing why."],
     "d": {
      "$": -10.0,
      "h": -2.0,
@@ -3572,6 +3612,7 @@ const decisions=[
   "options": [
    {
     "label": "يعمل خطة كاملة",
+    "out": ["الفلوس اتحفظت، والإصابة مجتش فجأة عليه.", "The money was put away, and the injury didn't catch him out."],
     "d": {
      "$": -12.0,
      "h": 1.0,
@@ -3586,6 +3627,7 @@ const decisions=[
    },
    {
     "label": "يستنى لما يكبر",
+    "out": ["السن عدّى، والفلوس مشيت أسرع منه.", "The years passed, and the money went faster than he did."],
     "d": {
      "$": 12.0,
      "h": 1.0,
@@ -3632,6 +3674,7 @@ const decisions=[
   "options": [
    {
     "label": "يبدأ رخصة التدريب من الآن",
+    "out": ["بقى عنده شغل بعد الكورة قبل ما يعتزل.", "He had work after football before he ever retired."],
     "d": {
      "$": -5.0,
      "h": 2.0,
