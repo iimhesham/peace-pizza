@@ -582,8 +582,8 @@ function modalFor(n){
         <div class="cs-report">
           <div>${esc(P("الأندية:","Clubs:"))} ${esc(CS_LANG.get()==="en"?(r.clubsLineEn||r.clubsLine):r.clubsLine)}</div>
           <div>${esc(P("أحسن موسم:","Best season:"))} ${esc(CS_LANG.get()==="en"?(r.bestClubEn||r.bestClub):r.bestClub)} ${r.bestSeason} — ${esc(P("تقييم","rating"))} ${Number(r.bestRating).toFixed(1)}</div>
-          <div>${esc(P("البطولات:","Trophies:"))} ${r.trophies.length?esc(P(listLine(r.trophies,4,false,"بطولة","trophies"),listLine(r.trophies,4,true,"trophies"))):esc(P("مفيش","none"))}</div>
-          <div>${esc(P("الجوايز الفردية:","Individual awards:"))} ${(r.awards&&r.awards.length)?esc(P(listLine(r.awards,3,false,"جايزة","awards"),listLine(r.awards,3,true,"awards"))):esc(P("مفيش","none"))}</div>
+          <div>${esc(P("البطولات:","Trophies:"))} ${r.trophies.length?esc(P(listLine(r.trophies,4,false,"بطولة","trophies"),listLine(r.trophies,4,true,"","trophies"))):esc(P("مفيش","none"))}</div>
+          <div>${esc(P("الجوايز الفردية:","Individual awards:"))} ${(r.awards&&r.awards.length)?esc(P(listLine(r.awards,3,false,"جايزة","awards"),listLine(r.awards,3,true,"","awards"))):esc(P("مفيش","none"))}</div>
           ${(r.ntStage&&r.ntStage!=="none")?`<div>${esc(P("المنتخب:","National team:"))} ${esc(CS_LANG.get()==="en"?(r.ntNameEn||r.ntName):r.ntName)} — ${CS.cnt(r.caps,"match")}${r.comps?" · "+esc(P("شارك في:","Competed in:"))+" "+esc(r.comps):""}</div>`:""}
           <div>${esc(P("المسيرة:","Career:"))} ${CS.cnt(r.totalApps||0,"match")} · ${CS.cnt(r.totalGoals||0,"goal")} · ${CS.cnt(r.totalAssists||0,"assist")}</div>
           <div>${esc(P("كسبت","You earned"))} ${CS.money(r.earned)} · ${esc(P("السمعة","Reputation"))} ${Math.round(r.rep)} · ${esc(P("الشهرة","Fame"))} ${Math.round(r.fame)}</div>
