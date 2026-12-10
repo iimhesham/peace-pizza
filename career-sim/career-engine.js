@@ -2023,11 +2023,11 @@ function worldBallot(s,f,international){
   const individual=Math.min(25,(f.awards||[]).reduce((n,k)=>n+(({"أفضل لاعب في الدوري":13,"هداف الدوري":8,"أحسن لاعب شاب في الدوري":4,"أفضل لاعب في أوروبا":12,"أفضل لاعب في القارة":10})[k]||0),0));
   const raw=top+trophies+tournament+individual;
   const score=Math.round(raw*10)/10;
-  const entrants=Array.from({length:7},(_,i)=>78+16*simHash("world:"+f.season+":"+i));
+  const entrants=Array.from({length:7},(_,i)=>64+20*simHash("world:"+f.season+":"+i));
   if(s.rival&&s.rival.season===f.season&&s.rival.ovr>=85&&s.rival.apps>=28)entrants.push(77+clamp(s.rival.rating-7.4,0,2.1)*7);
   const rank=1+entrants.filter(x=>x>=raw).length;
-  return {eligible,score,rank,wins:eligible&&raw>=92&&rank===1,
-    podium:eligible&&raw>=84&&rank<=3,parts:{top,trophies,tournament,individual}};
+  return {eligible,score,rank,wins:eligible&&raw>=90&&rank===1,
+    podium:eligible&&raw>=77&&rank<=3,parts:{top,trophies,tournament,individual}};
 }
 function closeBallot(s,t){
   const f=s.ballotSeason;
@@ -2035,6 +2035,10 @@ function closeBallot(s,t){
   f.closed=true;
   const b=worldBallot(s,f,t);
   s.lastBallot={...b,season:f.season};
+  if(b.eligible)s.ballotEligible=(s.ballotEligible||0)+1;
+  if(b.podium)s.ballotPodium=(s.ballotPodium||0)+1;
+  if(b.wins)s.ballotWin=(s.ballotWin||0)+1;
+  s.ballotBest=Math.max(s.ballotBest||0,b.score);
   if(b.wins){
     const label="الكرة الذهبية";
     s.awards=s.awards||[];
