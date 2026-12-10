@@ -1794,6 +1794,27 @@ function loanReturn(s){
   return false;
 }
 
+/* ===== الشريط: كلام كورة حواليك — مش قرار، بس بيخلي الموسم عالم مش دفتر ===== */
+const TICKER=[
+  (s)=>{const i=RI(0,3),ar=["الأهلي","الزمالك","بيراميدز","الإسماعيلي"],en=["Al Ahly","Zamalek","Pyramids","Ismaily"];
+    return {ar:"مدرب "+ar[i]+" اتطرد بعد ٣ خساير ورا بعض.",en:en[i]+" sacked their manager after three defeats in a row."};},
+  (s)=>({ar:"صحفي في برنامج كورة قال: «"+pick(["الولد ده لسه بدري عليه","ده أحسن لاعب في مركزه في البلد","مستواه ثابت بس مش بيقرا الماتش"])+"».",
+         en:"A pundit on the round-up show said: «"+pick(["the kid is not ready yet","he is the best in his position in the country","his level is steady but he does not read the game"])+"»."}),
+  (s)=>{const cn=clubName(s.club.league,s.club.idx),ce=clubNameEn(s.club.league,s.club.idx);
+    return {ar:"جمهور "+cn+" عمل هاشتاج ضد الإدارة على السوشيال.",en:ce+" fans started a hashtag against the board."};},
+  (s)=>({ar:"صفقة قياسية في الدوري: نادي دفع "+money(R(.8,4),false)+" في لاعب مش أكبر منك بسنة.",
+         en:"A record deal in the league: a club paid "+money(R(.8,4),true)+" for a player a year older than you."}),
+  (s)=>({ar:"الاتحاد أعلن ملعب نهائي الكأس — نفس الملعب اللي اتولدت جنبه.",
+         en:"The federation named the cup final venue — the same ground you grew up beside."}),
+  (s)=>({ar:"لاعب في فريقك عمل إنترفيو قال فيه إنه مستاء من الدكة.",
+         en:"A player in your squad gave an interview saying he is unhappy on the bench."}),
+  (s)=>({ar:"التلفزيون عرض لقطة ليك من التمرين وعلقوا عليها دقيقة كاملة.",
+         en:"The TV showed a clip of you in training and talked about it for a full minute."})
+];
+function ticker(s){
+  const t=pick(TICKER)(s);
+  pushLog(s,LB2(()=>t.ar,()=>t.en),"info");
+}
 function finishPeriod(s){
   if(s.period===1){
     s.period=2;s.actionsLeft=3;s.usedGroups={};s.selfLeft=SELF_PER_PERIOD;
@@ -1801,6 +1822,7 @@ function finishPeriod(s){
       s.windowSeason=s.season;s.pending={kind:"winter"};return node(s);
     }
     pushLog(s,LB2(()=>"نص الموسم — "+nm(s.club.league,s.club.idx)+" دخل النص التاني.",()=>"Mid-season. "+nm(s.club.league,s.club.idx)+" go into the second half."),"season");
+    ticker(s);
     s.pending={kind:"period"};
     return node(s);
   }
@@ -2132,6 +2154,7 @@ function endSeason(s){
   dParts.push(LB2(()=>"مرتبك "+money(wage,false)+" في السنة",()=>"Your wage "+money(wage,true)+" a year"));
   lines.push(LB2(()=>dParts.map(x=>x.__l?x.__l[0]:x).join(" · "),()=>dParts.map(x=>x.__l?x.__l[1]:x).join(" · ")));
   pushLog(s,LB2(()=>"— موسم "+seasonPair(s)+" · "+clubLabel(s)+" —",()=>"— "+seasonPair(s)+" season · "+clubLabel(s)+" —"),"season");
+  ticker(s);
   lines.forEach(l=>pushLog(s,l,"report"));
   s.lastReport={kind:"report",title:LB2(()=>"نهاية موسم "+seasonPair(s),()=>"End of the "+seasonPair(s)+" season"),
     lines,stats:h,ntTable:s.ntTableThis||null,choices:[{label:"كمّل"}]};
@@ -2786,7 +2809,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
