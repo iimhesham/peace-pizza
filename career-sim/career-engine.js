@@ -115,8 +115,9 @@ function cupName(leagueId){
   const base=CUP_NAME[cc]||("كأس "+cn);
   const name=(cn&&base.indexOf(cn)<0)?(base+" ("+cn+")"):base;
   const tier=(lg&&lg.tier)||1;
-  if(tier<=1)return name;
-  return name+" (الدرجة "+({2:"الثانية",3:"الثالثة",4:"الرابعة"}[tier]||tier)+")";
+  // كأس البلد واحد: مفيش كأس درجة تانية. النادي اللي مش في الدرجة الأولى مفيش له كأس هنا.
+  if(tier>1)return null;
+  return name;
 }
 function clubCountry(leagueId){const lg=leagueById(leagueId);return lg?(lg.code||lg.id):"EG";}
 function confOf(leagueId){const lg=leagueById(leagueId);return (lg&&lg.conf)||"UEFA";}
@@ -1569,7 +1570,7 @@ function endSeason(s){
   // بطولات
   const trophy=[];
   if(pos===1&&chance(.55)){const tn=leagueTitle(s.club.league);trophy.push(tn);s.trophies.push({t:tn,club:clubFull(s.club.league,s.club.idx),season:s.season,big:true});}
-  if(pos<=4&&chance(.25)){const cn=cupName(s.club.league);trophy.push(cn);s.trophies.push({t:cn,club:clubFull(s.club.league,s.club.idx),season:s.season});}
+  if(pos<=4&&chance(.25)){const cn=cupName(s.club.league);if(cn){trophy.push(cn);s.trophies.push({t:cn,club:clubFull(s.club.league,s.club.idx),season:s.season});}}
 
   // البطولات القارية للأندية — بتتلعب كل موسم حسب ترتيب النادي في اتحاده القاري
   const cont=contCampaign(s,st,ovr,rating);

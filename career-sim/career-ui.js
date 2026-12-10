@@ -13,7 +13,7 @@ const body=document.body;
 // عزل الأرقام في RTL عشان الإشارات ما تتقلبش
 const isoNum=t=>String(t==null?"":t).replace(/[+\u2212-]?\d+(?:[.,]\d+)?(?:\/\d+)?%?/g,m=>"\u2066"+m+"\u2069");
 /* مراجع القرارات متخزنة كـ [اسم المصدر](لينك) — الشاشة بتعرض اسم المصدر بس */
-const stripMd=t=>String(t==null?"":t).replace(/\[([^\]]+)\]\(([^)]*)\)/g,"$1").replace(/\*\*/g,"");
+const stripMd=t=>String(t==null?"":t).replace(/\[([^\]]+)\]\([^)]*\)?/g,"$1").replace(/\*\*/g,"");
 const escHtml=t=>isoNum(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // كل نص بيوصل للشاشة بيعدي من طبقة الترجمة الأول (عربي = زي ما هو)
 const esc=t=>escHtml(typeof CS_TX==="function"?CS_TX(stripMd(t)):stripMd(t));
