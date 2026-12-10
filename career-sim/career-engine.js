@@ -3398,10 +3398,10 @@ function endSeason(s){
         const down=sw.playerDir==="down";
         s.club={league:sw.newLeague,idx:sw.newIdx};
         s.clubLastPos=null;
-        lines.push(LB2(()=>down?("هبطت مع "+fromAr+" للدرجة التانية ("+toName+"). الموسم الجاي بتلعب في الدرجة التانية، والفرصة قدامك ترجع تاني.")
-          :("صعدت مع "+fromAr+" للدرجة الأولى ("+toName+"). الموسم الجاي بتلعب في دوري الأضواء."),
-          ()=>down?(fromEn+" were relegated to the second division ("+toEn+"). Next season is second-division football, with a route straight back up.")
-          :(fromEn+" were promoted to the top flight ("+toEn+"). Next season is top-flight football.")));
+        lines.push(LB2(()=>down?("هبطت مع "+fromAr+" للدرجة التانية، "+toName+". الموسم الجاي في الدرجة التانية، والفرصة قدامك ترجع تاني.")
+          :("صعدت مع "+fromAr+" للدرجة الأولى، "+toName+". الموسم الجاي في دوري الأضواء."),
+          ()=>down?(fromEn+" were relegated to the second division, "+toEn+". Next season is second-division football, with a route straight back up.")
+          :(fromEn+" were promoted to the top flight, "+toEn+". Next season is top-flight football.")));
         s.divLog=(s.divLog||[]).concat([{season:s.season,dir:sw.playerDir,club:fromAr,to:toName}]);
       }else if(sw.newIdx!==s.club.idx||sw.newLeague!==s.club.league){
         s.club={league:sw.newLeague,idx:sw.newIdx};
