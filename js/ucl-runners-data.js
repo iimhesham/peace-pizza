@@ -81,7 +81,7 @@ T("che-2008-ru","Chelsea","CHE",2008,"2007–08","#034694","#ffffff","Avram Gran
 T("mun-2009-ru","Manchester United","MUN",2009,"2008–09","#da291c","#fbe122","Alex Ferguson","0–2 FC Barcelona",[
  ["van der Sar","GK","",90,1],["O'Shea","RB","",80,1],["Ferdinand","CB","",89,1],["Vidić","CB","",91,1],
  ["Evra","LB","",87,1],["Park","RM","",83,1],["Carrick","CM","",85,1],["Anderson","CM","",82,1],
- ["Giggs","LM","",86,1],["Ronaldo","ST","RW",94,1],["Rooney","ST","",91,1],
+ ["Giggs","LM","",86,1],["Ronaldo","ST","RW",94,1],["Rooney","ST","CM",91,1],
  ["Tévez","ST","",87,0],["Berbatov","ST","",85,0],["Scholes","CM","",86,0],["Nani","RW","",82,0]]);
 
 /* ===================== 2010 ===================== */
@@ -95,7 +95,7 @@ T("bay-2010-ru","Bayern München","BAY",2010,"2009–10","#dc052d","#0066b2","Lo
 T("mun-2011-ru","Manchester United","MUN",2011,"2010–11","#da291c","#fbe122","Alex Ferguson","1–3 FC Barcelona",[
  ["van der Sar","GK","",89,1],["Fábio","RB","",79,1],["Ferdinand","CB","",87,1],["Vidić","CB","",90,1],
  ["Evra","LB","",86,1],["Valencia","RW","",84,1],["Carrick","CM","",85,1],["Giggs","CM","",85,1],
- ["Park","LW","",82,1],["Rooney","AM","ST",90,1],["Hernández","ST","",84,1],
+ ["Park","LW","",82,1],["Rooney","AM","ST,CM",90,1],["Hernández","ST","",84,1],
  ["Nani","RW","",83,0],["Scholes","CM","",85,0],["Anderson","CM","",80,0],["Fletcher","CM","",81,0]]);
 
 /* ===================== 2012 ===================== */
@@ -177,7 +177,7 @@ T("liv-2022-ru","Liverpool","LIV",2022,"2021–22","#c8102e","#f6eb61","Jürgen 
 
 /* ===================== 2023 ===================== */
 T("int-2023-ru","Inter","INT",2023,"2022–23","#010e80","#000000","Simone Inzaghi","0–1 Manchester City",[
- ["Onana","GK","",84,1],["Darmian","RB","",80,1],["Acerbi","CB","",83,1],["Bastoni","CB","",86,1],
+ ["Onana","GK","",84,1],["Darmian","RB","CB",80,1],["Acerbi","CB","",83,1],["Bastoni","CB","",86,1],
  ["Dimarco","LB","LM",84,1],["Barella","CM","",87,1],["Çalhanoğlu","CM","",86,1],["Mkhitaryan","CM","AM",83,1],
  ["Dumfries","RM","RB",83,1],["Lautaro","ST","",89,1],["Džeko","ST","",84,1],
  ["Brozović","DM","",85,0],["Lukaku","ST","",84,0],["Gagliardini","CM","DM",78,0]]);

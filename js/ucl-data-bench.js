@@ -151,7 +151,7 @@ var NEW=[
   ["Van Breukelen","GK","",90,1],["Gerets","RB","CB",86,1],["R. Koeman","CB","",92,1],["Koot","CB","",78,1],["Van Aerle","LB","RB",80,1],["Heintze","DM","LB",78,1],
   ["Lerby","CM","",84,1],["Vanenburg","AM","",86,1],["Gillhaus","RW","",82,1],["Kieft","ST","",84,1],["Linskens","LW","ST,DM",78,1]]},
  {id:"mil-1990",club:"AC Milan",ab:"MIL",yr:1990,ss:"1989–90",c:["#fb090b","#111111"],coach:"Arrigo Sacchi",fin:"1–0 Benfica",p:[
-  ["Galli","GK","",86,1],["Tassotti","RB","",84,1],["Costacurta","CB","",84,1],["Baresi","CB","",94,1],["Maldini","LB","CB",92,1],["Colombo","RM","",82,1],
+  ["Galli","GK","",86,1],["Tassotti","RB","CB",84,1],["Costacurta","CB","",84,1],["Baresi","CB","",94,1],["Maldini","LB","CB",92,1],["Colombo","RM","",82,1],
   ["Rijkaard","CM","DM",94,1],["Ancelotti","CM","",88,1],["Donadoni","LM","AM",90,1],["Gullit","AM","ST",95,1],["Van Basten","ST","",97,1]]},
  {id:"crv-1991",club:"Red Star Belgrade",ab:"CRV",yr:1991,ss:"1990–91",c:["#d50032","#ffffff"],coach:"Ljupko Petrović",fin:"0–0 Marseille (5–3 pens)",p:[
   ["Stojanović","GK","",82,1],["Šabanadžović","RB","",76,1],["Belodedici","CB","",86,1],["Najdoski","CB","",78,1],["Mihajlović","LB","",84,1],["Jugović","DM","CM",86,1],

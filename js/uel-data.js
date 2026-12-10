@@ -85,7 +85,7 @@ T("atm-2012-uel","Atlético Madrid","ATM",2012,"2011–12","#cb3524","#1d2a6b","
  ["Koke","CM","",74,0],["Salvio","LW","",72,0],["Á. Domínguez","CB","",72,0],["Assunção","DM","",72,0]]);
 
 T("che-2013-uel","Chelsea","CHE",2013,"2012–13","#034694","#ffffff","Rafa Benítez","2–1 Benfica",1,[
- ["Čech","GK","",86,1],["Azpilicueta","RB","LB",81,1],["Ivanović","CB","RB",84,1],["Cahill","CB","",80,1],["Ashley Cole","LB","",82,1],
+ ["Čech","GK","",86,1],["Azpilicueta","RB","LB,CB",81,1],["Ivanović","CB","RB",84,1],["Cahill","CB","",80,1],["Ashley Cole","LB","",82,1],
  ["D. Luiz","DM","CB",83,1],["Lampard","CM","",86,1],["Ramires","RM","CM",81,1],["Mata","AM","",90,1],["Oscar","LW","AM",83,1],["Torres","ST","",86,1],
  ["Hazard","LW","AM",86,0],["Moses","RW","",76,0],["Mikel","DM","",76,0],["Terry","CB","",78,0],["Bertrand","LB","",72,0]]);
 
@@ -105,9 +105,9 @@ T("sev-2016-uel","Sevilla","SEV",2016,"2015–16","#f4f4f4","#d4001f","Unai Emer
  ["Rico","GK","",74,0],["Kolodziejczak","CB","",74,0],["Iborra","CM","DM",74,0],["Cristóforo","CM","",70,0],["Konoplyanka","LW","",74,0]]);
 
 T("mun-2017-uel","Manchester United","MUN",2017,"2016–17","#da291c","#fbe122","José Mourinho","2–0 Ajax",1,[
- ["Romero","GK","",83,1],["Valencia","RB","RW",78,1],["Smalling","CB","",79,1],["D. Blind","CB","LB,DM",77,1],["Darmian","LB","RB",75,1],
+ ["Romero","GK","",83,1],["Valencia","RB","RW",78,1],["Smalling","CB","",79,1],["D. Blind","CB","LB,DM",77,1],["Darmian","LB","RB,CB",75,1],
  ["Herrera","CM","",82,1],["Fellaini","CM","DM",80,1],["Pogba","CM","",87,1],["Mata","RW","AM",82,1],["Mkhitaryan","LW","AM,CM",88,1],["Rashford","ST","LW",85,1],
- ["Ibrahimović","ST","",89,0],["De Gea","GK","",85,0],["Rooney","ST","AM",78,0],["Carrick","DM","CM",78,0],["Martial","LW","ST",78,0],["Lingard","LW","AM",75,0],["Phil Jones","CB","",76,0]]);
+ ["Ibrahimović","ST","",89,0],["De Gea","GK","",85,0],["Rooney","ST","AM,CM",78,0],["Carrick","DM","CM",78,0],["Martial","LW","ST",78,0],["Lingard","LW","AM",75,0],["Phil Jones","CB","",76,0]]);
 
 T("atm-2018-uel","Atlético Madrid","ATM",2018,"2017–18","#cb3524","#1d2a6b","Diego Simeone","3–0 Marseille",1,[
  ["Oblak","GK","",90,1],["Vrsaljko","RB","",80,1],["Giménez","CB","",83,1],["Godín","CB","",86,1],["L. Hernández","LB","CB",82,1],

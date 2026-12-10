@@ -58,7 +58,7 @@ T("liv-1984","Liverpool","LIV",1984,"1983–84","#c8102e","#f6eb61","Joe Fagan",
  ["S. Lee","CM","",78,1],["Dalglish","AM","ST",93,1],["Rush","ST","",93,1],["Nicol","RB","CM",80,1],["Robinson","ST","",76,0]]);
 
 T("mil-1989","AC Milan","MIL",1989,"1988–89","#fb090b","#111111","Arrigo Sacchi","4–0 Steaua București",[
- ["Galli","GK","",83,1],["Tassotti","RB","",82,1],["Costacurta","CB","",80,1],["Baresi","CB","DM",94,1],
+ ["Galli","GK","",83,1],["Tassotti","RB","CB",82,1],["Costacurta","CB","",80,1],["Baresi","CB","DM",94,1],
  ["Maldini","LB","CB",89,1],["Colombo","LM","",77,1],["Ancelotti","CM","",85,1],["Rijkaard","DM","CM",91,1],
  ["Donadoni","RM","RW",87,1],["Gullit","AM","ST",94,1],["Van Basten","ST","",97,1],["Evani","CM","",78,0]]);
 
@@ -75,7 +75,7 @@ T("om-1993","Olympique de Marseille","OM",1993,"1992–93","#2faee0","#ffffff","
 T("mil-1994","AC Milan","MIL",1994,"1993–94","#fb090b","#111111","Fabio Capello","4–0 FC Barcelona",[
  ["Rossi","GK","",84,1],["Panucci","RB","",82,1],["Costacurta","CB","",81,1],["Baresi","CB","DM",93,1],
  ["Maldini","LB","CB",91,1],["Donadoni","RM","RW",85,1],["Desailly","DM","CB",89,1],["Albertini","CM","",86,1],
- ["Savićević","AM","LW",91,1],["Massaro","ST","",84,1],["Papin","ST","",87,1],["Tassotti","RB","",83,0],["Boban","AM","CM",86,0]]);
+ ["Savićević","AM","LW",91,1],["Massaro","ST","",84,1],["Papin","ST","",87,1],["Tassotti","RB","CB",83,0],["Boban","AM","CM",86,0]]);
 
 T("ajx-1995","Ajax","AJX",1995,"1994–95","#f4f4f4","#d2122e","Louis van Gaal","1–0 AC Milan",[
  ["Van der Sar","GK","",86,1],["Reiziger","RB","",81,1],["Blind","CB","DM",86,1],["F. de Boer","CB","LB",88,1],
