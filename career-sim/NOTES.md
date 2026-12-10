@@ -627,3 +627,31 @@ where the pool is already deep.
 
 Dominance audit over all 133: `d23` remains the single dominant decision and the
 deliberate one.
+
+## Per-option audit (v119) — the check that was missing
+
+The first audit asked the wrong question. It looked for a decision where exactly
+one option survived, i.e. whether the *card* had a best answer. That passes a card
+whose worst option is a labelled trap, because the card still has two live
+choices. The user's complaint was never about the card; it was about picking up a
+card and seeing one option he would never take.
+
+The check that matches the complaint is per option: flag any option that is
+weakly worse than a sibling on every axis and strictly worse on at least one. An
+option like that is not a choice, it is decoration.
+
+Result across all 133 decisions: **42 flagged options in 40 decisions** (16 of
+them in the packs added this session, 26 in the original set). Every one was
+fixed the same way: the weak option was given an axis where it is genuinely the
+best of the three, rather than having the strong option weakened. Silence buys
+the dressing room's trust (p113); walking out of a contract buys freedom on the
+market (d7); going to court keeps more of the money than a settlement (d58);
+keeping going with gambling pays out once, which is exactly what makes it a
+temptation rather than a warning label (d57). Two decisions had their strongest
+option cheapened in the other direction earlier in the session (p65, p70).
+
+Re-run after the fixes: **2 flagged options, both in d23**, the loan card. Those
+are the deliberate ones the user's ruling covers — a loan really is the right
+move for a young player, and the cost was added without pretending otherwise.
+
+`node audit_opts.js` runs this check over the decision file and prints the count.
