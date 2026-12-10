@@ -655,3 +655,54 @@ are the deliberate ones the user's ruling covers — a loan really is the right
 move for a young player, and the cost was added without pretending otherwise.
 
 `node audit_opts.js` runs this check over the decision file and prints the count.
+
+## d23, fixed properly (v121)
+
+The first cost I added to the loan card was applied to all three options
+equally, which changed nothing: every option carried t -1 and h -1, so those
+axes cancelled and the card fell back to minutes and market, where the plain
+accept won outright. Uniform cost is not a cost.
+
+The card now carries the real trade in football, with each option winning a
+different axis:
+
+- **Take the loan and play** — minutes 120%, coach's trust -1, market +1,
+  happiness +1. You play every week at a lower level.
+- **Refuse and stay at the parent club** — minutes -60%, coach's trust +1,
+  fitness +2, market -1, happiness -1. You train every day at the higher level
+  with the coach who picks you, and you do not play on Saturday.
+- **Accept, with a low buy option** — minutes 120%, coach's trust -1, happiness +2.
+  It costs market (the buying club can take you cheap) and buys security: a
+  guaranteed shirt and a settled life.
+
+Both audits now return zero: `audit_opts.js` reports 133 decisions and 0
+flagged options, and d23 is no longer the exception it used to be.
+
+## The look pass (v120)
+
+Run at 360x640, the real phone size, on four screens (start, hub, decision,
+season) in Arabic and English. What was actually wrong, and what changed:
+
+1. **A dangling separator.** The effect line under each decision option wrapped
+   mid-list and left a "·" hanging at the end of the first line. The separator is
+   now glued to the word that follows it, so it never ends a line.
+2. **The effect line was too small to read** — 0.58rem condensed on a 360px
+   screen. Now 0.64rem at a normal tracking, with a darker ink and more line
+   height; option labels went from .78 to .82rem.
+3. **The wrong font family on two elements.** The language switch and the
+   academy strip asked for "Barlow Condensed", which is not a loaded family (the
+   face is registered as "Barlow Cond"), so both silently fell back to Tajawal.
+   They now use the condensed face like every other Latin label.
+4. **Touch targets under the thumb.** Shirt-number and position chips were 20px
+   tall, the language switch 22, restart 20, and the period action buttons 15.
+   Now 30, 28, 30 and 26-28 respectively, with padding rather than font size
+   doing the work, so nothing got visually heavier.
+5. **The gold advance stub was clipped** at the bottom edge of the screen. The
+   stub now carries 8px plus the safe-area inset under it, and the log region
+   absorbs the difference.
+
+Measured after: no element crosses the 360px edge, the document does not scroll
+(bodyScroll = 640 = viewport), and the smallest tap target is 26px.
+
+`audit_opts.js` is now part of the folder and part of `gate_files.js`, so the
+per-option check runs wherever the file gate runs instead of only in my sandbox.

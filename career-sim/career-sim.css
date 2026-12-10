@@ -226,7 +226,7 @@ html[data-theme="dark"] .cs-cash{color:var(--gold-lt)}
 .cs-hist td{padding:1px 2px;border-bottom:1px solid var(--line-soft)}
 .cs-restart{
   font:inherit;font-family:var(--cond);font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--stamp);background:transparent;border:1.5px solid var(--stamp);border-radius:2px;padding:3px 10px;cursor:pointer;
+  color:var(--stamp);background:transparent;border:1.5px solid var(--stamp);border-radius:2px;padding:6px 12px;cursor:pointer;min-height:30px;
 }
 
 /* ===== قرارات الفترة: ورقة الفريق ===== */
@@ -244,7 +244,7 @@ html[data-theme="dark"] .cs-cash{color:var(--gold-lt)}
 .cs-selfbtn{
   font:inherit;font-family:var(--cond);font-size:.56rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   color:var(--pitch);background:var(--paper);border:1px solid var(--pitch);border-radius:2px;
-  padding:1px 6px;cursor:pointer;white-space:nowrap;min-height:0!important;
+  padding:5px 8px;cursor:pointer;white-space:nowrap;min-height:26px;
   box-shadow:0 1px 0 var(--line);
 }
 .cs-selfbtn:active{transform:translateY(1px);box-shadow:none}
@@ -262,8 +262,8 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-opts::-webkit-scrollbar{display:none}
 .cs-opt{
   flex:0 0 auto;font:inherit;font-size:.66rem;font-weight:700;color:var(--ink);
-  background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:2px 8px;
-  cursor:pointer;white-space:nowrap;min-height:0!important;line-height:1.5;
+  background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:5px 9px;
+  cursor:pointer;white-space:nowrap;min-height:28px;line-height:1.4;
   box-shadow:0 1px 0 var(--line);
 }
 .cs-opt.on{background:var(--pitch);color:var(--paper);border-color:var(--pitch)}
@@ -271,7 +271,7 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-opt:not(:disabled):active{transform:translateY(1px);box-shadow:none}
 
 /* ===== زرار التقدم: شريحة تذكرة ===== */
-.cs-bigwrap{flex:0 0 auto;padding-top:2px}
+.cs-bigwrap{flex:0 0 auto;padding:2px 0 calc(8px + env(safe-area-inset-bottom,0px))}
 .cs-big{
   width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
   font-family:var(--dispAr);font-weight:900;font-size:.98rem;color:#241a06;
@@ -320,10 +320,10 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
   flex:0 0 auto;font-family:var(--cond);font-size:.62rem;font-weight:700;color:var(--paper);
   background:var(--pitch);border-radius:1px;width:15px;height:15px;display:grid;place-items:center;margin-top:1px;
 }
-.cs-choice .lbl{font-size:.78rem;font-weight:700;line-height:1.35}
+.cs-choice .lbl{font-size:.82rem;font-weight:700;line-height:1.4}
 .cs-choice .sub{
-  display:block;font-family:var(--cond);font-size:.58rem;font-weight:600;letter-spacing:.04em;
-  color:var(--mut);margin-top:2px;text-transform:none;
+  display:block;font-family:var(--cond);font-size:.64rem;font-weight:600;letter-spacing:.01em;
+  color:#4A5A4E;margin-top:3px;text-transform:none;line-height:1.55;
 }
 .cs-choice.primary{background:linear-gradient(var(--gold-lt),var(--gold));border-color:#a9852f;color:#241a06}
 .cs-choice.primary .n{background:#241a06;color:var(--gold-lt)}
@@ -373,7 +373,9 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-agent b{font-family:var(--dispAr);font-weight:900;font-size:.86rem}
 .cs-agent i{font-family:var(--cond);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-inline-start:6px;font-style:normal}
 .cs-agent p{font-size:.66rem;line-height:1.5;padding:2px 0 0;color:var(--mut)}
-.cs-pick{position:absolute;inset-inline-end:8px;bottom:6px;font-family:var(--cond);font-size:.56rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--pitch)}
+.cs-pick{position:absolute;inset-inline-end:8px;bottom:6px;font-family:var(--cond);font-size:.58rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--pitch);
+  border:1px solid rgba(20,86,59,.45);background:rgba(20,86,59,.06);border-radius:2px;padding:2px 7px}
 
 /* ===== شاشة البداية ===== */
 .cs-start{flex:1 1 auto;overflow-y:auto;padding-bottom:6px}
@@ -391,7 +393,7 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-chip{
   font:inherit;font-family:var(--cond);font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   color:var(--ink);background:var(--paper-deep);border:1px solid var(--line);border-radius:2px;
-  padding:3px 9px;cursor:pointer;min-height:0!important;
+  padding:6px 10px;cursor:pointer;min-height:30px;
 }
 .cs-chip.on{background:var(--pitch);color:var(--paper);border-color:var(--pitch)}
 .cs-foot{font-size:.6rem;line-height:1.5;color:var(--mut)}
@@ -417,14 +419,14 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 
 /* مفتاح اللغة: واجهة بس — مش بوابة اللغة في اللعبة */
 .cs-langbtn{position:absolute;top:10px;right:10px;z-index:5;
-  font-family:"Barlow Condensed","Tajawal",sans-serif;font-size:12px;letter-spacing:.12em;
+  font-family:var(--cond);font-size:12px;letter-spacing:.12em;
   background:transparent;border:1px solid rgba(20,33,26,.35);color:#14211A;
-  border-radius:3px;padding:3px 8px;cursor:pointer;text-transform:uppercase}
+  border-radius:3px;padding:6px 10px;cursor:pointer;text-transform:uppercase}
 .cs-langbtn:hover{background:rgba(20,33,26,.08)}
 .cs-app{position:relative}
 
 .cs-chips-scroll{max-height:none;overflow:visible;padding-right:2px}
-.cs-acad{font-family:"Barlow Condensed","Tajawal",sans-serif;font-size:14px;letter-spacing:.06em;
+.cs-acad{font-family:var(--cond);font-size:14px;letter-spacing:.06em;
   color:#14563B;border-bottom:1px solid rgba(20,33,26,.2);padding:4px 0 6px;text-transform:uppercase}
 
 /* في الإنجليزي الكارت بيبدأ من الشمال — والعربي من اليمين */

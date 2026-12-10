@@ -304,7 +304,7 @@ function ntTableHtml(tb){
 function modalFor(n){
   if(n.kind==="agent"){
     return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.sub)}</p>`+
-      n.agents.map((a,i)=>`<div class="cs-agent" data-i="${i}"><b>${esc(a.name)}</b><i>${esc(a.trait)}</i><p>${esc(a.desc)}</p><span class="cs-pick">${esc(P("اختار ›","Choose ›"))}</span></div>`).join("")};
+      n.agents.map((a,i)=>`<div class="cs-agent" data-i="${i}"><b>${esc(a.name)}</b><i>${esc(a.trait)}</i><p>${esc(a.desc)}</p><span class="cs-pick">${esc(P("اختار","Choose"))}</span></div>`).join("")};
   }
   if(n.kind==="event")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices)};
   if(n.kind==="decision")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices)};

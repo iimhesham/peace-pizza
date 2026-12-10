@@ -1662,7 +1662,7 @@ function decDeltaText(dd,st){
       const unit=(k==="m")?"%":"";
       out.push(L[k]+" "+(v>0?"+":"-")+Math.abs(v)+unit);
     });
-    return out.join(" · ");
+    return out.join(" \u00B7\u00A0");
   };
   return LB(build(false),build(true));
 }

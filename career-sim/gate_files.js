@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path');
 const DIR=process.argv[2]||'/tmp/pp/career-sim';
 const PAGE=['index.html','career-sim.css','career-clubs.js','career-content.js','career-decisions.js',
   'career-engine.js','career-ui.js','career-i18n.js','mark.svg','NOTES.md'];
-const GATES=/^(test_[a-z0-9_]+\.js|check_plurals\.js|gate_files\.js)$/;
+const GATES=/^(test_[a-z0-9_]+\.js|check_plurals\.js|audit_opts\.js|gate_files\.js)$/;
 const okDir=f=>f==='build';
 const files=fs.readdirSync(DIR).filter(f=>{
   const st=fs.statSync(path.join(DIR,f));
