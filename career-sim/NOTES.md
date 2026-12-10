@@ -784,3 +784,61 @@ a better chance in this round with something that lasts longer than the round.
 Also fixed: English stage labels now start with a capital (`Round of 16`, not
 `round of 16`) in the result line, the round titles, the sub lines and the log,
 via `stageEnCap`. The Arabic labels were already correct.
+
+## Injuries come from a cause, not from the calendar (v126)
+
+The user's rule: "مش لازم برضو يجيلي إصابة الا لو زودت تمارين ولعبت وانا مصاب إصابة خفيفة" — an
+injury must not arrive on its own; it comes from what he chose.
+
+Before, the roll was `0.07 + injuryRisk*0.40 + (energy<55 ? 0.06 : 0) + (age>=30 ? 0.03 : 0)`.
+A flat 7% base meant a player who trained light and was fully fit could be injured for
+no reason he could see. The age term made it worse: older players got hurt more just
+for being older.
+
+Now there is one function, `injuryChance(s)`, and it is the only place the number
+comes from:
+
+```
+load  = s.loadRisk   (0-2)   training load accumulated this period
+low   = s.energy < 50 ? (50 - energy)/50 : 0
+hurt  = s.injuryRisk (0-1)   a knock he is carrying into matches
+
+p = load*0.22 + low*0.22 + hurt*0.50      capped at 0.55
+cause = whichever term is largest
+```
+
+`loadRisk` is written where the decisions are made: every period action that spends
+fitness adds `-energy/40` (a normal session 0.15, an extra session 0.35, the gym 0.25,
+a late night 0.30), and every action that restores 8 or more fitness takes 0.25 off.
+Pre-season halves it. `t2` (تمرين إضافي) already carried a hidden-injury flag, and
+`act()` applies it; the duplicate I added in `applyEffects` was removed so the knock
+is only counted once.
+
+The log line names the cause in his terms:
+
+- knock: "نزلت تلعب وانت شايل إصابة خفيفة، والإصابة كبرت — غيبت N ماتش"
+- load: "كنت بتتمرن زيادة على طول الفترة، والعضلة قالت كفاية — غيبت N ماتش"
+- fitness: "لياقتك كانت نازلة لـ N وانت مش بترتاح — الجسم دفع التمن، غيبت N ماتش"
+
+The serious-injury branch is keyed the same way: `(energy<35 ? 0.12 : 0) + load*0.10 +
+hurt*0.18`, capped at 0.30, instead of a flat 28% whenever energy was under 35.
+
+### Before and after
+
+| state | before | after | cause named |
+| --- | --- | --- | --- |
+| rested and fit (fitness 90, no knock, no load) | 0.070 | **0.000** | none |
+| fitness 60 | 0.070 | **0.000** | none |
+| fitness 45 | 0.130 | 0.022 | fitness |
+| fitness 30 | 0.130 | 0.088 | fitness |
+| one normal session (load 0.15) | 0.070 | 0.033 | load |
+| extra session (load 0.35 + knock 0.12) | 0.118 | 0.137 | load |
+| heavy all period (load 1.2 + knock 0.36) | 0.214 | 0.444 | load |
+| playing on a knock (0.5) | 0.270 | 0.250 | knock |
+
+The bottom of the table is now the top of the risk: a fit player who trains light
+cannot be hurt at random, and a player who piles on sessions or goes out on a knock
+carries a risk several times higher than before.
+
+`test_injury.js` is a gate: it fails if a rested, fit player has any chance, if any
+cause fails to raise the chance, or if the cause name comes back wrong.
