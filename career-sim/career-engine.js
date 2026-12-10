@@ -366,15 +366,40 @@ const CUR_NAME={EGP:["جنيه","EGP"],EUR:["يورو","€"],GBP:["جنيه إ�
   DKK:["كرونة دنماركية","DKK"],SEK:["كرونة سويدية","SEK"],NOK:["كرونة نرويجية","NOK"],
   RON:["ليو روماني","RON"],RUB:["روبل","RUB"],COP:["بيزو كولومبي","COP"],UYU:["بيزو أوروغواي","UYU"],
   UAH:["هريفنيا","UAH"],ZAR:["راند","ZAR"]};
+const PPP={EG:7.5837, EN:0.6771, SC:0.6771, SA:1.7553, AE:2.327, QA:2.0483,
+  KW:0.1754, BH:0.162, OM:0.1813, JO:0.3006, IQ:492.9336, LB:33594.2484,
+  SY:807.957, SD:1175.5877, LY:2.0707, MA:3.9318, TN:0.916, DZ:42.8461,
+  TR:16.2036, BR:2.5544, AR:567.2974, JP:97.08, KR:816.3293, MX:10.329,
+  US:1, AU:1.3989, CN:3.3977, PL:1.9696, CZE:12.9935, DK:6.1247,
+  SE:8.5485, NO:9.4517, RO:1.9797, RU:29.6123, RS:46.7971, CH:0.9307,
+  CO:1532.7193, UY:27.1083, UA:12.9354, AT:0.7254, BE:0.7199, DE:0.71,
+  ES:0.571, FR:0.6776, GR:0.5269, IT:0.6103, NL:0.7468, PT:0.5342,
+  HR:0.4708};
+/* مؤشر أسعار البلد (P): معامل تحويل القوة الشرائية من البنك الدولي، وحدات العملة المحلية
+   للدولار الدولي (PA.NUS.PPP، أحدث سنة متاحة ٢٠٢٥/٢٠٢٤، اتجاب ١٠ ديسمبر ٢٠٢٦).
+   التكلفة الشخصية = سلة × مؤشر البلد — مش رقم دولاري × سعر صرف. */
+const PPP_CUR={EGP:7.5837,GBP:0.677133,USD:1,EUR:0.61,SAR:1.755302,AED:2.326956,QAR:2.048298,
+  KWD:0.175362,BHD:0.16204,OMR:0.181339,JOD:0.300588,IQD:492.933552,LBP:33594.2484,SYP:807.957028,
+  SDG:1175.5877,LYD:2.070745,RSD:46.797068,TRY:16.203626,BRL:2.554408,ARS:567.297421,JPY:97.08005,
+  KRW:816.329274,MXN:10.328951,CHF:0.930746,AUD:1.398943,CNY:3.397686,PLN:1.969559,CZK:12.993503,
+  DKK:6.124666,SEK:8.548493,NOK:9.451661,RON:1.979679,RUB:29.612263,COP:1532.719303,UYU:27.108347,
+  UAH:12.935398};
+let CO_NOW="EN";
+function pppOf(cc){return PPP[cc]||PPP_CUR[CUR_OF[cc]]||1;}
+function pppNow(c){
+  if(c&&c===CUR_NOW&&CO_NOW&&PPP[CO_NOW])return PPP[CO_NOW];
+  return PPP_CUR[c]||FX[c]||1;
+}
 let CUR_NOW="USD";
 function setCur(s){
   if(!s||!s.club)return;
-  try{CUR_NOW=CUR_OF[clubCountry(s.club.league)]||"USD";}catch(e){CUR_NOW="USD";}
+  try{CO_NOW=clubCountry(s.club.league)||"EN";CUR_NOW=CUR_OF[CO_NOW]||"USD";}catch(e){CO_NOW="EN";CUR_NOW="USD";}
 }
 function curFor(s){return (s&&s.club&&CUR_OF[clubCountry(s.club.league)])||CUR_NOW||"USD";}
-function money(v,en,cur){
+function money(v,en,cur,hard){
   const c=cur||CUR_NOW||"USD";
-  const rate=FX[c]||1;
+  // personal: سعر البلد (PPP) — hard: عملة صعبة للانتقالات والشرط الجزائي
+  const rate=hard?(FX[c]||1):pppNow(c);
   const loc=Math.abs(+v||0)*1e6*rate;   // v بالمليون دولار
   const E=(en===undefined?uiEn():en);
   const nm=CUR_NAME[c]||[c,c];
@@ -1018,12 +1043,13 @@ function postNow(s,id){
 /* ---------- الفلوس والحياة ---------- */
 function buy(s,id){
   const it=PURCHASES.find(x=>x.id===id);
-  if(!it||s.money<it.price)return node(s);
-  s.money=Math.round((s.money-it.price)*1000)/1000;
+  const price=priceOf(s,it),keep=keepOf(s,it);
+  if(!it||s.money<price)return node(s);
+  s.money=Math.round((s.money-price)*1000)/1000;
   if(it.keep)s.upkeep=Math.round(((s.upkeep||0)+it.keep)*1000)/1000;
-  s.items.push({id:it.id,label:it.label,price:it.price,season:s.season});
+  s.items.push({id:it.id,label:it.label,price:price,keep:keep,season:s.season});
   applyEffects(s,it.e||{});
-  pushLog(s,"اشتريت "+it.label+" بـ"+money(it.price)+".","good");
+  pushLog(s,LB2(()=>"اشتريت "+it.label+" بـ"+money(price,false)+".",()=>"You bought a "+((it.labelEn)||it.label)+" for "+money(price,true)+"."),"good");
   return node(s);
 }
 function socialDo(s,id){
@@ -1047,12 +1073,13 @@ function meetPartner(s){
 }
 function marry(s){
   if(!s.partner||s.partner.married)return node(s);
-  const cost=Math.max(0.3,s.contract.wage*2);
+  // سلة فرح ثابتة بالأسعار المحلية: بتتحول بسعر البلد، مش رقم دولاري × سعر صرف
+  const cost=0.03;
   if(s.money<cost){pushLog(s,"مش قادر تتجوز دلوقتي — الفلوس مش مكفية.","bad");return node(s);}
   s.money-=cost;
   s.partner.married=true;s.partner.close=clamp(s.partner.close+15,0,100);
   s.morale=clamp(s.morale+10,0,100);
-  pushLog(s,"اتجوزت "+s.partner.name+" — الفرح كلّف "+money(cost)+".","good");
+  pushLog(s,LB2(()=>"اتجوزت "+s.partner.name+" — الفرح كلّف "+money(cost,false)+".",()=>"You married "+s.partner.name+" — the wedding cost "+money(cost,true)+"."),"good");
   return node(s);
 }
 function familyTime(s){
@@ -1219,6 +1246,17 @@ const GROUP_LEGEND=(root.CS_CONTENT&&root.CS_CONTENT.legends)||{};;
 /* ---------- أعمال يعملها اللاعب بنفسه (زي BitLife) ---------- */
 const SELF=(root.CS_CONTENT&&root.CS_CONTENT.self)||[];
 const PURCHASES=(root.CS_CONTENT&&root.CS_CONTENT.purchases)||[];
+/* سعر الحاجة من مرتبه: نفس الحاجة بتكلف نفس الشهور من الشغل في أي بلد */
+function priceOf(s,it){
+  if(!it)return 0;
+  if(it.basket!=null)return it.basket;      // سلة دولية: بتتحول لسعر البلد وقت العرض
+  return it.price||0;
+}
+function keepOf(s,it){
+  if(!it)return 0;
+  if(it.keepBasket!=null)return it.keepBasket;
+  return it.keep||0;
+}
 const SOCIAL=(root.CS_CONTENT&&root.CS_CONTENT.social)||[];
 const POSTS=(root.CS_CONTENT&&root.CS_CONTENT.posts)||[];
 const SPONSOR_NAMES=(root.CS_CONTENT&&root.CS_CONTENT.sponsorNames)||["براند"];;
@@ -1357,7 +1395,7 @@ function resolveRequest(s,i){
     pushLog(s,"النادي وافق يسمحلك بالانتقال"+(isPublic?" بعد الطلب العلني":" — وكيلك رتّب الموضوع بهدوء")+".","good");
     if(pricey&&chance(.5)){
       s.askingPrice=Math.round(valueFor(st,ovr,s.age)*R(1.8,3.2)*100)/100;
-      pushLog(s,"حطّوا سعر "+money(s.askingPrice)+" — سعر محدش هيدفعه.","bad");
+      pushLog(s,"حطّوا سعر "+money(s.askingPrice,false,null,true)+" — سعر محدش هيدفعه.","bad");
     }
     openOffers(s,true);
     if(s.pending.kind==="offers")return node(s);
@@ -1444,7 +1482,14 @@ function pickDecision(s){
 }
 const DEC_LABELS={m:"دقائق",t:"ثقة المدرب",f:"لياقة",r:"سمعة",k:"سوق","$":"فلوس",h:"سعادة"};
 const DEC_LABELS_EN={m:"minutes",t:"coach's trust",f:"fitness",r:"reputation",k:"market","$":"money",h:"happiness"};
-function decDeltaText(dd){
+/* فلوس القرارات: الرقم مكتوب على مقياس مرتب مرجعي (٢٥٠ ألف في السنة)،
+   وبيتحول لنسبة من مرتبه هو — نفس القرار بيكلف نفس الحصة من دخله في أي بلد. */
+const DEC_WAGE_REF=0.25;
+function decMoney(st,v){
+  // القرارات مسعّرة كسلة: الرقم بالدولار الدولي، والعرض بيحوله لسعر البلد
+  return (Math.abs(v)/1000)*(v<0?-1:1);
+}
+function decDeltaText(dd,st){
   // كل لابل بيتترجم لوحده: السطر كله مش مفتاح قاموس (ده اللي كان بيسرّب عربي في الإنجليزي)
   // والفلوس بتتحسب بلغة الفرع نفسه، عشان العربي ما يشوفش "$250k"
   const build=en=>{
@@ -1454,7 +1499,7 @@ function decDeltaText(dd){
       const v=dd&&dd[k];
       if(!v)return;
       // الفلوس في القرارات بالآلاف: نقولها بالوحدة بدل رقم سايح جنب أرقام نقاط
-      if(k==="$"){out.push(L[k]+" "+(v>0?"+":"-")+money(Math.abs(v)/1000,en));return;}
+      if(k==="$"){out.push(L[k]+" "+(v>0?"+":"-")+money(Math.abs(decMoney(st,v)),en));return;}
       const unit=(k==="m")?"%":"";
       out.push(L[k]+" "+(v>0?"+":"-")+Math.abs(v)+unit);
     });
@@ -1475,7 +1520,7 @@ function applyDecision(s,opt){
     s.valueMod=clamp((s.valueMod||1)*(1+d.k*.04),.7,1.5);
     if(d.k>0)s.fame=clamp(s.fame+d.k*.8,0,100);
   }
-  if(d.$)s.money=Math.max(0,s.money+d.$/1000);   // d.$ بالآلاف، والجيب بالملايين
+  if(d.$)s.money=Math.max(0,s.money+decMoney(s,d.$));   // نسبة من مرتبه، مش رقم دولي
   if(d.h)s.morale=clamp(s.morale+d.h*5,5,95);
 }
 function decisionNode(s){
@@ -1484,7 +1529,7 @@ function decisionNode(s){
     title:d.titleEn?{__l:[d.title,d.titleEn]}:d.title,
     sub:{__l:["قرار","Decision"]},
     text:d.textEn?{__l:[d.text,d.textEn]}:d.text,
-    choices:d.options.map(o=>({label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d)}))};
+    choices:d.options.map(o=>({label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d,s)}))};
 }
 const SELF_PER_PERIOD=2;
 
@@ -1734,7 +1779,7 @@ function endSeason(s){
   if(s.money<=0.01){
     pushLog(s,LB2(()=>"فلوسك خلصت — لازم تقلل المصاريف.",()=>"Your money is gone. You have to cut the spending."),"bad");
     // المصاريف اللي بتسحب كل موسم بتاكل الجيب: أول حاجة بتتباع أغلى حاجة بتصرف
-    const owned=(s.items||[]).filter(x=>x&&PURCHASES.some(p=>p.id===x.id&&p.keep));
+    const owned=(s.items||[]).filter(x=>x&&PURCHASES.some(p=>p.id===x.id&&(p.keep||p.keepMul)));
     if(owned.length){
       const worst=owned.slice().sort((a,b)=>{
         const ka=(PURCHASES.find(p=>p.id===a.id)||{}).keep||0, kb=(PURCHASES.find(p=>p.id===b.id)||{}).keep||0;
@@ -2505,8 +2550,9 @@ function acceptOffer(s,o){
   s.squadNeed=R(.2,.9);
   setCur(s);
   if(prevCur0!==CUR_NOW&&s.money>0.01){
-    pushLog(s,LB2(()=>"مدخراتك ("+money(s.money,false,prevCur0)+") اتحولت لـ"+money(s.money,false,CUR_NOW)+" مع الانتقال — التحويل بياخد عمولة البنك، بس الرقم اللي شايفه بقى بعملة بلدك الجديد.",
-      ()=>"Your savings ("+money(s.money,true,prevCur0)+") were converted to "+money(s.money,true,CUR_NOW)+" with the move. The bank takes its cut, but what you see now is in your new country's money."),"info");
+    // القيمة الحقيقية ما بتتغيرش بالانتقال: اللي بيتغير هو الرقم بعملة بلدك الجديد وقوته الشرائية
+    pushLog(s,LB2(()=>"مدخراتك اتنقلت معاك: نفس القيمة الحقيقية، بس الرقم بقى بعملة بلدك الجديد — "+money(s.money,false,CUR_NOW)+". اللي بيشتريه هناك بيختلف عن اللي كان بيشتريه في البلد القديم، وده اللي بيحسب فرق.",
+      ()=>"Your savings moved with you: the same real value, now shown in your new country's money — "+money(s.money,true,CUR_NOW)+". What it buys there is different from what it bought back home, and that is where the difference shows."),"info");
   }
   const lang=CO[clubCountry(o.leagueId)].lang;
   if(lang!=="ar"&&!(s.langs[lang]>0)){
@@ -2549,7 +2595,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,setCur,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,

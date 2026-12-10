@@ -412,7 +412,8 @@ function buyModal(){
     <p class="cs-hint">${esc(s.upkeep?P("في الجيب "+CS.money(s.money,false)+" · مصاريف سنوية "+CS.money(s.upkeep,false),"In the pocket "+CS.money(s.money,true)+" · yearly costs "+CS.money(s.upkeep,true)):P("في الجيب "+CS.money(s.money,false),"In the pocket "+CS.money(s.money,true)))}</p>`+
     `<div class="cs-choices">`+CS.PURCHASES.map(it=>{
       const own=(s.items||[]).some(x=>x.id===it.id);
-      return `<button class="cs-choice" data-buy="${it.id}" ${(own||s.money<it.price)?"disabled":""}><span class="lbl">${esc(it.label)}${own?esc(P(" · اشتريتها"," · bought")):""}<span class="sub">${CS.money(it.price)}${it.keep?esc(P(" · مصاريف "+CS.money(it.keep,false)+" في السنة"," · costs "+CS.money(it.keep,true)+" a year")):""} · ${esc(it.desc||"")}</span></span></button>`;
+      const price=CS.priceOf(s,it), keep=CS.keepOf(s,it);
+      return `<button class="cs-choice" data-buy="${it.id}" ${(own||s.money<price)?"disabled":""}><span class="lbl">${esc(it.label)}${own?esc(P(" · اشتريتها"," · bought")):""}<span class="sub">${CS.money(price)}${keep?esc(P(" · مصاريف "+CS.money(keep,false)+" في السنة"," · costs "+CS.money(keep,true)+" a year")):""} · ${esc(it.desc||"")}</span></span></button>`;
     }).join("")+`</div><button class="cs-big" id="csBuyClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`;
   openModal(html,box=>{
     box.querySelectorAll("[data-buy]").forEach(el=>el.onclick=()=>{
