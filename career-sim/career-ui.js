@@ -248,7 +248,7 @@ function renderHud(){
         nt.stage!=="none"?CS_T("hud.nt",{name:natNm,caps:nt.caps}):"",
         (s.followers||0)>0?CS_T("hud.followers",{n:fmtNum(s.followers)}):"",
         s.partner&&ok(s.partner.name)?(s.partner.married?CS_T("hud.married",{name:s.partner.name}):CS_T("hud.partner",{name:s.partner.name})):"",
-        (s.kids||[]).length?CS_T("hud.kids",{n:s.kids.length}):"",
+        (s.kids||[]).length?CS.cnt(s.kids.length,"kid"):"",
         s.after&&ok(s.after.role)?CS_T("hud.after",{role:s.after.role}):""
       ].map(ok).filter(Boolean).map(esc).join(" · ");
     })()}</div>`;
@@ -349,6 +349,35 @@ function periodBoardModal(){
   });
 }
 
+function tacticName(id){const r=CS.TACTICS[id]||CS.TACTICS.standard;return P(r.ar,r.en);}
+function showTactics(){
+  const t=CS.tacticsPreview(state);
+  const roleRows=t.roles.map(id=>{const f=CS.TACTICS[id];return `<button class="cs-choice${id===t.role?" primary":""}" data-tactic="${id}" aria-pressed="${id===t.role}" ${t.locked||t.changed||t.role===id?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(tacticName(id))}</span><span class="sub">${esc(P(...f.hint))}</span></span></button>`;}).join("");
+  const trust=state.trust??50;
+  const posName=id=>P(CS.POSITIONS[id].name,CS.POSITIONS[id].en);
+  const trial=t.conversion?`<p>${esc(P("بتجرّب مركز", "Trying a new position"))}: ${esc(posName(t.conversion.to))} · ${esc(t.conversion.left===2?P("فترتين تدريب", "two training periods"):P("فترة تدريب واحدة", "one training period"))}</p>`:
+    t.positions.length?`<p class="cs-sheet-section"><b>${esc(P("تجربة مركز جديد", "Try a new position"))}</b> · ${esc(trust<42?P("المدرب لسه مش واثق فيك كفاية.","The manager doesn't trust you enough yet."):P("محتاجة فترتين وانت جاهز بدنيًا.","Takes two periods when you're fit."))}</p><div class="cs-choices">${t.positions.map(id=>`<button class="cs-choice" data-convert="${id}" ${t.locked||trust<42?"disabled":""}><span class="lbl">${esc(posName(id))}</span></button>`).join("")}</div>`:"";
+  openModal(`<h3>${esc(P("دورك في الملعب","Your role on the pitch"))}</h3><p>${esc(t.changed?P("الدور اتسجّل. تقدر تغيّره الفترة الجاية.","Role set. You can change it next period."):P("دورك يغيّر طريقة لعبك على مدار الموسم.","Your role changes how you play across the season."))}</p><div class="cs-choices">${roleRows}</div>${trial}<div class="cs-sheet-footer"><button class="cs-big" id="csTacticsBack">${esc(P("ارجع للفترة","Back to the period"))}</button></div>`,box=>{
+    const refresh=()=>{save();renderPeriod(CS.node(state));showTactics();};
+    box.querySelectorAll('[data-tactic]').forEach(b=>b.onclick=()=>{if(CS.setTactic(state,b.dataset.tactic))refresh();});
+    box.querySelectorAll('[data-convert]').forEach(b=>b.onclick=()=>{if(CS.requestPosition(state,b.dataset.convert))refresh();});
+    $("csTacticsBack").onclick=()=>{closeModal();$("csTacticsBtn").focus({preventScroll:true});};
+  });
+}
+function marketHtml(s){
+  const m=CS.marketPreview(s);
+  const rText={scouting:P("متابعة بس", "Scouting only"),offer:P("عرض رسمي", "Formal offer"),withdrawn:P("العرض اتسحب", "Offer withdrawn"),signed:P("العقد اتوقّع", "Signed"),closed:P("المفاوضات خلصت", "Talks closed")};
+  const pText={open:P("مستني التقييم", "Pending review"),kept:P("النادي وفّى", "Kept"),broken:P("النادي ما وفّاش", "Broken"),unavailable:P("عدم جاهزية", "Unavailable"),closed:P("اتقفل مع نهاية العلاقة", "Closed after leaving")};
+  const club=x=>P(CS.clubName(x.league,x.idx),CS.clubNameEn(x.league,x.idx));
+  const rows=(xs,fmt)=>xs.length?`<div class="cs-report">${xs.map(x=>`<div>${fmt(x)}</div>`).join("")}</div>`:`<p>${esc(P("لسه مفيش حاجة هنا.", "Nothing here yet."))}</p>`;
+  return `<h3>${esc(P("السوق والوعود", "Market and promises"))}</h3><p><b>${esc(P("أخبار الوكيل", "Agent's market notes"))}</b></p>${rows(m.rumours,r=>`${esc(club(r))} · ${esc(rText[r.status])}`)}<p><b>${esc(P("وعود الأندية", "Club promises"))}</b></p>${rows(m.promises,p=>`${esc(club(p))} · ${esc(pText[p.status])} · ${esc(P(CS.cnt(p.target,"match"),p.target+" matches"))}${p.status==="open"?"":` (${p.apps}/${p.target})`}`)}`;
+}
+function showMarket(){
+  openModal(marketHtml(state)+`<div class="cs-sheet-footer"><button class="cs-big" id="csMarketBack">${esc(P("ارجع للفترة","Back to the period"))}</button></div>`,()=>{
+    $("csMarketBack").onclick=()=>{closeModal();$("csMarketBtn").focus({preventScroll:true});};
+  });
+}
+
 /* ---------- القرارات في الشاشة ---------- */
 function renderPeriod(n){
   const box=$("csAction");
@@ -364,10 +393,12 @@ function renderPeriod(n){
          <button class="cs-selfbtn" id="csReqBtn">${esc("طلب انتقال")}</button>
          <button class="cs-selfbtn" id="csQuickBtn">${esc(P("كمّل الموسم","Finish the season"))}</button>
        </span></div>`+
-    `<button class="cs-devbtn" id="csDevBtn"><span>${esc(P("خطة التطوير","Development"))}</span><b>${esc(focusLabel(dev.focus))} <span aria-hidden="true">${CS_LANG.get()==="en"?"›":"‹"}</span></b></button>`+
+    `<div class="cs-career-pair"><button class="cs-devbtn" id="csDevBtn"><span>${esc(P("خطة التطوير","Development"))}</span><b>${esc(focusLabel(dev.focus))}</b></button><button class="cs-devbtn" id="csTacticsBtn"><span>${esc(P("دورك في الملعب","Tactical role"))}</span><b>${esc(tacticName(CS.tacticsPreview(state).role))}</b></button></div>`+
     (n.why?`<div class="cs-why">${esc(n.why)}</div>`:"")+
-    `<button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period board"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button>`;
+    `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period board"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b aria-hidden="true">${CS_LANG.get()==="en"?"›":"‹"}</b></button></div>`;
   $("csBoardBtn").onclick=()=>periodBoardModal();
+  $("csTacticsBtn").onclick=()=>showTactics();
+  $("csMarketBtn").onclick=()=>showMarket();
   $("csDevBtn").onclick=()=>{developmentModal();$("csDevBack").focus({preventScroll:true});};
   const sb=$("csSelfBtn");
   if(sb)sb.onclick=()=>selfModal();
@@ -664,7 +695,7 @@ function lifeModal(){
   rows.push({id:"charity",label:P("اتبرع لجمعية","Donate to a charity"),sub:P("سمعة تزيد · فلوس تنقص","More reputation · less money")});
   rows.push({id:"party",label:P("حفلة في بيتك","Party at your place"),sub:P("شهرة وسعادة · انضباط ينقص","Fame and happiness · less discipline")});
   const html=`<h3>${esc(P("حياتك","Your life"))}</h3>
-    <p class="cs-hint">${s.partner?esc(P(s.partner.married?"متجوز ":"مرتبط بـ",s.partner.married?"Married to ":"With "))+esc(s.partner.name):esc(P("من غير شريك","Single"))} · ${esc(P((s.kids||[]).length+" عيل",(s.kids||[]).length+(s.kids||[]).length===1?" kid":" kids"))}</p>`+
+    <p class="cs-hint">${s.partner?esc(P(s.partner.married?"متجوز ":"مرتبط بـ",s.partner.married?"Married to ":"With "))+esc(s.partner.name):esc(P("من غير شريك","Single"))} · ${esc(CS.cnt((s.kids||[]).length,"kid"))}</p>`+
     `<div class="cs-choices">`+rows.map(r=>
       `<button class="cs-choice" data-life="${r.id}"><span class="lbl">${esc(r.label)}<span class="sub">${esc(r.sub)}</span></span></button>`).join("")+
     `</div><button class="cs-big" id="csLifeClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`;
@@ -732,6 +763,8 @@ function render(){
           render();
         };
       });
+      const promise=box.querySelector("#csPromiseAsk");
+      if(promise)promise.onchange=()=>{if(CS.setPromiseAsk(state,promise.checked))save();};
       const ntb=box.querySelector("[data-nt]");
       if(ntb)ntb.onclick=()=>{
         const n2=CS.node(state);

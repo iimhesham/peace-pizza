@@ -521,6 +521,59 @@ function applyDevelopment(s){
   }
   applyEffects(s,{energy:-focus.load});
 }
+/* The player's role is a choice, not a badge. A conversion takes two completed periods. */
+const TACTICS={
+ standard:{ar:"دوري العادي",en:"Natural role",hint:["العب على طريقتك، من غير حمل زيادة.","Play your usual game, with no extra load."]},
+ outlet:{ar:"مخرج للكرة",en:"Outlet",hint:["فرص أكتر لزمايلك، وتسديد أقل ليك.","Create more chances for teammates; take fewer shots."]},
+ threat:{ar:"تهديد مباشر",en:"Direct threat",hint:["تسديد أكتر، صناعة أقل وحِمل أعلى.","Shoot more, create less, and carry more load."]},
+ press:{ar:"ضغط من بدري",en:"High press",hint:["افتكاك وثقة أكتر لو جسمك مستحمل.","Win the ball and earn trust if your body can handle it."]},
+ hold:{ar:"تأمين المساحات",en:"Hold shape",hint:["توازن دفاعي وحمل أقل، من غير اندفاع لقدام.","Keep the shape and lower the load, with less attacking freedom."]}
+};
+const ADJ_POS={GK:[],CB:["FB","DM"],FB:["CB","W"],DM:["CB","CM"],CM:["DM","AM"],AM:["CM","W","ST"],W:["FB","AM","ST"],ST:["W","AM"]};
+function tactics(s){
+  if(!s.tactics)s.tactics={role:"standard",changed:null,applied:null,conversion:null};
+  return s.tactics;
+}
+function tacticsPreview(s){
+  const t=tactics(s),key=periodKey(s);
+  const roles=s.pos==="GK"?["standard","outlet","hold"]:(["CB","DM"].includes(s.pos)?["standard","outlet","press","hold"]:Object.keys(TACTICS));
+  return {role:roles.includes(t.role)?t.role:"standard",roles,positions:ADJ_POS[s.pos]||[],changed:t.changed===key,
+    locked:s.pending?.kind!=="period"||t.applied===key||s.retired,conversion:t.conversion&&{...t.conversion}};
+}
+function setTactic(s,id){
+  const p=tacticsPreview(s),t=tactics(s);
+  if(p.locked||p.changed||!p.roles.includes(id)||p.role===id)return false;
+  t.role=id;t.changed=periodKey(s);return true;
+}
+function requestPosition(s,id){
+  const p=tacticsPreview(s),t=tactics(s);
+  if(p.locked||t.conversion||!p.positions.includes(id)||(s.trust??50)<42)return false;
+  t.conversion={to:id,left:2};return true;
+}
+function applyTactics(s){
+  const t=tactics(s),key=periodKey(s);
+  if(t.applied===key)return;
+  t.applied=key;
+  if(t.role==="press"||t.role==="threat")applyEffects(s,{energy:t.role==="press"?-5:-3});
+  if(t.role==="hold")applyEffects(s,{energy:3});
+  if(t.conversion){
+    if(s.energy<42||(s.injuryRisk||0)>.5){pushLog(s,LB2(()=>"تجربة المركز الجديد وقفت الفترة دي عشان جسمك مش جاهز.",()=>"The position trial paused this period because you weren't fit enough."),"info");return;}
+    if(--t.conversion.left>0)return;
+    const to=t.conversion.to, dest=POSITIONS[to];
+    t.conversion=null;s.pos=to;
+    if(!tacticsPreview(s).roles.includes(t.role))t.role="standard";
+    pushLog(s,LB2(()=>"بعد تجربة في التمرين، مركزك بقى "+dest.name+". مستواك بيتحسب على متطلبات المركز الجديد.",()=>"After a training trial, your position is now "+dest.en+". Your level is judged against the new position."),"choice");
+  }
+}
+function tacticalImpact(s){
+  const id=tacticsPreview(s).role, tech=matchTools(s);
+  if(id==="outlet")return {goals:.84,assists:1.19,rating:tech.create*.11-.1};
+  if(id==="threat")return {goals:1.2,assists:.83,rating:tech.finish*.12-.12};
+  if(id==="press")return {goals:.95,assists:1.03,rating:s.energy>=60?(s.attrs.press-40)/100:-.16};
+  if(id==="hold")return {goals:.74,assists:.92,rating:(s.pos==="GK"?tech.saves:tech.defend)*.24};
+  return {goals:1,assists:1,rating:0};
+}
+
 const MANAGER_PREF={
   team:{ar:"بيحب اللعب الجماعي",en:"Values team play",skills:["pass","press","vision"]},
   shape:{ar:"بيحب الالتزام في المركز",en:"Values positional discipline",skills:["pos","composure","tackle"]},
@@ -866,7 +919,8 @@ function resolveNego(s,i){
   const band=p.ctx==="offer"?budgetOfOffer(p.offer):((clubAt(s.club.league,s.club.idx)||[0,0,0,3])[3]||3);
   const eff=ask*(1+(a.greed-1)*0.9);            // الوكيل المادي بيرفع الطلب
   const tol=0.8+band*0.11;                       // تحمّل النادي حسب ميزانيته
-  const ch=clamp(0.95-(eff-tol)*1.1+s.rep/350+(a.rel-50)/300,0.05,0.95);
+  const promise=!!p.promiseAsk&&promiseAvailable(s);
+  const ch=clamp(0.95-(eff-tol)*1.1+s.rep/350+(a.rel-50)/300-(promise?.07:0),0.05,0.95);
   const roll=Math.random();
   let wage, msg, kind="good";
   if(roll<ch){
@@ -883,6 +937,7 @@ function resolveNego(s,i){
     kind="bad";
     a.rel=clamp(a.rel-6,0,100);
     if(p.ctx==="offer"){
+      markMarket(s,p.offer.leagueId,p.offer.idx,"withdrawn");
       pushLog(s,LB2(()=>"الصفقة اتفشكلت: وكيلك طلب "+money(p.base*eff,false,oc)+" والنادي سحب العرض.",()=>
         "The deal collapsed: your agent asked for "+money(p.base*eff,true,oc)+" and the club pulled the offer."),"bad");
       if(p.rest&&p.rest.length){s.pending={kind:"offers",offers:p.rest,noStay:!!p.noStay,note:LB2(()=>"فاضل العروض دي",()=>"The other offers are waiting")};return node(s);}
@@ -900,7 +955,9 @@ function resolveNego(s,i){
   if(p.ctx==="offer"){
     const o=p.offer;
     pushLog(s,msg,kind);
-    acceptOffer(s,Object.assign({},o,{wage:wage,bonus:wage*.1}));
+    for(const q of p.rest||[])markMarket(s,q.leagueId,q.idx,"closed");
+    acceptOffer(s,Object.assign({},o,{wage:wage,bonus:wage*.1,promised:promise&&roll<ch}));
+    if(promise&&roll>=ch)pushLog(s,LB2(()=>"النادي وافق على العقد بس ما وعدكش بدقايق.",()=>"The club agreed to the contract but didn't promise minutes."),"info");
     return node(s);
   }
   s.contract={years:p.years,wage:wage,bonus:wage*.08,rel:s.contract.rel||50};
@@ -1182,8 +1239,9 @@ function freeAdvance(s,i){
         bonus:Math.round(w*.05*100)/100,years:1,sign:Math.round(w*.05*100)/100,
         goalB:0,trophyB:0,release:0,lang:CO[clubCountry(c.league)].lang,
         langName:CO[clubCountry(c.league)].langName,knows:true,
-        note:"عرض إنقاذ — نادي أصغر ومبلغ أقل"
+        note:LB2(()=>"عرض إنقاذ من نادي أصغر بمرتب أقل",()=>"A fresh start at a smaller club on lower wages")
       }],note:"أول عرض بعد الغياب",noStay:true};
+      markMarket(s,c.league,c.idx,"offer");
       return node(s);
     }
   }
@@ -1470,6 +1528,7 @@ function choose(s,i){
         text:LB2(()=>"وكيلك قاعد على الطرابيزة مع نادي "+o.club+". العرض الأساسي "+money(o.wage)+" في السنة. تطلب كام؟",()=>"Your agent is across the table from "+((EN()&&o.clubEn)?o.clubEn:o.club)+". The base offer is "+money(o.wage)+" a year. What do you ask for?")};
       return node(s);
     }else{
+      for(const q of p.offers)markMarket(s,q.leagueId,q.idx,"closed");
       if(p.noStay){s.pending={kind:"free"};return node(s);}
       pushLog(s,LB2(()=>"قررت تكمّل في "+nm(s.club.league,s.club.idx)+".",()=>"You decided to stay at "+nm(s.club.league,s.club.idx)+"."),"info");
       s.pending={kind:"contract",note:"عقدك لسه فيه سنة، بس الإدارة عايزة تأمّن نفسها."};
@@ -1680,14 +1739,15 @@ function loanChoose(s,i){
     }
   }
   const fromName=clubName(s.club.league,s.club.idx);
+  const fromClub={...s.club},fromWage=s.contract.wage;
   s.loan={from:{league:s.club.league,idx:s.club.idx},until:s.season+1,
     fee:t.fee,wageShare:share,guarantee:t.guarantee,recall:t.recall,
-    optionType:t.optionType,optionPrice:t.optionPrice,minutesShare:0,season:s.season};
+    optionType:t.optionType,optionPrice:t.optionPrice,minutesShare:0,season:s.season,fromWage};
   s.money=Math.round((s.money+t.fee)*1000)/1000;
   s.club={league:t.dest.league,idx:t.dest.idx};
   s.squadNeed=R(.45,.95);
   pushLog(s,LB2(()=>"خرجت إعارة من "+fromName+" لـ"+clubName(t.dest.league,t.dest.idx)+" برسوم "+money(t.fee,false)+" وضمان "+Math.round(t.guarantee*100)+"٪ دقايق.",
-    ()=>"Loaned from "+nm(s.loan.from.league,s.loan.from.idx)+" to "+nm(t.dest.league,t.dest.idx)+" for a "+money(t.fee,true)+" fee with a "+Math.round(t.guarantee*100)+"% minutes guarantee."),"good");
+    ()=>"Loaned from "+nm(fromClub.league,fromClub.idx)+" to "+nm(t.dest.league,t.dest.idx)+" for a "+money(t.fee,true)+" fee with a "+Math.round(t.guarantee*100)+"% minutes guarantee."),"good");
   s.morale=clamp(s.morale+6,0,100);
   s.pending={kind:"period"};return node(s);
 }
@@ -1749,7 +1809,9 @@ function resolveRequest(s,i){
     if(s.agent)s.agent.rel=clamp(s.agent.rel+3,0,100);
   }
 
-  const acceptP=clamp(.5-important*.45+(yearsLeft<=1?.22:0)+(isPublic?.12:0),.06,.85);
+  const lev=s.promiseLeverage;
+  const leverage=lev&&lev.until>=s.season&&lev.league===s.club.league&&lev.idx===s.club.idx;
+  const acceptP=clamp(.5-important*.45+(yearsLeft<=1?.22:0)+(isPublic?.12:0)+(leverage?.18:0),.06,.85);
   if(chance(acceptP)){
     pushLog(s,LB2(()=>"النادي وافق يسمحلك بالانتقال"+(isPublic?" بعد الطلب العلني":" — وكيلك رتّب الموضوع بهدوء")+".",()=>"The club agreed to let you go"+(isPublic?" after the public request":" — your agent fixed it quietly")+"."),"good");
     if(pricey&&chance(.5)){
@@ -2220,6 +2282,16 @@ function loanReturn(s){
     const L0=s.loan, back=L0.from;
     const share=(L0._min!=null?L0._min:L0.minutesShare)||0;
     const ok=share>=(L0.guarantee||0.5);
+    const loanClub={...s.club};
+    if(L0.optionType==="obligation"&&ok&&L0.optionPrice>0){
+      s.loan=null;s.joinedSeason=s.season+1;
+      s.contract.years=2;
+      if(L0.fromWage!=null)s.contract.wage=L0.fromWage;
+      for(const p of marketState(s).promises)if(p.status==="open"&&p.league===back.league&&p.idx===back.idx)p.status="closed";
+      markMarket(s,loanClub.league,loanClub.idx,"signed");
+      pushLog(s,LB2(()=>"شرط الشراء اتفعّل: الإعارة بقت انتقال نهائي.",()=>"The purchase obligation triggered: the loan became a permanent move."),"good");
+      return true;
+    }
     s.club={league:back.league,idx:back.idx};
     s.loan=null;
     if(ok){
@@ -2234,10 +2306,7 @@ function loanReturn(s){
       pushLog(s,LB2(()=>"رجعت من الإعارة لـ"+nm(back.league,back.idx)+" وإعارة فاشلة: "+Math.round(share*100)+"٪ دقائق بس وضمانك كان "+Math.round((L0.guarantee||0)*100)+"٪. هتبدأ الموسم بتقاتل على مكانك في التشكيل.",
         ()=>"Back at "+nm(back.league,back.idx)+" with a failed loan: only "+Math.round(share*100)+"% of the minutes against a "+Math.round((L0.guarantee||0)*100)+"% guarantee. You start the season fighting for your place."),"bad");
     }
-    if(L0.optionType==="obligation"&&ok&&L0.optionPrice>0){
-      pushLog(s,LB2(()=>"الشرط الإلزامي اتفعّل — النادي اللي كان مستعيرك بيشتريك بـ"+money(L0.optionPrice,false)+".",
-        ()=>"The obligation triggered — the loan club buys you for "+money(L0.optionPrice,true)+"."),"info");
-    }
+
   }
   return false;
 }
@@ -2265,6 +2334,7 @@ function ticker(s){
 }
 function finishPeriod(s){
   applyDevelopment(s);
+  applyTactics(s);
   if(s.period===1){
     s.period=2;s.actionsLeft=3;s.usedGroups={};s.selfLeft=SELF_PER_PERIOD;
     if(s.age>=18&&s.windowSeason!==s.season&&chance(.28)){
@@ -2335,6 +2405,7 @@ function startSeason(s){
   s.period=1;s.actionsLeft=3;s.usedGroups={};s.selfLeft=SELF_PER_PERIOD;
   s.squadNeed=R(.15,.95);
   s.pending={kind:"period"};
+  marketWatch(s);
 }
 
 function nextSeasonStep(s){
@@ -2356,6 +2427,7 @@ function nextSeasonStep(s){
 function endSeason(s){
   // تصفيات المنتخب بتتاكل من اللياقة ودقايق النادي قبل ما الموسم يتحسب
   try{ntSeasonLoad(s);}catch(e){}
+  const playedClub={...s.club};
   const st=clubStrength(s.club.league,s.club.idx);
   const ovr=overall(s);
   const lf=langFactor(s);
@@ -2368,10 +2440,10 @@ function endSeason(s){
   // فرص المشاركة: نادي قوي + انت أقل منه = دكة
   const gap=perf-st;
   let minutes=clamp(.45+gap/60+s.squadNeed*.25+coach.fit*.065,.08,.99);
-  if(s.loan)s.loan._min=minutes;
+
   if(s.age>=19){
     const trust=s.trust??50;
-    s.trust=clamp(trust+coach.fit*2.6+(ps.traits.includes("leader")?.6:0),0,100);
+    s.trust=clamp(trust+coach.fit*2.6+(ps.traits.includes("leader")?.6:0)+(tacticsPreview(s).role==="press"&&s.energy>=60?1.4:0),0,100);
     s.coachLow=(s.trust<30?(s.coachLow||0)+1:0);
     if(s.coachLow>=2)minutes*=.72;
   }
@@ -2398,8 +2470,9 @@ function endSeason(s){
     markPen=0.18;
     if(!s.aiMark){s.aiMark=1;pushLog(s,LB2(()=>"الخصوم بقوا يحطوا عليك رقابة مضاعفة بعد الموسم اللي فات.",()=>"Opponents are double-marking you after last season."),"bad");}
   }else if(s.rep<55&&s.aiMark){s.aiMark=0;}
+  const tactic=tacticalImpact(s);
   const roleEdge=s.pos==="GK"?tools.saves:(["CB","DM"].includes(s.pos)?tools.defend:(tools.finish+tools.create-2)*.58);
-  const rating=clamp(roleEdge+5.45+(ovr-50)*0.062+Math.max(-25,Math.min(gap,20))*0.02+R(-.35,.4)-markPen,3.5,9.9);
+  const rating=clamp(tactic.rating+roleEdge+5.45+(ovr-50)*0.062+Math.max(-25,Math.min(gap,20))*0.02+R(-.35,.4)-markPen,3.5,9.9);
   let apps=Math.round(minutes*42);
   /* إصابة في نص الموسم — بتيجي من سبب انت عملته، مش من الصدفة.
      مفيش حمل تمرين زيادة، واللياقة كويسة، ومفيش إصابة شايلها = مفيش إصابة. */
@@ -2431,9 +2504,10 @@ function endSeason(s){
     }else{
       pushLog(s,LB2(()=>"قضيت الإيقاف ("+cnt(b,"match")+") — نزلت من الحسابات.",()=>"Served the ban ("+b+(b===1?" match":" matches")+") — off the books."),"bad");
     }}
+  if(s.loan)s.loan._min=clamp(apps/42,0,1);
   const posG=({GK:0,CB:.04,FB:.06,DM:.08,CM:.14,AM:.32,W:.35,ST:.6})[s.pos]??.1;
-  let goals=Math.round(apps*posG*(ovr/70)*tools.finish*R(.6,1.4));
-  let assists=Math.round(apps*(({GK:.01,CB:.05,FB:.18,DM:.14,CM:.28,AM:.42,W:.4,ST:.22})[s.pos]||.1)*(ovr/70)*tools.create*R(.6,1.4));
+  let goals=Math.round(apps*posG*(ovr/70)*tools.finish*tactic.goals*R(.6,1.4));
+  let assists=Math.round(apps*(({GK:.01,CB:.05,FB:.18,DM:.14,CM:.28,AM:.42,W:.4,ST:.22})[s.pos]||.1)*(ovr/70)*tools.create*tactic.assists*R(.6,1.4));
 
   // نتيجة الفريق
   const teamPerf=st+R(-8,8)+(ovr>st?4:0);
@@ -2544,6 +2618,7 @@ function endSeason(s){
 
   // المنتخب
   const nt=nationCheck(s,{apps,goals,assists,rating});
+  const promiseLines=reviewPromises(s,playedClub,apps,injC);
 
   // إصابة خطيرة — برضه بسبب: لياقة تحت ٣٥، أو حمل تمرين متراكم، أو ب تلعب وانت مصاب
   const seC=injuryChance(s);
@@ -2621,16 +2696,16 @@ function endSeason(s){
     }
   }
 
-  const h={season:s.season,age:s.age,club:(s.academy?"أكاديمية ":"")+clubFull(s.club.league,s.club.idx),
-    clubEn:(s.academy?"Academy ":"")+(clubNameEn(s.club.league,s.club.idx)||clubFull(s.club.league,s.club.idx)),
-    leagueId:s.club.league,league:leagueTitle(s.club.league),st:Math.round(st),
+  const h={season:s.season,age:s.age,club:(s.academy?"أكاديمية ":"")+clubFull(playedClub.league,playedClub.idx),
+    clubEn:(s.academy?"Academy ":"")+(clubNameEn(playedClub.league,playedClub.idx)||clubFull(playedClub.league,playedClub.idx)),
+    leagueId:playedClub.league,league:leagueTitle(playedClub.league),st:Math.round(st),
     apps,goals,assists,coachKey:coach.seed,rating:Math.round(rating*10)/10,pos,ovr:Math.round(ovr),wage:Math.round(wage*100)/100};
   s.history.push(h);
   const rival=rivalUpdate(s,h);
 
-  const lines=[];
+  const lines=[...promiseLines];
   const ladder=ladderLine(s);if(ladder)lines.push(ladder);
-  s.ballotSeason={season:s.season,ovr,apps,rating,league:h.leagueId,club:h.club,cont:cont&&{conf:cont.conf,tier:cont.tier,won:cont.won,apps:cont.apps,stage:cont.stage},leagueWon:trophy.includes(h.league),cupWon:trophy.some(x=>x===cupName(s.club.league)),awards:aw.map(x=>x.t)};
+  s.ballotSeason={season:s.season,ovr,apps,rating,league:h.leagueId,club:h.club,cont:cont&&{conf:cont.conf,tier:cont.tier,won:cont.won,apps:cont.apps,stage:cont.stage},leagueWon:trophy.includes(h.league),cupWon:trophy.some(x=>x===cupName(playedClub.league)),awards:aw.map(x=>x.t)};
   if(!s.ntTour){const ballot=closeBallot(s,null);if(ballot)lines.push(ballot);}
   if(s.coachLow>=2)lines.push(LB2(()=>"ثقة المدرب فضلت قليلة. دورك بقى أصغر، وتقدر تطلب انتقال أو إعارة.",()=>"Coach trust stayed low. Your role shrank, and you can ask for a move or a loan."));
   if(s.age>=18)lines.push(LB2(()=>rival.name[0]+(rival.ahead?" سابقك في سباق المركز الموسم ده.":" وراك في سباق المركز الموسم ده."),()=>rival.name[1]+(rival.ahead?" is ahead of you at your position this season.":" is behind you at your position this season.")));
@@ -3265,6 +3340,84 @@ function playerLevel(s,ovr){
   const lr=last.rating||6.4;
   return ovr+(s.rep-55)*0.30+(lr-6.8)*4.5;
 }
+/* A rumour is interest, not an offer. Each entry has provenance in the sim. */
+function marketState(s){
+  if(!s.market)s.market={rumours:[],promises:[]};
+  return s.market;
+}
+function marketPreview(s){
+  const m=marketState(s);
+  return {rumours:m.rumours.filter(r=>r.expires>=s.season||r.status==="signed").slice(-5).reverse(),promises:m.promises.slice(-6).reverse()};
+}
+function marketWatch(s){
+  if(s.age<19||!s.agent||s.contract.years>2)return;
+  const own=clubStrength(s.club.league,s.club.idx);
+  const last=s.history.at(-1);
+  if(!last||last.apps<14||last.rating<6.6)return;
+  const m=marketState(s);
+  if(m.rumours.some(r=>r.season===s.season))return;
+  const pool=[];
+  for(const lg of L){
+    if(clubCountry(lg.id)!==homeCountry(s)&&!earnedMove(s))continue;
+    for(let idx=0;idx<lg.clubs.length;idx++){
+      const st=clubStrength(lg.id,idx);
+      if(st<=own+1||st>Math.min(91,own+8)||st>overall(s)+7)continue;
+      if(st>=78&&scoutRead(s,st>=85?85:78).issues.length)continue;
+      pool.push({league:lg.id,idx});
+    }
+  }
+  if(!pool.length)return;
+  const c=pool[Math.floor(simHash(personality(s).seed+':scout:'+s.season)*pool.length)];
+  const r={...c,season:s.season,expires:s.season+1,status:"scouting",source:"agent"};
+  m.rumours.push(r);
+  if(m.rumours.length>15)m.rumours.shift();
+  pushLog(s,LB2(()=>"وكيلك سمع إن "+clubName(r.league,r.idx)+" بيتابعك. متابعة بس، لسه مفيش عرض.",()=>"Your agent heard "+clubNameEn(r.league,r.idx)+" are watching you. Scouting interest, not an offer."),"info");
+}
+function markMarket(s,league,idx,status){
+  const m=marketState(s);
+  const last=m.rumours.findLast(r=>r.league===league&&r.idx===idx&&r.expires>=s.season);
+  if(last){last.status=status;last.source="club";last.expires=s.season+1;}
+  else m.rumours.push({league,idx,status,source:"club",season:s.season,expires:s.season+1});
+  if(m.rumours.length>15)m.rumours.shift();
+}
+function promiseAvailable(s){
+  const p=s.pending;
+  if(p?.kind!=="nego"||p.ctx!=="offer"||!p.offer||s.retired)return false;
+  const o=p.offer, h=s.history.at(-1);
+  return !!(h&&h.apps>=18&&h.rating>=6.7&&overall(s)>=o.strength-5);
+}
+function setPromiseAsk(s,on){
+  if(!promiseAvailable(s))return false;
+  s.pending.promiseAsk=!!on;
+  return true;
+}
+function makePromise(s,o){
+  const m=marketState(s);
+  m.promises.push({league:o.leagueId,idx:o.idx,start:s.season,due:s.season+1,apps:0,target:22,status:"open"});
+  if(m.promises.length>15)m.promises.shift();
+  pushLog(s,LB2(()=>"النادي وعدك بدور حقيقي في أول موسم كامل. الوعد اتسجل في ملفك.",()=>"The club promised you a real role in your first full season. The promise is in your file."),"good");
+}
+function reviewPromises(s,club,apps,inj){
+  const m=marketState(s), lines=[];
+  for(const p of m.promises){
+    if(p.status!=="open"||s.season<p.due)continue;
+    if(p.league!==club.league||p.idx!==club.idx){
+      // A loan does not count as the promised season at the parent club.
+      if(s.loan?.from?.league===p.league&&s.loan.from.idx===p.idx){p.due=s.season+1;continue;}
+      p.status="closed";continue;
+    }
+    p.apps=apps;
+    const unavailable=(s.energy<42||(s.injuryRisk||0)>=.62||inj.hurt>=.55);
+    p.status=apps>=p.target?"kept":unavailable?"unavailable":"broken";
+    if(p.status==="broken"){
+      s.morale=clamp(s.morale-4,0,100);s.promiseLeverage={league:p.league,idx:p.idx,until:s.season+2};
+      lines.push(LB2(()=>"النادي ما وفّاش بوعد الدقايق. موقفك أقوى لو طلبت انتقال.",()=>"The club didn't keep its minutes promise. Your case is stronger if you ask for a move."));
+    }else if(p.status==="kept")lines.push(LB2(()=>"النادي وفّى بوعد الدقايق.",()=>"The club kept its minutes promise."));
+    else lines.push(LB2(()=>"وعد الدقايق ما اتحسبش ضد النادي: ما كنتش متاح بدنيًا.",()=>"The minutes promise wasn't held against the club because you weren't fit enough."));
+  }
+  return lines;
+}
+
 function scoutRead(s,tier){
   const h=(s.history||[]).slice(-2), ovr=overall(s), rep=s.rep||0;
   const floor=tier>=92?84:tier>=85?77:tier>=78?66:Math.max(35,tier-15);
@@ -3424,7 +3577,7 @@ function openOffers(s,force){
         "Your "+langEn(CO[clubCountry(c.league)].lang)+" is weak — you play 4 ability points down until you learn it"):""
     });
   }
-  offers.forEach(o=>{o.comm=agentCommission(o.wage,o.years);});
+  offers.forEach(o=>{o.comm=agentCommission(o.wage,o.years);markMarket(s,o.leagueId,o.idx,"offer");});
   if(!offers.length){
     if(s.lastReport)s.lastReport.lines.push(LB2(()=>"مفيش عروض تستاهل السنة دي.",()=>"No offers worth taking this year."));
     s.pending={kind:force&&!s.contract.years?"free":"report"};
@@ -3446,6 +3599,9 @@ function stLabel(st,leagueId,idx){
 
 function acceptOffer(s,o){
   const prev=clubName(s.club.league,s.club.idx);
+  for(const p of marketState(s).promises)if(p.status==="open")p.status="closed";
+  markMarket(s,o.leagueId,o.idx,"signed");
+  if(o.promised)makePromise(s,o);
   const prevCur0=(CUR_OF[clubCountry(s.club.league)]||"USD");
   s.club={league:o.leagueId,idx:o.idx};
   s.coachLow=0;s.trust=50;delete s.askingPrice;
@@ -3516,6 +3672,7 @@ function afterReport(s){
 
 const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
+  TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
