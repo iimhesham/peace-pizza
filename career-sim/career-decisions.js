@@ -2919,11 +2919,14 @@ const decisions=[
   "id": "d46",
   "n": 46,
   "sec": "life",
-  "title": "العيلة كلها بقت تعتمد عليه",
-  "text": "اللاعب عنده ١٩ سنة وأول عقد كبير. أبوه مش شغال، وأخوه الكبير متجوز وعنده طفل، وأمه عايزة تعالج. كلهم بيبصّوا له. والفلوس اللي بياخدها مش كفاية للكل.",
+  "title": "العيلة كلها بقت تعتمد عليك",
+  "titleEn": "The whole family depends on you",
+  "text": "عندك ١٩ سنة وأول عقد كبير. أبوك مش شغال، وأخوك الكبير متجوز وعنده طفل، وأمك عايزة تتعالج. كلهم بيبصّوا لك. والفلوس اللي بتاخدها مش كفاية للكل.",
+  "textEn": "You are 19 with your first big contract. Your father is out of work, your older brother is married with a child, and your mother needs treatment. They all look to you. The money does not stretch to all of them.",
   "options": [
    {
-    "label": "ياخد العيلة كلها على رقبته",
+    "label": "آخد العيلة كلها على رقبتي",
+    "labelEn": "Carry the whole family",
     "d": {
      "$": -40.0,
      "h": 2.0,
@@ -2937,7 +2940,8 @@ const decisions=[
     "why": "مصطفى \"زيكو\" لاعب منتخب مصر قال إنه نام في الشارع وعيلته كانت محاصرة بالديون، وإنه حمل المسؤولية من صغره؛ وإمام عاشور بكى في مقابلة وهو بيحكي إن أمه كانت بتأجّل الإيجار عشان تجيبله أكل. [winwin — زيكو](https://www.winwin.com/%D8%A7%D9%84%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1/%D8%B2%D9%8A%D9%83%D9%88-%D8%A8%"
    },
    {
-    "label": "يحدد مبلغ شهري ثابت ويرفض الزيادة",
+    "label": "أحدد مبلغ شهري وأرفض الزيادة",
+    "labelEn": "Fix a monthly amount, no more",
     "d": {
      "$": -15.0,
      "h": 0.0,
@@ -2951,7 +2955,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "ميديش حاجة ويبني نفسه الأول",
+    "label": "مبديش حاجة وأبني نفسي الأول",
+    "labelEn": "Give nothing, build myself first",
     "d": {
      "$": 0.0,
      "h": -2.0,
@@ -2979,11 +2984,14 @@ const decisions=[
   "id": "d47",
   "n": 47,
   "sec": "life",
-  "title": "الجواز بدري ولا يستنى؟",
-  "text": "اللاعب عنده ٢١ سنة، مرتبط بواحدة من أيام المدرسة، وأهلها بيضغطوا للجواز. هو في أهم سنة في مسيرته، ومحتاج تركيز.",
+  "title": "تتجوز بدري ولا تستنى؟",
+  "titleEn": "Marry early, or wait?",
+  "text": "عندك ٢١ سنة، مرتبط بواحدة من أيام المدرسة، وأهلها بيضغطوا للجواز. إنت في أهم سنة في مسيرتك، ومحتاج تركيز.",
+  "textEn": "You are 21, with someone from your school days, and her family are pushing for marriage. You are in the most important year of your career and you need to focus.",
   "options": [
    {
-    "label": "يتجوز بدري",
+    "label": "أتجوز بدري",
+    "labelEn": "Marry early",
     "d": {
      "$": -25.0,
      "h": 2.0,
@@ -2997,7 +3005,8 @@ const decisions=[
     "why": "محمد صلاح اتجوز ماجي وهو ٢١ سنة في نجريج، وخلفوا مكة ٢٠١٤ وكيان ٢٠٢٠، والإعلام بيوصف حياته كحياة راجل عيلة. [الشرق](https://sports.asharq.com/football/60853/%D8%AD-%D8%A8-%D8%A7%D9%84%D8%B7%D9%81%D9%88%D9%84%D8%A9-%D9%85%D9%86-%D9%87%D9%8A-%D9%85%D8%A7%D8%AC%D9%8A-%D8%B2%D9%88%D8%AC%D8%A9-%D9%85%D8%"
    },
    {
-    "label": "يستنى لما يستقر",
+    "label": "أستنى لما أستقر",
+    "labelEn": "Wait until I am settled",
     "d": {
      "$": 10.0,
      "h": -1.0,
@@ -3011,7 +3020,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "جواز عرفي/رسمي من غير فرح كبير",
+    "label": "أتجوز من غير فرح كبير",
+    "labelEn": "Marry quietly, no big wedding",
     "d": {
      "$": -5.0,
      "h": 1.0,
@@ -3040,10 +3050,13 @@ const decisions=[
   "n": 48,
   "sec": "life",
   "title": "الفرح: كبير على قد الفلوس ولا صغير؟",
+  "titleEn": "The wedding: big, or small?",
   "text": "العيلة عايزة فرح في قاعة كبيرة، والصحاب عايزين \"فرح النجم\". الحساب: قاعة + شبكة + فرش = مبلغ كبير من أول عقد.",
+  "textEn": "The family want a wedding in a big hall, and your friends want a star's wedding. The bill: hall, gold, furniture, a big slice of your first contract.",
   "options": [
    {
-    "label": "فرح كبير",
+    "label": "أعمل فرح كبير",
+    "labelEn": "Throw the big wedding",
     "d": {
      "$": -30.0,
      "h": 2.0,
@@ -3057,7 +3070,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "فرح صغير وفلوس في البنك",
+    "label": "أعمل فرح صغير وأحوش",
+    "labelEn": "Small wedding, keep the money",
     "d": {
      "$": -5.0,
      "h": 0.0,
@@ -3071,7 +3085,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "فرح في البلد (شعبي)",
+    "label": "أعمل فرح في البلد",
+    "labelEn": "A wedding back home",
     "d": {
      "$": -3.0,
      "h": 1.0,
@@ -3100,10 +3115,13 @@ const decisions=[
   "n": 49,
   "sec": "life",
   "title": "صاحبك من الطفولة بيطلب فلوس",
-  "text": "صاحبه اللي كان معاه من الأكاديمية بيطلب ٢٠٠ ألف جنيه \"مشروع صغير\". وبعدها ابن خالته. وبعدها واحد من الشارع. ومفيش حد بيرجّع.",
+  "titleEn": "Your childhood friend wants money",
+  "text": "صاحبك اللي كان معاك من الأكاديمية بيطلب ٢٠٠ ألف جنيه \"مشروع صغير\". وبعدها ابن خالته. وبعدها واحد من الشارع. ومفيش حد بيرجّع.",
+  "textEn": "The friend who came through the academy with you wants 200,000 pounds for a small project. Then his cousin. Then someone from the street. Nobody pays anything back.",
   "options": [
    {
-    "label": "يدّي كل اللي يطلب",
+    "label": "أدّي كل اللي يطلب",
+    "labelEn": "Give to everyone who asks",
     "d": {
      "$": -25.0,
      "h": -1.0,
@@ -3117,7 +3135,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يدّي مرة واحدة ويقفل الباب",
+    "label": "أدّي مرة وأقفل الباب",
+    "labelEn": "Give once, then close the door",
     "d": {
      "$": -8.0,
      "h": 1.0,
@@ -3131,7 +3150,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يحوّلهم لمشروع (يشتغلوا معاه)",
+    "label": "أشغّلهم في مشروع",
+    "labelEn": "Put them to work in a business",
     "d": {
      "$": -15.0,
      "h": 1.0,
@@ -3160,10 +3180,13 @@ const decisions=[
   "n": 50,
   "sec": "life",
   "title": "أخوك يبقى وكيلك",
-  "text": "أخوه الكبير عرض عليه يدير أعماله. \"أنا بفهم في الفلوس، ومش هاخد منك عمولة\". والوكيل الحالي عنده عروض حقيقية.",
+  "titleEn": "Your brother as your agent",
+  "text": "أخوك الكبير عرض عليك تدير أعمالك. \"أنا بفهم في الفلوس، ومش هاخد منك عمولة\". والوكيل الحالي عنده عروض حقيقية.",
+  "textEn": "Your older brother has offered to run your affairs. \"I understand money, and I won't take a commission.\" Your current agent has real offers on the table.",
   "options": [
    {
-    "label": "يخلي أخوه وكيل",
+    "label": "أخلّي أخويا وكيل",
+    "labelEn": "Make my brother my agent",
     "d": {
      "$": 5.0,
      "h": 1.0,
@@ -3177,7 +3200,8 @@ const decisions=[
     "why": "التحليلات بتقول إن سبب اختيار اللاعبين لأقاربهم هو انعدام الثقة في الوكلاء، بس النتيجة غالباً سوق أضعف. [The Athletic](https://www.nytimes.com/athletic/2774884/2021/08/18/messi-and-kane-transfer-tussles-should-footballers-let-a-family-member-be-their-agent/) و[العربية](https://www.alarabiya.net/spor"
    },
    {
-    "label": "يفضل مع الوكيل المحترف",
+    "label": "أفضل مع الوكيل المحترف",
+    "labelEn": "Stay with the professional agent",
     "d": {
      "$": -10.0,
      "h": 0.0,
@@ -3191,7 +3215,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يقسم: أخوه للفلوس والوكيل للسوق",
+    "label": "أقسم: أخويا للفلوس والوكيل للسوق",
+    "labelEn": "Split it: brother for money, agent for deals",
     "d": {
      "$": -5.0,
      "h": 1.0,
@@ -3220,10 +3245,13 @@ const decisions=[
   "n": 51,
   "sec": "life",
   "title": "أول شراء كبير: عربية",
-  "text": "اللاعب عنده أول فلوس حقيقية. عايز عربية كبيرة. واحد \"رجل أعمال\" صاحبه بيقول \"أنا هجيبلك واحدة مستوردة بسعر حلو\".",
+  "titleEn": "Your first big buy: a car",
+  "text": "عندك أول فلوس حقيقية. عايز عربية كبيرة. واحد \"رجل أعمال\" صاحبك بيقول \"أنا هجيبلك واحدة مستوردة بسعر حلو\".",
+  "textEn": "You have your first real money. You want a big car. A friend who calls himself a businessman says he can get you an imported one at a good price.",
   "options": [
    {
-    "label": "يشتري من تاجر معروف بفاتورة",
+    "label": "أشتري من تاجر بفاتورة",
+    "labelEn": "Buy from a dealer, with a receipt",
     "d": {
      "$": -10.0,
      "h": 2.0,
@@ -3237,7 +3265,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يشتري من \"صاحبه\" من غير أوراق",
+    "label": "أشتري من صاحبي من غير ورق",
+    "labelEn": "Buy from my friend, no papers",
     "d": {
      "$": -100.0,
      "h": -3.0,
@@ -3251,7 +3280,8 @@ const decisions=[
     "why": "محمد مجدي أفشة (الأهلي) اتعرض لقضية نصب على ١٣ مليون جنيه بحجة شراء سيارة، والقضية وصلت محكمة جنح القاهرة الجديدة في فبراير ٢٠٢٥. [القاهرة ٢٤](https://www.cairo24.com/2156855)"
    },
    {
-    "label": "يستأجر ويستثمر الباقي",
+    "label": "أستأجر وأستثمر الباقي",
+    "labelEn": "Rent one, invest the rest",
     "d": {
      "$": 5.0,
      "h": 0.0,
@@ -3280,10 +3310,13 @@ const decisions=[
   "n": 52,
   "sec": "life",
   "title": "مشروع أو عقار",
-  "text": "معاه مبلغ كبير. صاحبه بيقول \"العقار أأمن حاجة\". وواحد تاني بيقول \"مطعم/كافيه بيجيب دخل شهري\". ومحاسب بيقول \"شهادات في البنك\".",
+  "titleEn": "A business or property",
+  "text": "معاك مبلغ كبير. صاحبك بيقول \"العقار أأمن حاجة\". وواحد تاني بيقول \"مطعم/كافيه بيجيب دخل شهري\". ومحاسب بيقول \"شهادات في البنك\".",
+  "textEn": "You have a large sum. A friend says property is the safest thing. Another says a restaurant or cafe brings monthly income. An accountant says bank certificates.",
   "options": [
    {
-    "label": "عقار",
+    "label": "أشتري عقار",
+    "labelEn": "Buy property",
     "d": {
      "$": 10.0,
      "h": 1.0,
@@ -3297,7 +3330,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "مشروع مع صاحب",
+    "label": "أعمل مشروع مع صاحبي",
+    "labelEn": "Start a business with my friend",
     "d": {
      "$": -20.0,
      "h": 1.0,
@@ -3311,7 +3345,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "شهادات/بنك",
+    "label": "أحطها في شهادات",
+    "labelEn": "Put it in bank certificates",
     "d": {
      "$": 15.0,
      "h": 0.0,
@@ -3340,10 +3375,13 @@ const decisions=[
   "n": 53,
   "sec": "life",
   "title": "العقد الرسمي والضرايب",
-  "text": "النادي عارض عليه عقدين: واحد رسمي بمبلغ أقل، وواحد \"بينك وبينهم\" بمبلغ أكبر. المحاسب بيقول \"ده عادي في مصر\". الضرايب على العقود الرياضية بتتخصم قبل التوثيق.",
+  "titleEn": "The official contract and tax",
+  "text": "النادي عارض عليك عقدين: واحد رسمي بمبلغ أقل، وواحد \"بينك وبينهم\" بمبلغ أكبر. المحاسب بيقول \"ده عادي في مصر\". الضرايب على العقود الرياضية بتتخصم قبل التوثيق.",
+  "textEn": "The club has offered you two contracts: one official at a lower figure, and one between you and them at a higher one. The accountant says that is normal in Egypt. Tax on sports contracts is deducted before registration.",
   "options": [
    {
-    "label": "يوقّع الرسمي بس",
+    "label": "أوقّع الرسمي بس",
+    "labelEn": "Sign only the official one",
     "d": {
      "$": -7.5,
      "h": 0.0,
@@ -3357,7 +3395,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يوقّع الاتنين",
+    "label": "أوقّع الاتنين",
+    "labelEn": "Sign both",
     "d": {
      "$": 30.0,
      "h": 1.0,
@@ -3371,7 +3410,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يسأل محاسب قانوني ويعمل هيكل شرعي (شركة إدارة أعمال)",
+    "label": "أعمل هيكل شرعي مع محاسب",
+    "labelEn": "Set up a proper structure with an accountant",
     "d": {
      "$": -5.0,
      "h": 1.0,
