@@ -438,14 +438,14 @@ function money(v,en,cur,hard){
   }
   const unit=nm[0];
   if(scale==="b"){
-    const n=Math.round(loc/1e8)/10;
+    const n=Math.round(loc/1e7)/100;
     if(n===1)return "مليار "+unit;
     if(n===2)return "مليارين "+unit;
     const isInt=Math.abs(n-Math.round(n))<0.001;
     return isol(n)+" "+((isInt&&n>=3&&n<=10)?"مليارات":"مليار")+" "+unit;
   }
   if(scale==="m"){
-    const n=Math.round(loc/1e5)/10;
+    const n=Math.round(loc/1e4)/100;
     if(n===1)return "مليون "+unit;
     if(n===2)return "مليونين "+unit;
     const isInt=Math.abs(n-Math.round(n))<0.001;
@@ -4141,7 +4141,11 @@ function openOffers(s,force){
       }
     }
   }
-  picked.sort((a,b)=>b.st-a.st);
+  /* ترتيب العروض: الأقوى أولاً، وعند نفس القوة الأوروبي الكبير قبل غيره،
+     عشان أول كارت هو القرار اللي السلم كله موجود عشانه */
+  const B5=["EN","ES","IT","DE","FR"];
+  const b5=c=>B5.includes(clubCountry(c.league))?1:0;
+  picked.sort((a,b)=>b.st-a.st||b5(b)-b5(a)||clubCountry(a.league).localeCompare(clubCountry(b.league)));
   for(const c of picked){
     const lang=CO[clubCountry(c.league)].lang;
     const know=lang==="ar"||(s.langs[lang]||0)>0;
@@ -4163,7 +4167,7 @@ function openOffers(s,force){
       comm:null,
       lang:lang,langName:(CO[clubCountry(c.league)].langName),knows:know,
       note:lang!=="ar"&&!know?LB2(()=>"مستواك في "+CO[clubCountry(c.league)].langName+" ضعيف — هتلعب أقل بـ4 نقاط قدرة لحد ما تتعلمها",()=>
-        "Your "+langEn(CO[clubCountry(c.league)].lang)+" is weak — you play 4 ability points down until you learn it"):""
+        "Your "+langEn(CO[clubCountry(c.league)].lang)+" is weak — you play with 4 fewer ability points until you learn it"):""
     });
   }
   offers.forEach(o=>{o.comm=agentCommission(o.wage,o.years);markMarket(s,o.leagueId,o.idx,"offer");});

@@ -576,7 +576,7 @@ function modalFor(n){
         <div class="cs-offer-top"><div><h3>${esc(CS_LANG.get()==="en"?(o.clubEn||o.club):(o.clubFull||o.club))}</h3><div class="lg">${esc(CS_LANG.get()==="en"?((CS.leagueById(o.leagueId||"")||{}).latin||o.league):o.league)}</div></div>
         <div class="band">${esc(o.strengthLabel)}</div></div>
         <dl class="cs-terms">
-          <div><dt>${esc("المرتب")}</dt><dd>${CS.money(o.wage,undefined,o.cur)}${CS_LANG.get()==="en"?"/yr":"/سنة"}</dd></div>
+          <div><dt>${esc("المرتب")}</dt><dd class="nowrap">${CS.money(o.wage,undefined,o.cur)} ${CS_LANG.get()==="en"?"/yr":"/سنة"}</dd></div>
           <div><dt>${esc("المدة")}</dt><dd>${CS.cnt(o.years||3,"year")}</dd></div>
           ${o.sign?`<div><dt>${esc("بونص توقيع")}</dt><dd>${CS.money(o.sign,undefined,o.cur)}</dd></div>`:""}
           <div><dt>${esc("شرط جزائي")}</dt><dd>${o.release?CS.money(o.release,undefined,o.cur):esc("مفيش")}</dd></div>
