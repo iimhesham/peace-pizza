@@ -813,6 +813,12 @@ function seedLog(s){
   pushLog(s,LB2(()=>"سنة "+s.season+" — عندك 16 سنة، وبتلعب في أكاديمية "+cl+".",()=>
     "Season "+s.season+" — you're 16, playing at the "+clubNameEn(s.club.league,s.club.idx)+" academy."),"info");
   pushLog(s,LB2(()=>"مركزك "+pos+"، والأكل والمواصلات بس اللي بتاخدهم من الأكاديمية.",()=>"You play "+((POSITIONS[s.pos]||{}).en||pos)+", and food and transport are all the academy gives you."),"info");
+  {
+    const st=stadiumOf(s.club.league,s.club.idx);
+    pushLog(s,st.real
+      ? LB2(()=>"أول ماتش رسمي ليك كان على "+st.ar+".",()=>"Your first competitive match was at "+st.en+".")
+      : LB2(()=>"أول ماتش رسمي ليك كان على ملعب النادي — ملعبهم مش في جدول الملاعب اللي عندنا.",()=>"Your first competitive match was at the club's own ground — we have no sourced name for it."),"info");
+  }
   const fw=pick(FIRST_WORDS);
   pushLog(s,LB2(()=>"أول واحد قال عنك: «"+fw+"».",()=>"The first one to say it about you: «"+(FIRST_WORDS_EN[FIRST_WORDS.indexOf(fw)]||fw)+"»."),"good");
   pushLog(s,LB2(()=>"أهلك بيسألوا: الكورة دي هتوكل عيش؟",()=>"Your family keep asking: will football actually feed you?"),"info");
@@ -3112,6 +3118,27 @@ function finishPeriod(s){
 }
 
 /* ---------- لحظة حاسمة في الدقيقة 90 ---------- */
+
+/* ---------- الملاعب والديربيات ----------
+   الملاعب من جدول مصدره مكتوب في NOTES (ويكيبيديا 2026–27، قسم Stadiums and locations).
+   النادي اللي مالهوش ملعب في الجدول بياخد سطر بديل واضح، مش اسم مخترع.
+   الديربيات كمان من مصادر: القاهرة (الأهلي × الزمالك)، القناة (المصري × الإسماعيلي)،
+   الإسكندرية (الاتحاد × سموحة). لو الطرفين مش في نفس الدوري، مفيش ديربي. */
+const STADIUMS=(typeof CS_STADIUMS!=="undefined")?CS_STADIUMS:(root.CS_STADIUMS||{});
+const DERBIES=(typeof CS_DERBIES!=="undefined")?CS_DERBIES:(root.CS_DERBIES||[]);
+function stadiumOf(leagueId,idx){
+  const nm=clubName(leagueId,idx), en=clubNameEn(leagueId,idx);
+  const hit=STADIUMS[nm];
+  if(hit)return {ar:hit.ar,en:hit.en,real:true};
+  return {ar:"ملعب "+nm,en:(en||nm)+"'s ground",real:false};
+}
+function derbyOf(leagueId,idxA,idxB){
+  const a=clubName(leagueId,idxA), b=clubName(leagueId,idxB);
+  for(const d of DERBIES){
+    if((d.a===a&&d.b===b)||(d.a===b&&d.b===a))return {ar:d.ar,en:d.en};
+  }
+  return null;
+}
 function maybeMoment(s){
   if(s.momentDone)return false;
   const taker=["ST","AM","W"].includes(s.pos)||s.rep>45||s.age>=22;
@@ -3119,11 +3146,22 @@ function maybeMoment(s){
   const lg=leagueById(s.club.league);
   let oi=RI(0,lg.clubs.length-1);
   if(oi===s.club.idx)oi=(oi+1)%lg.clubs.length;
+  /* لو فيه ديربي في الدوري، نص الماتشات الكبيرة بتبقى ديربي — وده اللي اللاعب بيحسّه */
+  let dby=null;
+  if(chance(.5)){
+    const cand=[];
+    for(let k=0;k<lg.clubs.length;k++){if(k===s.club.idx)continue;const d=derbyOf(s.club.league,s.club.idx,k);if(d)cand.push({k,d});}
+    if(cand.length){const pickD=cand[RI(0,cand.length-1)];oi=pickD.k;dby=pickD.d;}
+  }
+  const home=chance(.5);
+  const venue=home?stadiumOf(s.club.league,s.club.idx):stadiumOf(s.club.league,oi);
   s.pending={kind:"moment",moment:{
     type:momentType(s),
     opp:clubName(s.club.league,oi),oppEn:clubNameEn(s.club.league,oi),
     comp:chance(.7)?"الدوري":"الكأس",
-    score:RI(0,2)
+    score:RI(0,2),
+    derby:dby?dby.ar:null,derbyEn:dby?dby.en:null,
+    venue:venue.ar,venueEn:venue.en,venueReal:venue.real,home:home
   }};
   return true;
 }
@@ -3155,9 +3193,25 @@ function resolveMoment(s,i){
   const text={attack:hit?['الهجمة الأخيرة جابت هدف قدام ','The late chance led to a goal against ']:['الهجمة الأخيرة ما كملتش قدام ','The late chance came to nothing against '],
     defence:hit?['قفلت آخر هجمة قدام ','You stopped the last attack against ']:['آخر هجمة عدّت منك قدام ','The last attack got past you against '],
     keeper:hit?['لحقت آخر تسديدة قدام ','You saved the last shot against ']:['آخر تسديدة عدّت قدام ','The last shot beat you against ']}[type];
-  const line=LB2(()=>text[0]+m.opp+'.',()=>text[1]+(m.oppEn||m.opp)+'.');
-  if(hit){s.rep=clamp(s.rep+2.4,0,100);s.fame=clamp(s.fame+2.8,0,100);s.morale=clamp(s.morale+7,0,100);s.mental=clamp(s.mental+1.5,0,100);}
-  else{s.rep=clamp(s.rep-.7,0,100);s.fame=clamp(s.fame+.5,0,100);s.morale=clamp(s.morale-6,0,100);s.mental=clamp(s.mental+.8,0,100);}
+  /* سطر الماتش بيقول الملعب، والديربي بيغيّر حجم اللي بيتكسب أو اللي بيتخسر */
+  const venueAr=m.venue||stadiumOf(s.club.league,s.club.idx).ar;
+  const venueEn=m.venueEn||stadiumOf(s.club.league,s.club.idx).en;
+  const dbyAr=m.derby, dbyEn=m.derbyEn;
+  const line=LB2(
+    ()=>dbyAr?("في "+dbyAr+" على "+venueAr+"، "+text[0].replace("الهجمة الأخيرة","الهجمة الأخيرة")+m.opp+'.'):(text[0]+m.opp+" على "+venueAr+'.'),
+    ()=>dbyEn?("In "+dbyEn+" at "+venueEn+", "+text[1].charAt(0).toLowerCase()+text[1].slice(1)+(m.oppEn||m.opp)+'.'):(text[1]+(m.oppEn||m.opp)+" at "+venueEn+'.'));
+  const derbyMul=m.derby?1.8:1;               // الديربي بيكبر في الإحساس مش في الأرقام
+  if(hit){s.rep=clamp(s.rep+2.4*derbyMul,0,100);s.fame=clamp(s.fame+2.8*derbyMul,0,100);s.morale=clamp(s.morale+7*derbyMul,0,100);s.mental=clamp(s.mental+1.5,0,100);
+    if(m.derby)s.trust=clamp((s.trust==null?50:s.trust)+3,0,100);}
+  else{s.rep=clamp(s.rep-.7*derbyMul,0,100);s.fame=clamp(s.fame+.5,0,100);s.morale=clamp(s.morale-6*derbyMul,0,100);s.mental=clamp(s.mental+.8,0,100);
+    if(m.derby)s.trust=clamp((s.trust==null?50:s.trust)-3.5,0,100);}
+  if(m.derby){
+    const rec=s.derbyRecord||(s.derbyRecord={});
+    const k=m.derby;const cur=rec[k]||{w:0,d:0,l:0,season:s.season};
+    if(cur.season!==s.season){cur.season=s.season;cur.w=0;cur.d=0;cur.l=0;}
+    if(hit)cur.w++;else cur.l++;
+    rec[k]=cur;
+  }
   const mark={type,success:hit,season:s.season,line};
   (s.signature||(s.signature=[])).push(mark);if(s.signature.length>18)s.signature.shift();
   s.momentEdge=hit?.13:-.06;
@@ -3517,6 +3571,17 @@ function endSeason(s){
     leagueWon:trophy.includes(h.league),cupWon:trophy.some(x=>x===cupName(playedClub.league)),
     cards:{y:(s.cards&&s.cards.y)||0,r:(s.cards&&s.cards.r)||0},awards:aw.map(x=>x.t)};
   if(!s.ntTour){const ballot=closeBallot(s,null);if(ballot)lines.push(ballot);}
+  if(s.derbyRecord){
+    const rec=s.derbyRecord;
+    for(const k in rec){const d=rec[k];
+      if(d&&d.season===s.season&&(d.w+d.d+d.l)>0){
+        const arParts=[d.w?d.w+" فوز":"",d.d?d.d+" تعادل":"",d.l?d.l+" خسارة":""].filter(Boolean).join(" و");
+        const enParts=[d.w?d.w+" won":"",d.d?d.d+" drawn":"",d.l?d.l+" lost":""].filter(Boolean).join(", ");
+        lines.push(LB2(()=>"ديربي "+k.replace(/^ديربي /,"")+": "+arParts+" — الجمهور مش بينسى ماتش زي ده.",
+          ()=>"The derby: "+enParts+" — the fans do not forget a match like that."));
+      }
+    }
+  }
   if(s.coachLow>=2)lines.push(LB2(()=>"ثقة المدرب فضلت قليلة. دورك بقى أصغر، وتقدر تطلب انتقال أو إعارة.",()=>"Coach trust stayed low. Your role shrank, and you can ask for a move or a loan."));
   if(s.age>=18&&s.rivalShown!==rival.ahead){
     s.rivalShown=rival.ahead;
@@ -4628,7 +4693,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,setCur,leagueTableRows,leagues:()=>L,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,setCur,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
