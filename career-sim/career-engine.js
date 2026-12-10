@@ -2080,10 +2080,21 @@ function closeBallot(s,t){
 
 /* ---------- القرارات الواقعية (٦١ موقف من ورقة البحث) ---------- */
 const DECISIONS=(root.CS_DECISIONS)||[];
+const GULF_CODES=["SA","AE","QA","KW","BH","OM"];
+function inGulf(s){return GULF_CODES.indexOf(clubCountry(s.club.league))>=0;}
+function inEurope(s){return confOf(s.club.league)==="UEFA";}
+/* شرط المكان في القرارات: نص القرار لما بيتكلم عن الخليج أو أوروبا أو مصر
+   لازم يطابق النادي اللي اللاعب فيه دلوقتي — مش أي حتة بره مصر */
 function decWhereOk(s,w){
   if(!w||w==="any")return true;
   const abroad=clubCountry(s.club.league)!=="EG";
-  return w==="abroad"?abroad:!abroad;
+  if(w==="abroad")return abroad;
+  if(w==="eg")return !abroad;
+  if(w==="gulf")return inGulf(s);
+  if(w==="europe")return inEurope(s);
+  if(w==="notgulf")return !inGulf(s);
+  if(w==="noteurope")return !inEurope(s);
+  return !abroad;
 }
 const FAMILY_NEEDS=["married","single","partner","kids","family"];
 function decOpen(s,d){
@@ -3077,6 +3088,8 @@ const NT_WC_HOSTS={2029:["ESP","POR","MAR"],2033:["USA","MEX","CAN"],2037:["ARG"
 function wcField(ed){
   const byConf={};
   for(const x of NT_WC_POOL)(byConf[x[4]]=byConf[x[4]]||[]).push(x);
+  // فريق أفريقيا في NT_CAF_POOL (٥٤ منتخب)، مش في مجال كأس العالم
+  byConf.CAF=NT_CAF_POOL.map(x=>[x[0],x[1],x[2],x[3],"CAF"]);
   const hosts=(NT_WC_HOSTS[ed]||NT_WC_HOSTS[2033]).slice();
   const out=[];
   for(const conf in NT_WC_SLOTS){
@@ -3284,13 +3297,25 @@ function ntTourOpponent(s,comp,round,ed){
   const field=ntTourField(s,comp,ed);
   const faced=(s.ntTour&&s.ntTour.faced)||[];
   // مفيش فريق بيتقابل مرتين في نفس البطولة، وأول ما المجال يخلص بنفتحه
-  const fresh=field.filter(c=>faced.indexOf(c)<0);
-  const pool=fresh.length>=4?fresh:field;
+  let fresh=field.filter(c=>faced.indexOf(c)<0);
+  if(fresh.length<4)fresh=field.slice();
+  // مسار بطولة كلها قارة واحدة مش واقعي: لو اللي قابلتهم كلهم قارة واحدة، الدور الجاي بيدور بره القارة
+  const confOf2=c=>((NT_WC_POOL.find(x=>x[0]===c)||[])[4])||(NT_CAF_POOL.some(x=>x[0]===c)?"CAF":null);
+  const seenConf=faced.map(confOf2).filter(Boolean);
+  const oneConf=seenConf.length>=2&&seenConf.every(c=>c===seenConf[0]);
+  let pool=fresh;
+  if(oneConf){
+    const other=fresh.filter(c=>confOf2(c)!==seenConf[0]);
+    if(other.length)pool=other;
+  }
   const str=c=>((NT_NAT[c]&&NT_NAT[c].str)||60);
-  const sorted=pool.slice().sort((a,b)=>str(b)-str(a));
-  const topK=(comp==="wc"?[32,16,8,4,2]:[16,8,4,2])[Math.min(round,4)]||6;
-  const cut=sorted.slice(0,Math.min(sorted.length,topK));
-  const opp=cut[Math.floor(Math.random()*cut.length)]||field[0]||"MAR";
+  // سحب موزون بالقوة: الأدوار بتتقدم فبتقابل فرق أقوى، مش بتتقفل على قارة واحدة
+  const k=(comp==="wc"?[14,10,8,6,5]:[12,9,7,5])[Math.min(round,3+(comp==="wc"?1:0))]||8;
+  const w=pool.map(c=>Math.pow(2,(str(c)-70)/k));
+  const tot=w.reduce((a,b)=>a+b,0);
+  let x=Math.random()*tot,opp=pool[0];
+  for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0){opp=pool[i];break;}}
+  opp=opp||field[0]||"MAR";
   if(s.ntTour){s.ntTour.faced=s.ntTour.faced||[];s.ntTour.faced.push(opp);}
   return opp;
 }
@@ -3928,7 +3953,7 @@ const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleO
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
-  DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,
+  DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,inGulf,inEurope,GULF_CODES,clubCountryOf:clubCountry,wcField,ntTourField,ntTourOpponent,NT_WC_SLOTS,NT_WC_POOL,NT_WC_HOSTS,NT_CAF_POOL,
   SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
   requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance,
   CUR_OF,CUR_NAME,FX,clubCountry,curFor,ntExitStage};

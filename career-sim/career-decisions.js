@@ -1726,7 +1726,7 @@ const decisions=[
   "trig": {
    "minAge": 18,
    "maxAge": 35,
-   "where": "abroad",
+   "where": "europe",
    "need": "",
    "chance": 1.0,
    "once": true
@@ -2799,7 +2799,7 @@ const decisions=[
   "trig": {
    "minAge": 18,
    "maxAge": 36,
-   "where": "any",
+   "where": "europe",
    "need": "",
    "chance": 1.0,
    "once": true
@@ -4002,7 +4002,7 @@ const decisions=[
   "trig": {
    "minAge": 19,
    "maxAge": 40,
-   "where": "any",
+   "where": "gulf",
    "need": "",
    "chance": 1.0,
    "once": true
@@ -4519,6 +4519,7 @@ const decisions=[
    }
   ],
   "trig": {
+   "where": "notgulf",
    "minAge": 23,
    "maxAge": 32,
    "need": "agent",
