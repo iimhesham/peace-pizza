@@ -3112,12 +3112,12 @@ function openOffers(s,force){
   }
   const nHome=homeP.length?Math.max(1,Math.round(count*0.6)):0;
   // بعد ٣١ العروض بتبدأ تنزل مع السن، عشان المسيرة تنتهي تحت القمة مش عليها
-  const tgt=Math.min(102,lvl+4-(s.age>=31?(s.age-30)*4:0));
+  const tgt=Math.min(102,lvl+4-(s.age>=31?(s.age-30)*1.6:0));
   const picked=drawFrom(homeP,nHome,tgt,7,1.35)
     .concat(drawFrom(awayP,count-nHome,tgt,7,1));
   if(!picked.length&&pool.length)picked.push(pool[RI(0,pool.length-1)]);
   // بعد ٣٢ لازم يكون فيه عرض نزول فعلي لو موجود — عشان المسيرة تنتهي تحت القمة
-  if(s.age>=32&&!picked.some(c=>c.st<=mySt)){
+  if(s.age>=31&&!picked.some(c=>c.st<=mySt-2)){
     const low=pool.filter(c=>c.st<=mySt-2);
     if(low.length)picked.push(low[RI(0,low.length-1)]);
   }
@@ -3206,11 +3206,23 @@ function afterReport(s){
     s.pending={kind:"agent",repick:true};
     return;
   }
-  if((s.age>=34&&chance(.35))||(s.age>=36&&chance(.6))||(s.age>=38&&chance(.9))){retireState(s);s.pending={kind:"retired"};return;}
+  /* الاعتزال بعد ٣٥: قبل كده المسيرة بتخلص عند القمة، واللاعب لازم يعيش النزول.
+     الترتيب: النادي الكبير بيسيبك الأول، والسوق بينزلك، وبعدها الاعتزال. */
+  if((s.age>=35&&chance(.35))||(s.age>=37&&chance(.6))||(s.age>=39&&chance(.9))){retireState(s);s.pending={kind:"retired"};return;}
   const years=s.contract.years||0;
   if(years<=0){
     // عقد خلص
-    if((s.age>=34&&chance(.4))||(s.age>=36&&chance(.75))){retireState(s);s.pending={kind:"retired"};return;}
+    if((s.age>=36&&chance(.4))||(s.age>=38&&chance(.7))){retireState(s);s.pending={kind:"retired"};return;}
+    /* من ٣٢ النادي مش بيجدد أوتوماتيك: كل سنة بتقل فرصة التجديد،
+       ولو النادي قال لأ، اللاعب بينزل السوق وهو أكبر من إنه يطلع تاني. */
+    const keepP=s.age<32?1:(s.age<=33?.3:(s.age<=34?.12:.03));
+    if(s.age>=32&&!chance(keepP)){
+      pushLog(s,LB2(()=>clubName(s.club.league,s.club.idx)+" قررت مش تجدد عقدك. السوق مفتوح، والسن بيقول حاجة واحدة.",()=>
+        nm(s.club.league,s.club.idx)+" decided not to renew your deal. The market is open, and your age says one thing."),"bad");
+      s.contract.years=0;
+      openOffers(s,true);
+      if(s.pending.kind==="offers")return;
+    }
     s.pending={kind:"contract",note:LB2(()=>clubName(s.club.league,s.club.idx)+" عايزة تجدد عقدك",()=>nm(s.club.league,s.club.idx)+" want to renew your deal")};
     return;
   }
