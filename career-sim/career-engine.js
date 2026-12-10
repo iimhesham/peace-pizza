@@ -1365,15 +1365,18 @@ function pickDecision(s){
   return pick(ok);
 }
 const DEC_LABELS={m:"دقائق",t:"ثقة المدرب",f:"لياقة",r:"سمعة",k:"سوق","$":"فلوس",h:"سعادة"};
+const DEC_LABELS_EN={m:"minutes",t:"coach's trust",f:"fitness",r:"reputation",k:"market","$":"money",h:"happiness"};
 function decDeltaText(dd){
+  // كل لابل بيتترجم لوحده: السطر كله مش مفتاح قاموس (ده اللي كان بيسرّب عربي في الإنجليزي)
+  const L=EN()?DEC_LABELS_EN:DEC_LABELS;
   const out=[];
   ["m","t","f","r","k","$","h"].forEach(k=>{
     const v=dd&&dd[k];
     if(!v)return;
     // الفلوس في القرارات بالآلاف: نقولها بالوحدة بدل رقم سايح جنب أرقام نقاط
-    if(k==="$"){out.push(DEC_LABELS[k]+" "+(v>0?"+":"-")+"$"+Math.abs(v)+"k");return;}
+    if(k==="$"){out.push(L[k]+" "+(v>0?"+":"-")+"$"+Math.abs(v)+"k");return;}
     const unit=(k==="m")?"%":"";
-    out.push(DEC_LABELS[k]+" "+(v>0?"+":"-")+Math.abs(v)+unit);
+    out.push(L[k]+" "+(v>0?"+":"-")+Math.abs(v)+unit);
   });
   return out.join(" · ");
 }
