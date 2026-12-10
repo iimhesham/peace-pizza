@@ -2291,6 +2291,105 @@ function leagueFinish(leagueId,teamPerf){
   let pos=1;for(let i=0;i<sts.length;i++)if(sts[i]>teamPerf)pos++;
   return Math.round(clamp(pos,1,n));
 }
+
+/* ---------- جدول الدوري ----------
+   الجدول بيتولّد من قوة الأندية في الداتا، ومركز فريقك هو نفسه اللي تقرير
+   الموسم بيطبعه — الاتنين من مصدر واحد. كل نادي بيلعب نفس عدد المباريات،
+   والنقاط = ٣×فوز + تعادل، ومجموع الأهداف اللي اتحققت = اللي دخلت،
+   ومجموع الانتصارات في الجدول = مجموع الخسائر.
+   ده محاكاة بتاعتنا مش داتا حقيقية: مفيش نتايج حقيقية لأي موسم في الملف. */
+function leagueTableProgress(s){
+  if(s&&s.lgTableSeason===s.season&&s.lgTableDone&&s.lgTableLeague===s.club.league)return 1;
+  const p=(s&&s.period)||1;
+  return p<=1?.46:.78;
+}
+function leagueTableRows(s){
+  if(!s||!s.club)return null;
+  const leagueId=s.club.league, lg=leagueById(leagueId);
+  if(!lg||!lg.clubs||!lg.clubs.length)return null;
+  const n=lg.clubs.length;
+  const prog=leagueTableProgress(s);
+  const played=Math.max(0,Math.round(2*(n-1)*prog));
+  const me=s.club.idx;
+  /* ترتيب الأندية: قوة الداتا، وفريقك في المركز اللي التقرير بيطبعه */
+  const others=[];
+  for(let i=0;i<n;i++)if(i!==me)others.push(i);
+  others.sort((a,b)=>(clubStrength(leagueId,b)-clubStrength(leagueId,a))||(a-b));
+  let pos=(s.lgTableSeason===s.season&&s.lgTablePos&&s.lgTableLeague===leagueId)?s.lgTablePos:null;
+  if(!pos){
+    const st=clubStrength(leagueId,me);
+    const boost=clamp((overall(s)-st)*.55,-9,7);
+    pos=leagueFinish(leagueId,st+boost);
+  }
+  pos=Math.round(clamp(pos,1,n));
+  const order=others.slice();order.splice(pos-1,0,me);
+  const rows=order.map((idx,i)=>{
+    const t=n===1?0:i/(n-1);
+    const w=Math.round(played*(.58-.52*t));
+    const d=Math.round(played*(.20+.06*t));
+    return {idx,rank:i+1,w:Math.max(0,Math.min(w,played)),d:Math.max(0,Math.min(d,played))};
+  });
+  rows.forEach(r=>{if(r.w+r.d>played)r.d=played-r.w;});
+  /* كسر التكرار: كل نادي بياخد فرق صغير من نفسه، وبعدها بنضمن الترتيب */
+  rows.forEach(r=>{
+    const h=simHash(leagueId+"|"+r.idx+"|"+played);
+    const j=Math.round((h-.5)*3.2);
+    const nd=r.d+j;
+    if(nd>=0&&nd<=played-r.w)r.d=nd;
+  });
+  for(let i=1;i<rows.length;i++){
+    let guard2=0;
+    while(3*rows[i].w+rows[i].d>3*rows[i-1].w+rows[i-1].d&&guard2++<40){
+      if(rows[i].d>0)rows[i].d--;else if(rows[i].w>0)rows[i].w--;else break;
+    }
+  }
+  /* توازن: مجموع الانتصارات لازم يساوي مجموع الخسائر */
+  const sumW=()=>rows.reduce((a,r)=>a+r.w,0);
+  const sumL=()=>rows.reduce((a,r)=>a+(played-r.w-r.d),0);
+  const pts=i=>3*rows[i].w+rows[i].d;
+  let guard=0;
+  while(sumW()!==sumL()&&guard++<4000){
+    const delta=sumW()-sumL();
+    if(delta%2!==0){
+      /* فردي: تعادل يتحول لفوز في نادي في النص، والنقاط تزيد ٢ من غير ما تكسر الترتيب */
+      let done=false;
+      for(let i=rows.length-2;i>=0&&!done;i--){
+        if(rows[i].d>0&&pts(i)+2<=pts(i-1)){rows[i].d--;rows[i].w++;done=true;}
+      }
+      if(!done){for(let i=rows.length-1;i>=0&&!done;i--){if(rows[i].d>0){rows[i].d--;rows[i].w++;done=true;}}}
+      if(!done)break;
+      continue;
+    }
+    if(delta>0){
+      let done=false;
+      for(let i=rows.length-1;i>=0&&!done;i--){
+        if(rows[i].w>0&&(i===rows.length-1||pts(i)-3>=pts(i+1))){rows[i].w--;done=true;}
+      }
+      if(!done){for(let i=rows.length-1;i>=0&&!done;i--){if(rows[i].w>0){rows[i].w--;done=true;}}}
+      if(!done)break;
+    }else{
+      let done=false;
+      for(let i=rows.length-1;i>=0&&!done;i--){
+        if(played-rows[i].w-rows[i].d>0&&(i===0||pts(i)+3<=pts(i-1))){rows[i].w++;done=true;}
+      }
+      if(!done){for(let i=rows.length-1;i>=0&&!done;i--){if(played-rows[i].w-rows[i].d>0){rows[i].w++;done=true;}}}
+      if(!done)break;
+    }
+  }
+  /* الأهداف: القوي بيسجل أكتر وبيستقبل أقل، والمجموع متوازن */
+  let gf=rows.map((r,i)=>Math.max(0,Math.round(played*(1.80-.95*(n===1?0:i/(n-1))))));
+  let ga=rows.map((r,i)=>Math.max(0,Math.round(played*(.85+.95*(n===1?0:i/(n-1))))));
+  let gsum=0;for(let k=0;k<gf.length;k++)gsum+=gf[k]-ga[k];
+  if(gsum>0)ga[ga.length-1]+=gsum;          // الأضعف بيستقبل أكتر
+  else if(gsum<0)gf[0]+=-gsum;              // القوي بيسجل أكتر
+  const out=rows.map((r,i)=>({idx:r.idx,rank:r.rank,
+    name:clubName(leagueId,r.idx),nameEn:clubNameEn(leagueId,r.idx),you:r.idx===me,
+    p:played,w:r.w,d:r.d,l:played-r.w-r.d,gf:gf[i],ga:ga[i],pts:3*r.w+r.d}));
+  out.sort((a,b)=>b.pts-a.pts||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf||a.rank-b.rank);
+  out.forEach((r,i)=>{r.rank=i+1;});
+  return {leagueId,league:leagueName(leagueId),leagueEn:(leagueById(leagueId)||{}).latin||leagueName(leagueId),
+    played,rows:out,pos:(out.find(r=>r.you)||{}).rank||pos,season:s.season};
+}
 /* الكأس: خروج المغلوب بين أندية نفس البلد. مش رمية ربع ثابتة —
    الفريق الأقوى بيكسبها أكتر، ومساهمة لاعبك بتزقّ فريقه لفوق. */
 function cupWinChance(leagueId,teamPerf){
@@ -3186,6 +3285,7 @@ function endSeason(s){
   const teamPerf=teamPerformance(st,ovr,rating);
   const leagueSize=leagueById(s.club.league).clubs.length;
   let pos=leagueFinish(s.club.league,teamPerf);
+  s.lgTableSeason=s.season;s.lgTablePos=pos;s.lgTableLeague=s.club.league;s.lgTableDone=true;
 
   // شهرة وسمعة
   const vis=({EG:.9,SA:1.3,AE:1,QA:1,MA:.85,TN:.8,DZ:.8,EN:1.6,ES:1.5,IT:1.45,DE:1.4,FR:1.35})[s.club.league]||1;
@@ -4528,7 +4628,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,setCur,leagueTableRows,leagues:()=>L,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,

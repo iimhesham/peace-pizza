@@ -417,8 +417,11 @@ function renderPeriod(n){
        </span></div>`+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csDevBtn"><span>${esc(P("خطة التطوير","Development"))}</span><b>${esc(focusLabel(dev.focus))}</b></button><button class="cs-devbtn" id="csTacticsBtn"><span>${esc(P("دورك في الملعب","Tactical role"))}</span><b>${esc(tacticName(CS.tacticsPreview(state).role))}</b></button></div>`+
     `<div class="cs-career-pair cs-context-pair">${n.why?`<div class="cs-why">${esc(n.why)}</div>`:"<span></span>"}<button class="cs-devbtn" id="csStoryBtn"><span>${esc(P("الصحافة والأوضة","Press & dressing room"))}</span><b>${esc(story.chapter?P("قصة مفتوحة","New story"):P("السجل","Story record"))}</b></button></div>`+
-    `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period board"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b aria-hidden="true">${CS_LANG.get()==="en"?"›":"‹"}</b></button></div>`;
+    `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period board"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b aria-hidden="true">${CS_LANG.get()==="en"?"›":"‹"}</b></button></div>`+
+    `<div class="cs-career-pair"><button class="cs-devbtn" id="csLgTableBtn"><span>${esc(P("جدول الدوري","League table"))}</span><b>${esc(P("المركز ","Pos "))}${esc(String((CS.leagueTableRows(state)||{}).pos||""))}</b></button><span></span></div>`+
+    `<div id="csLgTableHost" class="cs-lgt"></div>`;
   $("csBoardBtn").onclick=()=>periodBoardModal();
+  const ltb=$("csLgTableBtn");if(ltb)ltb.onclick=()=>lgTableInline();
   $("csTacticsBtn").onclick=()=>showTactics();
   $("csMarketBtn").onclick=()=>showMarket();
   $("csStoryBtn").onclick=()=>showStories();
@@ -490,6 +493,42 @@ function choiceList(choices,primaryAt){
 
 let offerIdx=0, lastOffers=null;
 /* جدول مجموعة التصفيات — بطاقة من البرنامج، مش سطر في السجل */
+/* جدول الدوري — نفس شكل جدول المجموعة، عشان الأب ميقولش إننا زوّدنا تصميم */
+function lgTableHtml(tb){
+  const isEn=CS_LANG.get()==="en";
+  if(!tb||!tb.rows)return `<h3>${esc(P("جدول الدوري","League table"))}</h3>`;
+  const rows=tb.rows.map(r=>
+    `<div class="r${r.you?" you":""}"><span class="p">${r.rank}</span>`+
+    `<span class="t">${esc(isEn?r.nameEn:r.name)} <i>${r.gf}:${r.ga}</i></span>`+
+    `<span>${r.p}</span><span>${r.w}</span><span>${r.d}</span><span>${r.l}</span><span class="pts">${r.pts}</span></div>`).join("");
+  return `<h3>${esc(isEn?tb.leagueEn:tb.league)}</h3>
+    <div class="cs-hint">${esc(P("بعد ","After "))}${esc(String(tb.played))}${esc(P(" مباراة لكل فريق"," matches each"))}</div>
+    <div class="cs-ntt">
+      <div class="hd"><span class="p">#</span><span class="t">${esc(P("الفريق","Team"))}</span><span>${esc(P("ل","P"))}</span><span>${esc(P("ف","W"))}</span><span>${esc(P("ت","D"))}</span><span>${esc(P("خ","L"))}</span><span class="pts">${esc(P("ن","Pts"))}</span></div>
+      ${rows}
+    </div>
+    <div class="cs-hint">${esc(P("محاكاة: نفس عدد المباريات لكل فريق، والنقاط ٣ فوز + تعادل.","Simulated: every club has played the same number of games, and points are 3 for a win plus 1 for a draw."))}</div>
+    <div class="cs-choices"><button class="cs-choice" data-back="1"><span class="lbl">${esc(P("رجوع","Back"))}</span></button></div>`;
+}
+/* الجدول بيتفتح جوه الشاشة نفسها — مش بوب-أب ومش منطقة سكرول تانية */
+function lgTableInline(){
+  const host=$("csLgTableHost");
+  if(!host)return;
+  if(host.dataset.open==="1"){host.innerHTML="";host.dataset.open="0";return;}
+  const tb=CS.leagueTableRows(state);
+  const isEn=CS_LANG.get()==="en";
+  const rows=(tb&&tb.rows||[]).map(r=>
+    `<div class="r${r.you?" you":""}"><span class="p">${r.rank}</span>`+
+    `<span class="t">${esc(isEn?r.nameEn:r.name)} <i>${r.gf}:${r.ga}</i></span>`+
+    `<span>${r.p}</span><span>${r.w}</span><span>${r.d}</span><span>${r.l}</span><span class="pts">${r.pts}</span></div>`).join("");
+  host.dataset.open="1";
+  host.innerHTML=`<div class="cs-ntt">
+      <div class="hd"><span class="p">#</span><span class="t">${esc(P("الفريق","Team"))}</span><span>${esc(P("ل","P"))}</span><span>${esc(P("ف","W"))}</span><span>${esc(P("ت","D"))}</span><span>${esc(P("خ","L"))}</span><span class="pts">${esc(P("ن","Pts"))}</span></div>
+      ${rows}
+    </div>
+    <div class="cs-hint">${esc(P("محاكاة: نفس عدد المباريات لكل فريق، وثلاث نقاط للفوز ونقطة للتعادل.","Simulated: every club has played the same number of games, three points for a win and one for a draw."))}</div>`;
+  try{host.scrollIntoView({block:"start"});}catch(e){}
+}
 function ntTableHtml(tb){
   const isEn=CS_LANG.get()==="en";
   const rows=(tb.rows||[]).map((r,i)=>
@@ -552,6 +591,7 @@ function modalFor(n){
         <div><b>${st.assists}</b><span>${esc("الأسيست")}</span></div>
         <div><b>${st.rating}</b><span>${esc("التقييم")}</span></div></div>`:"")+
       (n.ntTable?`<div class="cs-ntwrap"><button class="cs-ntopen" data-nt="1">${esc(P("جدول المجموعة","Group table"))} ›</button></div>`:"")+
+      `<div class="cs-ntwrap"><button class="cs-ntopen" data-lg="1">${esc(P("جدول الدوري","League table"))} ›</button></div>`+
       (n.ballot?ballotHtml(n.ballot):"")+
       choiceList([{label:"كمّل"}],0)};
   }
@@ -824,6 +864,8 @@ function render(){
       });
       const promise=box.querySelector("#csPromiseAsk");
       if(promise)promise.onchange=()=>{if(CS.setPromiseAsk(state,promise.checked))save();};
+      const lgb=box.querySelector("[data-lg]");
+      if(lgb)lgb.onclick=()=>{closeModal();render();setTimeout(()=>lgTableInline(),60);};
       const ntb=box.querySelector("[data-nt]");
       if(ntb)ntb.onclick=()=>{
         const n2=CS.node(state);
