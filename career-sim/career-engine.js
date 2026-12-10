@@ -749,7 +749,7 @@ function retiredNode(s){
     }
     return rows;
   })();
-  const clubsLineEn=clubRowsEn.map(r=>r.name+" "+span(r.from,r.to)).join(' ← ');
+  const clubsLineEn=clubRowsEn.map(r=>r.name+" "+span(r.from,r.to)).join(' → ');
   const wonNt=(s.trophies||[]).filter(t=>t.nat);
   // البطولات بتتجمع بالاسم: «دوري أبطال أوروبا ٢٠٤٢، ٢٠٤٣» بدل ٣ سطور متكررة
   const trophyLine=(function(){
@@ -1426,7 +1426,8 @@ function periodNode(s){
   return {kind:"period",title:"فترة "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" — "+t,
     sub:"عندك "+s.actionsLeft+" قرارات في الفترة دي. اختار من المجموعات وكل قرار بيبان تأثيره على طول.",
     groups,actionsLeft:s.actionsLeft,
-    big:(s.period===1)?"خلاص، الفترة اللي بعدها":"كمّل للموسم الجاي"};
+    big:LB((s.period===1)?"خلاص، الفترة اللي بعدها":"كمّل للموسم الجاي",
+      (s.period===1)?"Done, next period":"Carry on to next season")};
 }
 function act(s,g,id){
   const grp=PERIOD_ACTIONS[g];if(!grp)return node(s);
@@ -1596,9 +1597,9 @@ function endSeason(s){
   if(s.banNext){const full=s.banNext;const b=Math.min(apps,full);apps-=b;s.banNext=0;
     if(b<full){
       pushLog(s,LB("الإيقاف كان "+cnt(full,"match")+" وقضيت "+cnt(b,"match")+" بس — نزلت من الحسابات.",
-        "The ban was "+full+" matches, you served "+b+" — off the books."),"bad");
+        "The ban was "+full+(full===1?" match":" matches")+", you served "+b+(b===1?" match":" matches")+" — off the books."),"bad");
     }else{
-      pushLog(s,LB("قضيت الإيقاف ("+cnt(b,"match")+") — نزلت من الحسابات.","Served the ban ("+b+" matches) — off the books."),"bad");
+      pushLog(s,LB("قضيت الإيقاف ("+cnt(b,"match")+") — نزلت من الحسابات.","Served the ban ("+b+(b===1?" match":" matches")+") — off the books."),"bad");
     }}
   const posG=({GK:0,CB:.04,FB:.06,DM:.08,CM:.14,AM:.32,W:.35,ST:.6})[s.pos]||.1;
   let goals=Math.round(apps*posG*(ovr/70)*R(.6,1.4));

@@ -205,13 +205,13 @@ function renderPeriod(n){
   const box=$("csAction");
   const left=(state.selfLeft==null?CS.SELF_PER_PERIOD:state.selfLeft);
   box.innerHTML=
-    `<div class="cs-dec-head"><span>قرارات الفترة <b>${n.actionsLeft}</b> من 3</span>
+    `<div class="cs-dec-head"><span>${esc("قرارات الفترة")} <b>${n.actionsLeft}</b> ${esc("من")} 3</span>
        <span class="cs-mini">
-         <button class="cs-selfbtn" id="csSelfBtn">اعملها بنفسك · ${left}</button>
-         <button class="cs-selfbtn" id="csPostBtn">بوست</button>
-         <button class="cs-selfbtn" id="csBuyBtn">اشتري</button>
-         <button class="cs-selfbtn" id="csLifeBtn">حياتي</button>
-         <button class="cs-selfbtn" id="csReqBtn">طلب انتقال</button>
+         <button class="cs-selfbtn" id="csSelfBtn">${esc("اعملها بنفسك")} · ${left}</button>
+         <button class="cs-selfbtn" id="csPostBtn">${esc("بوست")}</button>
+         <button class="cs-selfbtn" id="csBuyBtn">${esc("اشتري")}</button>
+         <button class="cs-selfbtn" id="csLifeBtn">${esc("حياتي")}</button>
+         <button class="cs-selfbtn" id="csReqBtn">${esc("طلب انتقال")}</button>
        </span></div>`+
     n.groups.map(g=>`<div class="cs-group ${g.used?"is-used":""}">
       <div class="cs-grow"><span class="cs-glabel">${esc(g.label)}</span>${g.legend?`<span class="cs-legend">${esc(g.legend)}</span>`:""}</div>
@@ -237,7 +237,8 @@ function renderPeriod(n){
   };
   const big=$("csBig");
   big.disabled=false;
-  big.firstChild.textContent=(n.big||"الفترة اللي بعدها")+" ";
+  const bigLbl=(n.big&&n.big.__l)?n.big.__l[(typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en")?1:0]:(n.big||"الفترة اللي بعدها");
+  big.firstChild.textContent=(typeof CS_TX==="function"?CS_TX(bigLbl):bigLbl)+" ";
   big.onclick=()=>{CS.advance(state);save();render();};
 }
 

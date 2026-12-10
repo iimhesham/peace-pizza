@@ -113,6 +113,7 @@ function set(l){
   lang=(l==="en")?"en":"ar";
   try{localStorage.setItem("ppCareerSim_lang",lang);}catch(e){}
   applyDir();
+if(typeof swapStatic==="function")try{swapStatic(lang);}catch(e){}
   return lang;
 }
 function applyDir(){
@@ -120,6 +121,7 @@ function applyDir(){
   h.setAttribute("lang",lang==="en"?"en":"ar");
   h.setAttribute("dir",lang==="en"?"ltr":"rtl");
   h.classList.toggle("cs-en",lang==="en");
+  swapStatic(lang);
 }
 applyDir();
 
@@ -410,6 +412,14 @@ const TXEN={
 "أوراسكوم":"Orascom",
 "طيران الإمارات":"Emirates",
 "بنك مصر":"Banque Misr",
+"اعملها بنفسك":"Do it yourself",
+"حياتي":"My life",
+"طلب انتقال":"Ask for a transfer",
+"بوست":"Post",
+"اشتري":"Buy",
+"قرارات الفترة":"Period decisions",
+"من":"of",
+"اشتري حاجة":"Buy something",
 "كأس الكونفدرالية الأفريقية":"CAF Confederation Cup",
 "بطل كأس الكونفدرالية الأفريقية! · سجلت ⁨\u0001⁩ goals":"CAF Confederation Cup winner! · scored \u0001 goals",
 "Trophies: كأس الكونفدرالية الأفريقية":"Trophies: CAF Confederation Cup",
@@ -1061,6 +1071,7 @@ const TXEN={
 
 
 
+
   "شارك في:":"Took part in:",
   "أسطورة":"Legend","نجم كبير":"Big star","لاعب محترم":"Respectable pro","مسيرة عادية":"Ordinary career","نسيوه بسرعة":"Forgotten fast",
   "اسمك هيتقال مع أساطير الكورة.":"Your name will be said with the legends of the game.",
@@ -1119,6 +1130,20 @@ const NUMRE=/[0-9\u0660-\u0669]+/g;
 function txKey(t){return String(t).replace(NUMRE,"\u0001");}
 const ARD={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
 function latDig(s){return String(s).replace(/[\u0660-\u0669]/g,d=>ARD[d]||d);}
+function swapStatic(lang){
+  try{
+    var els=document.querySelectorAll('[data-en]');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      el.textContent=lang==="en"?el.getAttribute("data-en"):el.getAttribute("data-ar");
+    }
+    var phs=document.querySelectorAll('[data-ph-en]');
+    for(var j=0;j<phs.length;j++){
+      var q=phs[j];
+      q.setAttribute("placeholder",lang==="en"?q.getAttribute("data-ph-en"):q.getAttribute("data-ph-ar"));
+    }
+  }catch(e){}
+}
 function tx(t){
   if(lang==="ar"||t==null||t==="")return t;
   const str=String(t);

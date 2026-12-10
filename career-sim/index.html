@@ -7,53 +7,53 @@
 <meta name="theme-color" content="#0E1A14" media="(prefers-color-scheme:dark)">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="لعبة نصية بالعربي: تبدأ في أكاديمية وعندك 16 سنة، وتاخد قرارات كل نص موسم لحد الاعتزال. قرارات، أحداث، وكيل، عروض، منتخب.">
-<title>مسيرتي — محاكي مسيرة لاعب كورة</title>
+<title data-ar="مسيرتي — محاكي مسيرة لاعب كورة" data-en="My Career — a footballer's career sim">مسيرتي — محاكي مسيرة لاعب كورة</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="career-sim.css?v=72">
+<link rel="stylesheet" href="career-sim.css?v=74">
 </head>
 <body>
 <div class="app cs-app">
 
   <header class="cs-head">
-    <a class="cs-back" href="../" data-i18n="back">الموقع</a>
+    <a class="cs-back" href="../" data-i18n="back" data-ar="الموقع" data-en="The site">الموقع</a>
     <button class="cs-langbtn" id="csLangBtn" type="button" aria-label="Language">EN</button>
-    <div class="cs-badge" id="csBadge" data-i18n="badge">بروتوتايب · مش متضاف للموقع</div>
-    <h1 class="cs-title" id="csTitle" data-i18n="brand">محاكي المسيرة</h1>
-    <p class="cs-sub" id="csSub" data-i18n="start.sub">من أكاديمية وعندك 16 سنة لحد الاعتزال. كل قرار بيفرق في المستوى والسمعة والشهرة والفلوس.</p>
+    <div class="cs-badge" id="csBadge" data-i18n="badge" data-ar="بروتوتايب · مش متضاف للموقع" data-en="Prototype · not added to the site">بروتوتايب · مش متضاف للموقع</div>
+    <h1 class="cs-title" id="csTitle" data-i18n="brand" data-ar="محاكي المسيرة" data-en="Career Simulator">محاكي المسيرة</h1>
+    <p class="cs-sub" id="csSub" data-i18n="start.sub" data-ar="من أكاديمية وعندك 16 سنة لحد الاعتزال. كل قرار بيفرق في المستوى والسمعة والشهرة والفلوس." data-en="From the academy at 16 to retirement. Every decision moves your level, reputation, fame and money.">من أكاديمية وعندك 16 سنة لحد الاعتزال. كل قرار بيفرق في المستوى والسمعة والشهرة والفلوس.</p>
   </header>
 
   <!-- شاشة البداية -->
   <section id="csStart" class="cs-start">
     <div class="cs-card">
       <div class="cs-field">
-        <label class="cs-label" for="csName" data-i18n="start.name">اسمك</label>
-        <input id="csName" class="cs-input" type="text" maxlength="24" placeholder="اكتب اسم اللاعب" autocomplete="off">
+        <label class="cs-label" for="csName" data-i18n="start.name" data-ar="اسمك" data-en="Your name">اسمك</label>
+        <input id="csName" class="cs-input" type="text" maxlength="24" placeholder="Type the player's name" data-ph-ar="اكتب اسم اللاعب" data-ph-en="Type the player's name" autocomplete="off">
       </div>
 
       <div class="cs-field">
-        <span class="cs-label" data-i18n="start.pos">مركزك في الملعب</span>
+        <span class="cs-label" data-i18n="start.pos" data-ar="مركزك في الملعب" data-en="Your position">مركزك في الملعب</span>
         <div id="csPosChips" class="cs-chips"></div>
       </div>
 
       <div class="cs-field">
-        <span class="cs-label" data-i18n="start.nat">جنسيتك</span>
+        <span class="cs-label" data-i18n="start.nat" data-ar="جنسيتك" data-en="Your nationality">جنسيتك</span>
         <div id="csNatChips" class="cs-chips cs-chips-scroll"></div>
       </div>
 
       <div class="cs-field">
-        <span class="cs-label" data-i18n="start.league">تبدأ من أكاديمية في</span>
+        <span class="cs-label" data-i18n="start.league" data-ar="تبدأ من أكاديمية في" data-en="You start at an academy in">تبدأ من أكاديمية في</span>
         <div id="csAcad" class="cs-acad">—</div>
       </div>
 
       <div class="cs-field">
-        <span class="cs-label" data-i18n="start.dream">الدوري اللي بتحلم بيه (هتتعلم لغته)</span>
+        <span class="cs-label" data-i18n="start.dream" data-ar="الدوري اللي بتحلم بيه (هتتعلم لغته)" data-en="The league you dream of (you'll learn its language)">الدوري اللي بتحلم بيه (هتتعلم لغته)</span>
         <div id="csDreamChips" class="cs-chips"></div>
       </div>
 
-      <button id="csStartBtn" class="cs-big" data-i18n="start.cta">ابدأ المسيرة</button>
+      <button id="csStartBtn" class="cs-big" data-i18n="start.cta" data-ar="ابدأ المسيرة" data-en="Start the career">ابدأ المسيرة</button>
       <p class="cs-foot" data-i18n="start.foot">اللعبة بتتحفظ على الجهاز لوحده. البروتوتايب ده فيه الأكاديمية، القرارات، التطور، العروض، التجديد، اللغة والمنتخب.</p>
     </div>
   </section>
@@ -61,10 +61,10 @@
   <!-- اللعبة: شاشة واحدة -->
   <section id="csGame" class="cs-game hidden">
     <div class="cs-hud" id="csHud"></div>
-    <div class="cs-logtitle" data-i18n="log.title">سجل الحياة</div>
+    <div class="cs-logtitle" data-i18n="log.title" data-ar="سجل الحياة" data-en="Life log">سجل الحياة</div>
     <div class="cs-feed" id="csFeed"></div>
     <details class="cs-profile" id="csProfile">
-      <summary>ملف اللاعب — القدرات واللغات والسجل</summary>
+      <summary data-ar="ملف اللاعب — القدرات واللغات والسجل" data-en="Player file — attributes, languages and record">ملف اللاعب — القدرات واللغات والسجل</summary>
       <div id="csProfileBody"></div>
     </details>
     <div class="cs-action" id="csAction"></div>
@@ -78,11 +78,11 @@
 
 </div>
 
-<script src="career-clubs.js?v=72"></script>
-<script src="career-content.js?v=72"></script>
-<script src="career-decisions.js?v=72"></script>
-<script src="career-engine.js?v=72"></script>
-<script src="career-i18n.js?v=72"></script>
-<script src="career-ui.js?v=72"></script>
+<script src="career-clubs.js?v=74"></script>
+<script src="career-content.js?v=74"></script>
+<script src="career-decisions.js?v=74"></script>
+<script src="career-engine.js?v=74"></script>
+<script src="career-i18n.js?v=74"></script>
+<script src="career-ui.js?v=74"></script>
 </body>
 </html>
