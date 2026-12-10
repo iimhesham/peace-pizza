@@ -323,19 +323,19 @@ function modalFor(n){
         <button data-pg="1" aria-label="next">›</button>
       </div>`:"";
     const extras=[];
-    if(o.goalB)extras.push(esc("بونص هدف")+" "+CS.money(o.goalB));
-    if(o.trophyB)extras.push(esc("بونص بطولة")+" "+CS.money(o.trophyB));
-    if(o.comm)extras.push(esc("عمولة وكيلك")+" "+CS.money(o.comm));
+    if(o.goalB)extras.push(esc("بونص هدف")+" "+CS.money(o.goalB,undefined,o.cur));
+    if(o.trophyB)extras.push(esc("بونص بطولة")+" "+CS.money(o.trophyB,undefined,o.cur));
+    if(o.comm)extras.push(esc("عمولة وكيلك")+" "+CS.money(o.comm,undefined,o.cur));
     return {html:`<h3>${esc(n.title)}</h3>`+
       `<p class="cs-hint">${esc(n.sub||"")}</p>`+pager+
       `<div class="cs-offer">
         <div class="cs-offer-top"><div><h3>${esc(CS_LANG.get()==="en"?(o.clubEn||o.club):(o.clubFull||o.club))}</h3><div class="lg">${esc(CS_LANG.get()==="en"?((CS.leagueById(o.leagueId||"")||{}).latin||o.league):o.league)}</div></div>
         <div class="band">${esc(o.strengthLabel)}</div></div>
         <dl class="cs-terms">
-          <div><dt>${esc("المرتب")}</dt><dd>${CS.money(o.wage)}${CS_LANG.get()==="en"?"/yr":"/سنة"}</dd></div>
+          <div><dt>${esc("المرتب")}</dt><dd>${CS.money(o.wage,undefined,o.cur)}${CS_LANG.get()==="en"?"/yr":"/سنة"}</dd></div>
           <div><dt>${esc("المدة")}</dt><dd>${CS.cnt(o.years||3,"year")}</dd></div>
-          ${o.sign?`<div><dt>${esc("بونص توقيع")}</dt><dd>${CS.money(o.sign)}</dd></div>`:""}
-          <div><dt>${esc("شرط جزائي")}</dt><dd>${o.release?CS.money(o.release):esc("مفيش")}</dd></div>
+          ${o.sign?`<div><dt>${esc("بونص توقيع")}</dt><dd>${CS.money(o.sign,undefined,o.cur)}</dd></div>`:""}
+          <div><dt>${esc("شرط جزائي")}</dt><dd>${o.release?CS.money(o.release,undefined,o.cur):esc("مفيش")}</dd></div>
         </dl>
         ${extras.length?`<div class="cs-terms-line">${esc(extras.join(" · "))}</div>`:""}
         ${o.note?`<div class="cs-warn">${esc(o.note)}</div>`:""}

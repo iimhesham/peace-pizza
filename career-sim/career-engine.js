@@ -338,27 +338,79 @@ function valueFor(strength,ovr,age){
 }
 // الرقم لازم يبقى وحدة معزولة، وإلا بيتقلب بعد وحدته في RTL
 function isol(t){return "\u2068"+t+"\u2069";}
-function money(v,en){ // بالمليون دولار — en صريح لما السطر بيتخزن بلغتين
-  v=+v||0;
-  if(en===undefined?uiEn():en){
-    if(v<=0.0005)return "$0";
-    if(v>=1)return "$"+(Math.round(v*10)/10)+"M";
-    return "$"+Math.round(v*1000)+"k";
-  }
-  if(v<=0.0005)return "0 دولار";
-  if(v>=1){
-    const n=Math.round(v*10)/10;
-    const isInt=Math.abs(n-Math.round(n))<0.001;
-    if(isInt&&n===1)return "مليون دولار";
-    if(isInt&&n===2)return "مليونين دولار";
-    return isol(n)+" "+((isInt&&n>=3&&n<=10)?"ملايين":"مليون")+" دولار";
-  }
-  const k=Math.round(v*1000);
-  if(k===1)return "ألف دولار";
-  if(k===2)return "ألفين دولار";
-  return isol(k)+" "+(k>=3&&k<=10?"آلاف":"ألف")+" دولار";
-}
 
+/* ===== العملة =====
+   الحسابات جوه اللعبة كلها بالدولار، واللاعب بيشوف بعملة البلد اللي هو فيه.
+   أسعار الصرف مصادرها في NOTES.md (١٠ ديسمبر ٢٠٢٦). */
+const FX={USD:1,EUR:0.919863,GBP:0.767703,EGP:54.07,MAD:10.12,TND:3.07,DZD:138.45,
+  SAR:3.75,AED:3.6725,QAR:3.64,KWD:0.312158,BHD:0.376,OMR:0.384828,JOD:0.709,
+  IQD:1512.6305,LBP:89365.5049,SYP:122,SDG:601.5001,LYD:6.492065,RSD:108.6498,
+  TRY:51.095512,BRL:5.701477,ARS:1624.486762,JPY:161.162749,KRW:1321.507551,
+  MXN:19.819212,CHF:0.858241,AUD:1.517341,CNY:6.672745,PLN:4.099257,CZK:22.507083,
+  DKK:6.875351,SEK:10.366073,NOK:9.797296,RON:4.919669,RUB:82.283356,COP:3499.087489,
+  UYU:40.8489,UAH:41.5,ZAR:17.403782};
+const CUR_OF={EG:"EGP",EN:"GBP",SC:"GBP",SA:"SAR",AE:"AED",QA:"QAR",KW:"KWD",BH:"BHD",
+  OM:"OMR",JO:"JOD",IQ:"IQD",LB:"LBP",SY:"SYP",SD:"SDG",LY:"LYD",MA:"MAD",TN:"TND",
+  DZ:"DZD",TR:"TRY",BR:"BRL",AR:"ARS",JP:"JPY",KR:"KRW",MX:"MXN",US:"USD",AU:"AUD",
+  CN:"CNY",PL:"PLN",CZE:"CZK",DK:"DKK",SE:"SEK",NO:"NOK",RO:"RON",RU:"RUB",RS:"RSD",
+  CH:"CHF",CO:"COP",UY:"UYU",UA:"UAH",
+  AT:"EUR",BE:"EUR",DE:"EUR",ES:"EUR",FR:"EUR",GR:"EUR",IT:"EUR",NL:"EUR",PT:"EUR",HR:"EUR"};
+const CUR_NAME={EGP:["جنيه","EGP"],EUR:["يورو","€"],GBP:["جنيه إسترليني","£"],USD:["دولار","$"],
+  SAR:["ريال","SAR"],AED:["درهم","AED"],QAR:["ريال قطري","QAR"],KWD:["دينار كويتي","KWD"],
+  BHD:["دينار بحريني","BHD"],OMR:["ريال عماني","OMR"],JOD:["دينار أردني","JOD"],
+  IQD:["دينار عراقي","IQD"],LBP:["ليرة لبنانية","LBP"],SYP:["ليرة سورية","SYP"],
+  SDG:["جنيه سوداني","SDG"],LYD:["دينار ليبي","LYD"],RSD:["دينار صربي","RSD"],
+  TRY:["ليرة تركية","TRY"],BRL:["ريال برازيلي","BRL"],ARS:["بيزو أرجنتيني","ARS"],
+  JPY:["ين","¥"],KRW:["وون","KRW"],MXN:["بيزو مكسيكي","MXN"],CHF:["فرنك سويسري","CHF"],
+  AUD:["دولار أسترالي","AUD"],CNY:["يوان","CNY"],PLN:["زلوتي","PLN"],CZK:["كرونة تشيكية","CZK"],
+  DKK:["كرونة دنماركية","DKK"],SEK:["كرونة سويدية","SEK"],NOK:["كرونة نرويجية","NOK"],
+  RON:["ليو روماني","RON"],RUB:["روبل","RUB"],COP:["بيزو كولومبي","COP"],UYU:["بيزو أوروغواي","UYU"],
+  UAH:["هريفنيا","UAH"],ZAR:["راند","ZAR"]};
+let CUR_NOW="USD";
+function setCur(s){
+  if(!s||!s.club)return;
+  try{CUR_NOW=CUR_OF[clubCountry(s.club.league)]||"USD";}catch(e){CUR_NOW="USD";}
+}
+function curFor(s){return (s&&s.club&&CUR_OF[clubCountry(s.club.league)])||CUR_NOW||"USD";}
+function money(v,en,cur){
+  const c=cur||CUR_NOW||"USD";
+  const rate=FX[c]||1;
+  const loc=Math.abs(+v||0)*1e6*rate;   // v بالمليون دولار
+  const E=(en===undefined?uiEn():en);
+  const nm=CUR_NAME[c]||[c,c];
+  if(loc<0.5)return E?"0":("0 "+nm[0]);
+  const scale=loc>=1e9?"b":(loc>=1e6?"m":(loc>=1e3?"k":"u"));
+  const sym=(nm[1]==="€"||nm[1]==="£"||nm[1]==="$");
+  const pre=t=>sym?nm[1]+t:nm[1]+" "+t;
+  if(E){
+    if(scale==="b")return pre((Math.round(loc/1e7)/100)+"b");
+    if(scale==="m")return pre((Math.round(loc/1e4)/100)+"m");
+    if(scale==="k")return pre(Math.round(loc/1e3)+"k");
+    return pre(String(Math.round(loc)));
+  }
+  const unit=nm[0];
+  if(scale==="b"){
+    const n=Math.round(loc/1e8)/10;
+    if(n===1)return "مليار "+unit;
+    if(n===2)return "مليارين "+unit;
+    const isInt=Math.abs(n-Math.round(n))<0.001;
+    return isol(n)+" "+((isInt&&n>=3&&n<=10)?"مليارات":"مليار")+" "+unit;
+  }
+  if(scale==="m"){
+    const n=Math.round(loc/1e5)/10;
+    if(n===1)return "مليون "+unit;
+    if(n===2)return "مليونين "+unit;
+    const isInt=Math.abs(n-Math.round(n))<0.001;
+    return isol(n)+" "+((isInt&&n>=3&&n<=10)?"ملايين":"مليون")+" "+unit;
+  }
+  if(scale==="k"){
+    const k=Math.round(loc/1e3);
+    if(k===1)return "ألف "+unit;
+    if(k===2)return "ألفين "+unit;
+    return isol(k)+" "+(k>=3&&k<=10?"آلاف":"ألف")+" "+unit;
+  }
+  return isol(Math.round(loc))+" "+unit;
+}
 /* ---------- الأحداث ---------- */
 /* كل حدث: شرط + نص + اختيارات (تأثيرات + رد فعل) */
 const EVENTS=(root.CS_CONTENT&&root.CS_CONTENT.events)||[];;
@@ -560,6 +612,7 @@ function nextLangTarget(s){
 
 /* ---------- شاشات ---------- */
 function node(s){
+  setCur(s);
   if(s.retired)return retiredNode(s);
   const p=s.pending||{};
   if(p.kind==="agent")return agentNode(s);
@@ -614,6 +667,7 @@ function negoNode(s){
 }
 function budgetOfOffer(o){return o&&o.budget?o.budget:3;}
 function resolveNego(s,i){
+  const oc=(s.pending&&s.pending.offer&&s.pending.offer.cur)||CUR_NOW;
   const p=s.pending, a=s.agent||{greed:1,rel:50};
   const ask=[0.95,1.2,1.55][i]||1.2;
   const band=p.ctx==="offer"?budgetOfOffer(p.offer):((clubAt(s.club.league,s.club.idx)||[0,0,0,3])[3]||3);
@@ -624,20 +678,20 @@ function resolveNego(s,i){
   let wage, msg, kind="good";
   if(roll<ch){
     wage=Math.min(p.base*eff,p.base*tol*1.25);
-    msg=LB2(()=>"النادي وافق على "+money(wage,false)+" في السنة"+(a.greed>1.2?" بعد ما وكيلك شد الحبل.":"."),()=>
-      "The club agreed to "+money(wage)+" a year"+(a.greed>1.2?" after your agent squeezed them.":"."));
+    msg=LB2(()=>"النادي وافق على "+money(wage,false,oc)+" في السنة"+(a.greed>1.2?" بعد ما وكيلك شد الحبل.":"."),()=>
+      "The club agreed to "+money(wage,true,oc)+" a year"+(a.greed>1.2?" after your agent squeezed them.":"."));
     a.rel=clamp(a.rel+(i===2?7:4),0,100);
   }else if(roll<ch+0.2){
     wage=p.base*tol*0.98;
-    msg=LB2(()=>"النادي رفض الزيادة وثبّت العرض على "+money(wage,false)+" في السنة.",()=>
-      "The club refused the raise and held the offer at "+money(wage,true)+" a year.");
+    msg=LB2(()=>"النادي رفض الزيادة وثبّت العرض على "+money(wage,false,oc)+" في السنة.",()=>
+      "The club refused the raise and held the offer at "+money(wage,true,oc)+" a year.");
     a.rel=clamp(a.rel+(i===2?-2:1),0,100);
   }else{
     kind="bad";
     a.rel=clamp(a.rel-6,0,100);
     if(p.ctx==="offer"){
-      pushLog(s,LB2(()=>"الصفقة اتفشكلت: وكيلك طلب "+money(p.base*eff,false)+" والنادي سحب العرض.",()=>
-        "The deal collapsed: your agent asked for "+money(p.base*eff,true)+" and the club pulled the offer."),"bad");
+      pushLog(s,LB2(()=>"الصفقة اتفشكلت: وكيلك طلب "+money(p.base*eff,false,oc)+" والنادي سحب العرض.",()=>
+        "The deal collapsed: your agent asked for "+money(p.base*eff,true,oc)+" and the club pulled the offer."),"bad");
       if(p.rest&&p.rest.length){s.pending={kind:"offers",offers:p.rest,note:LB2(()=>"فاضل العروض دي",()=>"The other offers are waiting")};return node(s);}
       s.pending={kind:"report",title:LB2(()=>"مفيش صفقة",()=>"No deal"),lines:[LB2(()=>"العرض اتسحب بعد طلب وكيلك المرتفع.",()=>"The offer was pulled after your agent asked high."),LB2(()=>"هتفضل في "+nm(s.club.league,s.club.idx)+" الموسم الجاي.",()=>"You stay at "+nm(s.club.league,s.club.idx)+" next season.")],choices:[{label:"كمّل"}]};
       s.lastReport=s.pending;
@@ -921,7 +975,7 @@ function freeAdvance(s,i){
       const w=Math.max(0.02,wageFor(c.st,overall(s),s.age,c.league)*.55);
       s.pending={kind:"offers",offers:[{
         club:clubName(c.league,c.idx),clubEn:clubNameEn(c.league,c.idx),clubFull:clubFull(c.league,c.idx),budget:band,
-        league:leagueTitle(c.league),leagueId:c.league,idx:c.idx,
+        league:leagueTitle(c.league),leagueId:c.league,idx:c.idx,cur:(CUR_OF[clubCountry(c.league)]||CUR_NOW),
         strength:c.st,strengthLabel:stLabel(c.st,c.league,c.idx),wage:Math.round(w*100)/100,
         bonus:Math.round(w*.05*100)/100,years:1,sign:Math.round(w*.05*100)/100,
         goalB:0,trophyB:0,release:0,lang:CO[clubCountry(c.league)].lang,
@@ -1024,6 +1078,7 @@ function haveKid(s){
 
 /* ---------- الاختيار ---------- */
 function choose(s,i){
+  setCur(s);
   const p=s.pending||{};
   if(p.kind==="shirt")return pickShirt(s,i);
   if(p.kind==="winter")return winterPick(s,i);
@@ -2440,6 +2495,7 @@ function stLabel(st,leagueId,idx){
 
 function acceptOffer(s,o){
   const prev=clubName(s.club.league,s.club.idx);
+  const prevCur0=(CUR_OF[clubCountry(s.club.league)]||"USD");
   s.club={league:o.leagueId,idx:o.idx};
   s.joinedSeason=s.season;
   s.free=null;
@@ -2447,14 +2503,19 @@ function acceptOffer(s,o){
     goalB:o.goalB||0,trophyB:o.trophyB||0,release:o.release||0,rel:50};
   if(o.sign){s.money+=o.sign;s.earned+=o.sign;}
   s.squadNeed=R(.2,.9);
+  setCur(s);
+  if(prevCur0!==CUR_NOW&&s.money>0.01){
+    pushLog(s,LB2(()=>"مدخراتك ("+money(s.money,false,prevCur0)+") اتحولت لـ"+money(s.money,false,CUR_NOW)+" مع الانتقال — التحويل بياخد عمولة البنك، بس الرقم اللي شايفه بقى بعملة بلدك الجديد.",
+      ()=>"Your savings ("+money(s.money,true,prevCur0)+") were converted to "+money(s.money,true,CUR_NOW)+" with the move. The bank takes its cut, but what you see now is in your new country's money."),"info");
+  }
   const lang=CO[clubCountry(o.leagueId)].lang;
   if(lang!=="ar"&&!(s.langs[lang]>0)){
     s.langs[lang]=8;
     pushLog(s,LB2(()=>"انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" — وبدأت تتعلم "+CO[clubCountry(o.leagueId)].langName+" قبل السفر.",()=>
       "Moved from "+ar2en(prev)+" to "+((o.leagueId!=null)?clubFullEn(o.leagueId,o.idx):ar2en(o.clubFull||o.club))+" — and started learning "+langEn(CO[clubCountry(o.leagueId)].lang)+" before the move."),"good");
   }else{
-    pushLog(s,LB2(()=>"انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" بـ"+money(o.wage,false)+" في السنة.",()=>
-      "Moved from "+ar2en(prev)+" to "+((o.leagueId!=null)?clubFullEn(o.leagueId,o.idx):ar2en(o.clubFull||o.club))+" on "+money(o.wage,true)+" a year."),"good");
+    pushLog(s,LB2(()=>"انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" بـ"+money(o.wage,false,o.cur)+" في السنة.",()=>
+      "Moved from "+ar2en(prev)+" to "+((o.leagueId!=null)?clubFullEn(o.leagueId,o.idx):ar2en(o.clubFull||o.club))+" on "+money(o.wage,true,o.cur)+" a year."),"good");
   }
   startSeason(s);
 }
