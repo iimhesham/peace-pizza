@@ -530,6 +530,11 @@ function newGame(o){
     agent:null,dream:o.dream||"EN",
     academy:true,joinedSeason:2026,v:2,
     items:[],upkeep:0,friends:[],partner:null,kids:[],followers:0,sponsors:[],postedThisSeason:false,free:null,agentCooldown:0,
+    /* البيت: حالة واحدة هي المصدر — مش علم على الشريك.
+       single/dating/engaged/married/separated/divorced/widowed،
+       وسنة الجواز عشان الطلاق يحتاج موسم كامل بعده، وتهدئة عشان
+       أحداث البيت ما تتراكمش، وسِت الأحداث اللي اتلعبت. */
+    relStatus:"single",marriedSeason:null,divorcedSeason:null,familyCooldown:0,firedFamily:[],
     nt:{stage:"none",caps:0,goals:0,comps:[]},
     after:null,
     money:0,earned:0,
@@ -1161,12 +1166,35 @@ function socialDo(s,id){
   }else pushLog(s,a.log,"choice");
   return node(s);
 }
+/* ---------- البيت: حالة واحدة بتحكم كل قرار ---------- */
+const REL_STATUSES=["single","dating","engaged","married","separated","divorced","widowed"];
+function relOf(s){return s.relStatus||"single";}
+function setRel(s,st){
+  if(REL_STATUSES.indexOf(st)<0)return relOf(s);
+  s.relStatus=st;
+  if(st==="married"&&s.marriedSeason==null)s.marriedSeason=s.season;
+  if(st==="divorced"||st==="widowed"){s.divorcedSeason=s.season;s.partner=null;}
+  if(st==="single"){s.partner=null;s.marriedSeason=null;}
+  return st;
+}
+function isMarried(s){return relOf(s)==="married"&&!!s.partner;}
+function familyGate(s,need){
+  if(!need)return true;
+  const wed=isMarried(s);
+  if(need==="married")return wed;
+  if(need==="single")return !wed&&!s.partner;
+  if(need==="partner")return !!s.partner;
+  if(need==="kids")return (s.kids||[]).length>0;
+  if(need==="family")return wed||(s.kids||[]).length>0;
+  return true;
+}
 function meetPartner(s){
   if(s.partner||s.age<19)return node(s);
   const names=["سارة","مريم","نور","هبة","دينا","ياسمين","أميرة","رنا"];
   const namesEn=["Sara","Mariam","Nour","Heba","Dina","Yasmin","Amira","Rana"];
   const pi=RI(0,names.length-1);
   s.partner={name:names[pi],nameEn:namesEn[pi],close:45,married:false,season:s.season};
+  setRel(s,"dating");
   pushLog(s,LB2(()=>"بدأت علاقة مع "+s.partner.name+".",()=>"You started seeing "+((s.partner&&s.partner.nameEn)||s.partner.name)+"."),"good");
   s.morale=clamp(s.morale+4,0,100);
   return node(s);
@@ -1178,6 +1206,7 @@ function marry(s){
   if(s.money<cost){pushLog(s,LB2(()=>"مش قادر تتجوز دلوقتي — الفلوس مش مكفية.",()=>"You cannot marry yet — the money is not there."),"bad");return node(s);}
   s.money-=cost;
   s.partner.married=true;s.partner.close=clamp(s.partner.close+15,0,100);
+  setRel(s,"married");
   s.morale=clamp(s.morale+10,0,100);
   pushLog(s,LB2(()=>"اتجوزت "+s.partner.name+" — الفرح كلّف "+money(cost,false)+".",()=>"You married "+s.partner.name+" — the wedding cost "+money(cost,true)+"."),"good");
   return node(s);
@@ -1218,6 +1247,8 @@ function choose(s,i){
     if(o){
       applyDecision(s,o);
       s.usedDecisions=s.usedDecisions||[];s.usedDecisions.push(d.id);
+      // قرار بيت واحد كل موسمين على الأقل — البيت مش سلسلة كروت
+      if(FAMILY_NEEDS.indexOf(d.trig&&d.trig.need)>=0){s.familyCooldown=s.season+2;s.firedFamily=s.firedFamily||[];s.firedFamily.push(d.id);}
       pushLog(s,LB2(()=>"قرار: "+d.title+".",()=>"Decision: "+t1(d.title)+"."),"choice");
       if(o.delayed){
         s.delayed=s.delayed||[];
@@ -1633,17 +1664,18 @@ function decWhereOk(s,w){
   const abroad=clubCountry(s.club.league)!=="EG";
   return w==="abroad"?abroad:!abroad;
 }
+const FAMILY_NEEDS=["married","single","partner","kids","family"];
 function decOpen(s,d){
   const t=d.trig||{};
   if(s.age<t.minAge||s.age>t.maxAge)return false;
   if(!decWhereOk(s,t.where))return false;
   if(t.need==="agent"&&!s.agent)return false;
   if(t.need==="nt"&&(!s.nt||s.nt.stage!=="senior"))return false;
-  // العيلة: القرار بيتفتح على حالته هو، مش على السن بس
-  const wedded=!!(s.partner&&s.partner.married);
-  if(t.need==="married"&&!wedded)return false;
-  if(t.need==="single"&&wedded)return false;
-  if(t.need==="kids"&&!((s.kids||[]).length))return false;
+  // العيلة: البوابة بتقرا الحالة نفسها، ومفيش قرارين بيت ورا بعض
+  if(!familyGate(s,t.need))return false;
+  if(FAMILY_NEEDS.indexOf(t.need)>=0&&(s.familyCooldown||0)>s.season)return false;
+  // الطلاق محتاج موسم كامل بعد الجواز، مش أسبوع
+  if(t.sinceMarriage&&s.marriedSeason!=null&&(s.season-s.marriedSeason)<t.sinceMarriage)return false;
   if(t.once!==false&&(s.usedDecisions||[]).indexOf(d.id)>=0)return false;
   return true;
 }
@@ -1714,6 +1746,12 @@ function applyDecision(s,opt){
   if(d.h)s.morale=clamp(s.morale+k(d.h)*5,5,95);
   // مكانته في غرفة الملابس: رقم مخفي بيتحرك مع كل قرار، ومحدش بيشوفه غير وقت التصويت على الكابتن وعند الاعتزال
   s.room=clamp((s.room==null?50:s.room)+k(d.t||0)*2+k(d.r||0)*1.2,0,100);
+}
+function retireState(s){
+  // آخر المسيرة: البيت بيتفضّى من كائن الشريك، والحالة بتفضل مسجلة
+  if(s.partner)s.partner=null;
+  s.retired=true;
+  return s;
 }
 function decisionNode(s){
   const d=DECISIONS.find(x=>x.id===s.pending.decisionId);
@@ -1820,8 +1858,17 @@ function periodNode(s){
   if(has("family")){whyAr.push("بقى عندك بيت");whyEn.push("you have a home now");}
   if(has("agent")){whyAr.push("وكيلك معاك");whyEn.push("your agent is in the picture");}
   if(has("media")){whyAr.push("اسمك كبر");whyEn.push("your name got big");}
-  const why=whyAr.length?LB2(()=>"الفترة دي مختلفة: "+whyAr.slice(0,2).join(" · ")+".",()=>"This period is different: "+whyEn.slice(0,2).join(" · ")+".")
-    :LB2(()=>"مفيش حاجة طارئة — الفترة دي روتين، والاختيار في إيدك.",()=>"Nothing is on fire — this period is routine, the choice is yours.");
+  /* الفترة الهادية برضه بتقول حاجة حقيقية عن حاله — سطر "مفيش حاجة"
+     هو اللي بيقراه "اللعبة واقفة". */
+  if(!whyAr.length){
+    if((s.trust==null?50:s.trust)<50){whyAr.push("المدرب لسه مش مقتنع بيك");whyEn.push("the coach is not convinced yet");}
+    if(s.energy>=65){whyAr.push("لياقتك كويسة — ده وقت الشغل على المهارة");whyEn.push("you are fresh, so this is skill-building time");}
+    else if(s.energy<50){whyAr.push("لياقتك مش في أحسن حال");whyEn.push("your fitness is not where it should be");}
+    if(s.age<=20){whyAr.push("لسه صغير والفرصة في التمرين");whyEn.push("you are still young, the chance is in training");}
+    if(s.fame<35){whyAr.push("اسمك لسه بتبنيه");whyEn.push("you are still building your name");}
+    if(!whyAr.length){whyAr.push("الفريق بيلعب كل أسبوع وكل ماتش فرصة");whyEn.push("the team plays every week and every match is a chance");}
+  }
+  const why=LB2(()=>"الفترة دي: "+whyAr.slice(0,2).join(" · ")+".",()=>"This period: "+whyEn.slice(0,2).join(" · ")+".");
   return {kind:"period",why,title:"فترة "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" — "+t,
     sub:"عندك "+s.actionsLeft+" قرارات في الفترة دي. اختار من المجموعات وكل قرار بيبان تأثيره على طول.",
     groups,actionsLeft:s.actionsLeft,
@@ -2152,7 +2199,7 @@ function endSeason(s){
       s.morale=clamp(s.morale-14,5,95);
       pushLog(s,LB2(()=>"اتطلقت من "+s.partner.name+" — البيت اتكسر، والمصاريف زادت كمان.",
         ()=>"Divorced from "+s.partner.name+" — the marriage broke up, and it cost you as well."),"bad");
-      s.partner=null;
+      setRel(s,"divorced");
     }
   }
   if(pos<=3&&chance(.5)){const b=wage*.4;s.money+=b;s.earned+=b;}
@@ -3092,11 +3139,11 @@ function afterReport(s){
     s.pending={kind:"agent",repick:true};
     return;
   }
-  if((s.age>=34&&chance(.35))||(s.age>=36&&chance(.6))||(s.age>=38&&chance(.9))){s.retired=true;s.pending={kind:"retired"};return;}
+  if((s.age>=34&&chance(.35))||(s.age>=36&&chance(.6))||(s.age>=38&&chance(.9))){retireState(s);s.pending={kind:"retired"};return;}
   const years=s.contract.years||0;
   if(years<=0){
     // عقد خلص
-    if((s.age>=34&&chance(.4))||(s.age>=36&&chance(.75))){s.retired=true;s.pending={kind:"retired"};return;}
+    if((s.age>=34&&chance(.4))||(s.age>=36&&chance(.75))){retireState(s);s.pending={kind:"retired"};return;}
     s.pending={kind:"contract",note:LB2(()=>clubName(s.club.league,s.club.idx)+" عايزة تجدد عقدك",()=>nm(s.club.league,s.club.idx)+" want to renew your deal")};
     return;
   }
@@ -3106,7 +3153,7 @@ function afterReport(s){
     openOffers(s,false);
     if(s.pending.kind==="offers")return;
   }
-  if((s.age>=35&&chance(.45))||(s.age>=37&&chance(.8))){s.retired=true;s.pending={kind:"retired"};return;}
+  if((s.age>=35&&chance(.45))||(s.age>=37&&chance(.8))){retireState(s);s.pending={kind:"retired"};return;}
   startSeason(s);
 }
 

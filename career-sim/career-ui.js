@@ -71,6 +71,14 @@ function migrate(st){
   if(st.actionsLeft==null)st.actionsLeft=3;
   if(!st.pending)st.pending={kind:"period"};
   if(st.pending.kind==="event"&&!st.pending.eventId)st.pending={kind:"period"};
+  /* مسيرات قديمة كانت بتحفظ الشريك من غير حالة — بنشتق الحالة منه مرة واحدة */
+  if(!st.relStatus){
+    if(st.partner&&st.partner.married){st.relStatus="married";st.marriedSeason=st.partner.season||Math.max(0,(st.season||0)-1);}
+    else if(st.partner)st.relStatus="dating";
+    else st.relStatus="single";
+  }
+  if(st.familyCooldown==null)st.familyCooldown=0;
+  if(!st.firedFamily)st.firedFamily=[];
   return st;
 }
 

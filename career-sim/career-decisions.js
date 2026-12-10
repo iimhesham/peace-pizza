@@ -3930,6 +3930,7 @@ const decisions=[
    "maxAge": 40,
    "where": "any",
    "need": "married",
+   "sinceMarriage": 1,
    "chance": 1.0,
    "once": true
   }
