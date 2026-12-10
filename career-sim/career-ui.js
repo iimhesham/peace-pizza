@@ -278,6 +278,7 @@ function renderProfile(){
     `<tr><td>${h.season}</td><td>${esc(h.club)}</td><td>${h.apps}</td><td>${h.goals}</td><td>${h.rating}</td></tr>`).join("");
   $("csProfileBody").innerHTML=`
     <div class="cs-attrs">${attrs}</div>
+    ${CS.scars(s).length?`<div class="cs-line">${esc(P("آخر إصابة سيبت أثر","Latest lasting injury"))}: ${esc(CS.scarLabels(CS.scars(s).at(-1)))} · ${esc(CS.scars(s).at(-1).severity>0?P("لسه مأثرة","Still affecting you"):P("تأهلت منها","Rehabilitated"))}</div>`:""}
     ${s.rival?`<div class="cs-line">${esc(P("منافسك في المركز","Positional rival"))}: ${esc(P(s.rival.name[0],s.rival.name[1]))} · ${esc(P("التقييم","Rating"))} ${s.rival.rating.toFixed(1)}</div>`:""}
     <div class="cs-line">${[CS_T("profile.exp",{n:Math.round(s.exp)}),CS_T("profile.mental",{n:Math.round(s.mental)}),CS_T("profile.prof",{n:Math.round(s.prof)}),CS_T("profile.edu",{n:Math.round(s.edu)})].map(esc).join(" · ")}</div>
     <div class="cs-line">${langs||esc(P("لغات: —","Languages: —"))}</div>
@@ -582,6 +583,7 @@ function modalFor(n){
           <div>${esc(P("غرفة الملابس في الآخر: "+r.roomWord+" ("+Math.round(r.room||50)+")","The dressing room at the end: "+r.roomWord+" ("+Math.round(r.room||50)+")"))}</div>
           ${(r.records&&r.records.length)?`<div class="cs-records">${r.records.map(x=>`<div><i>${esc(x[0])}</i> ${esc(x[1])}</div>`).join("")}</div>`:""}
         </div>
+        ${(r.chapters||[]).length?`<div class="cs-report cs-legacy-chapters">${r.chapters.map(c=>`<div><b>${esc(c.title)}</b> · ${esc(c.line)}</div>`).join("")}</div>`:""}
         ${r.after?`<div class="cs-after"><b>${esc("بعد الاعتزال:")} ${esc(r.after.role)}</b><p>${esc(r.after.ep)}</p></div>`:""}
         ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:12px">${esc("مسيرة جديدة")}</button>`:choiceList([{label:"كمّل"}],0)}
       </div>`};
@@ -700,6 +702,9 @@ function haggleModal(id,step){
 /* ---------- الحياة ---------- */
 function lifeModal(){
   const s=state;
+  const kc=(s.kids||[]).length;
+  const plan=CS.lifePreview(s);
+  const plans=Object.entries(CS.LIFE_PLAN).map(([id,p])=>`<button class="cs-choice${id===plan.id?" primary":""}" data-life-plan="${id}" ${plan.locked||id===plan.id||p.cost>s.money?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(P(p.ar,p.en))}</span><span class="sub">${esc(P(...p.hint))}${p.cost?" · "+esc(CS.money(p.cost))+" / "+esc(P("الفترة","period")):""}</span></span></button>`).join("");
   const rows=[];
   if(!s.partner)rows.push({id:"meet",label:P("ابدأ علاقة","Start a relationship"),sub:s.age<19?P("لازم تكون ١٩ سنة","You have to be 19"):P("ممكن تلاقي حد — بتبدأ علاقة","You might meet someone — it starts a relationship")});
   if(s.partner&&!s.partner.married)rows.push({id:"marry",label:P("اتجوز "+s.partner.name,"Marry "+s.partner.name),sub:P("فرح بيكلّف فلوس · سعادة كبيرة","A wedding costs money · big happiness")});
@@ -709,11 +714,13 @@ function lifeModal(){
   rows.push({id:"charity",label:P("اتبرع لجمعية","Donate to a charity"),sub:P("سمعة تزيد · فلوس تنقص","More reputation · less money")});
   rows.push({id:"party",label:P("حفلة في بيتك","Party at your place"),sub:P("شهرة وسعادة · انضباط ينقص","Fame and happiness · less discipline")});
   const html=`<h3>${esc(P("حياتك","Your life"))}</h3>
-    <p class="cs-hint">${s.partner?esc(P(s.partner.married?"متجوز ":"مرتبط بـ",s.partner.married?"Married to ":"With "))+esc(s.partner.name):esc(P("من غير شريك","Single"))} · ${esc(CS.cnt((s.kids||[]).length,"kid"))}</p>`+
-    `<div class="cs-choices">`+rows.map(r=>
+    <p class="cs-hint">${s.partner?esc(P(s.partner.married?"متجوز ":"مرتبط بـ",s.partner.married?"Married to ":"With "))+esc(s.partner.name):esc(P("من غير شريك","Single"))} · ${esc(kc===1?P("عيل واحد","1 kid"):(kc===2?P("عيلين","2 kids"):P(kc+" عيل",kc+" kids")))}</p>`+
+    `<p><b>${esc(P("التزام مستمر","Standing commitment"))}</b> · ${esc(P("بيفضل لحد ما تغيّره","Continues until you change it"))}</p><div class="cs-choices">${plans}</div>`+
+    `<p class="cs-sheet-section"><b>${esc(P("حاجات تعملها دلوقتي","Things to do now"))}</b></p><div class="cs-choices">`+rows.map(r=>
       `<button class="cs-choice" data-life="${r.id}"><span class="lbl">${esc(r.label)}<span class="sub">${esc(r.sub)}</span></span></button>`).join("")+
-    `</div><button class="cs-big" id="csLifeClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`;
+    `</div><div class="cs-sheet-footer"><button class="cs-big" id="csLifeClose">${esc(P("خلصت","Done"))}</button></div>`;
   openModal(html,box=>{
+    box.querySelectorAll("[data-life-plan]").forEach(el=>el.onclick=()=>{if(CS.setLifePlan(state,el.dataset.lifePlan)){save();lifeModal();}});
     box.querySelectorAll("[data-life]").forEach(el=>el.onclick=()=>{
       const id=el.dataset.life;
       if(id==="meet")CS.meetPartner(state);
