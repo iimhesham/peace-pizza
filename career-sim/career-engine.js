@@ -21,9 +21,9 @@ const ATTR_EN={tech:"Technique",pass:"Passing",shoot:"Shooting",tackle:"Tackling
 const ATTR_NAMES={tech:"مهارة",pass:"تمرير",shoot:"تسديد",tackle:"افتكاك",pace:"سرعة",phys:"بنية",pos:"تمركز",vision:"رؤية",reflex:"رد فعل",handle:"تعامل"};
 
 const AGENTS=[
- {id:"karim",name:"كريم عز",trait:"مادي",desc:"بيحب الفلوس أكتر من المسيرة. بيطلب أعلى رقم في كل صفقة، وده بيخلي صفقات كتير تتفشكل — بس لما بتنجح بتيجي بأعلى فلوس.",greed:1.35,dealRisk:.28,rel:45},
- {id:"hala",name:"هالة سمير",trait:"مسيرة",desc:"هدفها إنها توصّلك لأعلى مستوى. بتفاوض بعقل، مش بتخسر صفقة عشان كام ألف زيادة، وعندها علاقات بأندية كتير.",greed:1.05,dealRisk:.06,rel:55},
- {id:"samir",name:"سمير عبد الله",trait:"صاحب قديم",desc:"وكيل بدأ معاك من الأكاديمية. أمين ومش بياخد عمولة كبيرة، بس معندوش نفس العلاقات ولا بيقدر يجيب العروض الكبيرة.",greed:.92,dealRisk:.10,rel:75,offers:-.35}
+ {id:"karim",name:"كريم عز",nameEn:"Karim Ezz",trait:"مادي",traitEn:"money first",desc:"بيحب الفلوس أكتر من المسيرة. بيطلب أعلى رقم في كل صفقة، وده بيخلي صفقات كتير تتفشكل — بس لما بتنجح بتيجي بأعلى فلوس.",greed:1.35,dealRisk:.28,rel:45},
+ {id:"hala",name:"هالة سمير",nameEn:"Hala Samir",trait:"مسيرة",traitEn:"career first",desc:"هدفها إنها توصّلك لأعلى مستوى. بتفاوض بعقل، مش بتخسر صفقة عشان كام ألف زيادة، وعندها علاقات بأندية كتير.",greed:1.05,dealRisk:.06,rel:55},
+ {id:"samir",name:"سمير عبد الله",nameEn:"Samir Abdallah",trait:"صاحب قديم",traitEn:"old friend",desc:"وكيل بدأ معاك من الأكاديمية. أمين ومش بياخد عمولة كبيرة، بس معندوش نفس العلاقات ولا بيقدر يجيب العروض الكبيرة.",greed:.92,dealRisk:.10,rel:75,offers:-.35}
 ];
 
 const NATION={EG:{name:"مصر",str:70},MA:{name:"المغرب",str:78},DZ:{name:"الجزائر",str:74},TN:{name:"تونس",str:70},SA:{name:"السعودية",str:62},AE:{name:"الإمارات",str:60},QA:{name:"قطر",str:58}};
@@ -469,7 +469,7 @@ function seedLog(s){
   const pos=POSITIONS[s.pos].name;
   pushLog(s,LB2(()=>"سنة "+s.season+" — عندك 16 سنة، وبتلعب في أكاديمية "+cl+".",()=>
     "Season "+s.season+" — you're 16, playing at the "+clubNameEn(s.club.league,s.club.idx)+" academy."),"info");
-  pushLog(s,"مركزك "+pos+"، والأكل والمواصلات بس اللي بتاخدهم من الأكاديمية.","info");
+  pushLog(s,LB2(()=>"مركزك "+pos+"، والأكل والمواصلات بس اللي بتاخدهم من الأكاديمية.",()=>"You play "+((POSITIONS[s.pos]||{}).en||pos)+", and food and transport are all the academy gives you."),"info");
   const fw=pick(FIRST_WORDS);
   pushLog(s,LB2(()=>"أول واحد قال عنك: «"+fw+"».",()=>"The first one to say it about you: «"+(FIRST_WORDS_EN[FIRST_WORDS.indexOf(fw)]||fw)+"»."),"good");
   pushLog(s,LB2(()=>"أهلك بيسألوا: الكورة دي هتوكل عيش؟",()=>"Your family keep asking: will football actually feed you?"),"info");
@@ -550,6 +550,8 @@ const LRI="\u2066",PDI="\u2069";
 function seasonPair(s){return LRI+s.season+"/"+String((s.season+1)%100).padStart(2,"0")+PDI;}
 const EFF_LABELS={energy:"لياقة",morale:"سعادة",prof:"انضباط",mental:"عقلية",edu:"تعليم",fame:"شهرة",rep:"سمعة",
   money:"فلوس",exp:"خبرة",attrs:"مهارات",rel:"علاقتك بالنادي",agentRel:"علاقتك بالوكيل",lang:"لغة",injury:"خطر إصابة"};
+const EFF_LABELS_EN={energy:"fitness",morale:"happiness",prof:"discipline",mental:"mentality",edu:"education",fame:"fame",rep:"reputation",
+  money:"money",exp:"experience",attrs:"attributes",rel:"relationship with the club",agentRel:"relationship with your agent",lang:"language",injury:"injury risk"};
 function effectText(e){
   if(!e)return "";
   const out=[];
@@ -557,10 +559,10 @@ function effectText(e){
     if(k==="flag"||k==="risky"||k==="injury")continue;
     const v=e[k];
     if(typeof v!=="number"||!v)continue;
-    const lab=EFF_LABELS[k]||k;
+    const lab=(uiEn()?EFF_LABELS_EN:EFF_LABELS)[k]||k;
     out.push(lab+" "+(v>0?"+":"-")+Math.abs(Math.round(v*10)/10));
   }
-  if(e.injury)out.push("خطر إصابة "+(e.injury>0?"+":"-")+Math.abs(e.injury));
+  if(e.injury)out.push((uiEn()?EFF_LABELS_EN.injury:EFF_LABELS.injury)+" "+(e.injury>0?"+":"-")+Math.abs(e.injury));
   return out.join(" · ");
 }
 
@@ -1030,7 +1032,7 @@ function postNow(s,id){
     s.morale=clamp(s.morale-hit*2,5,95);
     if(s.sponsors.length&&chance(.5)){
       const lost=s.sponsors.pop();
-      pushLog(s,"البوست عمل أزمة — "+lost.name+" سحب السبونسرية.","bad");
+      pushLog(s,LB2(()=>"البوست عمل أزمة — "+lost.name+" سحب السبونسرية.",()=>"The post caused a crisis — "+(SPONSOR_EN[lost.name]||lost.name)+" pulled the sponsorship."),"bad");
     }else{
       pushLog(s,LB2(()=>"البوست عمل أزمة — ناس كتير هاجمتك والمدرب اتكلم معاك.",()=>"The post caused a crisis — a lot of people attacked you and the coach called you in."),"bad");
     }
@@ -1066,8 +1068,10 @@ function socialDo(s,id){
 function meetPartner(s){
   if(s.partner||s.age<19)return node(s);
   const names=["سارة","مريم","نور","هبة","دينا","ياسمين","أميرة","رنا"];
-  s.partner={name:pick(names),close:45,married:false,season:s.season};
-  pushLog(s,"بدأت علاقة مع "+s.partner.name+".","good");
+  const namesEn=["Sara","Mariam","Nour","Heba","Dina","Yasmin","Amira","Rana"];
+  const pi=RI(0,names.length-1);
+  s.partner={name:names[pi],nameEn:namesEn[pi],close:45,married:false,season:s.season};
+  pushLog(s,LB2(()=>"بدأت علاقة مع "+s.partner.name+".",()=>"You started seeing "+((s.partner&&s.partner.nameEn)||s.partner.name)+"."),"good");
   s.morale=clamp(s.morale+4,0,100);
   return node(s);
 }
@@ -1127,7 +1131,7 @@ function choose(s,i){
   if(p.kind==="agent"){
     const a=AGENTS[i]||AGENTS[1];
     s.agent={id:a.id,name:a.name,trait:a.trait,greed:a.greed,dealRisk:a.dealRisk,rel:a.rel};
-    pushLog(s,"اخترت "+a.name+" وكيل ليك ("+a.trait+").","good");
+    pushLog(s,LB2(()=>"اخترت "+a.name+" وكيل ليك ("+a.trait+").",()=>"You took "+(a.nameEn||a.name)+" as your agent ("+(a.traitEn||a.trait)+")."),"good");
     if(s.flags&&s.flags.repickAgent){s.flags.repickAgent=false;return finishPeriod(s);}
     if(!s.shirt){s.pending={kind:"shirt"};return node(s);}
     startSeason(s);
@@ -1137,7 +1141,7 @@ function choose(s,i){
     const t=TRAINING[i]||TRAINING[0];
     applyEffects(s,t.e);
     if(t.e.lang&&s.flags.targetLang===undefined){}
-    pushLog(s,"قرار الموسم: "+t.label+".","info");
+    pushLog(s,LB2(()=>"قرار الموسم: "+t.label+".",()=>"Season plan: "+(t.labelEn||t.label)+"."),"info");
     s.pending={kind:"event"};
     return node(s);
   }
@@ -1194,15 +1198,15 @@ function choose(s,i){
   }
   if(p.kind==="aftercareer"){
     const pick4=[
-      {role:"مدرب",ep:()=>s.rep>=55?"بدأت مدرب في أكاديمية، وبعد 4 سنين قعدت على دكة فريق أول في الدوري. اللعيبة بتسمعك لأنك عشت نفس الحكاية.":"درّبت أكاديمية صغيرة في حيّك. الفلوس قليلة، بس أول لاعب طلع من تحت إيدك بيسلم عليك كل مرة."},
-      {role:"محلل تلفزيوني",ep:()=>s.fame>=45?"بقيت وش من وشوش الاستوديو. بتتكلم عن الكورة اللي كنت بتلعبها، والناس بتسمع.":"اشتغلت محلل في قناة محلية. صوتك بقى مألوف في البيت المصري وقت الماتشات."},
-      {role:"مدير رياضي",ep:()=>s.edu>=60?"دخلت إدارة نادي وديرت ملفات الانتقالات. الملايين بقت بتعدي على مكتبك.":"اشتغلت في إدارة أكاديمية. شغل مكتبي هادي، بس بتبني فريق من فوق."},
-      {role:"بعيد عن الكورة",ep:()=>"قفلت باب الكورة وراك. المشروع اللي بدأته بفلوسك كبر، والملعب بقى ذكرى."}
+      {role:"مدرب",roleEn:"a coach",ep:()=>s.rep>=55?"بدأت مدرب في أكاديمية، وبعد 4 سنين قعدت على دكة فريق أول في الدوري. اللعيبة بتسمعك لأنك عشت نفس الحكاية.":"درّبت أكاديمية صغيرة في حيّك. الفلوس قليلة، بس أول لاعب طلع من تحت إيدك بيسلم عليك كل مرة."},
+      {role:"محلل تلفزيوني",roleEn:"a TV pundit",ep:()=>s.fame>=45?"بقيت وش من وشوش الاستوديو. بتتكلم عن الكورة اللي كنت بتلعبها، والناس بتسمع.":"اشتغلت محلل في قناة محلية. صوتك بقى مألوف في البيت المصري وقت الماتشات."},
+      {role:"مدير رياضي",roleEn:"a sporting director",ep:()=>s.edu>=60?"دخلت إدارة نادي وديرت ملفات الانتقالات. الملايين بقت بتعدي على مكتبك.":"اشتغلت في إدارة أكاديمية. شغل مكتبي هادي، بس بتبني فريق من فوق."},
+      {role:"بعيد عن الكورة",roleEn:"out of football",ep:()=>"قفلت باب الكورة وراك. المشروع اللي بدأته بفلوسك كبر، والملعب بقى ذكرى."}
     ][i]||null;
     if(pick4){
       const ep=typeof pick4.ep==="function"?pick4.ep():pick4.ep;
       s.after={role:pick4.role,ep};
-      pushLog(s,"بعد الاعتزال: "+pick4.role+".","info");
+      pushLog(s,LB2(()=>"بعد الاعتزال: "+pick4.role+".",()=>"After football: "+(pick4.roleEn||pick4.role)+"."),"info");
     }
     s.pending={kind:"retired"};
     return node(s);
@@ -1452,7 +1456,7 @@ function awardsCheck(s,st){
     s.valueMod=clamp((s.valueMod||1)*(1+a.v*.06),.7,1.8);
     s.fame=clamp(s.fame+a.f,0,100);
     s.rep=clamp(s.rep+1.2,0,100);
-    pushLog(s,"جائزة: "+a.t+" ("+seasonPair(s)+").","good");
+    pushLog(s,LB2(()=>"جائزة: "+a.t+" ("+seasonPair(s)+").",()=>"Award: "+(a.tEn||a.t)+" ("+seasonPair(s)+")."),"good");
   }
   return out;
 }
@@ -2335,7 +2339,7 @@ function nationCheck(s){
         s.trophies.push({t:comp,club:n.name,season:s.season,nat:true});
         nt.comps.push(comp+" "+s.season);
         s.fame=clamp(s.fame+8,0,100);s.rep=clamp(s.rep+4,0,100);
-        pushLog(s,"كسبت "+comp+" مع "+n.name+" — وصلنا النهائي وكسبناه.","good");
+        pushLog(s,LB2(()=>"كسبت "+comp+" مع "+n.name+" — وصلنا النهائي وكسبناه.",()=>"You won the "+compEn(comp)+" with "+(n.nameEn||n.name)+" — we reached the final and won it."),"good");
         parts.push(LB2(()=>comp+" — كسبناها",()=>compEn(comp)+" · won it"));
       }else if(run.reached>=0){
         nt.comps.push(comp+" "+s.season);
