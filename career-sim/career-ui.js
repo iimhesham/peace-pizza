@@ -14,7 +14,10 @@ const body=document.body;
 const isoNum=t=>String(t==null?"":t).replace(/[+\u2212-]?\d+(?:[.,]\d+)?(?:\/\d+)?%?/g,m=>"\u2066"+m+"\u2069");
 /* مراجع القرارات متخزنة كـ [اسم المصدر](لينك) — الشاشة بتعرض اسم المصدر بس */
 const stripMd=t=>String(t==null?"":t).replace(/\[([^\]]+)\]\([^)]*\)?/g,"$1").replace(/\*\*/g,"");
-const escHtml=t=>isoNum(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* أرقام عربية-هندية (٣) بتتحول لاتينية (3) عشان الصفحة كلها رقم واحد */
+const AR_DIGITS={"\u0660":"0","\u0661":"1","\u0662":"2","\u0663":"3","\u0664":"4","\u0665":"5","\u0666":"6","\u0667":"7","\u0668":"8","\u0669":"9"};
+const latDigits=t=>String(t==null?"":t).replace(/[\u0660-\u0669]/g,d=>AR_DIGITS[d]||d);
+const escHtml=t=>isoNum(latDigits(t)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // كل نص بيوصل للشاشة بيعدي من طبقة الترجمة الأول (عربي = زي ما هو)
 const esc=t=>escHtml(typeof CS_TX==="function"?CS_TX(stripMd(t)):stripMd(t));
 

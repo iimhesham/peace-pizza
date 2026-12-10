@@ -323,9 +323,22 @@ Checkpoint numbers (200-career runs, seeds 21 and 8): home giant 74+ reached 27/
 - CAF was genuinely missing: "دوري أبطال أفريقيا" (and the "أفريقيا" spelling) now map to CAF Champions League, plus AFC Champions League, Copa Libertadores, CONCACAF.
 - **git**: the repo is /tmp/pp (origin https://github.com/iimhesham/peace-pizza.git). Work is committed locally: f2e162c (step 3-5 WIP) and a38fc5b (cups, v=48). **Push is blocked: this sandbox has no GitHub credentials** (`fatal: could not read Username for 'https://github.com'`, `gh auth status` = not logged in). A bundle of the commits is at /downloads/career-sim-wip.bundle (1.4 MB) so the work can be fetched from outside this sandbox.
 
-## Landing prep (06:24)
-- Branch rebased onto main (7d3ef2b), so main's snake.css Tajarib fix and the hub card are in the tree. Serving branch untouched.
-- Scratch removed from the branch: every .bak/.pre-* file, career-clubs.v2.js, gen_clubs_v2.js, all fontprobe/ft/snake-test/verify-swap html, style-tile.html, swap_plan.md, curve.js, dist100.js, ladder.js, txcover.js, and the test scripts. Only the page files ship, plus mark.svg (index.html's icon) and NOTES.md.
-- commits: ee504e3 (steps 3-5 + cup map), 2d28842 (screen fixes below)
-- Injury-screen fixes: "عقد {n}" instead of "{n} سنة عقد"; followers use Arabic units (ألف/مليون, 3-10 جمع و11+ مفرد); .cs-feed gets padding-top + a top fade; log badges show the season pair (2036/37) not the year.
-- Also fixed, not reported by the parent: duplicate "مش استخدمت كل قراراتك" within one season (pushLog now scans the whole season), and decision sources rendering as raw "[label](url)" markdown (stripMd in escHtml).
+## English pass 1 (06:30)
+- Frozen worklist: /downloads/career-sim/en-worklist-ar.json (566, pre-composition-fix). Live measure is the real one: an EN career run now leaves 255 Arabic strings (was 450 at pass start).
+- Translations live in /tmp/en-pairs/*.json (key = Arabic with digits collapsed to \u0001) and are injected into TXEN by /tmp/build/injecten.js. Batch files: b2.json (lines 141-265 of the old dump), b3.json (lines 1-120 of /tmp/frozen.txt). Tooling: mergeen.js (validates one # per number), cover.js (frozen coverage), dumpmiss.js (live miss dump).
+- **Composition, not concatenation**: engine lines that splice names or decision text now use D(ar,en)/t1()/nm() so the sentence is built in the rendered language. Never add a dictionary entry for a concatenation; translate the parts.
+- **Effect lines are generated**: EFF_EN + txEff() in career-i18n.js covers "Minutes +40% · reputation -1" for any numbers. Add new attribute names to EFF_EN, not new lines.
+- stripMd runs before CS_TX in esc(), so decision sources "[name](url)" never enter a key.
+- Remaining: 255 live strings, then a multi-career union dump, then an English read-through. v=52.
+
+## Pass 2 + data fixes (06:37)
+- **El Qanah duplicate removed** from egy_second_a (parent's sources: the 2025-26 Second Division A champion is one club listed as "El-Qanah Club" on RSSSF and "Olympic El Qanah" on soccer365; Arabic Wikipedia has only نادي القناة). PL entry keeps القناة / "El Qanah". egy_second_a now 13 clubs, needs filling from the real table.
+- **No cup below tier 1**: cupName() returns null for tier>1 and the trophy path skips null. "كأس مصر (الدرجة الثانية)" can never render again.
+- **clubFull** prints the country NAME (مصر / Egypt), not the code.
+- English live count: 255 -> 100 (82 real sentences + 18 concatenation artifacts). Tooling: /tmp/real.txt is the frozen real-sentence list; mergeen.js validates one # per number; injecten.js rewrites the TXEN block (safe to re-run).
+- stripMd is tolerant of unterminated markdown links: the decision content carries URLs truncated at 400 chars, so "[source](https://...%D9%" must strip to "source".
+
+## Research out of the log, digits, file gate (06:39)
+- The delayed-decision log line now renders the player's outcome, not the rationale: cleanOutcome() takes the first sentence only and rejects it if it holds a year (either digit form), a citation bracket or Latin words; otherwise the line falls back to the effect summary. Measured over the content: 184 delayed options, 183 keep their outcome sentence, 1 falls back, 0 keep a year/bracket/Latin.
+- Arabic-Indic digits are converted to Latin at render (latDigits in escHtml) so the page has one numeral system.
+- **gate_files.js** asserts career-sim/ is exactly the ten page files plus the gate scripts, and fails otherwise. Run it beside the club gate. The scratch list is deleted and /downloads/career-sim is cleaned too, because copying from that folder is how the scratch came back.

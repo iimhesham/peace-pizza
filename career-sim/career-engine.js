@@ -443,6 +443,17 @@ function effectText(e){
   return out.join(" · ");
 }
 
+
+/* نص القرار المتأخر بيحتوي على البحث (مصادر وأرقام سنين) — السجل مش مكانه.
+   بناخد أول جملة بس، وبس لو مفيش فيها مرجع ولا سنة ولا حروف لاتينية. */
+function cleanOutcome(t){
+  const raw=String(t||"").split(/(?<=\.)\s+/)[0].replace(/\[[^\]]*\]/g,"").trim();
+  if(!raw)return null;
+  if(/(^|\s)(19|20)\d\d/.test(raw))return null;
+  if(/[\u0660-\u0669]{4}/.test(raw))return null;          // سنة بأرقام عربية-هندية
+  if(/[A-Za-z]{2,}/.test(raw))return null;
+  return raw;
+}
 function pushLog(s,t,kind){
   // مفيش سطر مكرر في نفس الموسم — بنبص على الموسم كله مش على آخر سطر بس
   for(let i=s.log.length-1;i>=0;i--){
@@ -1659,7 +1670,10 @@ function endSeason(s){
     for(const dd of due){
       const half={};for(const k in (dd.d||{}))half[k]=dd.d[k]*.5;
       applyDecision(s,{d:half});
-      pushLog(s,D("من قرار «"+dd.title+"»: "+dd.text,"From the «"+t1(dd.title)+"» decision: "+t1(dd.text)),"info");
+      // السجل بيحكي اللي حصل للاعب، مش البحث اللي ورا الميكانيكا
+      const outc=cleanOutcome(dd.text);
+      const body=outc?outc:effectText(dd.d||{});
+      pushLog(s,D("بعد سنتين من قرار «"+dd.title+"»: "+body,"Two years on from the «"+t1(dd.title)+"» decision: "+effectText(dd.d||{})),"info");
     }
   }
 
