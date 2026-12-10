@@ -762,3 +762,25 @@ Ability now carries half the gap between the sides.
 
 `test_tour.js` plays 40 tournaments to the end and asserts every round is played
 and every decision is asked; it is part of the folder and of the file gate.
+
+### Tournament choice cards show their cost (v124)
+
+The knockout decisions shipped without an effect line: three bare labels in a
+game where every other choice says what it costs and on which axis. That reads
+as unfinished, not as drama — and the cost was already real (fitness, injury
+risk, reputation, coach's trust), just invisible.
+
+Every option now carries an `fx` pair drawn at draw time like the rest of the
+game: injection is `edge +12 · fitness -18 · injury risk +45%`, resting is
+`edge -9 · no injury risk · no cap`, hiding it is `edge +7 · reputation -1 ·
+injury risk +60%`; before the final, demanding the ball is `edge +9 · the exit is
+on you`, playing for the team `edge +2 · coach's trust +1`, first penalty
+`edge +4 · easier shootout`.
+
+`edge` is the round-strength boost the option applies. It is named on the card
+rather than hidden because the whole point of the choice is that you are buying
+a better chance in this round with something that lasts longer than the round.
+
+Also fixed: English stage labels now start with a capital (`Round of 16`, not
+`round of 16`) in the result line, the round titles, the sub lines and the log,
+via `stageEnCap`. The Arabic labels were already correct.
