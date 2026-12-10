@@ -2165,6 +2165,37 @@ function worldField(s){
   s.worldField=out;
   return out;
 }
+/* ---------- جدول الدوري: مركزك من قوة فريقك في السوق، مش من رقم ثابت ----------
+   كل نادي في الدوري ليه قوة محسوبة، ومركزك = عدد الأندية اللي أقوى من فريقك + ١.
+   يعني لاعب عالمي بيرفع فريقه في الجدول، ولاعب ضعيف بيجرّه تحت. */
+const TABLE_CACHE={};
+function leagueStrengths(leagueId){
+  if(TABLE_CACHE[leagueId])return TABLE_CACHE[leagueId];
+  const lg=leagueById(leagueId);const out=[];
+  if(lg&&lg.clubs)for(let i=0;i<lg.clubs.length;i++)out.push(clubStrength(leagueId,i));
+  out.sort((a,b)=>b-a);
+  TABLE_CACHE[leagueId]=out;
+  return out;
+}
+function leagueFinish(leagueId,teamPerf){
+  const sts=leagueStrengths(leagueId);const n=sts.length||20;
+  let pos=1;for(let i=0;i<sts.length;i++)if(sts[i]>teamPerf)pos++;
+  return Math.round(clamp(pos,1,n));
+}
+/* الكأس: خروج المغلوب بين أندية نفس البلد. مش رمية ربع ثابتة —
+   الفريق الأقوى بيكسبها أكتر، ومساهمة لاعبك بتزقّ فريقه لفوق. */
+function cupWinChance(leagueId,teamPerf){
+  const sts=leagueStrengths(leagueId);
+  if(!sts.length)return .06;
+  const hi=sts[0],lo=sts[sts.length-1],span=Math.max(1,hi-lo);
+  return clamp(.03+((teamPerf-lo)/span)*.40,.02,.44);
+}
+/* أداء الفريق في الموسم: قوة النادي + الفورمة + اللي انت بتضيفه أو بتشيله */
+function teamPerformance(st,ovr,rating,noise){
+  const n=(noise==null)?R(-6,6):noise;
+  return st+n+clamp((ovr-st)*.55,-9,7)+(rating-6.5)*1.5;
+}
+
 /* موسم النجم: أرقام من مستواه وقوة ناديه، ومفيش أي صلة باختيارات اللاعب */
 function worldCandidateSeason(s,c,season){
   const seed=s.worldSeed||"w";
@@ -2175,8 +2206,12 @@ function worldCandidateSeason(s,c,season){
   const expect=BALLOT_EXPECT[c.pos]||.2,perf=clamp((q-68)/22,.15,1.35);
   const goals=Math.round(apps*expect*perf*(.8+h("g")*.5));
   const assists=Math.round(apps*expect*perf*(.45+h("s")*.45));
-  const leagueWon=h("l")<clamp((c.st-56)/70,0,.42);
-  const cupWon=h("c")<.20;
+  /* نفس نموذج الموسم بتاع اللاعب: الجدول من قوة الفريق، والكأس من قوة الفريق.
+     مفيش موسم تاني متولّد بالاحتمالات — ده اللي كان بيخلي التصويت بيحسب موسم مختلف. */
+  const teamPerf=teamPerformance(c.st,q,rating,(h("tp")-.5)*12);
+  const tablePos=leagueFinish(c.league,teamPerf);
+  const leagueWon=tablePos===1;
+  const cupWon=h("c")<cupWinChance(c.league,teamPerf);
   let cont=null;
   if(h("x")<clamp((c.st-62)/80,.06,.62)){
     const won=h("xw")<(c.st>=88?.22:.10);
@@ -2963,7 +2998,10 @@ function endSeason(s){
 
   // فرص المشاركة: نادي قوي + انت أقل منه = دكة
   const gap=perf-st;
-  let minutes=clamp(.45+gap/60+s.squadNeed*.25+coach.fit*.065,.08,.99);
+  /* مكانتك في القائمة: قدرتك بالنسبة لمستوى ناديك. الأفضل في نادي كبير أساسي،
+     مش لاعب بياخد نص الموسم. */
+  const squadStatus=clamp((ovr-st+12)/20,0,1);
+  let minutes=clamp(.42+.40*squadStatus+.14*((s.trust==null?50:s.trust)/100)+.06*coach.fit,.08,.97);
 
   if(s.age>=19){
     const trust=s.trust??50;
@@ -3034,10 +3072,11 @@ function endSeason(s){
   let assists=Math.round(apps*(({GK:.01,CB:.05,FB:.18,DM:.14,CM:.28,AM:.42,W:.4,ST:.22})[s.pos]||.1)*(ovr/70)*tools.create*tactic.assists*R(.6,1.4));
 
   // نتيجة الفريق
-  const teamPerf=st+R(-8,8)+(ovr>st?4:0);
+  /* مركز الفريق في الجدول بيتحسب من قوة الفريق في الموسم ده، مش من رقم ثابت في الدوري.
+     قبل كده كان pos=1+(base-teamPerf)/step، وbase أعلى من أي قوة نادي، فمحدش كان بياخد الأول. */
+  const teamPerf=teamPerformance(st,ovr,rating);
   const leagueSize=leagueById(s.club.league).clubs.length;
-  const lgObj=leagueById(s.club.league);
-  let pos=Math.round(clamp(1+(lgObj.base-teamPerf)/Math.max(.8,lgObj.step),1,leagueSize));
+  let pos=leagueFinish(s.club.league,teamPerf);
 
   // شهرة وسمعة
   const vis=({EG:.9,SA:1.3,AE:1,QA:1,MA:.85,TN:.8,DZ:.8,EN:1.6,ES:1.5,IT:1.45,DE:1.4,FR:1.35})[s.club.league]||1;
@@ -3122,9 +3161,12 @@ function endSeason(s){
 
   // بطولات
   const trophy=[];
+  /* الأول في الجدول = بطل الدوري. مفيش رمية ٥٥٪ بتضيّع اللقب بعد ما كسبته. */
   const leagueWon=pos===1;
-  if(leagueWon&&chance(.55)){const tn=leagueTitle(s.club.league);trophy.push(tn);s.trophies.push({t:tn,club:clubFull(s.club.league,s.club.idx),season:s.season,big:true});}
-  if(pos<=4&&chance(.25)){const cn=cupName(s.club.league);if(cn){trophy.push(cn);s.trophies.push({t:cn,club:clubFull(s.club.league,s.club.idx),season:s.season});}}
+  if(leagueWon){const tn=leagueTitle(s.club.league);trophy.push(tn);s.trophies.push({t:tn,club:clubFull(s.club.league,s.club.idx),season:s.season,big:true});}
+  /* الكأس من قوة الفريق ومساهمتك، مش ٢٥٪ ثابتة لكل الأندية */
+  {const cn=cupName(s.club.league);
+   if(cn&&chance(cupWinChance(s.club.league,teamPerf))){trophy.push(cn);s.trophies.push({t:cn,club:clubFull(s.club.league,s.club.idx),season:s.season});}}
 
   // البطولات القارية للأندية — بتتلعب كل موسم حسب ترتيب النادي في اتحاده القاري
   const cont=contCampaign(s,st,ovr,rating,clamp(apps/42,0,1));
