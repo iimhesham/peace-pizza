@@ -8,8 +8,11 @@
 <meta name="description" content="محاكي مسيرة لاعب كورة — بروتوتايب">
 <title>محاكي المسيرة — بروتوتايب</title>
 <link rel="icon" type="image/svg+xml" href="../icons/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css?v=10">
-<link rel="stylesheet" href="career-sim.css">
+<link rel="stylesheet" href="career-sim.css?v=2">
 </head>
 <body>
 <div class="app cs-app">
@@ -23,7 +26,7 @@
 
   <!-- شاشة البداية -->
   <section id="csStart" class="cs-start">
-    <div class="card">
+    <div class="cs-card">
       <div class="cs-field">
         <label class="cs-label" for="csName">اسمك</label>
         <input id="csName" class="cs-input" type="text" maxlength="24" placeholder="اكتب اسم اللاعب" autocomplete="off">
@@ -54,12 +57,13 @@
   <!-- اللعبة -->
   <section id="csGame" class="hidden">
     <div class="cs-hud" id="csHud"></div>
+    <div class="cs-logtitle">سجل الحياة</div>
     <div class="cs-feed" id="csFeed"></div>
     <details class="cs-profile" id="csProfile">
       <summary>ملف اللاعب — القدرات واللغات والسجل</summary>
       <div id="csProfileBody"></div>
     </details>
-    <div class="card cs-action" id="csAction"></div>
+    <div class="cs-card cs-action" id="csAction"></div>
     <div style="text-align:center;margin-bottom:26px">
       <button class="cs-restart" id="csRestart">مسيرة جديدة</button>
     </div>
@@ -67,8 +71,8 @@
 
 </div>
 
-<script src="career-clubs.js"></script>
-<script src="career-engine.js"></script>
-<script src="career-ui.js"></script>
+<script src="career-clubs.js?v=2"></script>
+<script src="career-engine.js?v=2"></script>
+<script src="career-ui.js?v=2"></script>
 </body>
 </html>

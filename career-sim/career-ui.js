@@ -19,7 +19,7 @@ function renderStart(){
   const pos=CS.POSITIONS_LIST.map(p=>
     `<button class="cs-chip ${sel.pos===p?"on":""}" data-pos="${p}">${CS.POSITIONS[p].name}</button>`).join("");
   $("csPosChips").innerHTML=pos;
-  const startLeagues=["EG","MA","TN","DZ","SA","AE","QA"];
+  const startLeagues=["EG","SA","MA","TN"];
   $("csLeagueChips").innerHTML=startLeagues.map(id=>{
     const lg=CS.L.find(l=>l.id===id);
     return `<button class="cs-chip ${sel.league===id?"on":""}" data-league="${id}">${lg.name}</button>`;
@@ -52,10 +52,12 @@ function renderHud(){
      <div class="cs-ovr"><b>${ovr}</b><span>المستوى</span></div>
    </div>
    <div class="cs-bars">
-     <div class="cs-bar"><i>طاقة</i>${bar("b-en",s.energy)}<b>${Math.round(s.energy)}</b></div>
-     <div class="cs-bar"><i>سمعة</i>${bar("b-rep",s.rep)}<b>${Math.round(s.rep)}</b></div>
-     <div class="cs-bar"><i>شهرة</i>${bar("b-fame",s.fame)}<b>${Math.round(s.fame)}</b></div>
-     <div class="cs-bar"><i>مورال</i>${bar("b-mor",s.morale)}<b>${Math.round(s.morale)}</b></div>
+     <div class="cs-bar"><i>اللياقة</i>${bar("b-en",s.energy)}<b>${Math.round(s.energy)}</b></div>
+     <div class="cs-bar"><i>الانضباط</i>${bar("b-rep",s.prof)}<b>${Math.round(s.prof)}</b></div>
+     <div class="cs-bar"><i>السمعة</i>${bar("b-rep",s.rep)}<b>${Math.round(s.rep)}</b></div>
+     <div class="cs-bar"><i>الشهرة</i>${bar("b-fame",s.fame)}<b>${Math.round(s.fame)}</b></div>
+     <div class="cs-bar"><i>السعادة</i>${bar("b-mor",s.morale)}<b>${Math.round(s.morale)}</b></div>
+     <div class="cs-bar"><i>الفلوس</i>${bar("b-cash",Math.min(100,(s.money/Math.max(1,s.contract.wage*30))*100))}<b>${CS.money(s.money)}</b></div>
    </div>
    <div class="cs-meta">
      <span>${s.contract.years>0?("عقد: "+s.contract.years+" سنة"):"عقد: خلص"}</span>
@@ -106,6 +108,21 @@ function renderAction(){
     box.querySelectorAll(".cs-agent").forEach(el=>el.onclick=()=>act(+el.dataset.i));
     return;
   }
+  if(n.kind==="period"){
+    box.innerHTML=`<h2>${esc(n.title)}</h2><p class="cs-hint">${esc(n.sub)}</p>`+
+      n.groups.map(g=>`<div class="cs-group ${g.used?"is-used":""}">
+        <span class="cs-glabel">${esc(g.label)}</span>
+        <div class="cs-opts">${g.opts.map(o=>`<button class="cs-opt ${g.used===o.id?"on":""}" data-g="${g.id}" data-o="${o.id}" ${(g.used||n.actionsLeft<=0)?"disabled":""}><b>${esc(o.label)}</b><span>${esc(o.sub)}</span></button>`).join("")}</div>
+      </div>`).join("")+
+      `<div class="cs-bigwrap"><button class="cs-big" id="csBig">${esc(n.big)}<span>›</span></button></div>`;
+    box.querySelectorAll(".cs-opt").forEach(el=>el.onclick=()=>{
+      CS.act(state,el.dataset.g,el.dataset.o);save();renderHud();renderFeed();renderProfile();renderAction();
+    });
+    box.querySelector("#csBig").onclick=()=>{
+      CS.advance(state);save();render();
+    };
+    return;
+  }
   if(n.kind==="preseason"){
     box.innerHTML=`<h2>${esc(n.title)}</h2><p><b style="color:var(--gold3)">${esc(n.sub)}</b><br>${esc(n.text)}</p>`+
       `<div class="cs-choices">`+n.choices.map((c,i)=>
@@ -116,6 +133,12 @@ function renderAction(){
     box.innerHTML=`<h2>${esc(n.title)}</h2><p>${esc(n.text)}</p>`+
       `<div class="cs-choices">`+n.choices.map((c,i)=>
         `<button class="cs-choice" data-i="${i}">${num(i)}<span class="lbl">${esc(c.label)}</span></button>`).join("")+`</div>`;
+    bindChoices(box);return;
+  }
+  if(n.kind==="nego"){
+    box.innerHTML=`<h2>${esc(n.title)}</h2><p><b style="color:var(--gold3)">${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+
+      `<div class="cs-choices">`+n.choices.map((c,i)=>
+        `<button class="cs-choice ${i===1?"primary":""}" data-i="${i}">${num(i)}<span class="lbl">${esc(c.label)}${c.sub?`<span class="sub">${esc(c.sub)}</span>`:""}</span></button>`).join("")+`</div>`;
     bindChoices(box);return;
   }
   if(n.kind==="report"){
