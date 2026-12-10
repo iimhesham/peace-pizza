@@ -55,16 +55,18 @@ const loyalDec=o=>{const d=o.d||{};return (d.t||0)*2.4+(d.f||0)*1.8-(d.$||0)*.9-
 const pickBy=(opts,fn)=>{let best=0,bs=-1e9;opts.forEach((o,i)=>{const v=fn(o);if(v>bs){bs=v;best=i;}});return best;};
 function run(pol){
   const s=CS.newGame({name:'محمد',pos:'W',nat:'EG'});
-  const learned=[];
+  const learned=[],seasons=[];
   let g=0;
   while(g++<4000){
     const nd=CS.node(s);if(!nd){note('career stalled',pol.id);break;}
     if(nd.kind==='retired')break;
     if(nd.kind==='report'&&s.lastReport){
+      const seasonLines=[];
       for(const l of s.lastReport.lines){
         const pair=(l&&typeof l==='object'&&l.__l)?l.__l:[l,l];
-        learned.push(pair);
+        learned.push(pair);seasonLines.push(pair);
       }
+      seasons.push({season:s.season,keys:(s.learnKeys||[]).join(','),lines:seasonLines});
     }
     if(nd.kind==='period'){
       for(const grp of (nd.groups||[])){
@@ -85,13 +87,14 @@ function run(pol){
     if(nd.kind==='decision'){
       const dec=CS.DECISIONS.find(x=>x.id===(s.pending&&s.pending.decisionId));
       const opts=(dec&&dec.options)||[];
-      CS.choose(s,opts.length?pickBy(opts,pol.dec):0);
+      const dec2=(pol.flipAt&&s.season>=pol.flipAt)?loyalDec:pol.dec;
+      CS.choose(s,opts.length?pickBy(opts,dec2):0);
       continue;
     }
     if(nd.kind==='moment'){CS.choose(s,pol.moment);continue;}
     CS.choose(s,0);
   }
-  return {s,learned,read:LEARN.read(s),notes:LEARN.notes(s)};
+  return {s,learned,seasons,read:LEARN.read(s),notes:LEARN.notes(s).map(n=>n.key)};
 }
 const A=run({id:'money',dec:moneyDec,story:'fire',moment:1,post:(CS.POSTS&&CS.POSTS[0]&&CS.POSTS[0].id)||null});
 const B=run({id:'loyal',dec:loyalDec,story:'calm',moment:2,post:null});
@@ -124,22 +127,59 @@ if(!onlyA.length||!onlyB.length)note('the two styles got the same report lines',
 if(!onlyA.length)note('money style saw no line of its own');
 if(!onlyB.length)note('loyal style saw no line of its own');
 
-/* ---- 4. السطور: بلغتين، نضيفة ---- */
-const keys=new Set([...A.notes,...B.notes]);
-for(const k of keys){
-  const p=LEARN.pair(k);
-  if(!p)note('learned line has no text',k);
-  else{
-    if(!p[0]||!p[1])note('learned line is missing a language',k);
-    if(!AR.test(p[0]))note('the Arabic side of a learned line has no Arabic',k+' · '+p[0]);
-    if(AR.test(p[1]))note('the English side of a learned line carries Arabic',k+' · '+p[1]);
-    if(/\bnull\b|\bundefined\b|\bNaN\b/.test(p[0]+' '+p[1]))note('learned line prints null/undefined',k);
-    if(p[0]===p[1])note('both languages are the same string',k);
+/* ---- 4. السطور: تلات صيغ على الأقل، بلغتين، نضيفة ---- */
+for(const axis of Object.keys(LEARN.TEXT)){
+  for(const dir of ['high','low']){
+    const set=LEARN.TEXT[axis][dir];
+    if(!Array.isArray(set)||set.length<3){note('axis has fewer than three phrasings',axis+' '+dir+' '+(set?set.length:0));continue;}
+    const seen=new Set();
+    for(const p of set){
+      if(!p[0]||!p[1])note('phrasing is missing a language',axis+' '+dir);
+      if(!AR.test(p[0]))note('the Arabic side of a phrasing has no Arabic',axis+' '+dir+' · '+p[0]);
+      if(AR.test(p[1]))note('the English side of a phrasing carries Arabic',axis+' '+dir+' · '+p[1]);
+      if(/\bnull\b|\bundefined\b|\bNaN\b/.test(p[0]+' '+p[1]))note('phrasing prints null/undefined',axis+' '+dir);
+      if(p[0]===p[1])note('both languages are the same string',axis+' '+dir);
+      seen.add(p[1]);
+    }
+    if(seen.size!==set.length)note('two phrasings of one direction are identical',axis+' '+dir);
   }
 }
+/* نفس الأسلوب ما يقعدش يقرا نفس الجمل تلات مواسم ورا بعض */
+const corpus=new Set();
+for(const axis of Object.keys(LEARN.TEXT))for(const dir of ['high','low'])for(const p of LEARN.TEXT[axis][dir])corpus.add(p[1]);
+function learnedIn(report){
+  return report.lines.map(p=>p[1]).filter(t=>corpus.has(t)).sort().join(' || ');
+}
+function maxRepeat(reports){
+  let run=1,best=1,prev=null;
+  for(const r of reports){
+    const k=learnedIn(r);
+    if(!k){run=0;prev=null;continue;}
+    if(k===prev){run++;}else{run=1;prev=k;}
+    if(run>best)best=run;
+  }
+  return best;
+}
+const repA=maxRepeat(A.seasons),repB=maxRepeat(B.seasons);
+console.log('longest identical run of learned lines | money-style:',repA,'| loyal-style:',repB,'| seasons:',A.seasons.length+'/'+B.seasons.length);
+if(repA>=3)note('the money style read the same lines three seasons in a row',String(repA));
+if(repB>=3)note('the loyal style read the same lines three seasons in a row',String(repB));
+/* أسلوب بيتغيّر في نص المسيرة: السطور لازم تتغيّر معاه */
+{
+  const flip=run({id:'flip',dec:moneyDec,story:'fire',moment:1,post:(CS.POSTS&&CS.POSTS[0]&&CS.POSTS[0].id)||null,flipAt:2032});
+  const half=Math.floor(flip.seasons.length/2);
+  const first=new Set(),last=new Set();
+  flip.seasons.slice(0,half).forEach(r=>r.keys.split(',').filter(Boolean).forEach(k=>first.add(k)));
+  flip.seasons.slice(-half).forEach(r=>r.keys.split(',').filter(Boolean).forEach(k=>last.add(k)));
+  const gone=[...first].filter(k=>!last.has(k)),came=[...last].filter(k=>!first.has(k));
+  console.log('a career that changes style | lines before:',[...first].join(' '),'| after:',[...last].join(' '));
+  if(!gone.length&&!came.length)note('a career whose style changed kept the same read','before '+[...first].join(',')+' after '+[...last].join(','));
+}
 /* السطر لازم يوصل صفحة اللاعب في تقرير موسم فعلي، مش في الموديل بس */
-const showedA=A.learned.some(p=>AR.test(p[0])&&A.notes.some(k=>{const q=LEARN.pair(k);return q&&q[1]===p[1];}));
-const showedB=B.learned.some(p=>AR.test(p[0])&&B.notes.some(k=>{const q=LEARN.pair(k);return q&&q[1]===p[1];}));
+const shownSet=new Set();
+for(const axis of Object.keys(LEARN.TEXT))for(const dir of ['high','low'])for(const p of LEARN.TEXT[axis][dir])shownSet.add(p[1]);
+const showedA=A.seasons.some(r=>r.lines.some(p=>shownSet.has(p[1])));
+const showedB=B.seasons.some(r=>r.lines.some(p=>shownSet.has(p[1])));
 if(!showedA)note('the money style never saw a learned line in a season report');
 if(!showedB)note('the loyal style never saw a learned line in a season report');
 console.log('seasons played | money-style:',A.s.season,'| loyal-style:',B.s.season,

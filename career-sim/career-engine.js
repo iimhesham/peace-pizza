@@ -3297,7 +3297,7 @@ function momentNode(s){
   /* الخصم بيدخل الماتش وهو عارف حاجة عنك — السطر ده في نفس شاشة الماتش */
   const txt=scene.text.slice();
   if((m.oppN||0)>=3&&Math.abs(m.oppRead||0)>=.12){
-    const op=LEARN.pair((m.oppRead||0)>0?'oppHigh':'oppLow');
+    const op=LEARN.text(s,'opp',(m.oppRead||0)>0?'high':'low');
     if(op){txt[0]=txt[0]+' '+op[0];txt[1]=txt[1]+' '+op[1];}
   }
   const ar=m.opp||'',en=m.oppEn||ar, cl=clubName(s.club.league,s.club.idx), clEn=clubNameEn(s.club.league,s.club.idx);
@@ -3755,11 +3755,12 @@ function endSeason(s){
   ticker(s);
   /* اللي اللعبة اتعلمته منه — بيتقال في تقرير الموسم نفسه، بلغتين */
   if(LEARN.read(s).n>=3){
-    const readLines=[];
-    for(const lk of LEARN.notes(s)){
-      const lp=LEARN.pair(lk);
-      if(lp)readLines.push(LB2(()=>lp[0],()=>lp[1]));
+    const readLines=[],readKeys=[];
+    for(const n of LEARN.notes(s)){
+      const lp=n.pair;
+      if(lp){readLines.push(LB2(()=>lp[0],()=>lp[1]));readKeys.push(n.key);}
     }
+    s.learnKeys=readKeys;
     /* فوق الجدول مش تحته: فوتر الشيت اللاصق بيغطي آخر سطر */
     if(readLines.length)lines.splice(Math.min(1,lines.length),0,...readLines);
   }
