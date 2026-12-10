@@ -121,6 +121,13 @@ const LANG_EN={fr:"French",en:"English",es:"Spanish",it:"Italian",de:"German",pt
   ja:"Japanese",ko:"Korean",zh:"Chinese",fa:"Persian",he:"Hebrew",sw:"Swahili",id:"Indonesian",th:"Thai"};
 function langEn(code){return LANG_EN[code]||code;}
 function leagueNameEn(leagueId){const lg=leagueById(leagueId);return (lg&&lg.latin)?lg.latin:leagueName(leagueId);}
+/* دوريات إنجليزيتها بتاخد "the": البرميرليج والإريديفيزي والـChampionship والبوندسليجا. */
+const EN_ART=new Set(["eng_premier","eng_championship","ned_eredivisie","ger_bundesliga"]);
+function leagueEnArt(leagueId){
+  const n=leagueNameEn(leagueId);
+  if(!EN_ART.has(leagueId))return n;
+  return /^the /i.test(n)?n:"the "+n;
+}
 function ordEn(n){n=Math.round(n||0);const v=n%100,sfx=["th","st","nd","rd"];return n+(sfx[(v-20)%10]||sfx[v]||sfx[0]);}
 /* نص بلغتين: esc() بيختار الفرع حسب اللغة لحظة الرسم */
 function LB(ar,en){return {__l:[ar,en]};}
@@ -150,10 +157,24 @@ function clubFullEn(leagueId,idx){
 /* أسماء البطولات المحلية — "الكأس" لوحدها مش بتقول أي كأس */
 const CUP_EN={EG:"Egypt Cup",SA:"King's Cup",AE:"UAE President's Cup",QA:"Emir of Qatar Cup",
   MA:"Throne Cup",TN:"Tunisian Cup",DZ:"Algerian Cup",EN:"FA Cup",ES:"Copa del Rey",
-  IT:"Coppa Italia",DE:"DFB-Pokal",FR:"Coupe de France"};
+  IT:"Coppa Italia",DE:"DFB-Pokal",FR:"Coupe de France",
+  /* الكؤوس اللي اسمها مش "اسم البلد + Cup" */
+  NL:"Dutch Cup",PT:"Portuguese Cup",TR:"Turkish Cup",GR:"Greek Cup",BE:"Belgian Cup",
+  AT:"Austrian Cup",CH:"Swiss Cup",DK:"Danish Cup",SE:"Swedish Cup",NO:"Norwegian Cup",
+  PL:"Polish Cup",CZE:"Czech Cup",HR:"Croatian Cup",RS:"Serbian Cup",RO:"Romanian Cup",
+  RU:"Russian Cup",UA:"Ukrainian Cup",SC:"Scottish Cup",BR:"Copa do Brasil",
+  AR:"Copa Argentina",CO:"Copa Colombia",MX:"Copa MX",US:"US Open Cup",JP:"Emperor's Cup",
+  KR:"Korean FA Cup",CN:"Chinese FA Cup",AU:"Australia Cup",IQ:"Iraq FA Cup",JO:"Jordan FA Cup"};
 const CUP_NAME={EG:"كأس مصر",SA:"كأس الملك",AE:"كأس رئيس الإمارات",QA:"كأس أمير قطر",
   MA:"كأس العرش",TN:"كأس تونس",DZ:"كأس الجزائر",EN:"كأس إنجلترا",ES:"كأس الملك",
-  IT:"كأس إيطاليا",DE:"كأس ألمانيا",FR:"كأس فرنسا"};
+  IT:"كأس إيطاليا",DE:"كأس ألمانيا",FR:"كأس فرنسا",
+  NL:"كأس هولندا",PT:"كأس البرتغال",TR:"كأس تركيا",GR:"كأس اليونان",BE:"كأس بلجيكا",
+  AT:"كأس النمسا",CH:"كأس سويسرا",DK:"كأس الدنمارك",SE:"كأس السويد",NO:"كأس النرويج",
+  PL:"كأس بولندا",CZE:"كأس التشيك",HR:"كأس كرواتيا",RS:"كأس صربيا",RO:"كأس رومانيا",
+  RU:"كأس روسيا",UA:"كأس أوكرانيا",SC:"كأس اسكتلندا",BR:"كأس البرازيل",
+  AR:"كأس الأرجنتين",CO:"كأس كولومبيا",MX:"كأس المكسيك",US:"كأس الولايات المتحدة",
+  JP:"كأس الإمبراطور",KR:"كأس الاتحاد الكوري",CN:"كأس الاتحاد الصيني",AU:"كأس أستراليا",
+  IQ:"كأس العراق",JO:"كأس الأردن"};
 function cupName(leagueId){
   const lg=leagueById(leagueId), cc=clubCountry(leagueId), cn=(CO[cc]||{}).name||"";
   const base=CUP_NAME[cc]||("كأس "+cn);
@@ -3232,7 +3253,7 @@ function endSeason(s){
     lines.push(LB2(()=>"نتيجة شغلك الإضافي: "+marks(false),()=>"Extra development work: "+marks(true)));
   }
   lines.push(LB2(()=>"الفريق خلص "+ordinal(pos)+" في "+leagueName(s.club.league),()=>
-    "The team finished "+ordEn(pos)+" in "+leagueNameEn(s.club.league)));
+    "The team finished "+ordEn(pos)+" in "+leagueEnArt(s.club.league)));
   if(trophy.length)lines.push(LB2(()=>"بطولات: "+trophy.join(" و"),()=>"Trophies: "+trophy.map(compEnRaw).join(" and ")));
   if(cont&&cont.line)lines.push(cont.line);
   if(aw&&aw.length)lines.push(LB2(()=>"جوايز: "+aw.map(a=>a.t).join(" · "),()=>"Awards: "+aw.map(a=>compEnRaw(a.t)).join(" · ")));
