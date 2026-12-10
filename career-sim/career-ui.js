@@ -14,9 +14,9 @@ const body=document.body;
 const isoNum=t=>String(t==null?"":t).replace(/[+\u2212-]?\d+(?:[.,]\d+)?(?:\/\d+)?%?/g,m=>"\u2066"+m+"\u2069");
 /* مراجع القرارات متخزنة كـ [اسم المصدر](لينك) — الشاشة بتعرض اسم المصدر بس */
 const stripMd=t=>String(t==null?"":t).replace(/\[([^\]]+)\]\(([^)]*)\)/g,"$1").replace(/\*\*/g,"");
-const escHtml=t=>isoNum(stripMd(t)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const escHtml=t=>isoNum(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // كل نص بيوصل للشاشة بيعدي من طبقة الترجمة الأول (عربي = زي ما هو)
-const esc=t=>escHtml(typeof CS_TX==="function"?CS_TX(t):t);
+const esc=t=>escHtml(typeof CS_TX==="function"?CS_TX(stripMd(t)):stripMd(t));
 
 /* عدّ المتابعين: في الإنجليزي K و M، وفي العربي ألف/مليون — والوحدة
    لازم تفضل عربية عشان ما يتقريش "K16" بالعكس */
@@ -28,13 +28,14 @@ function fmtNumEn(n){
 }
 function fmtNumAr(n){
   n=Math.round(n||0);
+  // ٣-١٠ جمع، و١١+ مفرد — نفس قاعدة الأسماء المعدودة
   if(n>=1000000){
     const v=Math.round(n/100000)/10;
-    return v===1?"مليون":(v===2?"مليونين":v+" ملايين");
+    return v===1?"مليون":(v===2?"مليونين":(v<11?v+" ملايين":v+" مليون"));
   }
   if(n>=1000){
     const v=Math.round(n/1000);
-    return v===1?"ألف":(v===2?"ألفين":v+" آلاف");
+    return v===1?"ألف":(v===2?"ألفين":(v<11?v+" آلاف":v+" ألف"));
   }
   return String(n);
 }
