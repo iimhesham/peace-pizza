@@ -17,7 +17,8 @@ const decisions=[
   "text": "اللاعب عنده ١٦ سنة، بيروح التمرين ساعتين ونص كل يوم، وأبوه بيحسبها له: \"الاحتمال إنك توصل حاجة قليل، وأنا مش قادر أصرف عليك أكتر من كده\". أمه عايزة يشوف شهادة. الأكاديمية بتديله أكل ومواصلات بس، مفيش فلوس.",
   "options": [
    {
-    "label": "يكمل كورة ويسيب العيلة تقلق",
+    "label": "أكمّل كورة وأسيب العيلة تقلق",
+    "labelEn": "Keep playing, let them worry",
     "out": ["بعد سنتين، العيلة بقت بتسأل عن جدول الماتشات مش عن الشهادة.", "Two years on, the family asks about the fixture list, not the certificate."],
     "d": {
      "m": 0.0,
@@ -32,7 +33,8 @@ const decisions=[
     "why": "محمد صلاح كان بيركب ٩ ساعات في اليوم رايح جاي من نجريج للتمرين، وده أشهر مثال على إن السكة نفسها هي الفلتر الحقيقي. [مقابلة GQ](https://www.gq-magazine.co.uk/sport/article/mohamed-salah-interview). وفي المقابل: ٤٪ بس من لاعيبي الأكاديميات بيوصلوا، فقلق الأب مش جهل، هو إحصاء."
    },
    {
-    "label": "يبطل كورة ويركز في المدرسة",
+    "label": "أبطّل كورة وأركّز في المدرسة",
+    "labelEn": "Quit football and focus on school",
     "d": {
      "m": -100.0,
      "t": 0.0,
@@ -46,7 +48,8 @@ const decisions=[
     "why": "مفيش مصدر واحد يثبت حالة بعينها، لكن النسبة (٤٪) والضغط الاقتصادي في مصر هو السبب اللي بيخلي القرار ده شائع."
    },
    {
-    "label": "يكمل بشرط: سنة واحدة بس، وبعدها قرار",
+    "label": "أكمّل سنة واحدة وبعدها أقرر",
+    "labelEn": "Give it one year, then decide",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -78,7 +81,8 @@ const decisions=[
   "text": "امتحانات آخر السنة في نفس شهر المعسكر والحسم. المدرب قاله: \"اللي يغيب أسبوع مش هيلعب\". البيت قاله: \"الامتحان مش بيتكرر\".",
   "options": [
    {
-    "label": "يركز في الامتحان ويغيب عن المعسكر",
+    "label": "أركّز في الامتحان وأغيب عن المعسكر",
+    "labelEn": "Sit the exam, skip the camp",
     "d": {
      "m": -30.0,
      "t": -1.0,
@@ -92,7 +96,8 @@ const decisions=[
     "why": "في إنجلترا القاعدة بتمنع أي لاعب يشارك في الفريق الأول قبل السنة الدراسية اللي بيكمل فيها ١٦، وأول عقد احترافي مينفعش يتوقّع قبل ١٧ — يعني المؤسسة نفسها بتحط التعليم والسن قبل الكورة. [BBC — قواعد الأكاديميات](https://www.bbc.co.uk/sport/football/articles/cr5yev4y101eo) و[شرح عقود الاحتراف الأولى](h"
    },
    {
-    "label": "يغيب عن الامتحان ويلعب",
+    "label": "أغيب عن الامتحان وألعب المعسكر",
+    "labelEn": "Skip the exam and play the camp",
     "d": {
      "m": 20.0,
      "t": 1.0,
@@ -106,7 +111,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يحاول يعمل الاتنين (مذاكرة في الأتوبيس، نوم ٤ ساعات)",
+    "label": "أعمل الاتنين: مذاكرة في الأتوبيس ونوم ٤ ساعات",
+    "labelEn": "Do both: study on the bus, sleep four hours",
     "d": {
      "m": -10.0,
      "t": 0.0,
@@ -138,7 +144,8 @@ const decisions=[
   "text": "عنده ١٧ سنة. نادي في الدوري الممتاز (مش من الكبار) عارض عليه عقد ٣ سنين بـ\"مقدم\" كبير بالنسبة لعيلته، ومكان أساسي. الأهلي عارض عقد صغير، بس هو نادي البطولات والكاميرا.",
   "options": [
    {
-    "label": "يمضي للنادي الصغير: فلوس + دقائق",
+    "label": "أمضي للنادي الصغير: فلوس ودقايق",
+    "labelEn": "Sign for the small club: money and minutes",
     "out": ["لعب كل أسبوع، ورقمه بقى مكشوف، والأندية الكبيرة بدأت تسأل عن اسمه.", "He played every week, his numbers were out in the open, and bigger clubs started asking his name."],
     "d": {
      "m": 60.0,
@@ -153,7 +160,8 @@ const decisions=[
     "why": "حمزة عبد الكريم قعد مع الأهلي موسمين كاملين لعب فيهم ١٠ دقايق في الدوري (٣ دقايق في ٢٤/٢٥ و٧ دقايق في ٢٥/٢٦) قبل ما يمشي لبرشلونة وهو ١٨. [أرقامه موسم بموسم](https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D9%82%D8%AF%D9%85/%D9%84%D8%A7%D8%B9%D8%A8/%D8%AD%D9%85%D8%B2%D8%A9-%D8%B9%D8%A8%D8%AF-%D8%A7%D9%84"
    },
    {
-    "label": "يمضي للأهلي: مكانة + طريق أوروبي",
+    "label": "أمضي للأهلي: مكانة وطريق أوروبي",
+    "labelEn": "Sign for Ahly: standing and a route to Europe",
     "out": ["قعد على الدكة أغلب الموسم، والناس نسيت إنه موجود.", "He sat on the bench most of the season, and people forgot he was there."],
     "d": {
      "m": -70.0,
@@ -168,7 +176,8 @@ const decisions=[
     "why": "محمد شكري قعد في قطاع ناشئين الأهلي من ٢٠٠٧ لـ٢٠٢٠ (١٣ سنة) ومطلعش ليه أي مشاركة مع الفريق الأول. [ويكيبيديا](https://en.wikipedia.org/wiki/Mohamed_Shokry)"
    },
    {
-    "label": "يمضي للأهلي بشرط جزائي وإعارة مضمونة",
+    "label": "أمضي للأهلي بشرط جزائي وإعارة مضمونة",
+    "labelEn": "Sign for Ahly with a release clause and a loan",
     "d": {
      "m": 30.0,
      "t": 0.0,
@@ -200,7 +209,8 @@ const decisions=[
   "text": "المدرب بيدخّله آخر ٥ دقايق، ومرة سابه على الدكة في ماتش الناشئين. قاله قدام الكل: \"إنت لسه مش جاهز\". اللاعب حاسس إنه بيدفع تمن إنه مش \"من لاعيبة المدرب\".",
   "options": [
    {
-    "label": "يقعد ويستنى بصبر ويشتغل في الصامت",
+    "label": "أستنى بصبر وأشتغل في الصامت",
+    "labelEn": "Wait patiently and work quietly",
     "out": ["موسم تاني وهو بيتفرج من الدكة، والمدرب لسه مش شايفه.", "Another season watching from the bench, and the coach still doesn't see him."],
     "d": {
      "m": -40.0,
@@ -215,7 +225,8 @@ const decisions=[
     "why": "مش معروف عندنا حالة موثقة لشاب قعد سنتين على الدكة ونجح، لكن العكس موثق كويس: اللاعيبة اللي خدوا إعارة رجعوا بلعبوا."
    },
    {
-    "label": "يطلب إعارة لنادي أصغر",
+    "label": "أطلب إعارة لنادي أصغر",
+    "labelEn": "Ask for a loan to a smaller club",
     "out": ["رجع بلعب منتظم وثقة، والمدرب اللي كان بيقعدّه مشي خلاص.", "He came back playing every week and believing again, and the coach who benched him is gone."],
     "d": {
      "m": 80.0,
@@ -230,7 +241,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يواجه المدرب ويطلب توضيح قدام المدير الرياضي",
+    "label": "أواجه المدرب قدام المدير الرياضي",
+    "labelEn": "Face the coach in front of the sporting director",
     "out": ["الاجتماع خلص بكلام حلو، والدقايق زي ما هي.", "The meeting ended with kind words and the minutes stayed exactly where they were."],
     "d": {
      "m": -10.0,
@@ -263,7 +275,8 @@ const decisions=[
   "text": "وكيل عارض عليه \"عقد مع نادي أوروبي\" وهو ١٦ سنة. العقد فيه فلوس قليلة، ووعد بمكان في فريق تحت ١٩ بره. النادي المصري بيرفض يفوّت اللاعب.",
   "options": [
    {
-    "label": "يمضي ويستنى لما يكمل ١٨",
+    "label": "أمضي وأستنى لما أكمّل ١٨",
+    "labelEn": "Sign and wait until I turn 18",
     "out": ["لما تم الـ18، العقد بقى صفقة حقيقية والناس عرفت اسمه.", "The day he turned 18 the contract became a real transfer, and people learned his name."],
     "d": {
      "m": 0.0,
@@ -278,7 +291,8 @@ const decisions=[
     "why": "المادة ١٩ من لائحة FIFA. وده بالظبط اللي حصل مع حمزة عبد الكريم (١٨ سنة وشهر) لما راح برشلونة. [CNN عربي](https://arabic.cnn.com/sport/article/2026/02/01/hamza-abdelkarim-al-ahly-barcelona) و[BBC عربي](https://www.bbc.com/arabic/articles/cy59zdq7zg9o)"
    },
    {
-    "label": "يفسخ مع النادي المصري ويمشي",
+    "label": "أفسخ مع النادي وأمشي",
+    "labelEn": "Break the deal and go",
     "d": {
      "m": -60.0,
      "t": -3.0,
@@ -292,7 +306,8 @@ const decisions=[
     "why": "نادي مصر للمقاصة اتعمل ضده شكاوى من ٨ لاعيبة في فيفا والاتحاد، وواحد منهم أخد حكم بـ١٨٠ ألف دولار **مع إيقاف قيد النادي**. العقوبة الحقيقية بتيجي على النادي، بس اللاعب بيقعد يستنى. [FilGoal](https://www.filgoal.com/articles/416257)"
    },
    {
-    "label": "يغيّر الوكيل ويشتغل مع وكيل النادي",
+    "label": "أغيّر الوكيل وأشتغل مع وكيل النادي",
+    "labelEn": "Change agent, work with the club's man",
     "d": {
      "m": 10.0,
      "t": 1.0,
@@ -324,7 +339,8 @@ const decisions=[
   "text": "اللاعب جناح. المدرب شايفه ظهير: \"إحنا محتاجين حد يرجع ويدافع، وإنت سريع\". اللاعب خايف: الظهير أرقامه أقل، وقيمته في السوق أقل، وممكن يتنسى.",
   "options": [
    {
-    "label": "يوافق ويلعب في المركز الجديد",
+    "label": "أوافق وألعب في المركز الجديد",
+    "labelEn": "Accept the new position",
     "out": ["بقى ظهير بيلعب كل أسبوع، بس محدش بيتكلم عنه في الأخبار.", "He became a full-back who plays every week, and nobody talks about him on the news."],
     "d": {
      "m": 50.0,
@@ -339,7 +355,8 @@ const decisions=[
     "why": "أكرم توفيق قال بنفسه إنه بيفضّل وسط الملعب على الظهير، بس \"في الأهلي لازم تشارك في أي مركز\" — وده نص حرفي بيوصف المعادلة. [FilGoal](https://www.filgoal.com/articles/494820/%D8%A3%D9%83%D8%B1%D9%85-%D8%AA%D9%88%D9%81%D9%8A%D9%82-%D8%A3%D9%81%D8%B6%D9%84-%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A"
    },
    {
-    "label": "يرفض ويطلب يفضل جناح",
+    "label": "أرفض وأطلب أفضل جناح",
+    "labelEn": "Refuse and stay a winger",
     "d": {
      "m": -40.0,
      "t": -2.0,
@@ -353,7 +370,8 @@ const decisions=[
     "why": "محمد شريف اتحوّل لمهاجم صريح بخطة من المدرب (موسيماني)، وبقى هداف الأهلي في دوري الأبطال ٢٠٢١ — يعني التحويل أحياناً بيبقى هو الطفرة. [اليوم السابع](https://www.youm7.com/story/2021/7/23/%D9%85%D9%88%D8%B3%D9%8A%D9%85%D8%A7%D9%86%D9%89-%D9%8A%D9%83%D8%B4%D9%81-%D8%AF%D9%88%D8%B1%D9%87-%D9%81%D9%89-%"
    },
    {
-    "label": "يوافق بشرط: يلعب الظهير في الماتشات الصغيرة بس",
+    "label": "أوافق: ظهير في الماتشات الصغيرة بس",
+    "labelEn": "Accept: full-back in the small games only",
     "d": {
      "m": 25.0,
      "t": 1.0,
