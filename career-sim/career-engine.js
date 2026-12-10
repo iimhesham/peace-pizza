@@ -2014,6 +2014,19 @@ function endSeason(s){
         ()=>"You could not cover the "+((pr.labelEn)||pr.label)+" any more — you sold it for "+money(back,true)+"."),"bad");
     }
   }
+  // الاهتمام تكلفة مستمرة: الوكيل والنادي بينزلوا كل موسم لو مفيش حد بيسأل
+  if(s.agent){
+    const was=s.agent.rel;
+    s.agent.rel=clamp(was-2,0,100);
+    if(was>=45&&s.agent.rel<45)pushLog(s,LB2(()=>"وكيلك بدأ يحس إنك مش سامعه — العلاقة بتنزل لوحدها لو مفيش تواصل.",
+      ()=>"Your agent is starting to feel ignored — the relationship slips on its own without contact."),"info");
+  }
+  {
+    const wasRel=(s.contract.rel==null?50:s.contract.rel);
+    s.contract.rel=clamp(wasRel-1.5,0,100);
+    if(wasRel>=45&&s.contract.rel<45)pushLog(s,LB2(()=>"علاقتك بالنادي فترت — مفيش تواصل، والملف بقى رقم في الإدارة.",
+      ()=>"Your standing at the club has cooled — no contact, and your file is now a number in an office."),"info");
+  }
   // العيلة بتطلب وقت: القرب بينقص كل موسم لو مفيش حد بيسأل
   if(s.partner){
     const kidCount=(s.kids||[]).length;
