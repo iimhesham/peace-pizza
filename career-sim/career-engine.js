@@ -1369,6 +1369,14 @@ function retiredNode(s){
     caps:nt.caps,ntStage:nt.stage,ntName:(NATION[s.nat]||NATION.EG).name,ntNameEn:(CO[s.nat]&&CO[s.nat].latin)||(NATION[s.nat]||NATION.EG).name,
     comps:compsLine,
     legacy,label:legacyLabel(legacy),chapters:legacyChapters(s),
+    legend:(function(){
+      const lg=s.legendEcho?LEGENDS.filter(e=>e.en===s.legendEcho)[0]:null;
+      const near=lg||(legacy>=78?legendFor(s,confOf(s.club&&s.club.league)):null);
+      if(!near)return null;
+      const shown="«"+near.en.replace(/ /g,"\u00A0")+"»";
+      return LB2(()=>lg?("اسمك بقى بيتقال جنب "+shown+" — وده كلام الناس، مش رقم في الجدول."):("وصلت لحاجة تخلي الناس تجيب سيرتك جنب "+shown+"."),
+        ()=>"Your name gets said next to "+near.en+" — and that is what people say, not a number in a table.");
+    })(),
     contWins,contWins2,ballon,contPoty,peakSt:Math.round(peak),
     records:(function(){
       const h=s.history||[];
@@ -1947,7 +1955,37 @@ function renewWage(s){
 
 /* ---------- قرارات الفترة (5 مجموعات) ---------- */
 const PERIOD_ACTIONS=(root.CS_CONTENT&&root.CS_CONTENT.periods)||{};;
-const GROUP_LEGEND=(root.CS_CONTENT&&root.CS_CONTENT.legends)||{};;
+const GROUP_LEGEND=(root.CS_CONTENT&&root.CS_CONTENT.legends)||{};
+/* أساطير اللعبة: قايمة FIFA 100 (المصدر في NOTES). بتتستخدم في المقارنة بس —
+   كلام جمهور وصحافة، مش رقم منسوب لأسطورة. */
+const LEGENDS=(root.CS_LEGENDS)||[];
+const POS_TO_LEG={GK:["GK"],CB:["DEF"],FB:["DEF"],DM:["MID"],CM:["MID"],AM:["MID"],W:["FWD","MID"],ST:["FWD"]};
+function legendFor(s,conf){
+  if(!LEGENDS.length)return null;
+  const want=POS_TO_LEG[s.pos]||["MID"];
+  const fits=e=>e.pos.some(p=>want.indexOf(p)>=0);
+  const natEn=(CO[s.nat]&&CO[s.nat].latin)||null;
+  const same=LEGENDS.filter(e=>fits(e)&&natEn&&e.nat===natEn);
+  if(same.length)return pick(same);
+  const inConf=LEGENDS.filter(e=>fits(e)&&e.conf===conf);
+  if(inConf.length)return pick(inConf);
+  const anyConf=LEGENDS.filter(fits);
+  return anyConf.length?pick(anyConf):pick(LEGENDS);
+}
+/* المقارنة بتحصل مرة واحدة في المسيرة، ولحظة كبيرة بس */
+function legendEcho(s,why){
+  if(s.legendEcho)return null;
+  const lg=legendFor(s,confOf(s.club&&s.club.league));
+  if(!lg)return null;
+  s.legendEcho=lg.en;
+  s.legendEchoAt=s.season;
+  s.fame=clamp(s.fame+2,0,100);s.rep=clamp(s.rep+1,0,100);
+  /* الاسم اللاتيني بين علامتي تنصيص وبمسافة غير فاصلة جواه — قاعدة الأسماء اللاتينية */
+  const shown="«"+lg.en.replace(/ /g,"\u00A0")+"»";
+  pushLog(s,LB2(()=>"الصحافة بدأت تقارنك بـ"+shown+" — نفس المركز، وكلام جمهور مش رقم منسوب لك أو ليه.",
+    ()=>"The press has started comparing you to "+lg.en+" — same position, and that is crowd talk, not a number for either of you."),"good");
+  return lg;
+}
 /* ---------- أعمال يعملها اللاعب بنفسه (زي BitLife) ---------- */
 const SELF=(root.CS_CONTENT&&root.CS_CONTENT.self)||[];
 const PURCHASES=(root.CS_CONTENT&&root.CS_CONTENT.purchases)||[];
@@ -2216,7 +2254,7 @@ function awardsCheck(s,st){
   const cc=confOf(s.club.league), C=(CONF[cc]||{poty:"أفضل لاعب في القارة"});
   const potyGap=(s.lastPoty==null?99:s.season-s.lastPoty);
   if(((st.cont&&st.cont.won&&st.cont.apps>=4&&st.cont.tier===1&&rating>=7.2)||(cc!=="UEFA"&&s.rep>=82&&s.fame>=70&&pos<=1))&&potyGap>=2){
-    out.push({t:C.poty,v:1.5,f:9});s.lastPoty=s.season;
+    out.push({t:C.poty,v:1.5,f:9});s.lastPoty=s.season;legendEcho(s,"poty");
   }
   if(apps>=27&&rating>=8.0&&pos<=4)out.push({t:"أفضل لاعب في الدوري",v:1.1,f:7});
   for(const a of out){
@@ -3569,6 +3607,8 @@ function endSeason(s){
   // اللاعب في ناديه: ١٠+٠٫٦٢×٧٦٫٥ = ٥٧ سمعة، يعني باب الأندية الكبيرة يتقفل للأبد
   s.fame=Math.min(s.fame,16+peak*.70+tCount*2.2);
   s.rep=Math.min(s.rep,14+peak*.85+tCount*1.6);
+  /* أول لحظة يبقى اسمك معروف فيها: سمعة عدّت ٧٠ — المقارنة بالأسطورة بتحصل هنا مرة واحدة */
+  if(!s.legendEcho&&s.rep>=70)legendEcho(s,"rep");
 
   // الأثر المتأخر للقرارات (بعد موسمين)
   if(s.delayed&&s.delayed.length){
@@ -4760,7 +4800,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,setCur,rebaseWage,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,

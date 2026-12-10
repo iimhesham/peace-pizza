@@ -633,6 +633,7 @@ function modalFor(n){
           ${(r.ntStage&&r.ntStage!=="none")?`<div>${esc(P("المنتخب:","National team:"))} ${esc(CS_LANG.get()==="en"?(r.ntNameEn||r.ntName):r.ntName)} — ${CS.cnt(r.caps,"match")}${r.comps?" · "+esc(P("شارك في:","Competed in:"))+" "+esc(r.comps):""}</div>`:""}
           <div>${esc(P("المسيرة:","Career:"))} ${CS.cnt(r.totalApps||0,"match")} · ${CS.cnt(r.totalGoals||0,"goal")} · ${CS.cnt(r.totalAssists||0,"assist")}</div>
           <div>${esc(P("كسبت","You earned"))} ${CS.money(r.earned)} · ${esc(P("السمعة","Reputation"))} ${Math.round(r.rep)} · ${esc(P("الشهرة","Fame"))} ${Math.round(r.fame)}</div>
+          ${r.legend?`<div>${esc(P("الأسطورة اللي قبلك:","The legend before you:"))} ${esc(P(r.legend.__l?r.legend.__l[0]:r.legend, r.legend.__l?r.legend.__l[1]:r.legend))}</div>`:""}
           ${(r.records&&r.records.length)?`<div class="cs-records">${r.records.slice(0,2).map(x=>`<div><i>${esc(x[0])}</i> ${esc(x[1])}</div>`).join("")}</div>`:""}
         </div>
         ${(r.chapters||[]).length?`<div class="cs-report cs-legacy-chapters">${r.chapters.slice(0,2).map(c=>`<div><b>${esc(c.title)}</b> · ${esc(c.line)}</div>`).join("")}</div>`:""}
