@@ -428,13 +428,19 @@ function langFactor(s){
    إنجلترا 4.2 / إسبانيا 2.3 / إيطاليا 2.1 / ألمانيا 1.95 / فرنسا 1.4 (متوسطات 2025).
    المصادر في NOTES.md. */
 const LEAGUE_WAGE={EG:0.07,SA:0.63,AE:0.273,QA:0.372,MA:0.083,TN:0.074,DZ:0.069,EN:2.486,ES:1.309,IT:1.19,DE:1.108,FR:0.768};
+/* الدرجة التانية بتدفع كسر من مقياس الدرجة الأولى في نفس البلد.
+   ده تقدير بتاعنا مش رقم منشور: البيانات المدققة عندنا فيها قوة النادي وترتيبه،
+   مش فاتورة أجور الدوري، فبنستخدم معامل واحد لكل دوري درجة تانية ونقولها في NOTES. */
+const DIV_WAGE={1:1,2:0.18};
 function leagueWageBase(leagueId){
   // الجدول متكتّب بكود الدولة، والدوري بيتخزن بالـid بتاعه — لازم نترجم قبل ما ندور
   const cc=clubCountry(leagueId);
-  if(LEAGUE_WAGE[cc]!=null)return LEAGUE_WAGE[cc];
-  if(LEAGUE_WAGE[leagueId]!=null)return LEAGUE_WAGE[leagueId];
+  const lg=leagueById(leagueId);
+  const div=DIV_WAGE[(lg&&lg.tier)||1]||1;
+  if(LEAGUE_WAGE[cc]!=null)return LEAGUE_WAGE[cc]*div;
+  if(LEAGUE_WAGE[leagueId]!=null)return LEAGUE_WAGE[leagueId]*div;
   const rg=leagueStrengthRange(leagueId);
-  return Math.exp(0.117*rg.mean-8.86);   // منحنى تقديري لدوري مش في الجدول
+  return Math.exp(0.117*rg.mean-8.86)*div;   // منحنى تقديري لدوري مش في الجدول
 }
 function leagueStrengthRange(leagueId){
   const lg=leagueById(leagueId);
@@ -446,7 +452,12 @@ function wageFor(strength,ovr,age,leagueId){
   const base=leagueWageBase(leagueId), rg=leagueStrengthRange(leagueId);
   const pos=rg.max>rg.min?clamp((strength-rg.min)/(rg.max-rg.min),0,1):.5;
   const clubF=0.45+1.75*Math.pow(pos,1.5);
-  const pf=clamp(Math.pow(clamp(ovr/rg.mean,.35,1.9),3),.12,3.2);
+  /* مرجع المستوى هو الدرجة الأولى في البلد: لاعب في درجة تانية ما ياخدش مضاعف ضخم
+     لمجرد إن متوسط دوريه ضعيف — وإلا الدرجة التانية تدفع زي الأولى */
+  let refMean=rg.mean;
+  {const lg=leagueById(leagueId);
+   if(lg&&(lg.tier||1)>1){const top=topFlightOf(clubCountry(leagueId));if(top){const tr=leagueStrengthRange(top);if(tr.mean>0)refMean=tr.mean;}}}
+  const pf=clamp(Math.pow(clamp(ovr/refMean,.35,1.9),3),.12,3.2);
   let w=base*clubF*pf;
   if(age<20)w*=.45; else if(age<23)w*=.7; else if(age>31)w*=.8; else if(age>34)w*=.55;
   // سقف المبتدئين: عقود ١٦-١٧ سنة صغيرة جداً (إنجلترا: سقف ليفربول ٤٠ ألف إسترليني في السنة تحت ١٨)
@@ -466,6 +477,34 @@ function signFor(leagueId,wage){
   const c=clubCountry(leagueId);
   const f=(c==="EG"||c==="SA"||c==="AE"||c==="QA"||c==="MA"||c==="TN"||c==="DZ")?R(.5,1.0):R(.08,.16);
   return Math.round(wage*f*100)/100;
+}
+/* الأجر بيتثبت على مقياس الدوري اللي بتلعبه، مش على مقياس الدوري اللي وقعت العقد فيه.
+   الصعود والهبوط مع ناديك (والشرط اللي بيحوّل الإعارة لانتقال) بيغيّروا الدوري من غير عقد جديد،
+   فالأجر لازم يتعاد على مقياس الدوري الجديد. بنحافظ على مكانته النسبية جوه دوريه
+   (أجره ÷ اللي الدوري القديم كان هيدفعه له) في حدود معقولة، عشان اللاعب اللي وقع عقد كبير
+   ما يخسرش مكانته لما ينزل درجة، واللي وقع رخيص ما ياخدش قفزة مجانية لما يطلع. */
+function rebaseWage(s,oldLeague,oldIdx,newLeague,newIdx,dir){
+  if(!s||!s.contract||newLeague==null)return null;
+  const nIdx=(newIdx==null)?(s.club&&s.club.idx)||0:newIdx;
+  if(newLeague===oldLeague&&nIdx===oldIdx)return null;
+  const age=s.age||22, ovr=overall(s);
+  const now=wageFor(clubStrength(newLeague,nIdx),ovr,age,newLeague);
+  const before=(oldLeague!=null&&oldIdx!=null)?wageFor(clubStrength(oldLeague,oldIdx),ovr,age,oldLeague):0;
+  const cur=s.contract.wage||0;
+  const keep=(cur>0&&before>0)?clamp(cur/before,.6,1.5):1;
+  let w=now*keep;
+  /* الصعود مش بيقلّل الأجر، والهبوط مش بيزوّده — الفرق كله في مقياس الدوري الجديد */
+  if(dir==="up")w=Math.max(w,cur); else if(dir==="down")w=Math.min(w,cur);
+  /* سقف المبتدئين نفسه اللي في wageFor، عشان الشاب ما ياخدش أجر نجم بمجرد ما ناديه يطلع */
+  if(age<18)w=Math.min(w,0.045); else if(age<20)w=Math.min(w,0.12);
+  s.contract.wage=Math.max(0.005,w);
+  return {from:cur,to:s.contract.wage};
+}
+/* سطر قصير للاعب لما أجره يتعاد: الرقم الجديد وبس، من غير كلام محاسبة */
+function wageRebasedLine(s,oldWage){
+  const cur=s.contract.wage;
+  if(!(cur>0)||Math.abs(cur-(oldWage||0))<Math.max(.0005,cur*.04))return null;
+  return LB2(()=>"أجرك بقى "+money(cur,false,curFor(s))+" في السنة.",()=>"Your wage is now "+money(cur,true,curFor(s))+" a year.");
 }
 /* سقف فيفا لعمولة وكيل اللاعب: 5% من الأجر حتى 200 ألف دولار، و3% فوقها. */
 function agentCommission(wage,years){
@@ -541,7 +580,9 @@ function setCur(s){
     const lg=leagueById(s.club.league);
     if(!lg){
       const top=topFlightOf(s.nat)||topFlightOf("EG")||(L[0]&&L[0].id);
+      const oldL=s.club.league,oldI=s.club.idx;
       s.club={league:top,idx:0};s.clubLastPos=null;
+      rebaseWage(s,oldL,oldI,top,0);
     }else if(!lg.clubs[s.club.idx]){
       s.club.idx=0;s.clubLastPos=null;
     }
@@ -3057,9 +3098,11 @@ function loanReturn(s){
     const ok=share>=(L0.guarantee||0.5);
     const loanClub={...s.club};
     if(L0.optionType==="obligation"&&ok&&L0.optionPrice>0){
+      const wBefore=s.contract.wage;
       s.loan=null;s.joinedSeason=s.season+1;
       s.contract.years=2;
-      if(L0.fromWage!=null)s.contract.wage=L0.fromWage;
+      /* الانتقال بقى نهائي: الأجر على مقياس النادي اللي بقى معاه، مش مقياس النادي اللي سابك */
+      rebaseWage(s,back.league,back.idx,loanClub.league,loanClub.idx);
       for(const p of marketState(s).promises)if(p.status==="open"&&p.league===back.league&&p.idx===back.idx)p.status="closed";
       markMarket(s,loanClub.league,loanClub.idx,"signed");
       pushLog(s,LB2(()=>"شرط الشراء اتفعّل: الإعارة بقت انتقال نهائي.",()=>"The purchase obligation triggered: the loan became a permanent move."),"good");
@@ -3205,7 +3248,10 @@ function resolveMoment(s,i){
   const venueEn=m.venueEn||stadiumOf(s.club.league,s.club.idx).en;
   const dbyAr=m.derby, dbyEn=m.derbyEn;
   /* الملعب اللي اسمه لاتيني بس بيتكتب بين علامتي تنصيص في السطر العربي */
-  const venueShowAr=/[A-Za-z]/.test(venueAr)?("«"+venueAr+"»"):venueAr;
+  /* الاسم اللاتيني بيسافر كوحدة واحدة: مسافة غير فاصلة جواه وقبل القوس،
+     عشان ما يتقسمش على سطرين ويوقع '.' لوحده في أول السطر اللي بعده */
+  const NB="\u00A0";
+  const venueShowAr=/[A-Za-z]/.test(venueAr)?("«"+venueAr.replace(/ /g,NB)+NB+"»"):venueAr;
   const line=LB2(
     ()=>dbyAr?("في "+dbyAr+" على "+venueShowAr+"، "+text[0]+m.opp+'.'):(text[0]+m.opp+" على "+venueShowAr+'.'),
     ()=>dbyEn?("In "+dbyEn+" at "+venueEn+", "+text[1].charAt(0).toLowerCase()+text[1].slice(1)+(m.oppEn||m.opp)+'.'):(text[1]+(m.oppEn||m.opp)+" at "+venueEn+'.'));
@@ -3560,12 +3606,15 @@ function endSeason(s){
         const toName=leagueName(sw.newLeague);
         const toEn=((leagueById(sw.newLeague)||{}).latin)||txEn(toName);
         const down=sw.playerDir==="down";
+        const wageBefore=playedClub&&s.contract?s.contract.wage:null;
         s.club={league:sw.newLeague,idx:sw.newIdx};
         s.clubLastPos=null;
+        rebaseWage(s,playedClub.league,playedClub.idx,sw.newLeague,sw.newIdx,sw.playerDir);
         lines.push(LB2(()=>down?("هبطت مع "+fromAr+" للدرجة التانية، "+toName+". الموسم الجاي في الدرجة التانية، والفرصة قدامك ترجع تاني.")
           :("صعدت مع "+fromAr+" للدرجة الأولى، "+toName+". الموسم الجاي في دوري الأضواء."),
           ()=>down?(fromEn+" were relegated to the second division, "+toEn+". Next season is second-division football, with a route straight back up.")
           :(fromEn+" were promoted to the top flight, "+toEn+". Next season is top-flight football.")));
+        {const wl=wageRebasedLine(s,wageBefore);if(wl)lines.push(wl);}
         s.divLog=(s.divLog||[]).concat([{season:s.season,dir:sw.playerDir,club:fromAr,to:toName}]);
       }else if(sw.newIdx!==s.club.idx||sw.newLeague!==s.club.league){
         s.club={league:sw.newLeague,idx:sw.newIdx};
@@ -4710,7 +4759,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,setCur,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,setCur,rebaseWage,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,

@@ -22,8 +22,19 @@ const CLAIMS=[
 ];
 const fired={},bad=[];
 const textOf=v=>v&&v.__l?v.__l[0]:String(v||"");
-for(let c=0;c<80;c++){
+/* العينة العشوائية بتوصل الخليج بالحظ، والبواية ما ينفعش تبقى عمياء لما الحظ يقل.
+   فبعد ٨٠ مسيرة عشوائية بنلعب ١٠ مسيرات بادئة في الخليج، عشان ادعاء الخليج يتغطى دايماً. */
+const RUNS=[];
+for(let c=0;c<80;c++)RUNS.push({c,gulf:false});
+for(let c=0;c<10;c++)RUNS.push({c:c+80,gulf:true});
+for(const run of RUNS){
+  const c=run.c;
   const s=CS.newGame({name:'م',pos:['ST','W','AM','CM','CB'][c%5],nat:'EG'});
+  if(run.gulf){
+    const from=s.club.league,fromIdx=s.club.idx;
+    s.club={league:'ksa_pro',idx:0};
+    CS.rebaseWage(s,from,fromIdx,'ksa_pro',0,null);
+  }
   let g=0;
   while(g++<4000){
     const nd=CS.node(s);if(!nd)break;
