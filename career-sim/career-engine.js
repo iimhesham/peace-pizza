@@ -493,6 +493,7 @@ function applyDevelopment(s){
   if(d.focus==="recovery"){
     applyEffects(s,{energy:-focus.load});
     s.injuryRisk=clamp((s.injuryRisk||0)-.12,0,1);
+    rehabScars(s);
     return;
   }
   if(!skills.length)return;
@@ -515,7 +516,8 @@ function applyDevelopment(s){
     const cap=k==="weakFoot"?Math.min(93,talentCap+2):talentCap;
     const before=s.attrs[k];
     const room=clamp((cap-before)/20,0,1);
-    const gain=targets[k]*curve(k)*readiness*Math.pow(room,1.5)*trainer*late;
+    const scarFactor=["pace","phys","accel","stamina"].includes(k)?1-Math.min(.35,scarLoad(s)*.05):1;
+    const gain=targets[k]*curve(k)*readiness*Math.pow(room,1.5)*trainer*late*scarFactor;
     s.attrs[k]=clamp(before+gain,5,99);
     d.gains[k]=(d.gains[k]||0)+(s.attrs[k]-before);
   }
@@ -1153,7 +1155,7 @@ function retiredNode(s){
     fame:s.fame,rep:s.rep,room:(s.room==null?50:s.room),roomWord:roomWord(s),
     caps:nt.caps,ntStage:nt.stage,ntName:(NATION[s.nat]||NATION.EG).name,ntNameEn:(CO[s.nat]&&CO[s.nat].latin)||(NATION[s.nat]||NATION.EG).name,
     comps:compsLine,
-    legacy,label:legacyLabel(legacy),
+    legacy,label:legacyLabel(legacy),chapters:legacyChapters(s),
     contWins,contWins2,ballon,contPoty,peakSt:Math.round(peak),
     records:(function(){
       const h=s.history||[];
@@ -1352,6 +1354,58 @@ function postNow(s,id){
     pushLog(s,p.log,"good");
   }
   return node(s);
+}
+
+const LIFE_PLAN={
+ free:{ar:'من غير التزام',en:'No standing commitment',hint:['وقتك ليك ومفيش مصاريف زيادة.','Keep your time and budget free.'],cost:0},
+ home:{ar:'وقت ثابت للبيت',en:'Time for home',hint:['البيت يقرب، بس وقت أقل للتعافي.','Stay closer to home, give up some recovery time.'],cost:0},
+ study:{ar:'شهادة جنب الكورة',en:'Study alongside football',hint:['تعليم يفيدك بعد الاعتزال، من وقتك وفلوسك.','Build education for life after football, at a cost in time and money.'],cost:.001},
+ community:{ar:'مساندة نادي الحي',en:'Support the local club',hint:['دعم للحي من تحويشتك، ويبان في إرثك.','Put some savings into the community; it becomes part of your legacy.'],cost:.002}
+};
+function lifePlan(s){if(!s.lifePlan)s.lifePlan={id:'free',used:null,applied:null,study:0,home:0,community:0};return s.lifePlan;}
+function lifePreview(s){const l=lifePlan(s);return {...l,locked:s.pending?.kind!=='period'||l.used===periodKey(s)||s.retired};}
+function setLifePlan(s,id){
+  const l=lifePlan(s),f=Object.hasOwn(LIFE_PLAN,id)?LIFE_PLAN[id]:null;
+  if(!f||lifePreview(s).locked||id===l.id||f.cost>s.money)return false;
+  l.id=id;l.used=periodKey(s);return true;
+}
+function applyLifePlan(s){
+  const l=lifePlan(s), key=periodKey(s);if(l.applied===key)return;
+  l.applied=key;
+  const f=LIFE_PLAN[l.id];if(!f||l.id==='free')return;
+  if(s.money<f.cost){l.id='free';pushLog(s,LB2(()=>"وقفت التزامك بره الملعب عشان الميزانية ما كفتش.",()=>"Your off-pitch commitment stopped because the budget couldn't cover it."),'info');return;}
+  s.money-=f.cost;l[l.id]++;
+  if(l.id==='home'){
+    applyEffects(s,{morale:2,energy:-2});
+    if(s.partner)s.partner.close=clamp(s.partner.close+4,0,100);
+  }
+  if(l.id==='study')applyEffects(s,{edu:2,energy:-3});
+  if(l.id==='community')applyEffects(s,{morale:1,rep:.5});
+}
+function scars(s){if(!s.scars)s.scars=[];return s.scars;}
+function recordScar(s,kind,cause,severity){
+  scars(s).push({kind,cause,severity,original:severity,season:s.season});
+  if(s.scars.length>10)s.scars.shift();
+}
+function rehabScars(s){
+  for(const sc of scars(s))if(sc.severity>0)sc.severity=Math.max(0,sc.severity-1);
+}
+function scarLoad(s){return scars(s).reduce((n,x)=>n+x.severity,0);}
+function scarLabels(sc){
+  const reason={hurt:['اللعب على إصابة','playing on a knock'],load:['حمل تمرين عالي','heavy training load'],energy:['لياقة منخفضة','low fitness']}[sc.cause]||['إصابة قديمة','an old injury'];
+  const type=sc.kind==='knee'?['رباط صليبي','Cruciate injury']:['إصابة عضلية','Muscle injury'];
+  return {__l:[type[0]+' · '+reason[0],type[1]+' · '+reason[1]]};
+}
+function legacyChapters(s){
+  const l=lifePlan(s), wins=(s.signature||[]).filter(x=>x.success);
+  const out=[];
+  if(wins.length)out.push({title:LB2(()=>"لحظة بتتفتكر",()=>"A moment that stayed"),line:wins.at(-1).line});
+  if(l.study>=4)out.push({title:LB2(()=>"بره الملعب",()=>"Away from the pitch"),line:LB2(()=>"كملت تعليمك جنب الكورة، وده فضل معاك بعد آخر ماتش.",()=>"You kept studying alongside football. That stayed with you beyond the last match.")});
+  if(l.home>=4)out.push({title:LB2(()=>"البيت",()=>"Home"),line:LB2(()=>"على مدار المسيرة كنت بتسيب وقت للبيت، حتى في عز الموسم.",()=>"Across your career, you made time for home, even during the season.")});
+  if(l.community>=4)out.push({title:LB2(()=>"الحي",()=>"Community"),line:LB2(()=>"جزء من تحويشتك رجع لنادي الحي.",()=>"You put some of your savings back into the local club.")});
+  if(s.stories?.apprentice?.progress)out.push({title:LB2(()=>"اللي جاي بعدك",()=>"The next player"),line:LB2(()=>"الناشئ اللي ساعدته خد فرصته مع الفريق.",()=>"The youngster you helped got his chance with the team.")});
+  if(scars(s).length){const latest=scars(s).at(-1);out.push({title:LB2(()=>"إصابات سيبت أثر",()=>"Injuries that left a mark"),line:scarLabels(latest)});}
+  return out;
 }
 
 /* ---------- الفلوس والحياة ---------- */
@@ -2332,6 +2386,7 @@ function act(s,g,id){
   if(s.chipUse.length>24)s.chipUse.shift();
   applyEffects(s,eff);
   if(eff.injury)s.injuryRisk=clamp((s.injuryRisk||0)+eff.injury,0,1);
+  if(g==="rehab"&&eff.injury<0)rehabScars(s);
   if(eff.risky==="social"&&chance(.28)){
     const hit=RI(1,3);
     s.fame=clamp(s.fame-hit*1.2,0,100);s.rep=clamp(s.rep-hit,0,100);
@@ -2416,6 +2471,7 @@ function ticker(s){
 function finishPeriod(s){
   applyDevelopment(s);
   applyTactics(s);
+  applyLifePlan(s);
   if(s.period===1){
     s.period=2;s.actionsLeft=3;s.usedGroups={};s.selfLeft=SELF_PER_PERIOD;
     if(s.age>=18&&s.windowSeason!==s.season&&chance(.28)){
@@ -2434,55 +2490,61 @@ function finishPeriod(s){
 /* ---------- لحظة حاسمة في الدقيقة 90 ---------- */
 function maybeMoment(s){
   if(s.momentDone)return false;
-  const taker=(s.pos==="ST"||s.pos==="AM"||s.pos==="W")||s.rep>45;
+  const taker=["ST","AM","W"].includes(s.pos)||s.rep>45||s.age>=22;
   if(!taker||!chance(.55))return false;
   const lg=leagueById(s.club.league);
   let oi=RI(0,lg.clubs.length-1);
   if(oi===s.club.idx)oi=(oi+1)%lg.clubs.length;
   s.pending={kind:"moment",moment:{
+    type:momentType(s),
     opp:clubName(s.club.league,oi),oppEn:clubNameEn(s.club.league,oi),
     comp:chance(.7)?"الدوري":"الكأس",
     score:RI(0,2)
   }};
   return true;
 }
+const MOMENT_SCENES={
+ attack:{title:['آخر فرصة','One last chance'],text:['النتيجة تعادل. الكرة جت لك على حدود المنطقة والمدافع بيقفل.','It is level. The ball comes to you on the edge of the box as the defender closes.'],opts:[['تسديدة بالرِجل التانية','Shoot with the weaker foot','فرصة لو الرِجل التانية متدربة','Better if you have trained your weak foot'],['أعدّي المدافع بنفسي','Go past the defender','المهارة والانطلاقة عليهم الحمل','Relies on technique and acceleration'],['أفتحها لزميلي','Play in a teammate','التمرير والرؤية يفتحوا الفرصة','Passing and vision open the chance']]},
+ defence:{title:['هجمة أخيرة عليك','One last attack to stop'],text:['النتيجة تعادل. المهاجم داخل عليك وفيه زميل بيرجع يغطي.','It is level. The forward is coming at you, with a teammate tracking back.'],opts:[['أقفل عليه السكة','Close the angle','تمركز أهم من السرعة','Positioning matters more than pace'],['أدخل على الكرة بدري','Step in early','افتكاك وانطلاقة، بس مساحة لو فاتك','Tackling and acceleration, but space if you miss'],['أستنى التغطية','Hold for cover','هدوء وتمركز لحد ما زميلك يوصل','Composure and positioning until cover arrives']]},
+ keeper:{title:['آخر تصدّي','One last save'],text:['المهاجم انفرد بيك والماتش لسه تعادل.','The forward is through on goal and the match is still level.'],opts:[['أفضل على خطي','Stay on my line','رد الفعل والتعامل مع التسديدة','Relies on reflexes and handling'],['أخرج أقفل الزاوية','Rush out to narrow the angle','تمركز وانطلاقة، بس لوب ممكن يعدّيك','Positioning and acceleration, but you can be chipped'],['أستنى لمساته وبعدين أقرر','Read the touch first','هدوء ورد فعل في آخر لحظة','Composure and a late reaction']]}
+};
+function momentType(s){return s.pos==='GK'?'keeper':['CB','FB','DM'].includes(s.pos)?'defence':'attack';}
+function momentRead(s,type,i){
+  development(s);
+  const a=s.attrs, mix=parts=>parts.reduce((n,[k,w])=>n+a[k]*w,0);
+  const score={attack:[mix([['weakFoot',.52],['shoot',.34],['composure',.14]]),mix([['dribble',.47],['accel',.35],['tech',.18]]),mix([['pass',.48],['vision',.36],['composure',.16]])],
+    defence:[mix([['pos',.66],['tackle',.34]]),mix([['tackle',.6],['accel',.4]]),mix([['pos',.48],['composure',.52]])],
+    keeper:[mix([['reflex',.58],['handle',.42]]),mix([['pos',.54],['accel',.46]]),mix([['composure',.49],['reflex',.51]])]};
+  const skill=(score[type]||score.attack)[i]??50;
+  return clamp(.5+(skill-54)*.009+(s.energy-65)*.0025+(s.mental-50)*.002+(personality(s).traits.includes('clutch')?.055:0),.16,.89);
+}
 function momentNode(s){
-  const m=s.pending.moment||{opp:"—",comp:"الدوري",score:1};
-  return {kind:"moment",title:"الدقيقة 90",
-    sub:(EN()?(m.comp==="الكأس"?"Cup":"League"):m.comp)+" · "+nm(s.club.league,s.club.idx)+D(" ضد "," v ")+(EN()&&m.oppEn?m.oppEn:m.opp),
-    text:"النتيجة "+m.score+"-"+m.score+" وفاضل ضربة جزاء في الدقيقة الأخيرة. الكابتن بيبصلك، والملعب كله واقف. تختار اتجاه التسديدة.",
-    choices:[{label:"أضرب شمال",sub:"على شمال الحارس"},
-      {label:"أضرب يمين",sub:"على يمين الحارس"},
-      {label:"في النص بقوة",sub:"أوضح اتجاه، بس أسهل على الحارس لو وقف مكانه"}]};
+  const m=s.pending.moment||{}, type=m.type||momentType(s), scene=MOMENT_SCENES[type];
+  const ar=m.opp||'',en=m.oppEn||ar, cl=clubName(s.club.league,s.club.idx), clEn=clubNameEn(s.club.league,s.club.idx);
+  return {kind:'moment',title:{__l:scene.title},sub:LB2(()=>cl+' ضد '+ar,()=>clEn+' v '+en),text:{__l:scene.text},choices:scene.opts.map(([ar,en,as,es])=>({label:{__l:[ar,en]},sub:{__l:[as,es]}}))};
 }
 function resolveMoment(s,i){
-  const m=s.pending.moment||{opp:"—",score:1};
-  const dirs=["على الشمال","على اليمين","في النص"];
-  const dir=dirs[i]||"النص";
-  const keeper=chance(.45)?"شمال":(chance(.85)?"يمين":"النص");
-  const nerve=clamp((s.mental-45)/110+(s.prof-50)/140+(matchTools(s).finish-1)*.16+(personality(s).traits.includes("clutch")?.035:0),-.3,.35);
-  const hit=(dir===keeper)?chance(0.22+nerve):chance(0.86+nerve);
-  let line;
-  if(hit){
-    s.rep=clamp(s.rep+2.4,0,100);s.fame=clamp(s.fame+2.8,0,100);
-    s.morale=clamp(s.morale+7,0,100);s.mental=clamp(s.mental+1.5,0,100);
-    line=LB2(()=>"جبت ضربة الجزاء في الدقيقة 90 ضد "+m.opp+" — سددتها "+dir+". الملعب انفجر.",()=>"You won it in the 90th minute against "+(m.oppEn||m.opp)+" and put it "+dirEn(dir)+". The stadium erupted.");
-    pushLog(s,line,"good");
-  }else{
-    s.rep=clamp(s.rep-.7,0,100);s.morale=clamp(s.morale-6,0,100);
-    s.fame=clamp(s.fame+.5,0,100);s.mental=clamp(s.mental+.8,0,100);
-    line=LB2(()=>(dir===keeper?"الحارس صد ضربة الجزاء":"ضربتها بره المرمى")+" في الدقيقة 90 ضد "+m.opp+" — سددتها "+dir+".",()=>(dir===keeper?"The keeper saved it":"You put it wide")+" in the 90th minute against "+(m.oppEn||m.opp)+" — "+dirEn(dir)+".");
-    pushLog(s,line,"bad");
-  }
-  s.momentLine=line;s.momentDone=true;
-  endSeason(s);
-  return node(s);
+  const m=s.pending.moment||{}, type=m.type||momentType(s), ix=i>=0&&i<3?i:0;
+  // Keep the opportunity draw separate from execution, so skills change the same situation.
+  const opposition=R(-.06,.06), pressure=R(-.025,.025);
+  const hit=chance(clamp(momentRead(s,type,ix)+opposition+pressure,.1,.94));
+  const text={attack:hit?['الهجمة الأخيرة جابت هدف قدام ','The late chance led to a goal against ']:['الهجمة الأخيرة ما كملتش قدام ','The late chance came to nothing against '],
+    defence:hit?['قفلت آخر هجمة قدام ','You stopped the last attack against ']:['آخر هجمة عدّت منك قدام ','The last attack got past you against '],
+    keeper:hit?['لحقت آخر تسديدة قدام ','You saved the last shot against ']:['آخر تسديدة عدّت قدام ','The last shot beat you against ']}[type];
+  const line=LB2(()=>text[0]+m.opp+'.',()=>text[1]+(m.oppEn||m.opp)+'.');
+  if(hit){s.rep=clamp(s.rep+2.4,0,100);s.fame=clamp(s.fame+2.8,0,100);s.morale=clamp(s.morale+7,0,100);s.mental=clamp(s.mental+1.5,0,100);}
+  else{s.rep=clamp(s.rep-.7,0,100);s.fame=clamp(s.fame+.5,0,100);s.morale=clamp(s.morale-6,0,100);s.mental=clamp(s.mental+.8,0,100);}
+  const mark={type,success:hit,season:s.season,line};
+  (s.signature||(s.signature=[])).push(mark);if(s.signature.length>18)s.signature.shift();
+  s.momentEdge=hit?.13:-.06;
+  pushLog(s,line,hit?'good':'bad');s.momentLine=line;s.momentDone=true;
+  endSeason(s);return node(s);
 }
 
 function startSeason(s){
   s.phase="season";
   delete s.askingPrice;
-  s.momentDone=false;s.momentLine=null;
+  s.momentDone=false;s.momentLine=null;s.momentEdge=0;
   s.period=1;s.actionsLeft=3;s.usedGroups={};s.selfLeft=SELF_PER_PERIOD;
   s.squadNeed=R(.15,.95);
   s.pending={kind:"period"};
@@ -2553,7 +2615,7 @@ function endSeason(s){
   }else if(s.rep<55&&s.aiMark){s.aiMark=0;}
   const tactic=tacticalImpact(s);
   const roleEdge=s.pos==="GK"?tools.saves:(["CB","DM"].includes(s.pos)?tools.defend:(tools.finish+tools.create-2)*.58);
-  const rating=clamp(tactic.rating+roleEdge+5.45+(ovr-50)*0.062+Math.max(-25,Math.min(gap,20))*0.02+R(-.35,.4)-markPen,3.5,9.9);
+  const rating=clamp((s.momentEdge||0)+tactic.rating+roleEdge+5.45+(ovr-50)*0.062+Math.max(-25,Math.min(gap,20))*0.02+R(-.35,.4)-markPen,3.5,9.9);
   let apps=Math.round(minutes*42);
   /* إصابة في نص الموسم — بتيجي من سبب انت عملته، مش من الصدفة.
      مفيش حمل تمرين زيادة، واللياقة كويسة، ومفيش إصابة شايلها = مفيش إصابة. */
@@ -2708,18 +2770,22 @@ function endSeason(s){
     if(chance(.3)){
       // قاعدة ٦: الرباط الصليبي — ٧ شهور غياب، و٦٥٪ بس بيرجعوا على نفس المستوى
       const back=chance(.65);
+      recordScar(s,"knee",seC.cause,back?3:6);
       s.attrs.pace=clamp((s.attrs.pace||50)-(back?R(3,7):R(9,15)),5,99);
       s.attrs.phys=clamp((s.attrs.phys||50)-(back?R(2,5):R(6,11)),5,99);
       s.mental=clamp((s.mental||50)+(back?1.5:-1),0,100);
       s.morale=clamp(s.morale-14,5,95);
       s.injurySeasons=(s.injurySeasons||0)+1;
+      pushLog(s,scarLabels(scars(s).at(-1)),"bad");
       pushLog(s,LB2(()=>"رباط صليبي — ٧ شهور غياب عن الملاعب و"+(back?"رجعت قريب من مستواك":"رجعت أقل من مستواك بمسافة"),()=>"Cruciate — seven months out, and "+(back?"you came back close to your level":"you came back short of your level")),"bad");
     }else{
       const out=RI(2,6);
+      recordScar(s,"muscle",seC.cause,2);
       s.attrs.pace=clamp((s.attrs.pace||50)-R(2,6),5,99);
       s.attrs.phys=clamp((s.attrs.phys||50)-R(1,4),5,99);
       s.morale=clamp(s.morale-10,5,95);
       s.injurySeasons=(s.injurySeasons||0)+1;
+      pushLog(s,scarLabels(scars(s).at(-1)),"bad");
       pushLog(s,LB2(()=>"إصابة عضلية خطيرة في آخر الموسم — غيبت "+out+" أسابيع ونزلت سرعتك.",()=>"A bad muscle injury at the end of the season — "+out+" weeks out and your pace dropped."),"bad");
     }
   }
@@ -3113,7 +3179,7 @@ function injuryChance(s){
   const load=clamp(s.loadRisk||0,0,2);
   const low=s.energy<50?(50-s.energy)/50:0;
   const hurt=clamp(s.injuryRisk||0,0,1);
-  const sensitivity=s.personality?.loadSensitivity||1;
+  const sensitivity=(s.personality?.loadSensitivity||1)*(1+Math.min(.35,scarLoad(s)*.045));
   const pLoad=load*.22*sensitivity,pLow=low*.22*sensitivity,pHurt=hurt*.50;
   const cause=(pHurt>=pLoad&&pHurt>=pLow)?"hurt":(pLoad>=pLow?"load":"energy");
   return {p:clamp(pLoad+pLow+pHurt,0,0.55),cause,pLoad,pLow,pHurt,load,low,hurt};
@@ -3755,7 +3821,7 @@ function afterReport(s){
 
 const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
-  storyPreview,chooseStory,
+  storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
