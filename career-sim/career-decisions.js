@@ -4710,6 +4710,562 @@ const decisions=[
    "maxAge": 34,
    "chance": 0.4
   }
+ },
+ {
+  "id": "p74",
+  "n": 74,
+  "sec": "extra",
+  "title": "مجلس الإدارة عايز يبيعك",
+  "titleEn": "The board want the sale",
+  "text": "النادي محتاج فلوس قبل نهاية السنة المالية، وجالك عرض من نادي تاني. المدرب مش عايز يمشيك، بس المجلس هو اللي بيدفع المرتبات.",
+  "textEn": "The club needs cash before the end of the financial year and an offer has come in. The coach does not want to lose you, but the board pay the wages.",
+  "options": [
+   {
+    "label": "أوافق على البيع",
+    "labelEn": "Agree to the sale",
+    "d": {
+     "$": 120,
+     "k": 3,
+     "t": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أرفض وأقعد على الدكة",
+    "labelEn": "Refuse and sit on the bench",
+    "d": {
+     "t": -2,
+     "k": -2,
+     "m": -15,
+     "h": 1
+    }
+   },
+   {
+    "label": "أطلب إنهم يبيعوا حد تاني",
+    "labelEn": "Tell them to sell someone else",
+    "d": {
+     "t": 1,
+     "h": -2,
+     "k": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 33,
+   "where": "any",
+   "need": "",
+   "chance": 0.45,
+   "once": true
+  }
+ },
+ {
+  "id": "p75",
+  "n": 75,
+  "sec": "extra",
+  "title": "يوم الكشف الطبي",
+  "titleEn": "Deadline day medical",
+  "text": "الصفقة خلصت والكشف الطبي لقى حاجة في ركبتك. لو قلت الحقيقة ممكن الصفقة تقع، ولو سكتت هتلعب على ركبة مش سليمة.",
+  "textEn": "The deal is done and the medical finds something in your knee. Tell the truth and the move may collapse; stay quiet and you play on a knee that is not right.",
+  "options": [
+   {
+    "label": "أمضي وأخبي",
+    "labelEn": "Sign and say nothing",
+    "d": {
+     "$": 60,
+     "f": -2,
+     "t": 1,
+     "r": 1
+    }
+   },
+   {
+    "label": "أقول للمدير الطبي الحقيقة",
+    "labelEn": "Tell the club doctor the truth",
+    "d": {
+     "$": -30,
+     "f": 2,
+     "t": -1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أرفض الانتقال كله",
+    "labelEn": "Call the whole move off",
+    "d": {
+     "k": -2,
+     "t": 1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 20,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p76",
+  "n": 76,
+  "sec": "extra",
+  "title": "صفقة المقايضة",
+  "titleEn": "The swap deal",
+  "text": "النادي عايز يجيب مهاجم تاني، والطريقة الوحيدة إنك تكون أنت جزء من الصفقة: يمشيك لنادي تاني وياخد هو اللاعب.",
+  "textEn": "The club wants another forward, and the only way to fund it is to make you part of the deal: you go the other way.",
+  "options": [
+   {
+    "label": "أوافق على المقايضة",
+    "labelEn": "Agree to the swap",
+    "d": {
+     "m": 15,
+     "t": 1,
+     "k": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أرفض وأثبت نفسي هنا",
+    "labelEn": "Refuse and prove myself here",
+    "d": {
+     "t": -1,
+     "k": 2,
+     "h": 1
+    }
+   },
+   {
+    "label": "أشوف النادي التاني الأول",
+    "labelEn": "Look at the other club first",
+    "d": {
+     "$": 10,
+     "k": 1,
+     "t": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 20,
+   "maxAge": 32,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p77",
+  "n": 77,
+  "sec": "extra",
+  "title": "الشرط الجزائي اتفعّل",
+  "titleEn": "The release clause is triggered",
+  "text": "نادي كبير دفع الشرط الجزائي في عقدك، ومجلسك مش قادر يرفض. انت مش في إيدك حاجة غير إنك تتفاوض على شروطك.",
+  "textEn": "A big club has paid the release clause in your contract and your board cannot refuse. The only thing left in your hands is your own terms.",
+  "options": [
+   {
+    "label": "أروح، مش بإيدي حاجة",
+    "labelEn": "Go, there is nothing to decide",
+    "d": {
+     "$": 80,
+     "k": 2,
+     "h": -2
+    }
+   },
+   {
+    "label": "أتفاوض على مرتب أعلى وأقعد",
+    "labelEn": "Renegotiate a bigger wage and stay",
+    "d": {
+     "$": 40,
+     "t": -1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أطلب نسبة من الصفقة",
+    "labelEn": "Demand a cut of the fee",
+    "d": {
+     "$": 100,
+     "t": -2,
+     "r": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 22,
+   "maxAge": 32,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p78",
+  "n": 78,
+  "sec": "national",
+  "title": "شريط الكابتن",
+  "titleEn": "The captain's armband",
+  "text": "مدرب المنتخب عايزك كابتن. الشريط مش هدية: كل واحد في الغرفة هيبص لك، وأول واحد هيتحاسب لو النتيجة وحشة هو انت.",
+  "textEn": "The national coach wants you as captain. The armband is not a gift: every man in that room will look at you, and the first one blamed when it goes wrong is you.",
+  "options": [
+   {
+    "label": "أوافق وأتكلم مع الكل",
+    "labelEn": "Take it and speak to every one of them",
+    "d": {
+     "t": 1,
+     "r": 2,
+     "h": 1,
+     "f": -1
+    }
+   },
+   {
+    "label": "أرفض، مش وقته",
+    "labelEn": "Refuse, it is not my time",
+    "d": {
+     "t": 1,
+     "r": -1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أوافق بس على طريقتي",
+    "labelEn": "Take it, but my way",
+    "d": {
+     "r": 2,
+     "t": -1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 23,
+   "maxAge": 34,
+   "where": "any",
+   "need": "nt",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p79",
+  "n": 79,
+  "sec": "national",
+  "title": "ماتش ودي على بعد ٦ آلاف كيلو",
+  "titleEn": "A friendly 6,000 km away",
+  "text": "الاتحاد باع ماتش ودي في بلد بعيد قبل ماتش مهم بناديك بتلات أيام. الطيارة ١٤ ساعة والفريق مش هيسيبك تريح.",
+  "textEn": "The federation sold a friendly in a far country three days before a big club game. Fourteen hours in the air and your club will not let you rest.",
+  "options": [
+   {
+    "label": "أروح وأمثل بلدي",
+    "labelEn": "Go and play for my country",
+    "d": {
+     "r": 1,
+     "f": -2,
+     "t": -1,
+     "m": -5
+    }
+   },
+   {
+    "label": "أعتذر للاتحاد",
+    "labelEn": "Pull out",
+    "d": {
+     "r": -2,
+     "f": 2,
+     "t": 1
+    }
+   },
+   {
+    "label": "أروح وألعب نص ماتش",
+    "labelEn": "Go and play half of it",
+    "d": {
+     "r": 1,
+     "f": -1,
+     "t": -1,
+     "m": -2
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 20,
+   "maxAge": 34,
+   "where": "any",
+   "need": "nt",
+   "chance": 0.45,
+   "once": true
+  }
+ },
+ {
+  "id": "p80",
+  "n": 80,
+  "sec": "national",
+  "title": "مدرب المنتخب عايزك ترتاح من ماتش النادي",
+  "titleEn": "The national coach wants you rested",
+  "text": "مدرب المنتخب كلم مدربك وقاله متلعبوش الأسبوع ده. مدربك مش مقتنع، والنادي بيدفع مرتبك.",
+  "textEn": "The national coach called your club manager and told him not to play you this week. Your club manager is not convinced, and the club pays your wages.",
+  "options": [
+   {
+    "label": "أطيع المدرب الوطني",
+    "labelEn": "Obey the national coach",
+    "d": {
+     "r": 1,
+     "t": -2,
+     "m": -10
+    }
+   },
+   {
+    "label": "ألعب مع النادي",
+    "labelEn": "Play for the club",
+    "d": {
+     "t": 2,
+     "r": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أتكلم مع الاتنين",
+    "labelEn": "Get them in a room together",
+    "d": {
+     "t": -1,
+     "r": 1,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 34,
+   "where": "any",
+   "need": "nt",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p81",
+  "n": 81,
+  "sec": "national",
+  "title": "النشيد، أول مرة أساسي",
+  "titleEn": "The anthem, first time as a starter",
+  "text": "واقف في الطابور والنشيد بيشغّل. الجمهور كله بيغني وأنت حاسس إن رجلك مش شايلة.",
+  "textEn": "You are standing in the line and the anthem starts. The whole crowd is singing and your legs do not feel like yours.",
+  "options": [
+   {
+    "label": "أركز على الماتش وأسكت",
+    "labelEn": "Say nothing, focus on the game",
+    "d": {
+     "t": 1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أسيب نفسي وأعيط",
+    "labelEn": "Let it out",
+    "d": {
+     "h": 2,
+     "f": -1,
+     "r": 1
+    }
+   },
+   {
+    "label": "أطلب من الكابتن يهديني",
+    "labelEn": "Ask the captain to steady me",
+    "d": {
+     "t": 1,
+     "h": 1,
+     "r": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 30,
+   "where": "any",
+   "need": "nt",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p82",
+  "n": 82,
+  "sec": "extra",
+  "title": "المدرب بيختبرك في التمرين",
+  "titleEn": "The manager is testing you",
+  "text": "المدرب نزّلك مع الاحتياطي في التمرين من غير ما يقول سبب. هو بس بيشوف هتعمل إيه.",
+  "textEn": "The manager put you with the reserves in training without a word of explanation. He is watching what you do next.",
+  "options": [
+   {
+    "label": "أشتغل وأسكت",
+    "labelEn": "Work and say nothing",
+    "d": {
+     "t": 2,
+     "f": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أطلب مقابلة وأسأله",
+    "labelEn": "Ask for a meeting and ask him",
+    "d": {
+     "t": -1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أزعل وأتكلم في الإعلام",
+    "labelEn": "Go public about it",
+    "d": {
+     "r": 1,
+     "t": -2,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 18,
+   "maxAge": 33,
+   "where": "any",
+   "need": "",
+   "chance": 0.45,
+   "once": true
+  }
+ },
+ {
+  "id": "p83",
+  "n": 83,
+  "sec": "extra",
+  "title": "المدرب حمّلك الغلط قدام الكل",
+  "titleEn": "The manager blamed you in public",
+  "text": "بعد الماتش، المدرب قال في المؤتمر إن الخسارة بسببك. الغرفة كلها شافت الفيديو قبل ما توصل البيت.",
+  "textEn": "After the game the manager told the press conference the defeat was on you. The whole dressing room saw the clip before you got home.",
+  "options": [
+   {
+    "label": "أرد عليه في التمرين",
+    "labelEn": "Answer him in training",
+    "d": {
+     "t": 1,
+     "h": 1,
+     "r": -1
+    }
+   },
+   {
+    "label": "أسكت وأشتغل",
+    "labelEn": "Stay quiet and work",
+    "d": {
+     "t": 1,
+     "h": -2,
+     "f": 1
+    }
+   },
+   {
+    "label": "أطلب إنه يعتذر",
+    "labelEn": "Demand an apology",
+    "d": {
+     "t": -2,
+     "r": 1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p84",
+  "n": 84,
+  "sec": "extra",
+  "title": "المساعد هو اللي بيدير فعلاً",
+  "titleEn": "The assistant is running the team",
+  "text": "المدرب واقف على الخط بس المساعد هو اللي بيعمل التمرين ويختار التشكيل. اللاعيبة بتتكلم مع المساعد، مش معاه.",
+  "textEn": "The manager stands on the touchline but the assistant runs training and picks the team. The players talk to the assistant, not to him.",
+  "options": [
+   {
+    "label": "أمشي مع اللي بيدير فعلاً",
+    "labelEn": "Go with the man actually running it",
+    "d": {
+     "t": 1,
+     "f": 1,
+     "r": -1
+    }
+   },
+   {
+    "label": "أكلم المدير نفسه",
+    "labelEn": "Go to the manager himself",
+    "d": {
+     "t": -1,
+     "r": 1
+    }
+   },
+   {
+    "label": "أقعد في النص",
+    "labelEn": "Stay out of it",
+    "d": {
+     "t": -1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 20,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p85",
+  "n": 85,
+  "sec": "extra",
+  "title": "مدربك ماشي وعايزك معاه",
+  "titleEn": "Your manager is leaving and wants you with him",
+  "text": "المدرب واخد فريق تاني في نفس الدوري وطلب منك تمشي معاه. هو اللي منحك الفرصة، بس النادي ده هو اللي عرفك.",
+  "textEn": "The manager has taken another job in the same league and asked you to come with him. He gave you your chance, but this club is where you were made.",
+  "options": [
+   {
+    "label": "أمشي وراه",
+    "labelEn": "Follow him",
+    "d": {
+     "t": 2,
+     "k": 1,
+     "$": -20
+    }
+   },
+   {
+    "label": "أقعد، ده بيتي",
+    "labelEn": "Stay, this is my club",
+    "d": {
+     "t": -2,
+     "h": 1,
+     "k": 1
+    }
+   },
+   {
+    "label": "أستخدمها في تجديد عقدي",
+    "labelEn": "Use it to renegotiate",
+    "d": {
+     "$": 30,
+     "t": -1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 32,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
  }
 ];
 root.CS_DECISIONS=decisions;

@@ -523,3 +523,25 @@ derby penalty first time) now costs fitness, p70 (answer the "finished" segment
 on the pitch) now costs fitness too. `d23` remains dominant and is left
 deliberately — see the d23 note above; a loan being the right move for a young
 player is a truth about football, not an audit failure.
+
+## Decision expansion, pack 2 (v114)
+
+Twelve more, 73 -> 85. Three themes, each one a pressure the player cannot
+refuse to have an opinion about.
+
+- **Board and window (p74-p77)** — the board want the sale to balance a year-end,
+  a deadline-day medical that finds something, a swap deal that sends you the
+  other way, and a release clause that takes the choice out of your hands. The
+  point of the pack: at some clubs the player is an asset before he is a person.
+- **National team (p78-p81)** — the armband, a friendly sold 6,000 km away three
+  days before a club game, a national coach telling your club manager not to
+  play you, and the anthem on your first start. All gated on `need:"nt"`, so
+  they only exist once he is a senior international.
+- **Manager (p82-p85)** — the manager testing you with the reserves, blaming you
+  in public, an assistant who is really running the team, and a manager who
+  leaves and asks you to follow him to a rival. Coach trust is the resource in
+  all four, spent or earned.
+
+Dominance audit over all 85 after the pack: only `d23` remains dominant, which
+is the deliberate one. Nothing in pack 2 needed a fix; the three-way options
+each carry a real cost on a different axis (money vs minutes vs trust).
