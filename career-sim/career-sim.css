@@ -260,7 +260,7 @@ html[data-theme="dark"] .cs-cash{color:var(--gold-lt)}
 .cs-grow{flex:0 0 auto;display:flex;align-items:baseline;gap:4px;min-width:0;margin:0}
 .cs-glabel{flex:0 0 auto;font-family:var(--cond);font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pitch)}
 .cs-legend{display:none}
-.cs-opts{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none}
+.cs-opts{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:4px;row-gap:3px;overflow-x:visible}
 /* الإنجليزي أطول من العربي: الصفوف بتلف بدل ما تتقطع عند الحرف */
 html.cs-en .cs-opts{flex-wrap:wrap;overflow-x:visible;row-gap:3px}
 html.cs-en .cs-opt{font-size:.6rem;padding:1px 6px;letter-spacing:0}
@@ -431,6 +431,7 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-langbtn:hover{background:rgba(20,33,26,.08)}
 .cs-app{position:relative}
 
+.cs-why{font-size:.62rem;line-height:1.5;color:var(--mut);border-inline-start:2px solid var(--gold);padding:2px 8px;margin:2px 0 6px}
 .cs-chips-scroll{max-height:none;overflow:visible;padding-right:2px}
 .cs-acad{font-family:var(--cond);font-size:14px;letter-spacing:.06em;
   color:#14563B;border-bottom:1px solid rgba(20,33,26,.2);padding:4px 0 6px;text-transform:uppercase}

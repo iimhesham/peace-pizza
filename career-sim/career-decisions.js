@@ -3206,7 +3206,7 @@ const decisions=[
    "minAge": 19,
    "maxAge": 40,
    "where": "any",
-   "need": "",
+   "need": "single",
    "chance": 1.0,
    "once": true
   }
@@ -3929,7 +3929,7 @@ const decisions=[
    "minAge": 19,
    "maxAge": 40,
    "where": "any",
-   "need": "",
+   "need": "married",
    "chance": 1.0,
    "once": true
   }
