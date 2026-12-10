@@ -1283,10 +1283,13 @@ const decisions=[
   "n": 20,
   "sec": "abroad",
   "title": "أول انتقال لأوروبا: اللغة",
-  "text": "اللاعب ١٩-٢٠ سنة، واصل أول عقد أوروبي. في أول تمرين المدرب بيشرح خطة ٢٠ دقيقة، وهو مش فاهم كلمة. الزمايل بيضحكوا. رجع البيت ومفيش حد بيتكلم عربي.",
+  "titleEn": "Your first move to Europe: the language",
+  "text": "عندك ١٩-٢٠ سنة، واصل أول عقد أوروبي. في أول تمرين المدرب بيشرح خطة ٢٠ دقيقة، وإنت مش فاهم كلمة. الزمايل بيضحكوا. رجعت البيت ومفيش حد بيتكلم عربي.",
+  "textEn": "You are 19 or 20 and have just signed your first European contract. At the first session the coach explains the plan for twenty minutes and you do not understand a word. The teammates laugh. You go home and nobody speaks Arabic.",
   "options": [
    {
-    "label": "ياخد دروس لغة ٤ أيام في الأسبوع",
+    "label": "آخد دروس لغة ٤ أيام في الأسبوع",
+    "labelEn": "Take language lessons four days a week",
     "d": {
      "m": -20.0,
      "t": 1.0,
@@ -1300,7 +1303,8 @@ const decisions=[
     "why": "صلاح قال بنفسه إنه عانى كتير في سويسرا وهو ١٩ سنة بسبب حاجز اللغة، وكان بيتكلم عربي بس. [دار الهلال — ندوة الشارقة ٢٠٢٤](https://darelhilal.com/News/2702857.aspx) و[المصري اليوم](https://www.almasryalyoum.com/news/details/1233499)"
    },
    {
-    "label": "يعتمد على المترجم ويشتغل على الكورة بس",
+    "label": "أعتمد على المترجم وأشتغل على الكورة بس",
+    "labelEn": "Rely on the interpreter and just play",
     "d": {
      "m": -35.0,
      "t": -1.0,
@@ -1314,7 +1318,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يسيب النادي ويرجع مصر بعد ٦ شهور",
+    "label": "أسيب النادي وأرجع مصر بعد ٦ شهور",
+    "labelEn": "Leave the club and go back to Egypt after six months",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -1343,10 +1348,13 @@ const decisions=[
   "n": 21,
   "sec": "abroad",
   "title": "أول شتا",
-  "text": "درجة الحرارة ٢ تحت الصفر. اللاعب لابس ٣ هدوم في التمرين، وبيتحركش زي الناس. الشمس بتغيب الساعة ٤. التمرين في نفس ميعاد صلاة العشاء.",
+  "titleEn": "Your first winter",
+  "text": "الحرارة ٢ تحت الصفر. إنت لابس ٣ هدوم في التمرين، ومش بتتحرك زي الناس. الشمس بتغيب الساعة ٤. والتمرين في نفس ميعاد صلاة العشاء.",
+  "textEn": "Two degrees below zero. You wear three layers to training and cannot move like the others. The sun sets at four. And training lands at the same time as Isha.",
   "options": [
    {
-    "label": "يكمّل ويأقلم روتينه (طبقات، فيتامين د، نوم منتظم)",
+    "label": "أكمّل وأظبّط روتيني: طبقات، فيتامين د، نوم",
+    "labelEn": "Adapt: layers, vitamin D, a sleep routine",
     "out": ["الشتا التاني عدّى عادي، والجسم اتطبّع.", "The second winter passed like nothing, and his body adjusted."],
     "d": {
      "m": 0.0,
@@ -1361,7 +1369,8 @@ const decisions=[
     "why": "الأبحاث على اللاعبين الأفارقة في أوروبا بتوصف الشتا والعزلة والطعام كأول صدمات الانتقال، وبتعتبر السنة الأولى هي الفلتر. [دراسة — لاعبان من غرب أفريقيا في ألمانيا](https://www.tandfonline.com/doi/full/10.1080/17430437.2022.2159814) و[The Conversation](https://theconversation.com/west-african-footbal"
    },
    {
-    "label": "يفضل قاعد في البيت ويلعب بلايستيشن بعد التمرين",
+    "label": "أقعد في البيت وألعب بلايستيشن بعد التمرين",
+    "labelEn": "Sit at home and play PlayStation after training",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -1375,7 +1384,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يطلب من النادي يجيبله عيلته",
+    "label": "أطلب من النادي يجيب عيلتي",
+    "labelEn": "Ask the club to bring my family",
     "d": {
      "m": 5.0,
      "t": 0.0,
@@ -1404,10 +1414,13 @@ const decisions=[
   "n": 22,
   "sec": "abroad",
   "title": "الوحدة",
-  "text": "اللاعب لوحده في شقة. الفريق بيتمرن الصبح وبعدها كل واحد بيروح بيته. عنده ٢٠ سنة، وأمه بتتصل كل يوم. بدأ ينام متأخر وياكل غلط.",
+  "titleEn": "Loneliness",
+  "text": "إنت لوحدك في شقة. الفريق بيتمرن الصبح وبعدها كل واحد بيروح بيته. عندك ٢٠ سنة، وأمك بتتصل كل يوم. بدأت تنام متأخر وتاكل غلط.",
+  "textEn": "You are alone in a flat. The team trains in the morning and then everyone goes home. You are 20 and your mother calls every day. You have started sleeping late and eating badly.",
   "options": [
    {
-    "label": "يبني دايرة (مسجد، عيلة مصرية في المدينة، صديق من الفريق)",
+    "label": "أبني دايرة: مسجد، عيلة مصرية، صديق من الفريق",
+    "labelEn": "Build a circle: a mosque, an Egyptian family, a teammate",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -1421,7 +1434,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يستنى العيلة تيجي في الصيف",
+    "label": "أستنى العيلة تيجي في الصيف",
+    "labelEn": "Wait for the family to come in summer",
     "d": {
      "m": -10.0,
      "t": 0.0,
@@ -1435,7 +1449,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يطلب إعارة لنادي أقرب لمصر (تركيا، اليونان، قبرص)",
+    "label": "أطلب إعارة لنادي أقرب لمصر",
+    "labelEn": "Ask for a loan closer to Egypt",
     "d": {
      "m": 30.0,
      "t": 0.0,
@@ -1464,10 +1479,13 @@ const decisions=[
   "n": 23,
   "sec": "abroad",
   "title": "الإعارة",
+  "titleEn": "The loan",
   "text": "النادي الأوروبي بيقول: \"هنعيرك سنة لنادي أصغر عشان تلعب\". النادي التاني في درجة أدنى، وملعبه ٥ آلاف متفرج، والمدرب بيلعب كورة مباشرة مش زي نادي الأم.",
+  "textEn": "The European club says they will loan you for a year to a smaller side so you play. That club is a division lower, their ground holds five thousand, and the coach plays direct football, nothing like the parent club.",
   "options": [
    {
-    "label": "يقبل الإعارة ويلعب",
+    "label": "أقبل الإعارة وألعب",
+    "labelEn": "Take the loan and play",
     "d": {
      "m": 120.0,
      "t": 1.0,
@@ -1481,7 +1499,8 @@ const decisions=[
     "why": "عمر مرموش قعد في فولفسبورج من ٢٠١٧ واتعار لشتوتجارت وزانكت باولي، ورجع بعدها لاعب أساسي — والحكاية على لسان النادي نفسه. [فولفسبورج](https://www.vfl-wolfsburg.de/en/newsdetails/news-detail/detail/news/we-still-have-big-aims) و[مان سيتي — مسيرته من وادي دجلة](https://www.mancity.com/features/omar/)"
    },
    {
-    "label": "يرفض ويفضل يقعد في نادي الأم",
+    "label": "أرفض وأقعد في نادي الأم",
+    "labelEn": "Refuse and stay at the parent club",
     "d": {
      "m": -60.0,
      "t": -1.0,
@@ -1495,7 +1514,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يقبل الإعارة بشرط بند شراء منخفض",
+    "label": "أقبل بشرط بند شراء منخفض",
+    "labelEn": "Accept, with a low buy option",
     "out": ["نجح في الإعارة، وناديه الجديد خده برقم رخيص، والنادي الأم ندم.", "He did well on loan, his new club bought him cheap, and the parent club regretted it."],
     "d": {
      "m": 120.0,
@@ -1525,10 +1545,13 @@ const decisions=[
   "n": 24,
   "sec": "abroad",
   "title": "أوضة اللبس مش بتمرر له",
-  "text": "اللاعب بياخد مكان، بس الزمايل بيبصّوا لغيره. كل ما يطلب الكورة، محدش بيوصّله. في الماتش لمس الكورة ١٢ مرة بس.",
+  "titleEn": "The dressing room will not pass to you",
+  "text": "بتاخد مكان، بس الزمايل بيبصّوا لغيره. كل ما تطلب الكورة، محدش بيوصّلهالك. في الماتش لمست الكورة ١٢ مرة بس.",
+  "textEn": "You get into position, but your teammates look elsewhere. Every time you ask for the ball, nobody gives it. In the match you touched it twelve times.",
   "options": [
    {
-    "label": "يشتغل دفاعياً ويلعب بسيط لحد ما يثقوا فيه",
+    "label": "أشتغل دفاعياً وألعب بسيط لحد ما يثقوا فيّ",
+    "labelEn": "Do the defensive work until they trust me",
     "out": ["بعد شهور، الفريق بقى بيثق فيه ويوصّله الكورة.", "Months later the team trusts him and looks for him with the ball."],
     "d": {
      "m": 0.0,
@@ -1543,7 +1566,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يعمل مشكلة في التمرين ويطالب بالكورة",
+    "label": "أعمل مشكلة في التمرين وأطالب بالكورة",
+    "labelEn": "Kick up a fuss in training and demand the ball",
     "d": {
      "m": -15.0,
      "t": -2.0,
@@ -1557,7 +1581,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يطلب من المدرب يغيّر مكانه في الملعب عشان ياخد كورة أكتر",
+    "label": "أطلب من المدرب يغيّر مكاني",
+    "labelEn": "Ask the coach to change my position",
     "d": {
      "m": -10.0,
      "t": -1.0,
@@ -1586,10 +1611,13 @@ const decisions=[
   "n": 25,
   "sec": "abroad",
   "title": "دكة في أوروبا ولا أساسي في مصر؟",
-  "text": "اللاعب عنده ٢٥ سنة، بقاله موسمين في نادي أوروبي متوسط، بيلعب ٨٠٠ دقيقة في السنة. الأهلي عارض عليه يرجع أساسي براتب أعلى شوية.",
+  "titleEn": "A bench in Europe, or a start in Egypt?",
+  "text": "عندك ٢٥ سنة، وبقالك موسمين في نادي أوروبي متوسط، بتلعب ٨٠٠ دقيقة في السنة. الأهلي عارض عليك ترجع أساسي براتب أعلى شوية.",
+  "textEn": "You are 25, two seasons into a mid-table European club, playing 800 minutes a year. Al Ahly have offered you a starting place and a bit more money to come back.",
   "options": [
    {
-    "label": "يقعد في أوروبا ويحاول",
+    "label": "أقعد في أوروبا وأحاول",
+    "labelEn": "Stay in Europe and keep trying",
     "out": ["قعد، والسن عدّى، والسوق قفل قبل ما يجي العرض الكبير.", "He stayed, the years went by, and the market closed before the big offer came."],
     "d": {
      "m": 0.0,
@@ -1604,7 +1632,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يرجع مصر أساسي",
+    "label": "أرجع مصر أساسي",
+    "labelEn": "Go back to Egypt as a starter",
     "d": {
      "m": 60.0,
      "t": 1.0,
@@ -1618,7 +1647,8 @@ const decisions=[
     "why": "النني قعد ١٠ سنين في أرسنال كلاعب في الدوران (مش أساسي ثابت)، وبعدها راح الجزيرة الإماراتي. وهجازي لعب ١٠٤ ماتش في وست بروميتش وبعدها السعودية. [سكاي — النني](https://www.skynewsarabia.com/sport/1732539-%D8%B1%D8%B3%D9%85%D9%8A%D8%A7-%D9%85%D8%AD%D9%85%D8%AF-%D8%A7%D9%84%D9%86%D9%86%D9%8A-%D9%8A%D9%"
    },
    {
-    "label": "إعارة لنادٍ أوروبي أصغر يلعب فيه أساسي",
+    "label": "إعارة لنادٍ أوروبي أصغر",
+    "labelEn": "A loan to a smaller European club",
     "d": {
      "m": 100.0,
      "t": 0.0,
