@@ -634,6 +634,8 @@ function applyEffects(s,e){
   if(e.rel&&s.club){
     s.contract.rel=clamp((s.contract.rel==null?50:s.contract.rel)+e.rel*10,0,100);
   }
+  if(e.trust)s.trust=clamp((s.trust==null?50:s.trust)+e.trust,0,100);
+  if(e.partner&&s.partner)s.partner.close=clamp(s.partner.close+e.partner,0,100);
   if(e.flag)s.flags[e.flag]=true;
 }
 function nextLangTarget(s){
@@ -1637,6 +1639,11 @@ function decOpen(s,d){
   if(!decWhereOk(s,t.where))return false;
   if(t.need==="agent"&&!s.agent)return false;
   if(t.need==="nt"&&(!s.nt||s.nt.stage!=="senior"))return false;
+  // العيلة: القرار بيتفتح على حالته هو، مش على السن بس
+  const wedded=!!(s.partner&&s.partner.married);
+  if(t.need==="married"&&!wedded)return false;
+  if(t.need==="single"&&wedded)return false;
+  if(t.need==="kids"&&!((s.kids||[]).length))return false;
   if(t.once!==false&&(s.usedDecisions||[]).indexOf(d.id)>=0)return false;
   return true;
 }
@@ -1709,7 +1716,12 @@ function applyDecision(s,opt){
   s.room=clamp((s.room==null?50:s.room)+k(d.t||0)*2+k(d.r||0)*1.2,0,100);
 }
 function decisionNode(s){
-  const d=DECISIONS.find(x=>x.id===s.pending.decisionId)||DECISIONS[0];
+  const d=DECISIONS.find(x=>x.id===s.pending.decisionId);
+  /* البوابة بتتراجع وقت العرض كمان، مش وقت الطابور بس:
+     لو حالته اتغيرت والشرط مابقاش ينطبق، الكارت بيتشال في السكوت
+     والمسيرة بتكمل — بدل ما يسألوه عن جواز وهو مش متجوز. */
+  if(!d)return finishPeriod(s);
+  if(!decOpen(s,d)){s.pending={kind:"period"};return node(s);}
   return {kind:"decision",
     title:d.titleEn?{__l:[d.title,d.titleEn]}:d.title,
     sub:{__l:["قرار","Decision"]},
@@ -1739,19 +1751,85 @@ function selfAct(s,id){
   return node(s);
 }
 
+/* ---------- مجموعات الفترة بتتغير مع حالته ----------
+   التمرين والنوم والانضباط في إيده دايماً — اللي بيتغير هو اللي على الطاولة
+   حواليهم: السوق لما العقد يقرّب يخلص، البيت لما يبقى في بيت، الوكيل لما يبقى
+   في وكيل، التأهيل لما يكون شايل إصابة أو لياقته على الأرض، والإعلام لما يبقى
+   اسمه اتكبر. الخيار اللي مالوش لازمة بيختفي بدل ما يفضل معلّق قدامه. */
+const COND_GROUPS=[
+  {id:"market",after:"disc",label:LB2(()=>"السوق",()=>"The market"),legend:LB2(()=>"عقدك قرّب يخلص — العروض بتيجي من هنا",()=>"Your deal is running out — offers come from here"),
+   when:s=>!!(s.contract&&s.contract.years<=1),
+   opts:[
+    {id:"mk1",label:LB2(()=>"أقعد مع الوكيل على العروض",()=>"Sit with your agent on the offers"),sub:"الوكيل يزيد · شهرة تزيد 1 · لياقة تنقص 2",e:{agentRel:7,fame:1,energy:-2},log:LB2(()=>"قعدت مع وكيلك وراجعت العروض اللي على الطاولة.",()=>"You sat with your agent and went through the offers on the table.")},
+    {id:"mk2",label:LB2(()=>"أروح الإدارة أطلب تجديد",()=>"Go to the board and ask to renew"),sub:"علاقتك بالنادي تزيد · من غير ضجة",e:{rel:.6,morale:-1},log:LB2(()=>"دخلت على الإدارة وطلبت تجديد من غير كلام في الإعلام.",()=>"You walked into the board and asked for a renewal, no media noise.")},
+    {id:"mk3",label:LB2(()=>"أسيبها للسنة الجاية",()=>"Leave it until next year"),sub:"سعادة تزيد 3 · علاقتك بالنادي تنقص شوية",e:{morale:3,rel:-.3},log:LB2(()=>"قلت لنفسك: السوق يستنى، أنا هلعب.",()=>"You told yourself the market can wait, you will play.")}]},
+  {id:"family",after:"social",label:LB2(()=>"البيت",()=>"Home"),legend:LB2(()=>"اللي في البيت بيحس بالغياب",()=>"The people at home feel the absences"),
+   when:s=>!!(s.partner&&s.partner.married)||!!((s.kids||[]).length),
+   opts:[
+    {id:"fm1",label:LB2(()=>"اقعد مع مراتك",()=>"Sit with your wife"),sub:"قربها يزيد 8 · سعادة تزيد 3",e:{partner:8,morale:3,energy:-2},log:LB2(()=>"قعدت معاها من غير موبايل ولا ماتشات.",()=>"You sat with her, no phone, no matches.")},
+    {id:"fm2",label:LB2(()=>"لعب مع ولادك",()=>"Play with your kids"),sub:"سعادة تزيد 5 · قربها يزيد 4 · لياقة تنقص 3",e:{partner:4,morale:5,energy:-3},when:s=>!!((s.kids||[]).length),log:LB2(()=>"نزلت تلعب مع ولادك في الجنينة.",()=>"You went out and played with your kids.")},
+    {id:"fm3",label:LB2(()=>"سيب البيت وروح المعسكر",()=>"Leave home and go to camp"),sub:"انضباط يزيد 2 · ثقة المدرب تزيد · قربها تنقص 6",e:{prof:2,trust:2,partner:-6},log:LB2(()=>"سِبت البيت وروحت المعسكر بدري — المدرب شاف الالتزام، وهي شافت الكرسي الفاضي.",()=>"You left home early for camp — the coach saw the commitment, she saw the empty chair.")}]},
+  {id:"agent",after:"disc",label:LB2(()=>"الوكيل",()=>"Your agent"),legend:LB2(()=>"الوكيل بيفتح أبواب وبيقفلها",()=>"An agent opens doors and closes them"),
+   when:s=>!!s.agent,
+   opts:[
+    {id:"ag1",label:LB2(()=>"كلمه عن عقد رعاية",()=>"Ask him for a sponsor deal"),sub:"فلوس تزيد · شهرة تزيد 1 · علاقته تزيد 4",e:{money:.03,fame:1,agentRel:4},log:LB2(()=>"وكيلك جابلك عقد رعاية صغير.",()=>"Your agent landed you a small sponsor deal.")},
+    {id:"ag2",label:LB2(()=>"اسمع نصيحته للخطوة الجاية",()=>"Hear his advice on the next move"),sub:"علاقته تزيد 8 · عقلية تزيد 1",e:{agentRel:8,mental:1},log:LB2(()=>"قعدت تسمع وكيلك وهو بيرسم الخطوة الجاية.",()=>"You sat and listened to your agent map out the next move.")},
+    {id:"ag3",label:LB2(()=>"شيله من دماغك الفترة دي",()=>"Park him for this period"),sub:"سعادة تزيد 2 · علاقته تنقص 6",e:{morale:2,agentRel:-6},log:LB2(()=>"قلت لوكيلك: كلمني بعدين. عايز ألعب بس.",()=>"You told your agent: call me later. I just want to play.")}]},
+  {id:"rehab",after:"train",label:LB2(()=>"التأهيل",()=>"Treatment"),legend:LB2(()=>"جسمك بيقول حاجة — اسمعها",()=>"Your body is saying something — listen"),
+   when:s=>(s.injuryRisk||0)>=0.15||s.energy<40,
+   opts:[
+    {id:"rh1",label:LB2(()=>"علاج وتأهيل",()=>"Treatment and rehab"),sub:"خطر الإصابة ينقص · لياقة تزيد 8",e:{injury:-0.15,energy:8},log:LB2(()=>"قعدت في غرفة العلاج لحد ما الجسم رجع.",()=>"You sat in the treatment room until the body came back.")},
+    {id:"rh2",label:LB2(()=>"نزل الملعب براحتك",()=>"Light work on the pitch"),sub:"لياقة تنقص 6 · انضباط يزيد 1",e:{energy:-6,prof:1},log:LB2(()=>"نزلت الملعب بحركة خفيفة، من غير عدو.",()=>"You went out and moved lightly, no running.")},
+    {id:"rh3",label:LB2(()=>"ارتاح خالص",()=>"Rest completely"),sub:"لياقة تزيد 16 · ثقة المدرب تنقص 4",e:{energy:16,trust:-4},log:LB2(()=>"قعدت في البيت أرتاح خالص — المدرب مش عاجبه.",()=>"You stayed home and rested — the coach did not like it.")}]},
+  {id:"media",after:"social",label:LB2(()=>"الإعلام",()=>"The media"),legend:LB2(()=>"اسمك بقى كبير — الميكروفون مستنيك",()=>"Your name is big now — the mic is waiting"),
+   when:s=>s.fame>=35,
+   opts:[
+    {id:"md1",label:LB2(()=>"مقابلة كبيرة",()=>"A big interview"),sub:"شهرة تزيد 2 · سمعة تزيد 1",e:{fame:2,rep:1,energy:-2},log:LB2(()=>"عملت مقابلة كبيرة واتكلمت بهدوء.",()=>"You did a big interview and kept it calm.")},
+    {id:"md2",label:LB2(()=>"اسكت الفترة دي",()=>"Stay quiet this period"),sub:"سعادة تزيد 2 · مفيش مخاطرة",e:{morale:2},log:LB2(()=>"سِبت الميكروفون لواحد تاني.",()=>"You left the microphone to someone else.")},
+    {id:"md3",label:LB2(()=>"خرج تصريح قوي",()=>"Drop a strong line"),sub:"شهرة تزيد 3 · سمعة تنقص 1 · ممكن أزمة",e:{fame:3,rep:-1,risky:"social"},log:LB2(()=>"تصريحك عمل ترند في السوشيال.",()=>"Your line trended everywhere.")}]}
+];
+function groupList(s){
+  const out=[];
+  Object.keys(PERIOD_ACTIONS).forEach(g=>{
+    const grp=PERIOD_ACTIONS[g];
+    const opts=grp.opts.filter(o=>!o.when||o.when(s));
+    if(!opts.length)return;
+    out.push({id:g,label:grp.label,legend:GROUP_LEGEND[g]||"",opts});
+  });
+  COND_GROUPS.forEach(cg=>{
+    if(!cg.when(s))return;
+    const opts=cg.opts.filter(o=>!o.when||o.when(s));
+    if(!opts.length)return;
+    const at=out.findIndex(x=>x.id===cg.after);
+    if(at>=0)out.splice(at+1,0,{id:cg.id,label:cg.label,legend:cg.legend,opts});
+    else out.push({id:cg.id,label:cg.label,legend:cg.legend,opts});
+  });
+  return out;
+}
+function groupOf(s,g){return groupList(s).find(x=>x.id===g)||null;}
 function periodNode(s){
-  const groups=Object.keys(PERIOD_ACTIONS).map(g=>({
-    id:g,label:PERIOD_ACTIONS[g].label,used:(s.usedGroups||{})[g]||null,legend:GROUP_LEGEND[g]||"",
-    opts:PERIOD_ACTIONS[g].opts.map(o=>({id:o.id,label:o.label,sub:o.sub}))}));
+  const groups=groupList(s).map(g=>({
+    id:g.id,label:g.label,used:(s.usedGroups||{})[g.id]||null,legend:g.legend,
+    opts:g.opts.map(o=>({id:o.id,label:o.label,sub:o.sub}))}));
   const t=(s.period===1)?"نص الموسم الأول":"نص الموسم التاني";
-  return {kind:"period",title:"فترة "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" — "+t,
+  // سطر واحد يقول ليه خيارات الفترة دي غير اللي فاتت — من غير ما نكشف الأرقام
+  const whyAr=[],whyEn=[];
+  const has=id=>groups.some(g=>g.id===id);
+  if(has("market")){whyAr.push("عقدك في آخر سنة");whyEn.push("your deal is in its last year");}
+  if(has("rehab")){whyAr.push("جسمك شايل حاجة");whyEn.push("your body is carrying something");}
+  if(has("family")){whyAr.push("بقى عندك بيت");whyEn.push("you have a home now");}
+  if(has("agent")){whyAr.push("وكيلك معاك");whyEn.push("your agent is in the picture");}
+  if(has("media")){whyAr.push("اسمك كبر");whyEn.push("your name got big");}
+  const why=whyAr.length?LB2(()=>"الفترة دي مختلفة: "+whyAr.slice(0,2).join(" · ")+".",()=>"This period is different: "+whyEn.slice(0,2).join(" · ")+".")
+    :LB2(()=>"مفيش حاجة طارئة — الفترة دي روتين، والاختيار في إيدك.",()=>"Nothing is on fire — this period is routine, the choice is yours.");
+  return {kind:"period",why,title:"فترة "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" — "+t,
     sub:"عندك "+s.actionsLeft+" قرارات في الفترة دي. اختار من المجموعات وكل قرار بيبان تأثيره على طول.",
     groups,actionsLeft:s.actionsLeft,
     big:LB2(()=>(s.period===1)?"خلاص، الفترة اللي بعدها":"كمّل للموسم الجاي",()=>
       (s.period===1)?"Done, next period":"Carry on to next season")};
 }
 function act(s,g,id){
-  const grp=PERIOD_ACTIONS[g];if(!grp)return node(s);
+  const grp=groupOf(s,g);if(!grp)return node(s);
   const o=grp.opts.find(x=>x.id===id);if(!o)return node(s);
   s.usedGroups=s.usedGroups||{};
   if(s.usedGroups[g]||s.actionsLeft<=0)return node(s);

@@ -233,6 +233,7 @@ function renderPeriod(n){
          <button class="cs-selfbtn" id="csReqBtn">${esc("طلب انتقال")}</button>
          <button class="cs-selfbtn" id="csQuickBtn">${esc(P("كمّل الموسم","Finish the season"))}</button>
        </span></div>`+
+    (n.why?`<div class="cs-why">${esc(n.why)}</div>`:"")+
     n.groups.map(g=>`<div class="cs-group ${g.used?"is-used":""}">
       <div class="cs-grow"><span class="cs-glabel">${esc(g.label)}</span>${g.legend?`<span class="cs-legend">${esc(g.legend)}</span>`:""}</div>
       <div class="cs-opts">${g.opts.map(o=>
@@ -599,7 +600,7 @@ function render(){
 
 /* ---------- أحداث الصفحة ---------- */
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-pos],[data-league],[data-dream]");
+  const t=e.target.closest("[data-pos],[data-league],[data-dream],[data-nat]");
   if(!t)return;
   if(t.dataset.pos)sel.pos=t.dataset.pos;
   if(t.dataset.nat){sel.nat=t.dataset.nat;renderStart();}
