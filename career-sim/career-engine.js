@@ -1422,7 +1422,7 @@ function applyDecision(s,opt){
 function decisionNode(s){
   const d=DECISIONS.find(x=>x.id===s.pending.decisionId)||DECISIONS[0];
   return {kind:"decision",title:d.title,sub:"قرار",text:d.text,
-    choices:d.options.map(o=>({label:o.label,sub:decDeltaText(o.d)}))};
+    choices:d.options.map(o=>({label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d)}))};
 }
 const SELF_PER_PERIOD=2;
 
