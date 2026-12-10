@@ -1435,8 +1435,8 @@ function loanTermsNode(s){
   const clubNm=uiEn()?clubNameEn(t.dest.league,t.dest.idx):clubName(t.dest.league,t.dest.idx);
   const lines=[
     LB2(()=>"رسوم الإعارة: "+money(t.fee,false),()=>"Loan fee: "+money(t.fee,true)),
-    LB2(()=>"النادي المستعير بيدفع "+Math.round(t.wageShare*100)+"٪ من مرتبك ("+money(w*t.wageShare,false)+" في السنة) والباقي عليك.",
-      ()=>"The loan club pays "+Math.round(t.wageShare*100)+"% of your wage ("+money(w*t.wageShare,true)+" a year); the rest is on you."),
+    LB2(()=>"مرتبك "+money(w,false)+" في السنة، والنادي المستعير بيدفع "+Math.round(t.wageShare*100)+"٪ منه ("+money(w*t.wageShare,false)+") والباقي عليك.",
+      ()=>"Your wage is "+money(w,true)+" a year; the loan club pays "+Math.round(t.wageShare*100)+"% of it, "+money(w*t.wageShare,true)+", and the rest is on you."),
     LB2(()=>"ضمان مشاركة: "+Math.round(t.guarantee*100)+"٪ من الدقائق — أقل من كده الإعارة بتتحسب فشل.",
       ()=>"Playing-time guarantee: "+Math.round(t.guarantee*100)+"% of the minutes — below that the loan counts as a failure."),
     LB2(()=>t.recall?("حق الاستدعاء في يناير: ناديك يقدر يرجّعك في نص الموسم."):("مفيش حق استدعاء: هتفضل هناك لآخر الموسم."),
@@ -1674,7 +1674,7 @@ function applyDecision(s,opt){
     s.trust=clamp((s.trust==null?50:s.trust)+k(d.t)*8,0,100);
     s.contract.rel=clamp((s.contract.rel==null?50:s.contract.rel)+k(d.t)*4,0,100);
   }
-  if(d.f)s.injuryRisk=clamp((s.injuryRisk||0)+k(d.f)*.05,0,1);
+  if(d.f)s.injuryRisk=clamp((s.injuryRisk||0)-k(d.f)*.05,0,1);   // f موجب = لياقة أحسن = خطر إصابة أقل
   if(d.r)s.rep=clamp(s.rep+k(d.r)*2.2,0,100);
   if(d.k){
     s.valueMod=clamp((s.valueMod||1)*(1+k(d.k)*.04),.7,1.5);
