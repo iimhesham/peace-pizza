@@ -639,7 +639,7 @@ function resolveNego(s,i){
       pushLog(s,LB2(()=>"الصفقة اتفشكلت: وكيلك طلب "+money(p.base*eff,false)+" والنادي سحب العرض.",()=>
         "The deal collapsed: your agent asked for "+money(p.base*eff,true)+" and the club pulled the offer."),"bad");
       if(p.rest&&p.rest.length){s.pending={kind:"offers",offers:p.rest,note:LB2(()=>"فاضل العروض دي",()=>"The other offers are waiting")};return node(s);}
-      s.pending={kind:"report",title:D("مفيش صفقة","No deal"),lines:[D("العرض اتسحب بعد طلب وكيلك المرتفع.","The offer was pulled after your agent asked high."),LB2(()=>"هتفضل في "+nm(s.club.league,s.club.idx)+" الموسم الجاي.",()=>"You stay at "+nm(s.club.league,s.club.idx)+" next season.")],choices:[{label:"كمّل"}]};
+      s.pending={kind:"report",title:LB2(()=>"مفيش صفقة",()=>"No deal"),lines:[LB2(()=>"العرض اتسحب بعد طلب وكيلك المرتفع.",()=>"The offer was pulled after your agent asked high."),LB2(()=>"هتفضل في "+nm(s.club.league,s.club.idx)+" الموسم الجاي.",()=>"You stay at "+nm(s.club.league,s.club.idx)+" next season.")],choices:[{label:"كمّل"}]};
       s.lastReport=s.pending;
       s.contract.years=Math.max(1,s.contract.years||1);
       return node(s);
@@ -1089,7 +1089,7 @@ function choose(s,i){
         text:LB2(()=>"وكيلك قاعد على الطرابيزة مع نادي "+o.club+". العرض الأساسي "+money(o.wage)+" في السنة. تطلب كام؟",()=>"Your agent is across the table from "+((EN()&&o.clubEn)?o.clubEn:o.club)+". The base offer is "+money(o.wage)+" a year. What do you ask for?")};
       return node(s);
     }else{
-      pushLog(s,D("قررت تكمّل في "+nm(s.club.league,s.club.idx)+".","You decided to stay at "+nm(s.club.league,s.club.idx)+"."),"info");
+      pushLog(s,LB2(()=>"قررت تكمّل في "+nm(s.club.league,s.club.idx)+".",()=>"You decided to stay at "+nm(s.club.league,s.club.idx)+"."),"info");
       s.pending={kind:"contract",note:"عقدك لسه فيه سنة، بس الإدارة عايزة تأمّن نفسها."};
       // لو العقد لسه فيه سنين، نرجع للموسم الجديد
       if((s.contract.years||0)>0)startSeason(s);
@@ -1223,14 +1223,19 @@ function cardsCheck(s,apps){
 
 /* ---------- طلب الانتقال أو الإعارة ---------- */
 function requestNode(s){
-  const cl=clubName(s.club.league,s.club.idx);
-  return {kind:"req",title:"تطلب تنتقل؟",sub:cl,
-    text:"ممكن تطلب من النادي إنه يسيبك، أو تطلب إعارة تلعب بيها. الرد مش في إيدك، والطريقة اللي بتطلب بيها بتفرق في الرد وفي علاقتك بالنادي.",
+  return {kind:"req",title:LB2(()=>"تطلب تنتقل؟",()=>"Ask to leave?"),
+    sub:LB2(()=>clubName(s.club.league,s.club.idx),()=>nm(s.club.league,s.club.idx)),
+    text:LB2(()=>"ممكن تطلب من النادي إنه يسيبك، أو تطلب إعارة تلعب بيها. الرد مش في إيدك، والطريقة اللي بتطلب بيها بتفرق في الرد وفي علاقتك بالنادي.",
+      ()=>"You can ask the club to let you go, or ask for a loan to get games. The answer is not yours to give, and the way you ask changes the answer and your standing at the club."),
     choices:[
-      {label:"اطلب بشكل خاص — وكيلك يكلم الإدارة",sub:"بطيء · بيحافظ على علاقتك"},
-      {label:"اطلب علنًا في الإعلام",sub:"أسرع · بيضرب علاقتك بالنادي والجمهور"},
-      {label:"اطلب إعارة تلعب بيها",sub:"النادي هيوافق بس لو مش محتاجك"},
-      {label:"بلاش، أكمّل هنا",sub:"مفيش مخاطرة"}]};
+      {label:LB2(()=>"اطلب بشكل خاص — وكيلك يكلم الإدارة",()=>"Ask privately — your agent calls the board"),
+       sub:LB2(()=>"بطيء · بيحافظ على علاقتك",()=>"Slow · keeps your relationship")},
+      {label:LB2(()=>"اطلب علنًا في الإعلام",()=>"Ask publicly in the media"),
+       sub:LB2(()=>"أسرع · بيضرب علاقتك بالنادي والجمهور",()=>"Faster · hits your standing with the club and the fans")},
+      {label:LB2(()=>"اطلب إعارة تلعب بيها",()=>"Ask for a loan to get games"),
+       sub:LB2(()=>"النادي هيوافق بس لو مش محتاجك",()=>"The club only agrees if they do not need you")},
+      {label:LB2(()=>"بلاش، أكمّل هنا",()=>"No, I stay here"),
+       sub:LB2(()=>"مفيش مخاطرة",()=>"No risk")}]};
 }
 function loanDest(s){
   const ovr=overall(s);
@@ -1510,7 +1515,7 @@ function maybeMoment(s){
 function momentNode(s){
   const m=s.pending.moment||{opp:"—",comp:"الدوري",score:1};
   return {kind:"moment",title:"الدقيقة 90",
-    sub:(EN()?(m.comp==="الكأس"?"Cup":"League"):m.comp)+" · "+nm(s.club.league,s.club.idx)+LB2(()=>" ضد ",()=>" v ")+(EN()&&m.oppEn?m.oppEn:m.opp),
+    sub:(EN()?(m.comp==="الكأس"?"Cup":"League"):m.comp)+" · "+nm(s.club.league,s.club.idx)+D(" ضد "," v ")+(EN()&&m.oppEn?m.oppEn:m.opp),
     text:"النتيجة "+m.score+"-"+m.score+" وفاضل ضربة جزاء في الدقيقة الأخيرة. الكابتن بيبصلك، والملعب كله واقف. تختار اتجاه التسديدة.",
     choices:[{label:"أضرب شمال",sub:"على شمال الحارس"},
       {label:"أضرب يمين",sub:"على يمين الحارس"},
@@ -1724,7 +1729,7 @@ function endSeason(s){
   // رجوع من الإعارة
   if(s.loan&&s.loan.until<=s.season){
     const back=s.loan.from;
-    pushLog(s,D("رجعت من الإعارة لـ"+nm(back.league,back.idx)+".","You are back from the loan at "+nm(back.league,back.idx)+"."),"info");
+    pushLog(s,LB2(()=>"رجعت من الإعارة لـ"+nm(back.league,back.idx)+".",()=>"You are back from the loan at "+nm(back.league,back.idx)+"."),"info");
     s.club={league:back.league,idx:back.idx};
     s.loan=null;
     s.squadNeed=R(.2,.9);
@@ -1858,7 +1863,7 @@ function nationCheck(s){
       return LB2(()=>"أول مباراة مع المنتخب الأول — "+n.name,()=>"First senior cap · "+natLatin(s.nat));
     }
     nt.caps+=RI(1,4);
-    return LB2(()=>"منتخب الشباب — ",()=>"Youth team · ")+cnt(nt.caps,"match");
+    return LB2(()=>"منتخب الشباب — "+cnt(nt.caps,"match"),()=>"Youth team · "+cnt(nt.caps,"match"));
   }
   if(nt.stage==="waiting"){
     if(s.rep>=seniorTh*.85&&chance(.85)){
@@ -2080,7 +2085,7 @@ function openOffers(s,force){
     const know=lang==="ar"||(s.langs[lang]||0)>0;
     const risk=agent.dealRisk||.1;
     if(chance(risk)){ // الوكيل بيحرق الصفقة
-      s.lastReport.lines.push(D("اتفشكل: عرض من "+nm(c.league,c.idx)+" اتفشكل — وكيلك طلب رقم كبير زيادة.","Collapsed: the offer from "+nm(c.league,c.idx)+" fell apart. Your agent asked too high."));
+      s.lastReport.lines.push(LB2(()=>"اتفشكل: عرض من "+nm(c.league,c.idx)+" اتفشكل — وكيلك طلب رقم كبير زيادة.",()=>"Collapsed: the offer from "+nm(c.league,c.idx)+" fell apart. Your agent asked too high."));
       continue;
     }
     const w=wageFor(c.st,ovr,s.age,c.league)*(agent.greed||1);
