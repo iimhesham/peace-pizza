@@ -5266,6 +5266,544 @@ const decisions=[
    "chance": 0.35,
    "once": true
   }
+ },
+ {
+  "id": "p86",
+  "n": 86,
+  "sec": "extra",
+  "title": "الكابتن مش طايقك",
+  "titleEn": "The captain does not want you",
+  "text": "الكابتن بيسلم عليك بالعافية والغرفة كلها ماشية على مزاجه. لو دخلت في صراع معاه، الصراع مش هيكون معاه لوحده.",
+  "textEn": "The captain barely greets you and the room follows his mood. Pick a fight with him and the fight will not be with him alone.",
+  "options": [
+   {
+    "label": "أواجهه لوحده",
+    "labelEn": "Face him alone",
+    "d": {
+     "t": 1,
+     "h": 1,
+     "r": -1
+    }
+   },
+   {
+    "label": "أشتغل وأسكت",
+    "labelEn": "Work and say nothing",
+    "d": {
+     "t": 1,
+     "h": -2,
+     "f": 1
+    }
+   },
+   {
+    "label": "أجيب الجمهور معايا",
+    "labelEn": "Get the crowd on my side",
+    "d": {
+     "r": 2,
+     "t": -1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 33,
+   "where": "any",
+   "need": "",
+   "chance": 0.45,
+   "once": true
+  }
+ },
+ {
+  "id": "p87",
+  "n": 87,
+  "sec": "extra",
+  "title": "شلة في غرفة الملابس",
+  "titleEn": "A clique in the dressing room",
+  "text": "فيه مجموعة لاعيبة ماسكة الغرفة. الانضمام ليهم معناه إنك تغطي عليهم، والوقوف بره معناه إنك لوحدك.",
+  "textEn": "A group of players runs the dressing room. Joining them means covering for them; standing outside means standing alone.",
+  "options": [
+   {
+    "label": "أنضم ليهم",
+    "labelEn": "Join them",
+    "d": {
+     "t": 1,
+     "h": 1,
+     "r": -1
+    }
+   },
+   {
+    "label": "أفضل بره",
+    "labelEn": "Stay outside it",
+    "d": {
+     "t": -1,
+     "h": -1,
+     "f": 1
+    }
+   },
+   {
+    "label": "أقرب من الشباب الجدد",
+    "labelEn": "Get close to the new lads",
+    "d": {
+     "t": 1,
+     "r": 1,
+     "h": 1,
+     "f": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 20,
+   "maxAge": 33,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p88",
+  "n": 88,
+  "sec": "extra",
+  "title": "لاعب صغير بيطلب مساعدتك",
+  "titleEn": "A young player asks for your help",
+  "text": "واحد من ناشئين الفريق بقى يتدرب لوحده بعد التمرين ومش عارف يبدأ منين. هو شايفك اللي عملها قبله.",
+  "textEn": "One of the academy lads stays behind after training and does not know where to start. He sees you as the one who did it before him.",
+  "options": [
+   {
+    "label": "أدرّبه بعد التمرين",
+    "labelEn": "Stay and train him",
+    "d": {
+     "t": 1,
+     "r": 1,
+     "f": -1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أقوله يسأل المدرب",
+    "labelEn": "Tell him to ask the coach",
+    "d": {
+     "t": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أخليه يشتغل لوحده",
+    "labelEn": "Leave him to work it out",
+    "d": {
+     "f": 1,
+     "h": -1,
+     "r": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 24,
+   "maxAge": 36,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p89",
+  "n": 89,
+  "sec": "extra",
+  "title": "كلام الغرفة طلع بره",
+  "titleEn": "Someone leaked the dressing room",
+  "text": "في كلام من جوه غرفة الملابس وصل للصحافة، والمدرب عايز يعرف مين اللي حكاه. هو شاكك في أكتر من واحد.",
+  "textEn": "Something said inside the dressing room reached the press and the manager wants to know who said it. He suspects more than one man.",
+  "options": [
+   {
+    "label": "أسكت",
+    "labelEn": "Say nothing",
+    "d": {
+     "t": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أقول للمدرب اللي أعرفه",
+    "labelEn": "Tell the manager what I know",
+    "d": {
+     "t": 2,
+     "r": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أحمي الغرفة وأتحمل",
+    "labelEn": "Protect the room and take it",
+    "d": {
+     "t": 1,
+     "r": 1,
+     "h": -2
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p90",
+  "n": 90,
+  "sec": "life",
+  "title": "الناس اللي حواليك",
+  "titleEn": "The crowd around you",
+  "text": "بقى فيه عشرين واحد حواليك كل يوم: أصحاب قديمين، قرايب، ناس أول مرة تشوفهم. كلهم بياكلوا على طربيزتك.",
+  "textEn": "There are twenty people around you every day: old friends, relatives, men you have never met. All of them eat at your table.",
+  "options": [
+   {
+    "label": "أقفل الباب",
+    "labelEn": "Close the door",
+    "d": {
+     "$": 20,
+     "h": -2
+    }
+   },
+   {
+    "label": "أفتح البيت للكل",
+    "labelEn": "Keep the house open to everyone",
+    "d": {
+     "$": -30,
+     "h": 1,
+     "f": -1
+    }
+   },
+   {
+    "label": "أشغلهم في حاجة",
+    "labelEn": "Put them to work on something",
+    "d": {
+     "$": -10,
+     "h": 1,
+     "r": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 22,
+   "maxAge": 36,
+   "where": "any",
+   "need": "",
+   "chance": 0.45,
+   "once": true
+  }
+ },
+ {
+  "id": "p91",
+  "n": 91,
+  "sec": "life",
+  "title": "أمك عايزة البيت يتنبني دلوقتي",
+  "titleEn": "Your mother wants the house built now",
+  "text": "أمك اختارت الأرض وعايزة البيت يتبني قبل ما يحصل أي حاجة. هي مستنية من سنين، بس الفلوس لسه بتتبني.",
+  "textEn": "Your mother has picked the plot and wants the house built before anything else happens. She has waited years, but the money is still being built.",
+  "options": [
+   {
+    "label": "أبنيها على أعلى مستوى",
+    "labelEn": "Build it properly, top standard",
+    "d": {
+     "$": -60,
+     "h": 2
+    }
+   },
+   {
+    "label": "أبنيها على مراحل",
+    "labelEn": "Build it in stages",
+    "d": {
+     "$": -20,
+     "h": 1
+    }
+   },
+   {
+    "label": "أستنى لما أستقر",
+    "labelEn": "Wait until I am settled",
+    "d": {
+     "$": 10,
+     "h": -2
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p92",
+  "n": 92,
+  "sec": "life",
+  "title": "الضرايب هنا وهناك",
+  "titleEn": "The taxman at home and abroad",
+  "text": "بتلعب بره وفلوسك في مصر، وفيه ملفين مفتوحين في بلدين. محتاج حد يفهم الاتنين قبل ما حد يسألك.",
+  "textEn": "You play abroad and your money sits in Egypt, with two open files in two countries. Someone has to understand both before anyone asks.",
+  "options": [
+   {
+    "label": "محاسب في البلدين",
+    "labelEn": "An accountant in both countries",
+    "d": {
+     "$": -8,
+     "h": 1,
+     "r": 1
+    }
+   },
+   {
+    "label": "أسيبها زي ما هي",
+    "labelEn": "Leave it as it is",
+    "d": {
+     "$": 15,
+     "r": -1
+    }
+   },
+   {
+    "label": "أنقل كل حاجة للخارج",
+    "labelEn": "Move everything abroad",
+    "d": {
+     "$": -15,
+     "h": -1,
+     "r": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 23,
+   "maxAge": 36,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p93",
+  "n": 93,
+  "sec": "life",
+  "title": "عرض استثمار من لاعب قديم",
+  "titleEn": "An investment offer from a former player",
+  "text": "لاعب كبير زمان جالك بمشروع: هو بيحط اسمه وانت بتحط الفلوس. قالك إنه عمل كده مع ناس كتير ونجحت.",
+  "textEn": "A big name from years ago comes with a project: he puts his name on it, you put the money in. He says he has done it with plenty of others and it worked.",
+  "options": [
+   {
+    "label": "أدخل بفلوس كبيرة",
+    "labelEn": "Put in serious money",
+    "d": {
+     "$": -50,
+     "h": 1
+    }
+   },
+   {
+    "label": "أدخل بمبلغ صغير",
+    "labelEn": "Put in a small amount",
+    "d": {
+     "$": -10
+    }
+   },
+   {
+    "label": "أرفض وأسأل محاسب",
+    "labelEn": "Refuse and ask my accountant",
+    "d": {
+     "h": -1,
+     "r": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 24,
+   "maxAge": 36,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p94",
+  "n": 94,
+  "sec": "end",
+  "title": "ماتش اعتزال باسمك",
+  "titleEn": "A testimonial in your name",
+  "text": "النادي عرض عليك ماتش اعتزال باسمك، والجمهور هيملا الاستاد. الفلوس ممكن تروح لك أو لمشروع في بلدك.",
+  "textEn": "The club has offered you a testimonial and the ground will fill. The money can go to you or to a project back home.",
+  "options": [
+   {
+    "label": "أعملها وأتبرع بالفلوس",
+    "labelEn": "Do it and give the money away",
+    "d": {
+     "$": 20,
+     "r": 2,
+     "h": 2
+    }
+   },
+   {
+    "label": "أعملها وأاخد الفلوس",
+    "labelEn": "Do it and keep the money",
+    "d": {
+     "$": 60,
+     "r": -1
+    }
+   },
+   {
+    "label": "أرفض، مش وقته",
+    "labelEn": "Refuse, it is not the time",
+    "d": {
+     "h": -1,
+     "t": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 31,
+   "maxAge": 38,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p95",
+  "n": 95,
+  "sec": "end",
+  "title": "أول عرض تدريب",
+  "titleEn": "The first coaching offer",
+  "text": "نادي في الدرجة التانية عايزك مدرب. المرتب أقل من اللي بتاخده كلاعب بشهور، والفريق مش جاهز.",
+  "textEn": "A second-division club wants you as manager. The wage is less than a few months of your playing pay, and the squad is not ready.",
+  "options": [
+   {
+    "label": "أبدأ في نادي صغير",
+    "labelEn": "Start at the small club",
+    "d": {
+     "$": -5,
+     "r": 1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أستنى عرض أكبر",
+    "labelEn": "Wait for a bigger offer",
+    "d": {
+     "h": -1,
+     "r": -1
+    }
+   },
+   {
+    "label": "أرفض، مش عايز أدرب",
+    "labelEn": "Refuse, coaching is not for me",
+    "d": {
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 32,
+   "maxAge": 40,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p96",
+  "n": 96,
+  "sec": "end",
+  "title": "جسمك بيقول خلاص",
+  "titleEn": "Your body is telling you",
+  "text": "بقت تصحى الصبح وركبك وجعاك قبل ما تنزل من السرير. المدرب لسه عايزك، بس انت عارف الفرق بين الوجع والإصابة.",
+  "textEn": "You wake up with your knees aching before you get out of bed. The manager still wants you, but you know the difference between pain and an injury.",
+  "options": [
+   {
+    "label": "أكمل بالحقن",
+    "labelEn": "Keep going on injections",
+    "d": {
+     "m": 10,
+     "f": -2,
+     "t": 1
+    }
+   },
+   {
+    "label": "أخفف الحمل",
+    "labelEn": "Cut the load",
+    "d": {
+     "m": -10,
+     "f": 2,
+     "h": 1
+    }
+   },
+   {
+    "label": "أعلن إن دي آخر سنة",
+    "labelEn": "Announce this is the last season",
+    "d": {
+     "m": -5,
+     "f": 1,
+     "r": 1,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 32,
+   "maxAge": 40,
+   "where": "any",
+   "need": "",
+   "chance": 0.45,
+   "once": true
+  }
+ },
+ {
+  "id": "p97",
+  "n": 97,
+  "sec": "end",
+  "title": "النادي عايزك في مجلس الإدارة",
+  "titleEn": "The club wants you on the board",
+  "text": "بعد ما بطلت، النادي عرض عليك مكان في مجلس الإدارة. القرارات هناك مش في الملعب، والناس اللي هتشتغل معاهم هي اللي كنت بتلعب ضدها.",
+  "textEn": "After you stop, the club offers you a seat on the board. Decisions there are not made on the pitch, and the men you would sit with are the ones you used to play against.",
+  "options": [
+   {
+    "label": "أوافق",
+    "labelEn": "Take the seat",
+    "d": {
+     "$": 30,
+     "r": 1,
+     "t": -1
+    }
+   },
+   {
+    "label": "أرفض وأبعد عن الكورة",
+    "labelEn": "Refuse and step away from the game",
+    "d": {
+     "h": 1,
+     "r": -1
+    }
+   },
+   {
+    "label": "أوافق كسفير بس",
+    "labelEn": "Take it as an ambassador only",
+    "d": {
+     "$": 15,
+     "r": 1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 34,
+   "maxAge": 40,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
  }
 ];
 root.CS_DECISIONS=decisions;

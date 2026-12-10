@@ -545,3 +545,22 @@ refuse to have an opinion about.
 Dominance audit over all 85 after the pack: only `d23` remains dominant, which
 is the deliberate one. Nothing in pack 2 needed a fix; the three-way options
 each carry a real cost on a different axis (money vs minutes vs trust).
+
+## Decision expansion, pack 3 (v115)
+
+Twelve more, 85 -> 97.
+
+- **Dressing room (p86-p89)** — a captain who does not want you, a clique that
+  owns the room, a kid who asks you to stay behind after training, and a leak
+  the manager wants a name for. The dressing room is the only place in the game
+  where the player has to spend something he cannot earn back quickly.
+- **Money and family (p90-p93)** — the crowd that eats at your table, your mother
+  and the house, two tax files in two countries, and a former player selling a
+  project with his name on it. All four land after 21, when the wage is real.
+- **The end (p94-p97)** — a testimonial and what you do with the money, the first
+  coaching offer from a second-division club, a body that aches before you get
+  out of bed, and a board seat offered by men you used to play against.
+
+Dominance audit: p93 was dominant on first pass (refusing cost nothing) and was
+fixed by giving the refusal a happiness cost — turning down an old player's
+project is not free socially. d23 remains the only deliberate one.
