@@ -166,16 +166,22 @@ function renderHud(){
       ${bar(CS_T("hud.morale"),s.morale)}
     </div>
     <div class="cs-bar cs-bar-money"><i>${esc(CS_T("hud.cash"))}</i><b class="cs-cash">${CS.money(s.money)}</b></div>
-    <div class="cs-line">${[
-      s.contract.years>0?CS_T("hud.years",{n:CS.cnt(s.contract.years,"year")}):((s.contract.wage||0)>0.05?CS_T("hud.expiring"):CS_T("hud.noContract")),
-      CS.money(s.contract.wage||0),
-      s.agent?(s.agent.name+" "+Math.round(s.agent.rel)+"%"):CS_T("hud.noAgent"),
-      nt.stage!=="none"?CS_T("hud.nt",{name:natNm,caps:nt.caps}):"",
-      (s.followers||0)>0?CS_T("hud.followers",{n:fmtNum(s.followers)}):"",
-      s.partner?(s.partner.married?CS_T("hud.married",{name:s.partner.name}):CS_T("hud.partner",{name:s.partner.name})):"",
-      (s.kids||[]).length?CS_T("hud.kids",{n:s.kids.length}):"",
-      s.after?("بعد الاعتزال: "+s.after.role):""
-    ].filter(Boolean).map(esc).join(" · ")}</div>`;
+    <div class="cs-line">${(()=>{
+      /* أي خانة ناقصة في الحفظ القديم بتتشال من السطر بدل ما تطبع undefined */
+      const ok=v=>{const t=typeof v==="string"?v.trim():(v==null?"":String(v));
+        return (!t||/undefined|null|NaN/i.test(t))?"":t;};
+      const agentTxt=s.agent?(ok(s.agent.name)?ok(s.agent.name)+" "+Math.round(Number(s.agent.rel)||0)+"%":CS_T("hud.noAgent")):CS_T("hud.noAgent");
+      return [
+        s.contract&&s.contract.years>0?CS_T("hud.years",{n:CS.cnt(s.contract.years,"year")}):(((s.contract&&s.contract.wage)||0)>0.05?CS_T("hud.expiring"):CS_T("hud.noContract")),
+        CS.money((s.contract&&s.contract.wage)||0),
+        agentTxt,
+        nt.stage!=="none"?CS_T("hud.nt",{name:natNm,caps:nt.caps}):"",
+        (s.followers||0)>0?CS_T("hud.followers",{n:fmtNum(s.followers)}):"",
+        s.partner&&ok(s.partner.name)?(s.partner.married?CS_T("hud.married",{name:s.partner.name}):CS_T("hud.partner",{name:s.partner.name})):"",
+        (s.kids||[]).length?CS_T("hud.kids",{n:s.kids.length}):"",
+        s.after&&ok(s.after.role)?CS_T("hud.after",{role:s.after.role}):""
+      ].map(ok).filter(Boolean).map(esc).join(" · ");
+    })()}</div>`;
 }
 
 /* ---------- سجل الحياة ---------- */
@@ -616,10 +622,66 @@ document.addEventListener("click",e=>{
   renderStart();
 });
 
+/* ---------- الثيم: تلات اتجاهات + الهوية الحالية ---------- */
+const THEME_KEY="ppCareerSim_theme";
+const THEMES=[
+  {id:"classic",ar:"الهوية الحالية",en:"The programme",subAr:"ورق جرايد ودهبي — اللي متعوّد عليه",subEn:"Newsprint and gold, the current look",dot:"#C8A24A",paper:"#F4EEE0"},
+  {id:"a",ar:"أ · ألبوم",en:"A · Album",subAr:"ورق فاتح، برتقالي مداري، حدود حبر",subEn:"Light paper, tangerine, ink outlines",dot:"#F26B21",paper:"#FBF6EC"},
+  {id:"b",ar:"ب · ليل الملاعب",en:"B · Night match",subAr:"كانفس غامق، أزرق، خطوط شعرية",subEn:"Near-black canvas, blue, hairlines",dot:"#3D7BFF",paper:"#070B0F"},
+  {id:"c",ar:"ج · الجريدة",en:"C · Newspaper",subAr:"ورق كريمي، أحمر طباعة، مساطر",subEn:"Cream paper, print red, rules",dot:"#B2202A",paper:"#F3EEE2"}
+];
+function themeGet(){try{return localStorage.getItem(THEME_KEY)||"classic";}catch(e){return "classic";}}
+function themeApply(id){
+  if(!THEMES.some(t=>t.id===id))id="classic";
+  if(id==="classic")document.documentElement.removeAttribute("data-cs");
+  else document.documentElement.setAttribute("data-cs",id);
+  try{localStorage.setItem(THEME_KEY,id);}catch(e){}
+  if(state)state.theme=id;
+  const b=$("csThemeBtn");
+  if(b)b.setAttribute("data-theme-id",id);
+  return id;
+}
+function themeMenuOpen(){
+  let m=$("csThemeMenu");
+  const isEn=CS_LANG.get()==="en";
+  const cur=themeGet();
+  if(!m){
+    m=document.createElement("div");
+    m.id="csThemeMenu";m.className="cs-thememenu";
+    m.innerHTML=`<div class="cs-themebox" role="dialog" aria-label="${isEn?"Theme":"الثيم"}">
+      <h4>${isEn?"Theme":"الثيم"}</h4>
+      ${THEMES.map(t=>`<button type="button" class="cs-themerow" data-th="${t.id}">
+        <span class="cs-themeswatch" style="background:${t.paper};color:${t.dot};border-color:${t.dot}">●</span>
+        <span><b>${esc(isEn?t.en:t.ar)}</b><small>${esc(isEn?t.subEn:t.subAr)}</small></span>
+      </button>`).join("")}
+    </div>`;
+    document.body.appendChild(m);
+    m.addEventListener("click",e=>{
+      if(e.target===m){m.classList.remove("open");return;}
+      const row=e.target.closest("[data-th]");
+      if(!row)return;
+      themeApply(row.getAttribute("data-th"));
+      m.querySelectorAll(".cs-themerow").forEach(r=>r.classList.toggle("on",r.getAttribute("data-th")===themeGet()));
+      m.classList.remove("open");
+      try{render();}catch(err){}
+    });
+  }
+  m.querySelectorAll(".cs-themerow").forEach(r=>r.classList.toggle("on",r.getAttribute("data-th")===cur));
+  m.classList.add("open");
+}
+function bindTheme(){
+  const b=$("csThemeBtn");
+  if(!b||b.dataset.bound)return;
+  b.dataset.bound="1";
+  b.addEventListener("click",()=>{try{themeMenuOpen();}catch(e){}});
+}
+
 window.addEventListener("DOMContentLoaded",()=>{
   state=load();
+  if(state&&state.theme)themeApply(state.theme);else themeApply(themeGet());
   $("csStartBtn").onclick=startGame;
   try{bindLang();applyStaticText();}catch(e){}
+  try{bindTheme();}catch(e){}
   render();
 });
 })();

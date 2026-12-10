@@ -78,8 +78,6 @@ html[data-theme="dark"] body::before{opacity:.06;mix-blend-mode:screen}
 .cs-title{
   font-family:var(--dispAr);font-weight:900;font-size:1.35rem;line-height:1.05;letter-spacing:-.01em;color:var(--ink);
   display:inline-block;padding-bottom:3px;
-  background-image:repeating-linear-gradient(to right,var(--gold) 0 4px,transparent 4px 7px);
-  background-repeat:repeat-x;background-size:100% 2px;background-position:0 100%;
 }
 .cs-head .cs-sub{
   grid-column:1/-1;font-family:var(--cond);font-size:.66rem;font-weight:600;letter-spacing:.09em;
@@ -96,9 +94,9 @@ html[data-theme="dark"] body::before{opacity:.06;mix-blend-mode:screen}
 }
 
 /* الهيدر ما يزاحمش زر اللغة (أعلى اليمين) */
-.cs-head .cs-badge{margin-inline-start:56px}
-.cs-head .cs-title{margin-top:6px;padding-inline-start:56px}
-.cs-head .cs-sub{padding-inline-start:56px}
+.cs-head .cs-badge{margin-inline-start:100px}
+.cs-head .cs-title{margin-top:6px;padding-inline-start:100px}
+.cs-head .cs-sub{padding-inline-start:100px}
 html.cs-framed .cs-back{display:none}
 
 /* ===== كارت اللاعب: ستيكر بانيني ===== */
@@ -129,8 +127,9 @@ html.cs-framed .cs-back{display:none}
 }
 .cs-stick-name{
   grid-area:name;font-family:var(--dispAr);font-weight:900;font-size:1.02rem;line-height:1.1;
-  background:linear-gradient(var(--gold-lt),var(--gold));color:#241a06;
-  padding:1px 7px;border-radius:1px;justify-self:start;max-width:100%;
+  background:var(--plate-bg);color:var(--plate-ink);
+  border:1px solid var(--plate-edge);border-radius:var(--plate-rad);
+  padding:1px 7px;justify-self:start;max-width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .cs-stick-meta{grid-area:meta;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
@@ -424,11 +423,34 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-terms-line{font-family:var(--cond);font-size:.58rem;letter-spacing:.04em;color:var(--mut);margin:2px 0 4px}
 
 /* مفتاح اللغة: واجهة بس — مش بوابة اللغة في اللعبة */
-.cs-langbtn{position:absolute;top:10px;right:10px;z-index:5;
+.cs-langbtn{position:absolute;top:8px;right:6px;z-index:5;
   font-family:var(--cond);font-size:12px;letter-spacing:.12em;
   background:transparent;border:1px solid rgba(20,33,26,.35);color:#14211A;
-  border-radius:3px;padding:6px 10px;cursor:pointer;text-transform:uppercase}
+  border-radius:3px;min-width:40px;height:40px;display:grid;place-items:center;
+  padding:0 8px;cursor:pointer;text-transform:uppercase}
+.cs-langbtn::after,.cs-themebtn::after{content:"";position:absolute;inset:-2px}
 .cs-langbtn:hover{background:rgba(20,33,26,.08)}
+/* زرار الثيم جنب زرار اللغة — بيفتح قايمة الأربعة */
+.cs-themebtn{position:absolute;top:8px;right:52px;z-index:5;
+  width:40px;height:40px;display:grid;place-items:center;
+  background:transparent;border:1px solid rgba(20,33,26,.35);color:#14211A;border-radius:3px;cursor:pointer}
+.cs-themebtn:hover{background:rgba(20,33,26,.08)}
+html[data-cs] .cs-themebtn,html[data-cs] .cs-langbtn{border-color:var(--line);color:var(--ink)}
+/* القايمة */
+.cs-thememenu{position:fixed;inset:0;z-index:95;display:none;align-items:flex-start;justify-content:center;padding:64px 16px 16px;background:rgba(0,0,0,.45)}
+.cs-thememenu.open{display:flex}
+.cs-themebox{width:100%;max-width:360px;background:var(--paper);color:var(--ink);border:var(--bw) solid var(--card-edge);
+  border-radius:var(--rad);box-shadow:var(--card-shadow);padding:12px;display:flex;flex-direction:column;gap:8px}
+.cs-themebox h4{font-family:var(--dispAr);font-size:.95rem;font-weight:800;line-height:1.6;padding:2px 2px 0;border-bottom:0}
+/* المسطرة تحت العنوان كبلوك لوحده — مابتمسش حروف العنوان في أي ثيم */
+.cs-themebox h4::after{content:"";display:block;height:0;border-top:1px solid var(--line);margin-top:8px}
+.cs-themerow{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;cursor:pointer;
+  background:var(--paper-deep);border:1px solid var(--line);border-radius:var(--rad-sm);color:var(--ink);font:inherit;text-align:start}
+.cs-themerow.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cs-themerow b{font-size:.86rem;font-weight:800;display:block}
+.cs-themerow small{font-size:.66rem;color:var(--mut);display:block;line-height:1.5}
+.cs-themeswatch{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:.62rem;font-weight:800}
+
 .cs-app{position:relative}
 
 .cs-why{font-size:.62rem;line-height:1.5;color:var(--mut);border-inline-start:2px solid var(--gold);padding:2px 8px;margin:2px 0 6px}
@@ -469,3 +491,103 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-bar.low u span{background:var(--stamp)}
 .cs-bar.low b{color:var(--stamp)}
 .cs-bar.low i{color:var(--stamp)}
+
+/* =========================================================
+   الثيمات — تلات اتجاهات فوق نفس التخطيط.
+   كل اتجاه بيغيّر التوكنز (لون، خط، راديوس، حدود، ظل، شريط، ولون الفعل الأساسي)،
+   والقواعد اللي تحت بتغطي الأماكن اللي فيها لون مكتوب بالإيد.
+   الافتراضي هو الهوية الحالية (برنامج المباراة) — اللاعب بيختار من الزرار.
+========================================================= */
+:root{
+  --rad:2px; --rad-sm:2px; --bw:1px;
+  --accent:var(--gold); --accent-ink:#241a06;
+  --card:var(--paper); --card-edge:var(--line);
+  --sel-bg:var(--pitch); --sel-ink:var(--paper);
+  --bar:var(--pitch);
+  --big-bg:linear-gradient(var(--gold-lt),var(--gold)); --big-ink:#241a06; --big-edge:#a9852f;
+  --big-shadow:0 2px 0 #a9852f,0 8px 16px -12px rgba(20,33,26,.7);
+  --card-shadow:0 1px 0 rgba(20,33,26,.10),0 10px 22px -14px rgba(20,33,26,.45);
+  --plate-bg:linear-gradient(var(--gold-lt),var(--gold)); --plate-ink:#241a06;
+  --plate-edge:rgba(36,26,6,.35); --plate-rad:2px;
+  --grain-op:.045;
+}
+/* أ — ألبوم: ورق فاتح، برتقالي مداري، حدود حبر بظل صلب */
+html[data-cs="a"]{
+  --paper:#FBF6EC;--paper-deep:#F3E9D8;--ink:#1B1A17;--mut:#6B6255;
+  --pitch:#1B1A17;--pitch-lt:#3A372F;--gold:#F26B21;--gold-lt:#FF8B47;--stamp:#D1442E;
+  --line:#1B1A17;--line-soft:rgba(27,26,23,.16);
+  --disp:'Baloo Bhaijaan 2','Kasem Display',serif;
+  --dispAr:'Baloo Bhaijaan 2','Tajawal',sans-serif;
+  --body:'Tajawal','IBM Plex Sans Arabic',sans-serif;
+  --rad:14px;--rad-sm:10px;--bw:1.5px;
+  --accent:#F26B21;--accent-ink:#2A1405;
+  --sel-bg:#1B1A17;--sel-ink:#FBF6EC;--bar:#F26B21;
+  --big-bg:#F26B21;--big-ink:#FFF6EE;--big-edge:#1B1A17;
+  --big-shadow:4px 4px 0 #1B1A17;
+  --card-shadow:4px 4px 0 rgba(27,26,23,.85);
+  --plate-bg:#F26B21; --plate-ink:#1B1A17; --plate-edge:#1B1A17; --plate-rad:6px;
+  --grain-op:.03;
+}
+/* ب — ليل الملاعب: كانفس قريب من الأسود، خطوط شعرية، أزرق للفعل، عنبري للتقييم بس */
+html[data-cs="b"]{
+  --paper:#070B0F;--paper-deep:#0E141B;--ink:#E9EFF7;--mut:#8A9AAE;
+  --pitch:#3D7BFF;--pitch-lt:#6E9BFF;--gold:#3D7BFF;--gold-lt:#6E9BFF;--stamp:#E4573F;
+  --line:rgba(233,239,247,.14);--line-soft:rgba(233,239,247,.08);
+  --disp:'Reem Kufi','Kasem Display',serif;
+  --dispAr:'Reem Kufi','IBM Plex Sans Arabic',sans-serif;
+  --body:'IBM Plex Sans Arabic','Tajawal',sans-serif;
+  --rad:10px;--rad-sm:8px;--bw:1px;
+  --accent:#3D7BFF;--accent-ink:#04122B;
+  --sel-bg:rgba(61,123,255,.16);--sel-ink:#BBD2FF;--bar:#3D7BFF;
+  --big-bg:#3D7BFF;--big-ink:#FFFFFF;--big-edge:#3D7BFF;
+  --big-shadow:none;--card-shadow:none;--grain-op:.02;
+  --plate-bg:#16202B; --plate-ink:#E9EFF7; --plate-edge:rgba(61,123,255,.55); --plate-rad:6px;
+}
+/* ج — الجريدة: ورق كريمي، أحمر طباعة، مساطر شعرية، عمارة للعناوين الكبيرة بس */
+html[data-cs="c"]{
+  --paper:#F3EEE2;--paper-deep:#E9E2D1;--ink:#141310;--mut:#5F5A4E;
+  --pitch:#141310;--pitch-lt:#3A372F;--gold:#B2202A;--gold-lt:#C9404A;--stamp:#B2202A;
+  --line:rgba(20,19,16,.55);--line-soft:rgba(20,19,16,.22);
+  --disp:'Amiri',serif;--dispAr:'IBM Plex Sans Arabic',sans-serif;
+  --body:'IBM Plex Sans Arabic','Tajawal',sans-serif;
+  --rad:0px;--rad-sm:0px;--bw:1px;
+  --accent:#B2202A;--accent-ink:#FBF7EE;
+  --sel-bg:#141310;--sel-ink:#F3EEE2;--bar:#B2202A;
+  --big-bg:#B2202A;--big-ink:#FBF7EE;--big-edge:#B2202A;
+  --big-shadow:none;--card-shadow:none;--grain-op:.05;
+  --plate-bg:#B2202A; --plate-ink:#FBF7EE; --plate-edge:#141310; --plate-rad:0px;
+}
+
+/* ——— القواعد المشتركة اللي بتقرا التوكنز ——— */
+body{background:var(--paper);color:var(--ink)}
+body::before{opacity:var(--grain-op)}
+.cs-big{background:var(--big-bg);color:var(--big-ink);border:var(--bw) solid var(--big-edge);
+  border-radius:var(--rad);box-shadow:var(--big-shadow);font-family:var(--dispAr)}
+.cs-big::before{border-top-color:currentColor;opacity:.35}
+.cs-opt,.cs-chip,.cs-choice,.cs-box,.cs-card,.cs-stats,.cs-panel{border-radius:var(--rad-sm)}
+.cs-opt,.cs-choice{border-width:var(--bw);border-color:var(--card-edge)}
+.cs-chip{border-width:var(--bw)}
+.cs-opt.on,.cs-chip.on{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bg)}
+.cs-bar u span{background:var(--bar)}
+.cs-box{background:var(--card);border-color:var(--card-edge);box-shadow:var(--card-shadow)}
+.cs-title,.cs-box h3{font-family:var(--dispAr)}
+.cs-cash{color:var(--accent)}
+
+/* ——— أ: ظل صلب على الكروت وحدود حبر ——— */
+html[data-cs="a"] .cs-box,html[data-cs="a"] .cs-choice{box-shadow:var(--card-shadow)}
+html[data-cs="a"] .cs-big{font-weight:800;letter-spacing:0}
+html[data-cs="a"] .cs-ovr b{color:var(--ink)}
+
+/* ——— ب: مفيش ظلال، خطوط شعرية، والعنبري للتقييم بس ——— */
+html[data-cs="b"] .cs-big::before{display:none}
+html[data-cs="b"] .cs-ovr b{color:#F2B544}
+html[data-cs="b"] .cs-title{letter-spacing:0}
+html[data-cs="b"] .cs-stamp{color:var(--mut);border-color:var(--line)}
+html[data-cs="b"] .cs-stamp.red{color:#E4573F;border-color:rgba(228,87,63,.5)}
+
+/* ——— ج: عمارة للعناوين الكبيرة بس، ومساطر شعرية ——— */
+html[data-cs="c"] .cs-title{font-family:'Amiri',serif;font-size:1.6rem;font-weight:700}
+html[data-cs="c"] .cs-box h3{font-family:'Amiri',serif;font-size:1.35rem;font-weight:700}
+html[data-cs="c"] .cs-big{font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:700}
+html[data-cs="c"] .cs-opt,html[data-cs="c"] .cs-choice{box-shadow:none}
+html[data-cs="c"] .cs-ovr b{color:var(--ink)}
