@@ -3277,8 +3277,10 @@ function maybeMoment(s){
   }
   const home=chance(.5);
   const venue=home?stadiumOf(s.club.league,s.club.idx):stadiumOf(s.club.league,oi);
+  const scList=momentScenes(momentType(s));
+  const sc=scList[RI(0,scList.length-1)];
   s.pending={kind:"moment",moment:{
-    type:momentType(s),
+    type:momentType(s),sceneId:sc.id,
     opp:clubName(s.club.league,oi),oppEn:clubNameEn(s.club.league,oi),
     comp:chance(.7)?"الدوري":"الكأس",
     score:RI(0,2),
@@ -3288,15 +3290,51 @@ function maybeMoment(s){
   }};
   return true;
 }
+/* اللحظة الكبيرة: مش مشهد واحد لكل مركز. كل نوع له تلات مشاهد، والمشهد
+   بيتسحب لكل ماتش، فمسيرة عشرين سنة ما بتشوفش نفس الموقف كل مرة. */
 const MOMENT_SCENES={
- attack:{title:['آخر فرصة','One last chance'],text:['النتيجة تعادل. الكرة جت لك على حدود المنطقة والمدافع بيقفل.','It is level. The ball comes to you on the edge of the box as the defender closes.'],opts:[['تسديدة بالرِجل التانية','Shoot with the weaker foot','فرصة لو الرِجل التانية متدربة','Better if you have trained your weak foot'],['أعدّي المدافع بنفسي','Go past the defender','المهارة والانطلاقة عليهم الحمل','Relies on technique and acceleration'],['أفتحها لزميلي','Play in a teammate','التمرير والرؤية يفتحوا الفرصة','Passing and vision open the chance']]},
- defence:{title:['هجمة أخيرة عليك','One last attack to stop'],text:['النتيجة تعادل. المهاجم داخل عليك وفيه زميل بيرجع يغطي.','It is level. The forward is coming at you, with a teammate tracking back.'],opts:[['أقفل عليه السكة','Close the angle','تمركز أهم من السرعة','Positioning matters more than pace'],['أدخل على الكرة بدري','Step in early','افتكاك وانطلاقة، بس مساحة لو فاتك','Tackling and acceleration, but space if you miss'],['أستنى التغطية','Hold for cover','هدوء وتمركز لحد ما زميلك يوصل','Composure and positioning until cover arrives']]},
- keeper:{title:['آخر تصدّي','One last save'],text:['المهاجم انفرد بيك والماتش لسه تعادل.','The forward is through on goal and the match is still level.'],opts:[['أفضل على خطي','Stay on my line','رد الفعل والتعامل مع التسديدة','Relies on reflexes and handling'],['أخرج أقفل الزاوية','Rush out to narrow the angle','تمركز وانطلاقة، بس لوب ممكن يعدّيك','Positioning and acceleration, but you can be chipped'],['أستنى لمساته وبعدين أقرر','Read the touch first','هدوء ورد فعل في آخر لحظة','Composure and a late reaction']]}
+ attack:[
+  {id:'last',title:['آخر فرصة','One last chance'],text:['النتيجة تعادل. الكرة جت لك على حدود المنطقة والمدافع بيقفل.','It is level. The ball comes to you on the edge of the box as the defender closes.'],
+   opts:[['تسديدة بالرِجل التانية','Shoot with the weaker foot','فرصة لو الرِجل التانية متدربة','Better if you have trained your weak foot'],['أعدّي المدافع بنفسي','Go past the defender','المهارة والانطلاقة عليهم الحمل','Relies on technique and acceleration'],['أفتحها لزميلي','Play in a teammate','التمرير والرؤية يفتحوا الفرصة','Passing and vision open the chance']],
+   read:[[['weakFoot',.52],['shoot',.34],['composure',.14]],[['dribble',.47],['accel',.35],['tech',.18]],[['pass',.48],['vision',.36],['composure',.16]]]},
+  {id:'oneonone',title:['واحد ضد واحد','One against one'],text:['الكرة جاتك في العمق ومفيش حد بينك وبين الحارس غير مدافع واحد.','The ball comes to you through the middle, one defender between you and the keeper.'],
+   opts:[['أشوط فوقه','Lift it over the keeper','التسديد والهدوء في اللحظة','Shooting and a cool head'],['أعديه وأجري','Knock it past him and run','السرعة والانطلاقة، وخطر لو خد الكرة','Pace and acceleration, risky if he wins it'],['أستنى التغطية وأمرّر','Wait for support and pass','الرؤية والتمرير، بس الفرصة بتقل','Vision and passing, but the chance fades']],
+   read:[[['shoot',.55],['composure',.30],['weakFoot',.15]],[['dribble',.40],['accel',.38],['pace',.22]],[['pass',.45],['vision',.40],['composure',.15]]]},
+  {id:'cross',title:['عرضية في المنطقة','A ball into the box'],text:['العرضية جاية على راسك، والمدافع لازق في ضهرك.','The cross is hanging for your head, with the defender on your back.'],
+   opts:[['أضربها أول لمسة','Head it first time','التمركز والقوة في الهوا','Positioning and strength in the air'],['أنزّلها لزميلي','Knock it down to a teammate','التحكم والرؤية في نص الثانية','Control and vision in half a second'],['أستنى الكرة على صدري','Take it on the chest','التحكم والهدوء، بس المدافع جاي','Control and composure, but he is closing']],
+   read:[[['aerial',.50],['pos',.30],['phys',.20]],[['tech',.40],['vision',.34],['pass',.26]],[['tech',.46],['composure',.34],['phys',.20]]]}],
+ defence:[
+  {id:'last',title:['هجمة أخيرة عليك','One last attack to stop'],text:['النتيجة تعادل. المهاجم داخل عليك وفيه زميل بيرجع يغطي.','It is level. The forward is coming at you, with a teammate tracking back.'],
+   opts:[['أقفل عليه السكة','Close the angle','تمركز أهم من السرعة','Positioning matters more than pace'],['أدخل على الكرة بدري','Step in early','افتكاك وانطلاقة، بس مساحة لو فاتك','Tackling and acceleration, but space if you miss'],['أستنى التغطية','Hold for cover','هدوء وتمركز لحد ما زميلك يوصل','Composure and positioning until cover arrives']],
+   read:[[['pos',.66],['tackle',.34]],[['tackle',.6],['accel',.4]],[['pos',.48],['composure',.52]]]},
+  {id:'line',title:['الكرة في ضهرك','The ball behind you'],text:['الكرة اتخطت الخط، والمهاجم طالع في ضهرك وهو شايفك.','The ball has gone over the line and the forward is running into your side.'],
+   opts:[['أطلع معاه بالخدعة','Turn and go with him','الانطلاقة والتمركز','Acceleration and positioning'],['أرجع وأستنى التغطية','Drop and wait for cover','السرعة والهدوء، بس بيقرب من مرماك','Pace and composure, but he gets closer'],['أشتغل على الكرة قبل ما توصل','Attack the ball early','الافتكاك والضغط، وخطر لو فاتك','Tackling and pressing, risky if you miss']],
+   read:[[['accel',.45],['pos',.35],['pace',.20]],[['pace',.40],['composure',.34],['pos',.26]],[['tackle',.48],['press',.32],['phys',.20]]]},
+  {id:'corner',title:['كورنر في آخر دقيقة','A corner in the last minute'],text:['كورنر عليكم في آخر دقيقة، وأطول واحد فيهم جاي على منطقتك.','They have a corner in the last minute and their tallest man is coming into your zone.'],
+   opts:[['ألزق فيه وأمنعه','Get tight and block him','القوة واللعب في الهوا','Strength and aerial play'],['أخرج مع الكرة','Clear it as it comes','التمركز والقوة، ومساحة لو ما وصلتش','Positioning and strength, space if you miss it'],['أغطي القريب','Cover the near post','الافتكاك والتمركز','Tackling and positioning']],
+   read:[[['aerial',.48],['phys',.36],['pos',.16]],[['pos',.44],['phys',.30],['aerial',.26]],[['tackle',.44],['pos',.36],['press',.20]]]}],
+ keeper:[
+  {id:'last',title:['آخر تصدّي','One last save'],text:['المهاجم انفرد بيك والماتش لسه تعادل.','The forward is through on goal and the match is still level.'],
+   opts:[['أفضل على خطي','Stay on my line','رد الفعل والتعامل مع التسديدة','Relies on reflexes and handling'],['أخرج أقفل الزاوية','Rush out to narrow the angle','تمركز وانطلاقة، بس لوب ممكن يعدّيك','Positioning and acceleration, but you can be chipped'],['أستنى لمساته وبعدين أقرر','Read the touch first','هدوء ورد فعل في آخر لحظة','Composure and a late reaction']],
+   read:[[['reflex',.58],['handle',.42]],[['pos',.54],['accel',.46]],[['composure',.49],['reflex',.51]]]},
+  {id:'pen',title:['بينالتي في آخر دقيقة','A penalty in the last minute'],text:['بينالتي عليك في آخر دقيقة، واللي واقف قصادك عارف إنك شايفه.','A penalty in the last minute, and the man standing over it knows you are watching him.'],
+   opts:[['أنزل بدري','Go early','رد الفعل، وخطر لو صبر عليك','Reflexes, risky if he waits'],['أستنى لآخر لحظة','Wait until the last moment','الهدوء ورد الفعل','Composure and reflexes'],['أخرج أضغط عليه','Come out and press him','التمركز والانطلاقة، بس المرماك فاضي','Positioning and acceleration, but the goal is open']],
+   read:[[['reflex',.62],['composure',.38]],[['composure',.52],['reflex',.48]],[['pos',.44],['accel',.34],['handle',.22]]]},
+  {id:'cross',title:['عرضية على منطقة الستة','A ball across the six-yard box'],text:['عرضية قوية عدّت من قدام الجميع، ومحدش لمسها لسه.','A hard cross has gone across everyone, and nobody has touched it yet.'],
+   opts:[['أطلع ألمسها','Come and claim it','اللعب في الهوا والتمركز','Aerial play and positioning'],['أفضل على خطي','Stay on my line','التمركز والتعامل مع الكرة','Positioning and handling'],['أزعق على الدفاع','Organise the defence','الهدوء والتعامل، والدفاع بيتحرك على صوتك','Composure and handling, with the defence moving on your call']],
+   read:[[['aerial',.50],['pos',.32],['reflex',.18]],[['pos',.46],['handle',.34],['composure',.20]],[['composure',.44],['handle',.34],['pos',.22]]]}]
 };
+function momentScenes(type){return MOMENT_SCENES[type]||MOMENT_SCENES.attack;}
+function momentScene(type,id){
+  const list=momentScenes(type);
+  return list.find(x=>x.id===id)||list[0];
+}
 function momentType(s){return s.pos==='GK'?'keeper':['CB','FB','DM'].includes(s.pos)?'defence':'attack';}
-function momentRead(s,type,i){
+function momentRead(s,type,i,scene){
   development(s);
-  const a=s.attrs, mix=parts=>parts.reduce((n,[k,w])=>n+a[k]*w,0);
+  const a=s.attrs, mix=parts=>parts.reduce((n,[k,w])=>n+(a[k]||0)*w,0);
+  /* المشهد بيقول كل خيار بيتقاس بإيه، مش المركز بس */
+  if(scene&&scene.read&&scene.read[i])return clamp(.5+(mix(scene.read[i])-54)*.009+(s.energy-65)*.0025+(s.mental-50)*.002+(personality(s).traits.includes('clutch')?.055:0)+(LEARN.read(s).opp*.025),.16,.89);
   const score={attack:[mix([['weakFoot',.52],['shoot',.34],['composure',.14]]),mix([['dribble',.47],['accel',.35],['tech',.18]]),mix([['pass',.48],['vision',.36],['composure',.16]])],
     defence:[mix([['pos',.66],['tackle',.34]]),mix([['tackle',.6],['accel',.4]]),mix([['pos',.48],['composure',.52]])],
     keeper:[mix([['reflex',.58],['handle',.42]]),mix([['pos',.54],['accel',.46]]),mix([['composure',.49],['reflex',.51]])]};
@@ -3306,7 +3344,7 @@ function momentRead(s,type,i){
   return clamp(.5+(skill-54)*.009+(s.energy-65)*.0025+(s.mental-50)*.002+(personality(s).traits.includes('clutch')?.055:0)+oppMark,.16,.89);
 }
 function momentNode(s){
-  const m=s.pending.moment||{}, type=m.type||momentType(s), scene=MOMENT_SCENES[type];
+  const m=s.pending.moment||{}, type=m.type||momentType(s), scene=momentScene(type,m.sceneId);
   /* الخصم بيدخل الماتش وهو عارف حاجة عنك — السطر ده في نفس شاشة الماتش */
   const txt=scene.text.slice();
   if((m.oppN||0)>=3&&Math.abs(m.oppRead||0)>=.12){
@@ -3318,11 +3356,12 @@ function momentNode(s){
 }
 function resolveMoment(s,i){
   const m=s.pending.moment||{}, type=m.type||momentType(s), ix=i>=0&&i<3?i:0;
+  const scene=momentScene(type,m.sceneId);
   /* اللي بيختاره في اللحظة الكبيرة جزء من صورته: الخيار التاني مخاطرة، والتالت هدوء */
   LEARN.onEvent(s,"moment",ix===1?"risky":(ix===2?"safe":"straight"));
   // Keep the opportunity draw separate from execution, so skills change the same situation.
   const opposition=R(-.06,.06), pressure=R(-.025,.025);
-  const hit=chance(clamp(momentRead(s,type,ix)+opposition+pressure,.1,.94));
+  const hit=chance(clamp(momentRead(s,type,ix,scene)+opposition+pressure,.1,.94));
   const text={attack:hit?['الهجمة الأخيرة جابت هدف قدام ','The late chance led to a goal against ']:['الهجمة الأخيرة ما كملتش قدام ','The late chance came to nothing against '],
     defence:hit?['قفلت آخر هجمة قدام ','You stopped the last attack against ']:['آخر هجمة عدّت منك قدام ','The last attack got past you against '],
     keeper:hit?['لحقت آخر تسديدة قدام ','You saved the last shot against ']:['آخر تسديدة عدّت قدام ','The last shot beat you against ']}[type];
@@ -4872,7 +4911,7 @@ const API={newGame,node,choose,act,advance,setCur,rebaseWage,legendFor,legendEch
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
   DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,inGulf,inEurope,GULF_CODES,clubCountryOf:clubCountry,wcField,ntTourField,ntTourOpponent,NT_WC_SLOTS,NT_WC_POOL,NT_WC_HOSTS,NT_CAF_POOL,
   SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
-  decOpen,requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance,
+  decOpen,MOMENT_SCENES,momentScene,momentScenes,requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance,
   CUR_OF,CUR_NAME,FX,clubCountry,curFor,ntExitStage};
 root.CS=API;
 if(typeof module!=="undefined")module.exports=API;
