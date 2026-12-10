@@ -66,7 +66,7 @@ html[data-theme="dark"] body::before{opacity:.06;mix-blend-mode:screen}
 /* ===== الحاوية: شاشة واحدة ===== */
 .cs-app{
   position:fixed;inset:0;margin:0 auto;
-  max-width:520px;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  max-width:520px;display:flex;flex-direction:column;
   padding:8px 8px calc(8px + env(safe-area-inset-bottom));
   gap:6px;overflow:hidden;
 }
@@ -240,7 +240,7 @@ html[data-theme="dark"] .cs-cash{color:var(--gold-lt)}
 
 /* ===== قرارات الفترة: ورقة الفريق ===== */
 .cs-action{
-  flex:0 1 auto;min-height:0;max-height:44dvh;overflow-y:auto;overscroll-behavior:contain;
+  flex:0 1 auto;min-height:0;max-height:44vh;max-height:44dvh;overflow-y:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
   background:var(--paper-deep);border:1px solid var(--line);border-radius:3px;
   padding:4px 7px 3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
@@ -302,12 +302,13 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 
 /* ===== البوب-أب: قصاصة جرايد ===== */
 .cs-modal{
-  position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+  position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;
   padding:14px;background:rgba(20,33,26,.5);backdrop-filter:blur(2px);
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
 .cs-modal.open{display:flex}
 .cs-box{
-  width:100%;max-width:420px;max-height:88dvh;overflow-y:auto;
+  width:100%;max-width:420px;max-height:none;overflow:visible;margin:auto;
   background:var(--paper);color:var(--ink);
   padding:0 0 12px;position:relative;
   box-shadow:0 24px 40px -20px rgba(0,0,0,.6);
@@ -467,7 +468,7 @@ html[data-cs] .cs-themebtn,html[data-cs] .cs-langbtn{border-color:var(--card-edg
 .cs-themerow small{font-size:.66rem;color:var(--mut);display:block;line-height:1.5}
 .cs-themeswatch{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:.62rem;font-weight:800}
 
-.cs-app{position:relative}
+.cs-app{position:fixed;inset:0;margin:0 auto}
 
 .cs-why{font-size:.62rem;line-height:1.5;color:var(--mut);border-inline-start:2px solid var(--gold);padding:2px 8px;margin:2px 0 6px}
 .cs-chips-scroll{max-height:none;overflow:visible;padding-right:2px}
@@ -674,7 +675,7 @@ html[data-cs="c"] .cs-ovr b{color:var(--ink)}
 .cs-box > .cs-big{width:calc(100% - 24px);margin:4px 12px 0}
 .cs-choices .cs-choice:disabled{opacity:.66;cursor:default}
 .cs-choices .cs-choice.primary:disabled{opacity:1}
-.cs-profile[open]{max-height:36dvh;overflow-y:auto}
+.cs-profile[open]{max-height:36vh;max-height:36dvh;overflow-y:auto}
 
 .cs-sheet-footer{position:sticky;bottom:0;z-index:2;background:var(--paper);padding:6px 12px 7px;border-top:1px solid var(--line)}
 
