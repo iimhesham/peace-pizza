@@ -176,28 +176,45 @@ function renderFeed(){
     `<div class="cs-item ${l.kind||"info"}">${esc(l.t)}<span class="cs-tag">${isoNum(pair(l.season))}</span></div>`).join("");
 }
 
+/* زوج نص جاهز للرسم — esc() بيختار الفرع حسب اللغة */
+const P=(ar,en)=>({__l:[ar,en]});
+
 /* ---------- ملف اللاعب ---------- */
 function renderProfile(){
   const s=state;
   const w=CS.POSITIONS[s.pos].attrs;
   const keys=Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0,6);
-  const attrs=keys.map(k=>`<div class="cs-attr"><span>${CS.ATTR_NAMES[k]}</span><u><span style="width:${Math.round(s.attrs[k])}%"></span></u><b>${Math.round(s.attrs[k])}</b></div>`).join("");
+  const attrs=keys.map(k=>`<div class="cs-attr"><span>${esc(P(CS.ATTR_NAMES[k],(CS.ATTR_EN||{})[k]||CS.ATTR_NAMES[k]))}</span><u><span style="width:${Math.round(s.attrs[k])}%"></span></u><b>${Math.round(s.attrs[k])}</b></div>`).join("");
   const langs=Object.keys(s.langs).filter(k=>s.langs[k]>0).map(k=>{
-    const nm={ar:"العربية",en:"الإنجليزية",es:"الإسبانية",it:"الإيطالية",de:"الألمانية",fr:"الفرنسية"}[k]||k;
-    return `<span>${nm} ${Math.round(s.langs[k])}%</span>`;}).join("");
+    const pair={ar:["العربية","Arabic"],en:["الإنجليزية","English"],es:["الإسبانية","Spanish"],it:["الإيطالية","Italian"],de:["الألمانية","German"],fr:["الفرنسية","French"]}[k]||[k,k];
+    return `<span>${esc(P(pair[0],pair[1]))} ${Math.round(s.langs[k])}%</span>`;}).join("");
   const hist=(s.history||[]).slice(-8).reverse().map(h=>
     `<tr><td>${h.season}</td><td>${esc(h.club)}</td><td>${h.apps}</td><td>${h.goals}</td><td>${h.rating}</td></tr>`).join("");
   $("csProfileBody").innerHTML=`
     <div class="cs-attrs">${attrs}</div>
-    <div class="cs-line">${["خبرة "+Math.round(s.exp),"عقلية "+Math.round(s.mental),"احترافية "+Math.round(s.prof),"تعليم "+Math.round(s.edu)].join(" · ")}</div>
-    <div class="cs-line">${langs||"لغات: —"}</div>
+    <div class="cs-line">${[CS_T("profile.exp",{n:Math.round(s.exp)}),CS_T("profile.mental",{n:Math.round(s.mental)}),CS_T("profile.prof",{n:Math.round(s.prof)}),CS_T("profile.edu",{n:Math.round(s.edu)})].map(esc).join(" · ")}</div>
+    <div class="cs-line">${langs||esc(P("لغات: —","Languages: —"))}</div>
     ${hist?`<table class="cs-hist"><thead><tr><th>${esc(CS_T("profile.season"))}</th><th>${esc(CS_T("profile.club"))}</th><th>${esc(CS_T("profile.apps"))}</th><th>${esc(CS_T("profile.goals"))}</th><th>${esc(CS_T("profile.rating"))}</th></tr></thead><tbody>${hist}</tbody></table>`:""}
-    <div style="text-align:center;margin-top:10px"><button class="cs-restart" id="csRestart">مسيرة جديدة</button></div>`;
+    <div style="text-align:center;margin-top:10px"><button class="cs-restart" id="csRestart">${esc(CS_T("profile.restart"))}</button></div>`;
   const rb=$("csRestart");
   if(rb)rb.onclick=()=>{
-    if(!confirm("تبدأ مسيرة جديدة؟ المسيرة الحالية هتتمسح."))return;
+    if(!confirm(CS_T("profile.restartAsk")))return;
     state=null;localStorage.removeItem(KEY);renderStart();
   };
+}
+
+/* الزرار الذهبي: نصه وعلامته بيتحسبوا من العقدة نفسها في الحالتين،
+   عشان شاشة القرار المستني ما تفضلش على نص عربي ثابت. */
+function setBig(n,disabled){
+  const big=$("csBig");if(!big)return null;
+  big.disabled=!!disabled;
+  const en=(typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en");
+  const raw=(n&&n.big&&n.big.__l)?n.big.__l[en?1:0]:((n&&n.big)||null);
+  const lbl=raw==null?(typeof CS_T==="function"?CS_T("period.next"):"الفترة اللي بعدها"):(typeof CS_TX==="function"?CS_TX(raw):raw);
+  if(big.firstChild)big.firstChild.textContent=lbl+" ";
+  const chev=big.querySelector("span");
+  if(chev)chev.textContent=en?"\u00bb":"\u2039";
+  return big;
 }
 
 /* ---------- القرارات في الشاشة ---------- */
@@ -235,12 +252,7 @@ function renderPeriod(n){
     if(state.reqSeason===state.season){alert("طلبت مرة الموسم ده — الإدارة مش هتسمعك تاني.");return;}
     state.pending={kind:"req"};save();render();
   };
-  const big=$("csBig");
-  big.disabled=false;
-  const bigLbl=(n.big&&n.big.__l)?n.big.__l[(typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en")?1:0]:(n.big||"الفترة اللي بعدها");
-  big.firstChild.textContent=(typeof CS_TX==="function"?CS_TX(bigLbl):bigLbl)+" ";
-  const chev=big.querySelector("span");
-  if(chev)chev.textContent=(typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en")?"\u00bb":"\u2039";
+  const big=setBig(n,false);
   big.onclick=()=>{CS.advance(state);save();render();};
 }
 
@@ -263,7 +275,7 @@ let offerIdx=0, lastOffers=null;
 function modalFor(n){
   if(n.kind==="agent"){
     return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.sub)}</p>`+
-      n.agents.map((a,i)=>`<div class="cs-agent" data-i="${i}"><b>${esc(a.name)}</b><i>${esc(a.trait)}</i><p>${esc(a.desc)}</p><span class="cs-pick">اختار ›</span></div>`).join("")};
+      n.agents.map((a,i)=>`<div class="cs-agent" data-i="${i}"><b>${esc(a.name)}</b><i>${esc(a.trait)}</i><p>${esc(a.desc)}</p><span class="cs-pick">${esc(P("اختار ›","Choose ›"))}</span></div>`).join("")};
   }
   if(n.kind==="event")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices)};
   if(n.kind==="decision")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices)};
@@ -458,7 +470,7 @@ function render(){
     renderPeriod(n);
   }else{
     $("csAction").innerHTML=`<div class="cs-dec-head">${esc("قرار مستني منك في البوب-أب")}</div>`;
-    const big=$("csBig");big.disabled=true;
+    setBig(n,true);
     const m=modalFor(n);
     openModal(m.html,box=>{
       box.querySelectorAll(".cs-choice,.cs-agent").forEach(el=>{
