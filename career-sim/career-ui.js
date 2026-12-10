@@ -457,7 +457,7 @@ function render(){
     closeModal();
     renderPeriod(n);
   }else{
-    $("csAction").innerHTML=`<div class="cs-dec-head">قرار مستني منك في البوب-أب</div>`;
+    $("csAction").innerHTML=`<div class="cs-dec-head">${esc("قرار مستني منك في البوب-أب")}</div>`;
     const big=$("csBig");big.disabled=true;
     const m=modalFor(n);
     openModal(m.html,box=>{

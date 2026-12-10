@@ -329,9 +329,9 @@ function valueFor(strength,ovr,age){
 }
 // الرقم لازم يبقى وحدة معزولة، وإلا بيتقلب بعد وحدته في RTL
 function isol(t){return "\u2068"+t+"\u2069";}
-function money(v){ // بالمليون دولار
+function money(v,en){ // بالمليون دولار — en صريح لما السطر بيتخزن بلغتين
   v=+v||0;
-  if(uiEn()){
+  if(en===undefined?uiEn():en){
     if(v<=0.0005)return "$0";
     if(v>=1)return "$"+(Math.round(v*10)/10)+"M";
     return "$"+Math.round(v*1000)+"k";
@@ -511,7 +511,8 @@ function pushLog(s,t,kind){
   for(let i=s.log.length-1;i>=0;i--){
     const e=s.log[i];
     if(e.season!==s.season)break;
-    if(e.t===t)return;
+    const ea=(e.t&&e.t.__l)?e.t.__l[0]:e.t, ta=(t&&t.__l)?t.__l[0]:t;
+    if(ea===ta)return;
   }
   s.log.push({t,kind:kind||"info",season:s.season,age:s.age});
   if(s.log.length>400)s.log.shift();
@@ -614,20 +615,20 @@ function resolveNego(s,i){
   let wage, msg, kind="good";
   if(roll<ch){
     wage=Math.min(p.base*eff,p.base*tol*1.25);
-    msg=LB("النادي وافق على "+money(wage)+" في السنة"+(a.greed>1.2?" بعد ما وكيلك شد الحبل.":"."),
+    msg=LB("النادي وافق على "+money(wage,false)+" في السنة"+(a.greed>1.2?" بعد ما وكيلك شد الحبل.":"."),
       "The club agreed to "+money(wage)+" a year"+(a.greed>1.2?" after your agent squeezed them.":"."));
     a.rel=clamp(a.rel+(i===2?7:4),0,100);
   }else if(roll<ch+0.2){
     wage=p.base*tol*0.98;
-    msg=LB("النادي رفض الزيادة وثبّت العرض على "+money(wage)+" في السنة.",
-      "The club refused the raise and held the offer at "+money(wage)+" a year.");
+    msg=LB("النادي رفض الزيادة وثبّت العرض على "+money(wage,false)+" في السنة.",
+      "The club refused the raise and held the offer at "+money(wage,true)+" a year.");
     a.rel=clamp(a.rel+(i===2?-2:1),0,100);
   }else{
     kind="bad";
     a.rel=clamp(a.rel-6,0,100);
     if(p.ctx==="offer"){
-      pushLog(s,LB("الصفقة اتفشكلت: وكيلك طلب "+money(p.base*eff)+" والنادي سحب العرض.",
-        "The deal collapsed: your agent asked for "+money(p.base*eff)+" and the club pulled the offer."),"bad");
+      pushLog(s,LB("الصفقة اتفشكلت: وكيلك طلب "+money(p.base*eff,false)+" والنادي سحب العرض.",
+        "The deal collapsed: your agent asked for "+money(p.base*eff,true)+" and the club pulled the offer."),"bad");
       if(p.rest&&p.rest.length){s.pending={kind:"offers",offers:p.rest,note:LB("فاضل العروض دي","The other offers are waiting")};return node(s);}
       s.pending={kind:"report",title:D("مفيش صفقة","No deal"),lines:[D("العرض اتسحب بعد طلب وكيلك المرتفع.","The offer was pulled after your agent asked high."),D("هتفضل في "+nm(s.club.league,s.club.idx)+" الموسم الجاي.","You stay at "+nm(s.club.league,s.club.idx)+" next season.")],choices:[{label:"كمّل"}]};
       s.lastReport=s.pending;
@@ -1111,8 +1112,8 @@ function choose(s,i){
     if(i<3){
       const years=Math.min([2,3,4][i],s.age<18?3:5);
       s.pending={kind:"nego",ctx:"renew",years:years,base:renewWage(s),
-        text:LB("قررت تجدد "+cnt(years,"year")+". العرض الأساسي من النادي "+money(renewWage(s))+" في السنة — وكيلك مستني تعليماتك.",
-          "You said renew, "+years+" years. The club's base offer is "+money(renewWage(s))+" a year — your agent is waiting for instructions.")};
+        text:LB("قررت تجدد "+cnt(years,"year")+". العرض الأساسي من النادي "+money(renewWage(s),false)+" في السنة — وكيلك مستني تعليماتك.",
+          "You said renew, "+years+" years. The club's base offer is "+money(renewWage(s),true)+" a year — your agent is waiting for instructions.")};
       return node(s);
     }else{
       pushLog(s,"قررت مش تجدد. هتشوف السوق.","info");
@@ -1704,8 +1705,8 @@ function endSeason(s){
   if(s.fame>25&&s.sponsors.length<3&&chance(.45)){
     const nm=pick(SPONSOR_NAMES.filter(x=>!s.sponsors.some(y=>y.name===x)));
     if(nm){const per=Math.round((0.02+s.fame*0.004)*1000)/1000;s.sponsors.push({name:nm,per});
-      pushLog(s,LB("سبونسور جديد: "+nm+" — "+money(per)+" في السنة.",
-        "New sponsor: "+(SPONSOR_EN[nm]||nm)+" — "+money(per)+" a year."),"good");}
+      pushLog(s,LB("سبونسور جديد: "+nm+" — "+money(per,false)+" في السنة.",
+        "New sponsor: "+(SPONSOR_EN[nm]||nm)+" — "+money(per,true)+" a year."),"good");}
   }
   for(const sp of s.sponsors){s.money+=sp.per;s.earned+=sp.per;}
 
@@ -1768,11 +1769,11 @@ function endSeason(s){
   if(s.momentLine)lines.push(s.momentLine);
   const dRep=Math.round((s.rep-repBefore)*10)/10, dFame=Math.round((s.fame-fameBefore)*10)/10;
   const dParts=[];
-  if(dRep)dParts.push(D("السمعة "+(dRep>0?"زادت ":"قلّت ")+Math.abs(dRep),"Reputation "+(dRep>0?"up ":"down ")+Math.abs(dRep)));
-  if(dFame)dParts.push(D("الشهرة "+(dFame>0?"زادت ":"قلّت ")+Math.abs(dFame),"Fame "+(dFame>0?"up ":"down ")+Math.abs(dFame)));
-  dParts.push(D("مرتبك "+money(wage)+" في السنة","Your wage "+money(wage)+" a year"));
-  lines.push(dParts.join(" · "));
-  pushLog(s,D("— موسم "+seasonPair(s)+" · "+clubLabel(s)+" —","— "+seasonPair(s)+" season · "+clubLabel(s)+" —"),"season");
+  if(dRep)dParts.push(LB("السمعة "+(dRep>0?"زادت ":"قلّت ")+Math.abs(dRep),"Reputation "+(dRep>0?"up ":"down ")+Math.abs(dRep)));
+  if(dFame)dParts.push(LB("الشهرة "+(dFame>0?"زادت ":"قلّت ")+Math.abs(dFame),"Fame "+(dFame>0?"up ":"down ")+Math.abs(dFame)));
+  dParts.push(LB("مرتبك "+money(wage,false)+" في السنة","Your wage "+money(wage,true)+" a year"));
+  lines.push(LB(dParts.map(x=>x.__l?x.__l[0]:x).join(" · "),dParts.map(x=>x.__l?x.__l[1]:x).join(" · ")));
+  pushLog(s,LB("— موسم "+seasonPair(s)+" · "+clubLabel(s)+" —","— "+seasonPair(s)+" season · "+clubLabel(s)+" —"),"season");
   lines.forEach(l=>pushLog(s,l,"report"));
   s.lastReport={kind:"report",title:LB("نهاية موسم "+seasonPair(s),"End of the "+seasonPair(s)+" season"),
     lines,stats:h,choices:[{label:"كمّل"}]};
@@ -1820,7 +1821,7 @@ function nationCheck(s){
     if(s.age<=20&&s.rep>=8&&chance(.85)){
       nt.stage="youth";nt.caps+=RI(3,8);
       s.fame=clamp(s.fame+1.4,0,100);
-      pushLog(s,D("اتعينت في منتخب "+n.name+" للشباب.","You were called up to the "+natLatin(s.nat)+" youth team."),"good");
+      pushLog(s,LB("اتعينت في منتخب "+n.name+" للشباب.","You were called up to the "+natLatin(s.nat)+" youth team."),"good");
       return LB("منتخب الشباب — "+cnt(nt.caps,"match"),"Youth team · "+nt.caps+(nt.caps===1?" match":" matches"));
     }
     return null;
@@ -1831,7 +1832,7 @@ function nationCheck(s){
       if(s.rep>=seniorTh*.85&&chance(.85)){
         nt.stage="senior";nt.caps+=RI(1,3);
         s.fame=clamp(s.fame+3.5,0,100);
-        pushLog(s,D("أول استدعاء للمنتخب الأول بتاع "+n.name+".","First senior call-up for "+natLatin(s.nat)+"."),"good");
+        pushLog(s,LB("أول استدعاء للمنتخب الأول بتاع "+n.name+".","First senior call-up for "+natLatin(s.nat)+"."),"good");
         return LB("أول مباراة مع المنتخب الأول — "+n.name,"First senior cap · "+natLatin(s.nat));
       }
       nt.stage="waiting";
@@ -1844,7 +1845,7 @@ function nationCheck(s){
     if(s.rep>=seniorTh*.85&&chance(.75)){
       nt.stage="senior";nt.caps+=RI(1,3);
       s.fame=clamp(s.fame+3.5,0,100);
-      pushLog(s,D("أول استدعاء للمنتخب الأول بتاع "+n.name+".","First senior call-up for "+natLatin(s.nat)+"."),"good");
+      pushLog(s,LB("أول استدعاء للمنتخب الأول بتاع "+n.name+".","First senior call-up for "+natLatin(s.nat)+"."),"good");
       return LB("أول مباراة مع المنتخب الأول — "+n.name,"First senior cap · "+natLatin(s.nat));
     }
     nt.caps+=RI(1,4);
@@ -1854,7 +1855,7 @@ function nationCheck(s){
     if(s.rep>=seniorTh*.85&&chance(.85)){
       nt.stage="senior";nt.caps+=RI(1,3);
       s.fame=clamp(s.fame+3.5,0,100);
-      pushLog(s,D("أول استدعاء للمنتخب الأول بتاع "+n.name+".","First senior call-up for "+natLatin(s.nat)+"."),"good");
+      pushLog(s,LB("أول استدعاء للمنتخب الأول بتاع "+n.name+".","First senior call-up for "+natLatin(s.nat)+"."),"good");
       return LB("أول مباراة مع المنتخب الأول — "+n.name,"First senior cap · "+natLatin(s.nat));
     }
     return null;
@@ -1863,14 +1864,14 @@ function nationCheck(s){
   // 2) المنتخب الأول
   const caps=RI(2,8);nt.caps+=caps;
   nt.goals+=Math.round(caps*(({ST:.5,AM:.3,W:.3,CM:.12}[s.pos]||.03))*R(.4,1.2));
-  const parts=[(EN()?natLatin(s.nat):n.name)+D(" — "," · ")+cnt(caps,"match")];
+  const parts=[LB((n.name)+" — "+cnt(caps,"match"),natLatin(s.nat)+" · "+caps+(caps===1?" match":" matches"))];
   const african=["EG","MA","DZ","TN"].indexOf(s.nat)>=0;
 
   // تصفيات كأس العالم
   if(s.season%4===1||s.season%4===2){
     if(chance(clamp((n.str-62)/60+s.rep/260,.12,.7))){
       nt.comps.push("تصفيات كأس العالم "+s.season);
-      if(s.season%4===2){nt.comps.push("كأس العالم "+s.season);parts.push(D("تأهلنا لكأس العالم","qualified for the World Cup"));s.fame=clamp(s.fame+4,0,100);}
+      if(s.season%4===2){nt.comps.push("كأس العالم "+s.season);parts.push(LB("تأهلنا لكأس العالم","qualified for the World Cup"));s.fame=clamp(s.fame+4,0,100);}
     }
   }
 
@@ -1883,13 +1884,13 @@ function nationCheck(s){
       nt.comps.push(comp+" "+s.season);
       s.fame=clamp(s.fame+8,0,100);s.rep=clamp(s.rep+4,0,100);
       pushLog(s,"كسبت "+comp+" مع "+n.name+" — وصلنا النهائي وكسبناه.","good");
-      parts.push(D(comp+" — كسبناها",compEn(comp)+" · won it"));
+      parts.push(LB(comp+" — كسبناها",compEn(comp)+" · won it"));
     }else if(run.reached>=0){
       nt.comps.push(comp+" "+s.season);
       if(run.reached>=2){
         pushLog(s,comp+": وصلنا "+run.stage+" وخرجنا.","info");
-        parts.push(D(comp+" — "+run.stage,compEn(comp)+" · "+stageEn(run.stage)));
-      }else parts.push(D(comp+" — خرجنا بدري",compEn(comp)+" · out early"));
+        parts.push(LB(comp+" — "+run.stage,compEn(comp)+" · "+stageEn(run.stage)));
+      }else parts.push(LB(comp+" — خرجنا بدري",compEn(comp)+" · out early"));
     }
   }
 
@@ -1899,10 +1900,10 @@ function nationCheck(s){
       s.trophies.push({t:"كأس العرب",club:n.name,season:s.season,nat:true});
       s.fame=clamp(s.fame+5,0,100);
       nt.comps.push("كأس العرب "+s.season);
-      parts.push(D("كأس العرب — كسبناها","Arab Cup · won it"));
-    }else{nt.comps.push("كأس العرب "+s.season);parts.push(D("كأس العرب — مشاركة","Arab Cup · took part"));}
+      parts.push(LB("كأس العرب — كسبناها","Arab Cup · won it"));
+    }else{nt.comps.push("كأس العرب "+s.season);parts.push(LB("كأس العرب — مشاركة","Arab Cup · took part"));}
   }
-  return parts.join(" · ");
+  return LB(parts.map(x=>x&&x.__l?x.__l[0]:x).join(" · "),parts.map(x=>x&&x.__l?x.__l[1]:x).join(" · "));
 }
 
 /* ---------- قراءة الفورم: اللي المدرب والخصوم والوكيل بيتعلموه ---------- */
@@ -2125,8 +2126,8 @@ function acceptOffer(s,o){
     pushLog(s,LB("انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" — وبدأت تتعلم "+CO[clubCountry(o.leagueId)].langName+" قبل السفر.",
       "Moved from "+ar2en(prev)+" to "+((o.leagueId!=null)?clubFullEn(o.leagueId,o.idx):ar2en(o.clubFull||o.club))+" — and started learning "+langEn(CO[clubCountry(o.leagueId)].lang)+" before the move."),"good");
   }else{
-    pushLog(s,LB("انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" بـ"+money(o.wage)+" في السنة.",
-      "Moved from "+ar2en(prev)+" to "+((o.leagueId!=null)?clubFullEn(o.leagueId,o.idx):ar2en(o.clubFull||o.club))+" on "+money(o.wage)+" a year."),"good");
+    pushLog(s,LB("انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" بـ"+money(o.wage,false)+" في السنة.",
+      "Moved from "+ar2en(prev)+" to "+((o.leagueId!=null)?clubFullEn(o.leagueId,o.idx):ar2en(o.clubFull||o.club))+" on "+money(o.wage,true)+" a year."),"good");
   }
   startSeason(s);
 }
