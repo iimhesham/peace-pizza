@@ -2133,10 +2133,13 @@ const decisions=[
   "n": 34,
   "sec": "extra",
   "title": "المدرب اتغير في نص الموسم",
-  "text": "اللاعب كان أساسي. المدرب مشي وجاله واحد جديد، ومعاه أفكار تانية. في أول تمرين حطّه مع الاحتياطي.",
+  "titleEn": "The coach changed mid-season",
+  "text": "كنت أساسي. المدرب مشي وجاله واحد جديد، ومعاه أفكار تانية. في أول تمرين حطّك مع الاحتياطي.",
+  "textEn": "You were a starter. The coach left and a new one came with different ideas. In his first session he put you with the reserves.",
   "options": [
    {
-    "label": "يشتغل على نفسه وينتظر فرصة",
+    "label": "أشتغل على نفسي وأستنى فرصة",
+    "labelEn": "Work on myself, wait for a chance",
     "out": ["اشتغل في الصامت، والفرصة جت لما المدرب اتغير.", "He worked quietly, and the chance came when the coach changed."],
     "d": {
      "m": -45.0,
@@ -2151,7 +2154,8 @@ const decisions=[
     "why": "المدرب الجديد بيعيد ترتيب القائمة من الصفر. في الأهلي، تغيير المدرب كان ورا تجميد كهربا في ٢٠٢١ (موسيماني) وفي ٢٠٢٤ (قرار إداري). [الوطن](https://www.elwatannews.com/news/details/7735538)"
    },
    {
-    "label": "يطلب مقابلة ويشرح نفسه",
+    "label": "أطلب مقابلة وأشرح نفسي",
+    "labelEn": "Ask for a meeting, make my case",
     "d": {
      "m": -20.0,
      "t": 1.0,
@@ -2165,7 +2169,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يطلب إعارة فوراً",
+    "label": "أطلب إعارة فوراً",
+    "labelEn": "Ask for a loan now",
     "d": {
      "m": 70.0,
      "t": 0.0,
@@ -2194,10 +2199,13 @@ const decisions=[
   "n": 35,
   "sec": "extra",
   "title": "النادي جاب محترف أجنبي في مركزك",
-  "text": "الإدارة جابت أجنبي بفلوس كبيرة في نفس مركزه. اللاعب بقى البديل الأول، والجمهور بيسأل \"هو ده مش كان أساسي؟\"",
+  "titleEn": "The club signed a foreigner in your position",
+  "text": "الإدارة جابت أجنبي بفلوس كبيرة في نفس مركزك. بقيت البديل الأول، والجمهور بيسأل \"هو ده مش كان أساسي؟\"",
+  "textEn": "The board signed a foreigner for big money in your position. You are the first sub now, and the crowd asks \"wasn't he the starter?\"",
   "options": [
    {
-    "label": "يتحدى ويقاتل على المكان",
+    "label": "أتحدى وأقاتل على المكان",
+    "labelEn": "Fight for the shirt",
     "d": {
      "m": -30.0,
      "t": 1.0,
@@ -2211,7 +2219,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يطلب الرحيل",
+    "label": "أطلب الرحيل",
+    "labelEn": "Ask to leave",
     "d": {
      "m": 0.0,
      "t": -1.0,
@@ -2225,7 +2234,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يقبل دور البديل ويركز على الكؤوس والماتشات الصغيرة",
+    "label": "أقبل دور البديل والكؤوس",
+    "labelEn": "Accept the bench and the cups",
     "d": {
      "m": -50.0,
      "t": 0.0,
@@ -2254,10 +2264,13 @@ const decisions=[
   "n": 36,
   "sec": "extra",
   "title": "مشادة مع زميل في التمرين",
-  "text": "في التقسيمة، زميله الكبير بيقوله \"إنت مش بتلعب\". الكلام اتطور لخناقة، والكاميرا صورت.",
+  "titleEn": "A clash with a teammate in training",
+  "text": "في التقسيمة، زميلك الكبير بيقولك \"إنت مش بتلعب\". الكلام اتطور لخناقة، والكاميرا صورت.",
+  "textEn": "In the practice game a senior teammate tells you \"you can't play\". It turns into a fight, and the camera caught it.",
   "options": [
    {
-    "label": "يعتذر بكرة في التمرين قدام الكل",
+    "label": "أعتذر بكرة قدام الكل",
+    "labelEn": "Apologise in front of everyone",
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -2271,7 +2284,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يكمّل الخناقة وياخد موقف",
+    "label": "أكمّل الخناقة وآخد موقف",
+    "labelEn": "Carry the fight, take a stand",
     "d": {
      "m": -20.0,
      "t": -1.0,
@@ -2285,7 +2299,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يسكت وميقولش حاجة",
+    "label": "أسكت ومقولش حاجة",
+    "labelEn": "Say nothing",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -2314,10 +2329,13 @@ const decisions=[
   "n": 37,
   "sec": "extra",
   "title": "السهر والانضباط",
-  "text": "اللاعب بيرجع بيتأخر، وبيوصل التمرين متأخر ١٠ دقايق. المدرب لاحظ. في نادي أوروبي، ده بيكتب في التقرير.",
+  "titleEn": "Late nights and discipline",
+  "text": "بترجع بيتأخر، وبتوصل التمرين متأخر ١٠ دقايق. المدرب لاحظ. في نادي أوروبي، ده بيكتب في التقرير.",
+  "textEn": "You get home late and reach training ten minutes late. The coach noticed. At a European club that goes in the report.",
   "options": [
    {
-    "label": "يظبط مواعيده",
+    "label": "أظبط مواعيدي",
+    "labelEn": "Get my routine right",
     "d": {
      "m": 10.0,
      "t": 1.0,
@@ -2331,7 +2349,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يكمّل زي ما هو",
+    "label": "أكمّل زي ما أنا",
+    "labelEn": "Keep going as I am",
     "out": ["الغرامات زادت، والمدرب لقى بديل.", "The fines piled up, and the coach found someone else."],
     "d": {
      "m": -25.0,
@@ -2346,7 +2365,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يعتذر ويطلب مساعدة النادي (برنامج انضباط)",
+    "label": "أطلب برنامج انضباط من النادي",
+    "labelEn": "Ask the club for a discipline plan",
     "d": {
      "m": -5.0,
      "t": 1.0,
@@ -2375,10 +2395,13 @@ const decisions=[
   "n": 38,
   "sec": "extra",
   "title": "الوزن",
-  "text": "اللاعب رجع من الإجازة زايد ٦ كيلو. المدرب قاله \"مش هتلعب غير لما ترجع لوزنك\". الصحافة كتبت عن \"اللياقة\".",
+  "titleEn": "Your weight",
+  "text": "رجعت من الإجازة زايد ٦ كيلو. المدرب قالك \"مش هتلعب غير لما ترجع لوزنك\". الصحافة كتبت عن \"اللياقة\".",
+  "textEn": "You came back from the break six kilos heavy. The coach said \"you don't play until you're back at your weight\". The press wrote about your fitness.",
   "options": [
    {
-    "label": "دايت قاسي وسوائل لمدة أسبوعين",
+    "label": "أعمل دايت قاسي أسبوعين",
+    "labelEn": "Two weeks of a hard diet",
     "d": {
      "m": -15.0,
      "t": 1.0,
@@ -2392,7 +2415,8 @@ const decisions=[
     "why": "ميدو في توتنهام عمل دايت قاسي نزل بيه ستون (٢ ستون = ١٢.٧ كيلو) عشان يرجع للوزن المثالي بتاعه، والحكاية اتكتبت وقتها. [ميرور](https://www.mirror.co.uk/sport/football/football-spy-spurs-weight-on-mido-701266)"
    },
    {
-    "label": "برنامج تدريب وتغذية تدريجي مع النادي",
+    "label": "أمشي على برنامج النادي",
+    "labelEn": "Follow the club's programme",
     "d": {
      "m": -20.0,
      "t": 1.0,
@@ -2406,7 +2430,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يلعب زي ما هو ويقول \"وزني مش مشكلة\"",
+    "label": "ألعب زي ما أنا ووزني مش مشكلة",
+    "labelEn": "Play as I am, my weight is fine",
     "d": {
      "m": -35.0,
      "t": -2.0,
@@ -2435,10 +2460,13 @@ const decisions=[
   "n": 39,
   "sec": "extra",
   "title": "المكملات والمنشطات",
-  "text": "اللاعب تعبان ومحتاج يستعيد لياقته بسرعة. صاحب في الجيم (أو مدرب لياقة شخصي) أداله \"مكمل\" مش مكتوب عليه حاجة واضحة. مفيش أحد سأل.",
+  "titleEn": "Supplements and stimulants",
+  "text": "إنت تعبان ومحتاج ترجع لياقتك بسرعة. صاحب في الجيم (أو مدرب لياقة شخصي) أدالك \"مكمل\" مش مكتوب عليه حاجة واضحة. مفيش حد سأل.",
+  "textEn": "You are worn out and need your fitness back fast. A friend at the gym, or a private trainer, hands you a \"supplement\" with nothing clear on the label. Nobody asked.",
   "options": [
    {
-    "label": "ياخد المكمل",
+    "label": "آخد المكمل",
+    "labelEn": "Take the supplement",
     "out": ["العينة طلعت إيجابية، والإيقاف خد سنين من عمره.", "The sample came back positive, and the ban took years off his career."],
     "d": {
      "m": 10.0,
@@ -2453,7 +2481,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يسأل طبيب النادي وياخد حاجة مرخّصة",
+    "label": "أسأل طبيب النادي عن حاجة مرخّصة",
+    "labelEn": "Ask the club doctor for a legal one",
     "d": {
      "m": 3.0,
      "t": 1.0,
@@ -2467,7 +2496,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يرفض ويشتغل على النوم والأكل",
+    "label": "أرفض وأظبط النوم والأكل",
+    "labelEn": "Refuse, fix my sleep and food",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -2495,11 +2525,14 @@ const decisions=[
   "id": "d40",
   "n": 40,
   "sec": "extra",
-  "title": "يعترض على النادي علناً",
-  "text": "النادي رفض عرض خارجي. اللاعب زعلان ونشر بوست. الصحافة عندها خبر.",
+  "title": "بتعترض على النادي علناً",
+  "titleEn": "Going public against the club",
+  "text": "النادي رفض عرض خارجي. إنت زعلان ونشرت بوست. الصحافة عندها خبر.",
+  "textEn": "The club turned down a foreign offer. You were angry and posted it. The press have the story.",
   "options": [
    {
-    "label": "ينشر بوست ويطالب بالرحيل",
+    "label": "أنشر بوست وأطالب بالرحيل",
+    "labelEn": "Post it and demand to leave",
     "d": {
      "m": -35.0,
      "t": -2.0,
@@ -2513,7 +2546,8 @@ const decisions=[
     "why": "مصطفى محمد عملها في يناير ٢٠٢١ لما طلع بيان على السوشيال بسبب أزمة انتقاله لجالاتة سراي، والزمالك رد بإنه رفض العرض الأول. [Habertürk](https://www.haberturk.com/mostafa-mohamed-den-transfer-isyani-2952751-spor) و[اليوم السابع](https://www.youm7.com/story/2021/1/16/%D8%A7%D9%84%D8%B2%D9%85%D8%A7%D9%8"
    },
    {
-    "label": "يطلب جلسة مع الإدارة ويسكت",
+    "label": "أطلب جلسة مع الإدارة وأسكت",
+    "labelEn": "Meet the board, keep quiet",
     "d": {
      "m": -15.0,
      "t": 0.0,
@@ -2527,7 +2561,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يكمّل الموسم ويطلع حر في الصيف",
+    "label": "أكمّل الموسم وأطلع حر في الصيف",
+    "labelEn": "Finish the season, leave free in summer",
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -2556,10 +2591,13 @@ const decisions=[
   "n": 41,
   "sec": "extra",
   "title": "الرجوع لمصر بعد فشل التجربة الأوروبية",
-  "text": "اللاعب عنده ٢٣ سنة، قعد موسمين في نادي إنجليزي بيلعب فيهم قليل. نادي مصري كبير عارض عليه يرجع بفلوس كبيرة.",
+  "titleEn": "Coming back to Egypt after Europe",
+  "text": "عندك ٢٣ سنة، قعدت موسمين في نادي إنجليزي بتلعب فيهم قليل. نادي مصري كبير عارض عليك ترجع بفلوس كبيرة.",
+  "textEn": "You are 23, two seasons at an English club with very few minutes. A big Egyptian club has offered to bring you back on big money.",
   "options": [
    {
-    "label": "يرجع مصر",
+    "label": "أرجع مصر",
+    "labelEn": "Come back to Egypt",
     "d": {
      "m": 80.0,
      "t": 1.0,
@@ -2573,7 +2611,8 @@ const decisions=[
     "why": "رمضان صبحي رجع من هيدرسفيلد لبيراميدز في سبتمبر ٢٠٢٠ وهو ٢٣ سنة، بعقد ٥ مواسم مقابل ٢٠٠ مليون جنيه. [الأهرام](https://gate.ahram.org.eg/daily/news/203500/6/777084/%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9/%D8%B1%D9%85%D8%B6%D8%A7%D9%86-%D8%B5%D8%A8%D8%AD%D9%89-%D9%81%D9%89-%D8%A8%D9%8A%D8%B1%D8%A7%D9%85%D9%8A%"
    },
    {
-    "label": "يقعد في أوروبا موسمين كمان ولو على الدكة",
+    "label": "أقعد في أوروبا سنتين ولو على الدكة",
+    "labelEn": "Stay two years in Europe, bench or not",
     "d": {
      "m": -30.0,
      "t": 0.0,
@@ -2587,7 +2626,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "إعارة لنادٍ أوروبي أصغر في درجة تانية",
+    "label": "أروح إعارة لنادٍ أوروبي أصغر",
+    "labelEn": "Loan to a smaller European club",
     "d": {
      "m": 100.0,
      "t": 0.0,
@@ -2616,10 +2656,13 @@ const decisions=[
   "n": 42,
   "sec": "extra",
   "title": "الظهور المفاجئ: أول ماتش كبير",
-  "text": "اللاعب دخل بديل في ماتش كبير وسجل. في يوم واحد بقى اسمه في كل برنامج، وعنده ٣٠٠ ألف متابع جديد.",
+  "titleEn": "The sudden rise: your first big match",
+  "text": "دخلت بديل في ماتش كبير وسجلت. في يوم واحد بقى اسمك في كل برنامج، وعندك ٣٠٠ ألف متابع جديد.",
+  "textEn": "You came on as a sub in a big match and scored. In one day your name is on every show, and you have 300,000 new followers.",
   "options": [
    {
-    "label": "يستغل الشهرة ويشتغل على الصورة",
+    "label": "أستغل الشهرة وأشتغل على الصورة",
+    "labelEn": "Use the fame, build the image",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -2633,7 +2676,8 @@ const decisions=[
     "why": "مصطفى \"زيكو\" سجل هدفين لمصر في كأس العالم ٢٠٢٦ (نيوزيلندا والأرجنتين)، وقبلها كان نايم في الشارع وعيلته محاصرة بالديون — يعني قصة واحدة بتحوّل مسار كامل. [winwin](https://www.winwin.com/%D8%A7%D9%84%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1/%D8%B2%D9%8A%D9%83%D9%88-%D8%A8%D8%A7%D9%83%D9%8A%D8%A7-%D9%86%D9%85%D8"
    },
    {
-    "label": "يسكت ويركز في التمرين",
+    "label": "أسكت وأركز في التمرين",
+    "labelEn": "Stay quiet, focus on training",
     "d": {
      "m": 5.0,
      "t": 1.0,
@@ -2647,7 +2691,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يطلب راتب جديد فوراً",
+    "label": "أطلب راتب جديد فوراً",
+    "labelEn": "Ask for a new wage now",
     "d": {
      "m": -10.0,
      "t": -1.0,
@@ -2676,10 +2721,13 @@ const decisions=[
   "n": 43,
   "sec": "extra",
   "title": "إعارة في يناير",
-  "text": "النادي عارض عليه إعارة ٦ شهور لنادي في نفس الدوري، بيلعب على البقاء. المدرب بيقول \"هترجع أقوى\".",
+  "titleEn": "A January loan",
+  "text": "النادي عارض عليك إعارة ٦ شهور لنادي في نفس الدوري، بيلعب على البقاء. المدرب بيقول \"هترجع أقوى\".",
+  "textEn": "The club has offered a six-month loan to a side in the same league fighting relegation. The coach says \"you'll come back stronger\".",
   "options": [
    {
-    "label": "يقبل",
+    "label": "أقبل",
+    "labelEn": "Accept",
     "out": ["لعب دقايق حقيقية، ورجع أقوى.", "He played real minutes, and came back stronger."],
     "d": {
      "m": 90.0,
@@ -2694,7 +2742,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يرفض ويقعد",
+    "label": "أرفض وأقعد",
+    "labelEn": "Refuse and stay",
     "out": ["قعد نص سنة من غير ماتشات.", "He sat out half a year without a match."],
     "d": {
      "m": -60.0,
@@ -2709,7 +2758,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يقبل بس ياخد وعد بمكان عند الرجوع",
+    "label": "أقبل بوعد بمكان لما أرجع",
+    "labelEn": "Accept with a promise of a place",
     "d": {
      "m": 90.0,
      "t": 1.0,
@@ -2738,10 +2788,13 @@ const decisions=[
   "n": 44,
   "sec": "extra",
   "title": "التوقيع لغريم من غير علم ناديك",
-  "text": "اللاعب داخل آخر ٦ شهور في عقده. النادي الغريم عارض عليه توقيع مبدئي. لو النادي عرف، هيحصل انفجار.",
+  "titleEn": "Signing for the rival behind your club",
+  "text": "إنت داخل آخر ٦ شهور في عقدك. النادي الغريم عارض عليك توقيع مبدئي. لو النادي عرف، هيحصل انفجار.",
+  "textEn": "You are inside the last six months of your contract. The rival club has offered a pre-contract. If your club finds out, it explodes.",
   "options": [
    {
-    "label": "يوقّع من غير ما يقول",
+    "label": "أوقّع من غير ما أقول",
+    "labelEn": "Sign without telling them",
     "out": ["الخبر طلع، والصفقة انفجرت في وشه.", "The news got out, and the deal blew up in his face."],
     "d": {
      "m": -20.0,
@@ -2756,7 +2809,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يقول للنادي ويطلب التفاوض",
+    "label": "أقول للنادي وأطلب التفاوض",
+    "labelEn": "Tell the club and negotiate",
     "d": {
      "m": 10.0,
      "t": 1.0,
@@ -2770,7 +2824,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يستنى نهاية العقد",
+    "label": "أستنى نهاية العقد",
+    "labelEn": "Wait for the contract to run out",
     "out": ["مشي حر وخد أكبر رقم في مسيرته.", "He left on a free and took the biggest money of his career."],
     "d": {
      "m": 0.0,
@@ -2800,10 +2855,13 @@ const decisions=[
   "n": 45,
   "sec": "extra",
   "title": "عرض من \"مشروع\" جديد في مصر بفلوس كبيرة",
-  "text": "نادي جديد في مصر (بيراميدز، سيراميكا، زد...) عارض فلوس أكبر من ناديه الكبير، ووعد بمشروع وبطولات. جمهوره بيقول \"ده مش نادي\".",
+  "titleEn": "An offer from a new Egyptian project",
+  "text": "نادي جديد في مصر (بيراميدز، سيراميكا، زد...) عارض فلوس أكبر من ناديك الكبير، ووعد بمشروع وبطولات. جمهورك بيقول \"ده مش نادي\".",
+  "textEn": "A new Egyptian club, Pyramids or Ceramica or ZED, has offered more money than your big club, and promised a project and trophies. Your fans say \"that's not a club\".",
   "options": [
    {
-    "label": "ياخد العرض",
+    "label": "آخد العرض",
+    "labelEn": "Take the offer",
     "d": {
      "m": 30.0,
      "t": 1.0,
@@ -2817,7 +2875,8 @@ const decisions=[
     "why": "موجة بيراميدز ٢٠١٨-٢٠١٩ سحبت لاعيبة كبار من الأهلي والزمالك بفلوس كبيرة (عبدالله السعيد كان أولها)، ورمضان صبحي أخد ٢٠٠ مليون جنيه على ٥ سنين. [مصراوي](https://www.masrawy.com/sports/sports_news/details/2019/1/4/1490661/%D8%B1%D8%B3%D9%85%D9%8A%D8%A7-%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87-%D8%A7"
    },
    {
-    "label": "يفضل في ناديه الكبير",
+    "label": "أفضل في ناديّ الكبير",
+    "labelEn": "Stay at the big club",
     "d": {
      "m": -10.0,
      "t": 1.0,
@@ -2831,7 +2890,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يستخدم العرض للتفاوض على تجديد",
+    "label": "أستخدم العرض في التجديد",
+    "labelEn": "Use the offer to renegotiate",
     "d": {
      "m": 0.0,
      "t": 0.0,
