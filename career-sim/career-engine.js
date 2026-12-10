@@ -8,15 +8,16 @@ const L=(typeof CS_LEAGUES!=="undefined")?CS_LEAGUES:(root.CS_LEAGUES||[]);
 const CO=(typeof CS_COUNTRIES!=="undefined")?CS_COUNTRIES:(root.CS_COUNTRIES||{});
 
 const POSITIONS={
- GK:{name:"حارس",attrs:{reflex:.30,handle:.25,pos:.20,pass:.10,phys:.10,pace:.05}},
- CB:{name:"قلب دفاع",attrs:{tackle:.30,pos:.22,phys:.18,pass:.12,tech:.08,vision:.05,pace:.05}},
- FB:{name:"ظهير",attrs:{pace:.22,tackle:.20,pass:.16,phys:.12,pos:.12,tech:.10,vision:.08}},
- DM:{name:"وسط مدافع",attrs:{tackle:.25,pass:.20,pos:.18,vision:.15,phys:.12,tech:.10}},
- CM:{name:"وسط ملعب",attrs:{pass:.26,vision:.20,tech:.16,tackle:.14,pos:.12,phys:.12}},
- AM:{name:"صانع ألعاب",attrs:{vision:.24,pass:.22,tech:.20,shoot:.14,pos:.10,pace:.10}},
- W:{name:"جناح",attrs:{pace:.24,tech:.24,pass:.16,shoot:.14,vision:.12,pos:.10}},
- ST:{name:"مهاجم",attrs:{shoot:.30,pos:.22,pace:.16,phys:.12,tech:.12,vision:.08}}
+ GK:{en:"Goalkeeper",name:"حارس",attrs:{reflex:.30,handle:.25,pos:.20,pass:.10,phys:.10,pace:.05}},
+ CB:{en:"Centre-back",name:"قلب دفاع",attrs:{tackle:.30,pos:.22,phys:.18,pass:.12,tech:.08,vision:.05,pace:.05}},
+ FB:{en:"Full-back",name:"ظهير",attrs:{pace:.22,tackle:.20,pass:.16,phys:.12,pos:.12,tech:.10,vision:.08}},
+ DM:{en:"Defensive mid",name:"وسط مدافع",attrs:{tackle:.25,pass:.20,pos:.18,vision:.15,phys:.12,tech:.10}},
+ CM:{en:"Central mid",name:"وسط ملعب",attrs:{pass:.26,vision:.20,tech:.16,tackle:.14,pos:.12,phys:.12}},
+ AM:{en:"Playmaker",name:"صانع ألعاب",attrs:{vision:.24,pass:.22,tech:.20,shoot:.14,pos:.10,pace:.10}},
+ W:{en:"Winger",name:"جناح",attrs:{pace:.24,tech:.24,pass:.16,shoot:.14,vision:.12,pos:.10}},
+ ST:{en:"Striker",name:"مهاجم",attrs:{shoot:.30,pos:.22,pace:.16,phys:.12,tech:.12,vision:.08}}
 };
+const ATTR_EN={tech:"Technique",pass:"Passing",shoot:"Shooting",tackle:"Tackling",pace:"Pace",phys:"Physical",pos:"Positioning",vision:"Vision",reflex:"Reflexes",handle:"Handling"};
 const ATTR_NAMES={tech:"مهارة",pass:"تمرير",shoot:"تسديد",tackle:"افتكاك",pace:"سرعة",phys:"بنية",pos:"تمركز",vision:"رؤية",reflex:"رد فعل",handle:"تعامل"};
 
 const AGENTS=[
@@ -34,18 +35,173 @@ const RI=(a,b)=>Math.floor(R(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const chance=p=>Math.random()<p;
 
-function leagueById(id){return L.find(l=>l.id===id);}
+function leagueById(id){
+  let lg=L.find(l=>l.id===id);
+  if(lg)return lg;
+  // كود الدولة بيرجّع دوري الدرجة الأولى بتاعها
+  const byCode=L.filter(l=>(l.code||l.id)===id);
+  if(byCode.length)return byCode.slice().sort((a,b)=>(a.tier||1)-(b.tier||1)||b.base-a.base)[0];
+  return undefined;
+}
 function clubAt(leagueId,idx){const lg=leagueById(leagueId);return lg?lg.clubs[idx]:null;}
-function clubStrength(leagueId,idx){
+/* كل نادي بيتقيد بنطاق حالته: صاعد مش أعلى من مقاتل الهبوط، والنطاقات بتتقاطع بالأساس */
+const STATUS_BAND={title_contender:[66,102],european_contender:[56,88],mid_table:[40,66],
+  newly_promoted:[27,47],relegation_battler:[22,40]};
+function clubRawStrength(leagueId,idx){
   const lg=leagueById(leagueId),c=clubAt(leagueId,idx);
   if(!lg||!c)return 40;
-  return Math.round((lg.base-(c[2]-1)*lg.step)*10)/10;
+  return (c[4]!=null)?c[4]:Math.round((lg.base-(c[2]-1)*lg.step)*10)/10;
+}
+/* معايرة المحرك: كل درجة تحت الممتاز بتخسر 7 نقاط، لأن نادي الدرجة التانية مش بنفس
+   قوة مقاتل الهبوط في الممتاز. ده تعديل في المحرك مش في الداتا، وكل أندية الدوري
+   نفس الدرجة فترتيبهم جوّه الدوري ما بيتأثرش. */
+const TIER_PENALTY=7, TIER_FLOOR=18;
+function clubStrength(leagueId,idx){
+  const lg=leagueById(leagueId), c=clubAt(leagueId,idx);
+  const raw=clubRawStrength(leagueId,idx);
+  const b=c&&STATUS_BAND[c[5]];
+  const base=b?clamp(raw,b[0],b[1]):raw;
+  const tier=(lg&&lg.tier)||1;
+  return Math.round(Math.max(TIER_FLOOR,base-TIER_PENALTY*(tier-1))*10)/10;
 }
 function clubName(leagueId,idx){const c=clubAt(leagueId,idx);return c?c[0]:"—";}
 function clubNameEn(leagueId,idx){const c=clubAt(leagueId,idx);return c?c[1]:"—";}
-function clubLabel(s){return (s.academy?"أكاديمية ":"")+clubName(s.club.league,s.club.idx);}
+function clubFull(leagueId,idx){
+  return clubName(leagueId,idx)+" · "+clubCountry(leagueId);
+}
+function clubLabel(s){
+  if(s.free)return "من غير نادي";
+  return (s.academy?"أكاديمية ":"")+clubName(s.club.league,s.club.idx);
+}
+
+const COUNTRY_ADJ={EG:"المصري",SA:"السعودي",AE:"الإماراتي",QA:"القطري",MA:"المغربي",TN:"التونسي",
+ DZ:"الجزائري",EN:"الإنجليزي",ES:"الإسباني",IT:"الإيطالي",DE:"الألماني",FR:"الفرنسي",PT:"البرتغالي",
+ NL:"الهولندي",TR:"التركي",BE:"البلجيكي",SC:"الاسكتلندي",GR:"اليوناني",BR:"البرازيلي",AR:"الأرجنتيني",
+ MX:"المكسيكي",US:"الأمريكي",JP:"الياباني",KR:"الكوري",CN:"الصيني",AU:"الأسترالي",RU:"الروسي",
+ UA:"الأوكراني",CH:"السويسري",AT:"النمساوي",DK:"الدنماركي",SE:"السويدي",NO:"النرويجي",PL:"البولندي",
+ RO:"الروماني",RS:"الصربي",HR:"الكرواتي",CZ:"التشيكي",HU:"المجري",BG:"البلغاري",IL:"الإسرائيلي",
+ IR:"الإيراني",IQ:"العراقي",JO:"الأردني",KW:"الكويتي",OM:"العماني",BH:"البحريني",SD:"السوداني",
+ LY:"الليبي",LB:"اللبناني",SY:"السوري",ZA:"الجنوب أفريقي",NG:"النيجيري",GH:"الغاني",KE:"الكيني",
+ UZ:"الأوزبكي",IN:"الهندي",ID:"الإندونيسي",TH:"التايلاندي",VN:"الفيتنامي",CA:"الكندي",CO:"الكولومبي",
+ CL:"التشيلي",PE:"البيروفي",UY:"الأوروغوياني",PY:"الباراغوياني",EC:"الإكوادوري",BO:"البوليفي"};
+function leagueTitle(leagueId){
+  const lg=leagueById(leagueId);
+  return (lg&&lg.name)?lg.name:("دوري "+((CO[clubCountry(leagueId)]||{}).name||""));
+}
 function leagueName(leagueId){const lg=leagueById(leagueId);return lg?lg.name:"—";}
-function clubCountry(leagueId){const lg=leagueById(leagueId);return lg?lg.id:"EG";}
+
+/* أسماء البطولات المحلية — "الكأس" لوحدها مش بتقول أي كأس */
+const CUP_EN={EG:"Egypt Cup",SA:"King's Cup",AE:"UAE President's Cup",QA:"Emir of Qatar Cup",
+  MA:"Throne Cup",TN:"Tunisian Cup",DZ:"Algerian Cup",EN:"FA Cup",ES:"Copa del Rey",
+  IT:"Coppa Italia",DE:"DFB-Pokal",FR:"Coupe de France"};
+const CUP_NAME={EG:"كأس مصر",SA:"كأس الملك",AE:"كأس رئيس الإمارات",QA:"كأس أمير قطر",
+  MA:"كأس العرش",TN:"كأس تونس",DZ:"كأس الجزائر",EN:"كأس إنجلترا",ES:"كأس الملك",
+  IT:"كأس إيطاليا",DE:"كأس ألمانيا",FR:"كأس فرنسا"};
+function cupName(leagueId){
+  const lg=leagueById(leagueId), cc=clubCountry(leagueId), cn=(CO[cc]||{}).name||"";
+  const base=CUP_NAME[cc]||("كأس "+cn);
+  const name=(cn&&base.indexOf(cn)<0)?(base+" ("+cn+")"):base;
+  const tier=(lg&&lg.tier)||1;
+  if(tier<=1)return name;
+  return name+" (الدرجة "+({2:"الثانية",3:"الثالثة",4:"الرابعة"}[tier]||tier)+")";
+}
+function clubCountry(leagueId){const lg=leagueById(leagueId);return lg?(lg.code||lg.id):"EG";}
+function confOf(leagueId){const lg=leagueById(leagueId);return (lg&&lg.conf)||"UEFA";}
+
+/* ---- البطولات القارية للأندية ----
+   كل دوري في الداتا بيحمل اتحاده القاري (CAF/UEFA/AFC/CONMEBOL/CONCACAF).
+   المشاركين هم أقوى 32 نادي في الاتحاد حسب القوة المحسوبة، والـ32 اللي بعدهم بيلعبوا
+   البطولة التانية. خروج المغلوب، ذهاب وإياب، من غير دور مجموعات. */
+const CONF={
+  CAF:{name:"أفريقيا",cl:"دوري أبطال أفريقيا",cl2:"كأس الكونفدرالية الأفريقية",poty:"أفضل لاعب في أفريقيا"},
+  UEFA:{name:"أوروبا",cl:"دوري أبطال أوروبا",cl2:"الدوري الأوروبي",poty:"أفضل لاعب في أوروبا"},
+  AFC:{name:"آسيا",cl:"دوري أبطال آسيا",cl2:"كأس آسيا الثانية",poty:"أفضل لاعب في آسيا"},
+  CONMEBOL:{name:"أمريكا الجنوبية",cl:"كأس ليبرتادوريس",cl2:"كأس سود أمريكانا",poty:"أفضل لاعب في أمريكا الجنوبية"},
+  CONCACAF:{name:"أمريكا الشمالية",cl:"دوري أبطال الكونكاكاف",cl2:"",poty:"أفضل لاعب في الكونكاكاف"}
+};
+const CONF_SIZE=32;
+const _confField={};
+function confField(conf){
+  if(_confField[conf])return _confField[conf];
+  const out=[];
+  for(const lg of L){
+    if((lg.conf||"UEFA")!==conf)continue;
+    for(let i=0;i<lg.clubs.length;i++)out.push({league:lg.id,idx:i,st:clubStrength(lg.id,i)});
+  }
+  out.sort((a,b)=>b.st-a.st);
+  _confField[conf]=out;
+  return out;
+}
+function poisson(l){
+  let k=0,p=1;const lim=Math.exp(-clamp(l,.02,6));
+  do{k++;p*=Math.random();}while(p>lim&&k<16);
+  return k-1;
+}
+function expGoals(a,b){return clamp(1.30*Math.pow(clamp(a/Math.max(b,1),.45,2.3),3.0),.18,4.6);}
+function playTie(A,B){
+  // فرق القوة بيحدد احتمال العبور، والنتيجة بتتولد منه عشان تبقى متسقة
+  const p=clamp(0.5+(A.ef-B.ef)/62,0.10,0.90);
+  const aWin=chance(p);
+  const hi=RI(1,3),lo=RI(0,Math.max(0,hi-1));
+  return {winner:aWin?A:B,aggA:aWin?hi:lo,aggB:aWin?lo:hi};
+}
+const CONT_STAGE={2:"النهائي",4:"نص النهائي",8:"ربع النهائي",16:"دور الـ16",32:"دور الـ32",64:"دور الـ64"};
+function contGoalsFor(s,ovr){
+  const pg=({GK:0,CB:.04,FB:.06,DM:.08,CM:.14,AM:.32,W:.35,ST:.6})[s.pos]||.1;
+  return poisson(Math.max(.02,pg*2*(ovr/72)));
+}
+function contCampaign(s,st,ovr,rating){
+  const conf=confOf(s.club.league), C=CONF[conf];
+  if(!C)return null;
+  const field=confField(conf);
+  const idx=field.findIndex(c=>c.league===s.club.league&&c.idx===s.club.idx);
+  if(idx<0)return null;
+  let comp=null,start=0;
+  if(idx<CONF_SIZE){comp={name:C.cl,tier:1};start=0;}
+  else if(C.cl2&&idx<CONF_SIZE*2){comp={name:C.cl2,tier:2};start=CONF_SIZE;}
+  else return null;
+  const raw=field.slice(start,start+CONF_SIZE);
+  if(raw.length<4)return null;
+  let n=1;while(n*2<=raw.length)n*=2;
+  const teams=raw.slice(0,n).map(c=>({league:c.league,idx:c.idx,st:c.st,ef:c.st,name:clubName(c.league,c.idx)}));
+  const me=teams.find(t=>t.league===s.club.league&&t.idx===s.club.idx);
+  if(!me)return null;
+  // وزن اللاعب في فريقه: نجيب فريق أحسن منه بكتير بيشيله، واللي أقل من مستواه بيبطّأه
+  me.ef=st+clamp((ovr-st)*0.30,-8,9)+(rating-6.6)*2.0;
+  const rounds=Math.round(Math.log2(n));
+  let alive=teams,stage=0,lostTo=null,myGoals=0,myApps=0,alive_me=true;
+  for(let r=0;r<rounds;r++){
+    const roundSize=alive.length;
+    const next=[];
+    // تصنيف حقيقي: الأول مع الأخير، مش الأول مع التاني
+    for(let i=0;i<alive.length/2;i++){
+      const A=alive[i],B=alive[alive.length-1-i];
+      const res=playTie(A,B), w=res.winner;
+      if(A===me||B===me){
+        myApps+=2;
+        myGoals+=contGoalsFor(s,ovr);
+        if(w!==me){lostTo=(A===me?B:A);alive_me=false;}
+      }
+      next.push(w);
+    }
+    alive=next;
+    if(!alive_me){stage=roundSize;break;}
+  }
+  const won=alive_me&&alive.length===1&&alive[0]===me;
+  s.contGoals=(s.contGoals||0)+myGoals;
+  s.contApps=(s.contApps||0)+myApps;
+  let line;
+  const gpart=myGoals>0?(" · سجلت "+cnt(myGoals,"goal")):"";
+  if(won){
+    line="بطل "+comp.name+"!"+gpart;
+  }else if((stage||2)===2){
+    line=comp.name+": خسرنا النهائي أمام "+lostTo.name+gpart;
+  }else{
+    line=comp.name+": خرجنا من "+CONT_STAGE[stage||2]+" على يد "+lostTo.name+gpart;
+  }
+  const trophy=won?{t:comp.name,club:clubFull(s.club.league,s.club.idx),season:s.season,big:true,cont:comp.tier}:null;
+  return {comp,conf,won,tier:comp.tier,line,trophy,goals:myGoals,apps:myApps};
+}
 
 function ability(s){
   const w=POSITIONS[s.pos].attrs;let a=0,tot=0;
@@ -69,160 +225,88 @@ function langFactor(s){
   if(lv>0)return .92;
   return .82;
 }
-function wageFor(strength,ovr,age){
-  let w=Math.exp(0.09*strength-6.109);           // بالمليون دولار في السنة
-  w*=Math.pow(clamp(ovr/Math.max(strength,30),.4,2.2),1.4);
-  if(age<20)w*=.55; else if(age<23)w*=.8; else if(age>31)w*=.75; else if(age>34)w*=.5;
-  return Math.max(0.03,w);
+/* ---- اقتصاد الأجور ----
+   متوسط أجر سنوي (بالمليون دولار) لنادٍ في منتصف الجدول، من أبحاث القرارات:
+   مصر 0.08 (الأهلي 15-16 مليون جنيه ≈ 280-300 ألف دولار لأعلى فئة)، الخليج 1.2
+   (وسيط الدوري السعودي ≈ 988 ألف، ومحترف مصري 0.8-2.5 مليون)،
+   إنجلترا 4.2 / إسبانيا 2.3 / إيطاليا 2.1 / ألمانيا 1.95 / فرنسا 1.4 (متوسطات 2025).
+   المصادر في NOTES.md. */
+const LEAGUE_WAGE={EG:0.07,SA:0.63,AE:0.273,QA:0.372,MA:0.083,TN:0.074,DZ:0.069,EN:2.486,ES:1.309,IT:1.19,DE:1.108,FR:0.768};
+function leagueWageBase(leagueId){
+  // الجدول متكتّب بكود الدولة، والدوري بيتخزن بالـid بتاعه — لازم نترجم قبل ما ندور
+  const cc=clubCountry(leagueId);
+  if(LEAGUE_WAGE[cc]!=null)return LEAGUE_WAGE[cc];
+  if(LEAGUE_WAGE[leagueId]!=null)return LEAGUE_WAGE[leagueId];
+  const rg=leagueStrengthRange(leagueId);
+  return Math.exp(0.117*rg.mean-8.86);   // منحنى تقديري لدوري مش في الجدول
+}
+function leagueStrengthRange(leagueId){
+  const lg=leagueById(leagueId);
+  if(!lg||!lg.clubs.length)return {min:40,max:70,mean:55};
+  const st=lg.clubs.map((c,i)=>clubStrength(leagueId,i));
+  return {min:Math.min.apply(null,st),max:Math.max.apply(null,st),mean:st.reduce((a,b)=>a+b,0)/st.length};
+}
+function wageFor(strength,ovr,age,leagueId){
+  const base=leagueWageBase(leagueId), rg=leagueStrengthRange(leagueId);
+  const pos=rg.max>rg.min?clamp((strength-rg.min)/(rg.max-rg.min),0,1):.5;
+  const clubF=0.45+1.75*Math.pow(pos,1.5);
+  const pf=clamp(Math.pow(clamp(ovr/rg.mean,.35,1.9),3),.12,3.2);
+  let w=base*clubF*pf;
+  if(age<20)w*=.45; else if(age<23)w*=.7; else if(age>31)w*=.8; else if(age>34)w*=.55;
+  // سقف المبتدئين: عقود ١٦-١٧ سنة صغيرة جداً (إنجلترا: سقف ليفربول ٤٠ ألف إسترليني في السنة تحت ١٨)
+  if(age<18)w=Math.min(w,0.045); else if(age<20)w=Math.min(w,0.12);
+  return Math.max(0.01,w);
+}
+/* الشرط الجزائي: إلزامي قانوناً في إسبانيا، نادر وسري في إنجلترا، ومش موجود في مصر والخليج —
+   وده اللي بيخلي النادي قادر يمنع الاحتراف. */
+function releaseFor(leagueId,value){
+  const c=clubCountry(leagueId);
+  if(c==="ES")return Math.round(value*R(2.6,4.5)*100)/100;
+  if(c==="EN"||c==="DE"||c==="IT"||c==="FR")return chance(.3)?Math.round(value*R(1.5,2.2)*100)/100:0;
+  return 0;
+}
+/* مقدم التعاقد: في مصر والخليج هو الرقم الأهم في العقد، وفي أوروبا نسبة صغيرة. */
+function signFor(leagueId,wage){
+  const c=clubCountry(leagueId);
+  const f=(c==="EG"||c==="SA"||c==="AE"||c==="QA"||c==="MA"||c==="TN"||c==="DZ")?R(.5,1.0):R(.08,.16);
+  return Math.round(wage*f*100)/100;
+}
+/* سقف فيفا لعمولة وكيل اللاعب: 5% من الأجر حتى 200 ألف دولار، و3% فوقها. */
+function agentCommission(wage,years){
+  const per=0.05*Math.min(wage,0.2)+0.03*Math.max(0,wage-0.2);   // سقف فيفا
+  return Math.round(per*(years||1)*1000)/1000;                    // بالدولار مقرّب لأقرب ألف
 }
 function valueFor(strength,ovr,age){
   let v=Math.exp(0.075*strength-3.2)*(ovr/60);
   if(age<21)v*=1.45; else if(age<24)v*=1.25; else if(age>30)v*=.55; else if(age>33)v*=.3;
   return Math.max(0.02,v);
 }
-function money(v){ // بالمليون
-  if(v>=1)return (Math.round(v*10)/10)+" مليون $";
-  if(v<=0.0005)return "0 $";
-  return Math.round(v*1000)+" ألف $";
+// الرقم لازم يبقى وحدة معزولة، وإلا بيتقلب بعد وحدته في RTL
+function isol(t){return "\u2068"+t+"\u2069";}
+function money(v){ // بالمليون دولار
+  v=+v||0;
+  if(uiEn()){
+    if(v<=0.0005)return "$0";
+    if(v>=1)return "$"+(Math.round(v*10)/10)+"M";
+    return "$"+Math.round(v*1000)+"k";
+  }
+  if(v<=0.0005)return "0 دولار";
+  if(v>=1){
+    const n=Math.round(v*10)/10;
+    const isInt=Math.abs(n-Math.round(n))<0.001;
+    if(isInt&&n===1)return "مليون دولار";
+    if(isInt&&n===2)return "مليونين دولار";
+    return isol(n)+" "+((isInt&&n>=3&&n<=10)?"ملايين":"مليون")+" دولار";
+  }
+  const k=Math.round(v*1000);
+  if(k===1)return "ألف دولار";
+  if(k===2)return "ألفين دولار";
+  return isol(k)+" "+(k>=3&&k<=10?"آلاف":"ألف")+" دولار";
 }
 
 /* ---------- الأحداث ---------- */
 /* كل حدث: شرط + نص + اختيارات (تأثيرات + رد فعل) */
-const EVENTS=[
-{id:"train_extra",title:"تمرين زيادة",cond:s=>s.age<=30,text:"المدرب ساب الملعب مفتوح بعد التمرين. جسمك بيقول ارتاح، بس في لاعب أساسي مصاب والفرصة قدامك.",
- choices:[
-  {t:"أفضل أتمرن لوحدي ساعة كمان",e:{attrs:{tech:1.2,shoot:.8},energy:-14,prof:2,rel:0},r:"خرجت من الملعب وأنت مصدّق إنك بقيت أحسن. المدرب شافك من الشباك."},
-  {t:"أروح أرتاح وأرجع بكرة فايق",e:{energy:12,morale:2,prof:-1},r:"نمتَ بدري. جسمك شكرك، بس المدرب كان مستني حد ياخد الفرصة."},
-  {t:"أقعد مع المدرب وأسأله إيه الناقص",e:{mental:2,prof:1,rel:.5},r:"قعدتوا نص ساعة على السبورة. أول مرة تحس إنه شايفك لاعب مش رقم."}]},
-
-{id:"night_out",title:"سهرة",cond:s=>s.age>=17,text:"صحابك طالعين سهرة الليلة، وفاضل مباراة مهمة بعد يومين.",
- choices:[
-  {t:"أخرج معاهم",e:{morale:5,energy:-16,prof:-3,fame:.5},r:"السهرة كانت حلوة. التمرين الصبح كان كارثة."},
-  {t:"أعتذر وأنام بدري",e:{energy:10,prof:2,morale:-2},r:"قعدت في البيت. صحابك زعلوا شوية، بس جسمك في أحسن حال."},
-  {t:"أخرج ساعة وأرجع",e:{morale:3,energy:-6,prof:0},r:"خرجت وقررت تمشي بدري. توازن مقبول."}]},
-
-{id:"smoke",title:"سيجارة في الغرفة",cond:s=>s.age>=17,text:"واحد من الكبار في الفريق بيمد إيده عليك بسيجارة في غرفة الملابس: \"كلنا بنعمل كده.\" وفي نفس اللحظة مدرس اللياقة بيعدي من جنب الباب.",
- choices:[
-  {t:"لأ شكرًا",e:{prof:3,energy:3},r:"رفضت بهدوء. الكبير ضحك وقالك \"عندك حق\"، ومدرس اللياقة سمعك وهو بيعدي."},
-  {t:"أجرّب مرة",e:{prof:-4,energy:-4,mental:-1},r:"سيجارة واحدة. الريحة فضلت في هدومك، ومدرس اللياقة شمّها في التمرين."},
-  {t:"أجرّب وأنا مسيطر",e:{prof:-7,energy:-6,mental:-2},r:"بقيت بتشرب معاهم كل يوم. مدرس اللياقة لاحظ إن لياقتك بتنزل قبلك."}]},
-
-{id:"koshary",title:"كشري بعد الماتش",cond:s=>s.age>=17,text:"بعد الماتش الفريق طالع ياكل كشري ويقعد على القهوة. الساعة بقت 12 بالليل، والتمرين الصبح بدري.",
- choices:[
-  {t:"أنزل معاهم للآخر",e:{morale:7,energy:-13,prof:-4,fame:.4},r:"قعدتوا لحد الفجر على الكشري والقهوة والضحك. الصبح التمرين كان صعب، بس الفريق بقى أقرب ليك."},
-  {t:"أروح أنام وألحقهم مرة تانية",e:{energy:9,prof:2,morale:-3},r:"مشيت بدري. صحابك قالوا \"بقيت راجل كبير\"، بس جسمك في أحسن حال."},
-  {t:"أعدي عليهم ساعة وأمشي",e:{morale:4,energy:-5},r:"قعدت ساعة، أكلت وضحكت، ومشيت. توازن مقبول."}]},
-
-{id:"agent_bust",title:"الوكيل بيسخن",cond:s=>!!s.agent&&s.agent.rel<42,
- text:"وكيلك "+"قاعد يقولك إنه مش فاضي، وإن العروض اللي جاية مش محتاجة شغل. حاسس إنه مش شايفك.",
- choices:[
-  {t:"أفصله وأجيب وكيل تاني",e:{flag:"fireAgent"},r:"قلتله خلصت. الراجل مشى وهو مش مقتنع، بس انت مرتاح."},
-  {t:"أقعد معاه وأحاول أفهم",e:{agentRel:8,morale:2},r:"قعدتوا ساعتين. وعدك إنه يشتغل أحسن، وانت صدقته."},
-  {t:"أسكت وأكمل",e:{agentRel:-6,morale:-4},r:"سكتت. العلاقة بقت باردة، وهو حاسس."}]},
-
-{id:"media",title:"تصريح للصحافة",cond:s=>s.fame>=12,text:"صحفي بيسألك عن المدرب: \"مش شايف إنه مش بيديك فرصتك؟\"",
- choices:[
-  {t:"أدافع عن المدرب",e:{rel:.8,prof:1,mental:1},r:"كلامك اتنشر. المدرب بعتلك رسالة شكر."},
-  {t:"أقول الحقيقة",e:{fame:3,rel:-1.5,morale:2},r:"التصريح عمل ضجة. الجمهور معاك، المدرب مش مبسوط."},
-  {t:"أرد رد محايد",e:{fame:.5},r:"رد دبلوماسي. محدش زعل ومحدش افتكر."}]},
-
-{id:"study",title:"وقت فاضي",cond:s=>true,text:"عندك ساعتين فاضيين في اليوم. تعمل فيهم إيه؟",
- choices:[
-  {t:"أدرس لغة جديدة",e:{lang:1,edu:2,energy:-6},r:"فتحت تطبيق اللغة وقعدت تحفظ. الحروف لسه غريبة، بس بدأت."},
-  {t:"أقرا كتاب",e:{edu:3,mental:1},r:"خلصت كتاب في أسبوعين. بدأت تشوف اللعبة بشكل مختلف."},
-  {t:"ألعب بلايستيشن",e:{morale:4,energy:4},r:"لعبت لحد الفجر. مبسوط، بس مفيش حاجة اتغيرت."}]},
-
-{id:"coach_fight",title:"خناقة مع المدرب",cond:s=>s.age>=18,text:"المدرب بدّلك في نص المباراة وأنت أحسن واحد في الملعب. بعد الماتش دخلتوا في كلام.",
- choices:[
-  {t:"أعتذر وأتكلم معاه بهدوء",e:{rel:1.2,mental:2},r:"قعدتوا مع بعض. فهمت إنه كان عايز يحافظ عليك من كارت أحمر."},
-  {t:"أزعق وأطلب الرحيل",e:{fame:2,rel:-2,morale:3},r:"الكلام طار للصحافة. الإدارة بدأت تفكر فيك كـ\"مشكلة\"."},
-  {t:"أسكت وأشتغل في التمرين",e:{prof:2,rel:.4},r:"مقلتش حاجة، بس أول تمرين بعدها كنت الأفضل في الملعب."}]},
-
-{id:"charity",title:"زيارة مستشفى",cond:s=>s.fame>=25,text:"مستشفى أطفال طلبوا زيارتك. اليوم اللي فيه مباراة بعد بكرة.",
- choices:[
-  {t:"أروح",e:{fame:4,morale:4,energy:-5,edu:1},r:"صورتك مع الأطفال لفتت الدنيا. حتى المدرب قال \"ده اللي عايزينه من لاعب كبير\"."},
-  {t:"أبعت تيشيرتات موقعة",e:{fame:1.5,morale:1},r:"حاجة بسيطة، بس وصلت."},
-  {t:"أعتذر مشغول",e:{fame:-1,prof:-1},r:"محدش قال حاجة، بس السوشيال ميديا افتكرت."}]},
-
-{id:"sponsor",title:"عرض إعلاني",cond:s=>s.fame>=30,text:"شركة كبيرة عايزاك في إعلان. الفلوس حلوة، بس التصوير هياخد أيام من التمرين.",
- choices:[
-  {t:"أوافق على الإعلان",e:{money:1.2,fame:3,energy:-8,prof:-1},r:"الإعلان اتنشر. حسابك البنكي مبسوط، المدرب لأ."},
-  {t:"أرفض وأركز في الكورة",e:{prof:2,rel:.6},r:"رفضت مبلغ كبير. المدرب عرف وقالك \"احترمك أكتر\"."},
-  {t:"أوافق بس في وقت الإجازة",e:{money:.6,fame:1},r:"اتفقت على تصوير في الصيف. صفقة معقولة."}]},
-
-{id:"injury",title:"إصابة في الركبة",cond:s=>s.age>=17,text:"في التمرين حسيت بطعنة في الركبة. الطبيب قال: علاج طبيعي وشهرين، أو عملية وتغيب 4 شهور بس ترجع أقوى.",
- choices:[
-  {t:"علاج طبيعي — أرجع بسرعة",e:{energy:-14,attrs:{pace:-.5},injury:0.06,prof:1},r:"اخترت العلاج الطبيعي. رجعت بسرعة، بس الركبة بتوجعك في البرد."},
-  {t:"عملية — أصبر وأرجع أقوى",e:{energy:-25,attrs:{phys:.6},injury:-0.08,money:-.08,mental:2},r:"عملت العملية. غيبت 4 شهور، بس رجعت والركبة أقوى من الأول."},
-  {t:"ألعب وأنا مصاب",e:{energy:-20,attrs:{pace:-.8},injury:0.12,fame:.5,rel:.5},r:"لعبت مصاب. المدرب شكرك، والركبة زعلت."}]},
-
-{id:"scout",title:"كشاف خليجي",cond:s=>s.rep>=18,text:"كشاف من الخليج قاعد في المدرجات بيتفرج عليك النهارده. في مباراة كبيرة وكاميرا بتصورك.",
- choices:[
-  {t:"ألعب بأمان وأحافظ على التقييم",e:{rep:.6,energy:-6},r:"لعبت بأمان. الكشاف كتب ملاحظات، مش أكتر."},
-  {t:"أخاطر وأوري كل حاجة",e:{rep:2,fame:1,energy:-14,attrs:{tech:.4}},r:"خاطرت في كل كرة. هدف جميل وخسارة كرة كانت هتجيب هدف — الكشاف اتكلم مع وكيلك."},
-  {t:"ألعب للفريق مش للكشاف",e:{rep:1,rel:.8,mental:1},r:"لعبت للفريق. المدرب قال ده اللي محتاجينه، والكشاف لاحظ ده برضه."}]},
-
-{id:"captain",title:"شارة القائد",cond:s=>s.age>=24&&s.rep>=45,text:"المدرب عايز يديك شارة القائد.",
- choices:[
-  {t:"أوافق",e:{mental:3,fame:2,rel:.8},r:"بقيت قائد الفريق. المسؤولية بقت أكبر."},
-  {t:"أرفض، مش وقته",e:{mental:1,rel:-.3,morale:1},r:"قلتله محتاج أركز في لعبي. احترم قرارك."}]},
-
-{id:"rival_offer",title:"غرفة الملابس",cond:s=>s.rep>=35,text:"لاعب كبير في الفريق حاسس إنك بتاخد مكانه، وبدأ يتكلم عنك في الإعلام.",
- choices:[
-  {t:"أقعد معاه وأحل الموضوع",e:{rel:1,mental:2},r:"اتكلمتوا بصراحة. بقى فيه احترام متبادل."},
-  {t:"أرد عليه في الإعلام",e:{fame:2.5,rel:-1,morale:-2},r:"الدنيا اتقلبت. الجمهور انقسم."},
-  {t:"أسيب الملعب يتكلم",e:{rep:1.5,prof:1},r:"سكتت وجبت هدفين في الماتش اللي بعده."}]},
-
-{id:"agent_pressure",title:"ضغط الوكيل",cond:s=>s.agent&&s.agent.rel<45,text:"وكيلك بيتصل كل يوم: \"لازم نتحرك، في نادي بيحبك ومستني رد\".",
- choices:[
-  {t:"أسمع له وأوافق على أي عرض",e:{agentRel:8,money:.3,mental:-1},r:"وافقت على أول حاجة. الوكيل مبسوط، أنت مش متأكد."},
-  {t:"أقول له استنى لحد آخر الموسم",e:{agentRel:-4,prof:1,morale:1},r:"اتخانقتوا في التليفون. بس أنت مرتاح إنك مش مستعجل."},
-  {t:"أقعد معاه وأفهم خطته",e:{agentRel:5,mental:1},r:"شرح لك خطته بالورقة والقلم. أول مرة تحس إنكوا فريق."}]},
-
-{id:"fan_pressure",title:"الجمهور",cond:s=>s.fame>=20,text:"بعد ماتش ضعيف، الجمهور بدأ يهاجمك على السوشيال ميديا.",
- choices:[
-  {t:"أرد عليهم",e:{fame:2,morale:-4,rep:-1},r:"الرد عمل ترند. النتيجة إنك بقيت \"اللاعب اللي بيتخانق مع الجمهور\"."},
-  {t:"أسكت وأشتغل",e:{prof:2,rep:.8,morale:-1},r:"سكتت. الماتش اللي بعده كان أحسن ماتش ليك في الموسم."},
-  {t:"أطلع بيان هادي",e:{fame:1,rep:.4},r:"بيان قصير على إنستجرام. الجمهور هدي شوية."}]},
-
-{id:"world_pandemic",title:"أزمة عالمية",cond:s=>s.season>=2027&&s.season<=2032&&!s.flags.pandemic,text:"وباء عالمي وقّف الدوري شهور. الملاعب فاضية، والأندية بتقلل المرتبات.",
- choices:[
-  {t:"أوافق على تخفيض مرتبي",e:{money:-.15,rep:2,rel:1.2,flag:"pandemic"},r:"وافقت على التخفيض. الإدارة والجمهور شكروك علنًا."},
-  {t:"أرفض وأطلب حقي",e:{money:0,rep:-1.5,rel:-1,flag:"pandemic"},r:"رفضت. الصحافة قالت إنك \"مش حاسس بالظرف\"."},
-  {t:"أتطوع في حملة توعية",e:{fame:4,rep:1,energy:-6,flag:"pandemic"},r:"ظهرت في حملة توعية. صورتك كبرت أكتر من أي ماتش."}]},
-
-{id:"world_boom",title:"طوفان فلوس",cond:s=>s.season>=2027&&!s.flags.boom&&s.age>=20,text:"دوري كبير وقع عقد بث ضخم، والأندية بقت بتدفع أرقام مجنونة.",
- choices:[
-  {t:"أطلب إعادة تفاوض على عقدي",e:{money:.25,rep:1,agentRel:4,flag:"boom",rel:-.8},r:"فتحت باب التفاوض من غير ما تستنى. الإدارة قبلت بزيادة."},
-  {t:"أسيب الوكيل يتصرف",e:{agentRel:2,flag:"boom"},r:"الوكيل بيشتغل. النتيجة هتبان في نافذة الانتقالات."}]},
-
-{id:"world_war",title:"قرار سياسي",cond:s=>s.season>=2027&&!s.flags.politics,text:"قرار من الاتحاد الدولي بيمنع انتقالات بين بلدين بسبب أزمة سياسية.",
- choices:[
-  {t:"أعلق",e:{fame:1.5,rep:.5,flag:"politics"},r:"تعليقك القصير اتنشر في كل حاجة."},
-  {t:"مش هتكلم في السياسة",e:{prof:1,flag:"politics"},r:"سكتت. محدش لومك، ومحدش شكرك."}]},
-
-{id:"academy_kid",title:"ولد من الأكاديمية",cond:s=>s.age>=22,text:"ولد صغير في الأكاديمية بياخد نفس طريقك، وبيطلب نصيحتك.",
- choices:[
-  {t:"أدربه بنفسي",e:{mental:2,rep:1,energy:-6},r:"قعدت معاه ساعات. حسيت إنك بقيت قدوة من غير ما تحس."},
-  {t:"أديله رقمي وأساعده",e:{rep:.8,morale:3},r:"بقى بيتصل بيك. حاجة صغيرة بس بتفرق."},
-  {t:"مش وقتي",e:{},r:"مشيت. هو فهم."}]},
-
-{id:"agent_dinner",title:"عشاء مع الوكيل",cond:s=>s.agent,text:"وكيلك عازمك على عشاء مع مدير نادي كبير.",
- choices:[
-  {t:"أروح وأتكلم عن نفسي",e:{agentRel:4,rep:.8,fame:1},r:"قعدة حلوة. المدير قال \"عندك شخصية\"."},
-  {t:"أروح وأسكت وأسمع",e:{agentRel:2,mental:1},r:"سمعت كل حاجة. فهمت إزاي السوق بيلعب."},
-  {t:"أعتذر",e:{agentRel:-3},r:"الوكيل زعل. قالك \"أنت مش مدرك الفرصة\"."}]},
-
-{id:"religion_fast",title:"صيام",cond:s=>s.age>=18,text:"شهر الصيام جاي وفيه ماتشات مهمة.",
- choices:[
-  {t:"أصوم وأظبط أكلي",e:{prof:2,mental:2,energy:-5},r:"صمت ولعبت. الأداء كان أقل شوية بس راضٍ."},
-  {t:"أفطر في أيام الماتشات",e:{energy:5,mental:-1},r:"قرار عملي. محدش لامك."}]},
-
-{id:"family",title:"العيلة",cond:s=>true,text:"أهلك عايزينك في مناسبة عائلية، وفيها تمرين.",
- choices:[
-  {t:"أروح للعيلة",e:{morale:6,energy:-4,rel:-.4},r:"قعدت مع أهلك. حسيت إنك لسه إنسان."},
-  {t:"أروح التمرين",e:{prof:2,rel:.4,morale:-2},r:"المدرب شاف التزامك. أهلك زعلوا شوية."}]}
-];
+const EVENTS=(root.CS_CONTENT&&root.CS_CONTENT.events)||[];;
 
 /* ---------- الاختيار/التدريب ---------- */
 const TRAINING=[
@@ -244,27 +328,76 @@ function newAttrs(pos,quality){
   return out;
 }
 
+const FIRST_WORDS=["الحق ياض، الراجل ده عنده حاجة","لو اشتغل على شماله هيبقى لاعب","جسمه صغير، بس شايف الملعب",
+  "أحسن واحد في سنّه في المركز ده","بيسدد بالاتنين، وده اللي بيخلي المدربين يستحملوه","ذكي من غير كورة، وده أصعب حاجة تتعلم"];
+function seedLog(s){
+  const cl=clubName(s.club.league,s.club.idx);
+  const pos=POSITIONS[s.pos].name;
+  pushLog(s,"سنة "+s.season+" — عندك 16 سنة، وبتلعب في أكاديمية "+cl+".","info");
+  pushLog(s,"مركزك "+pos+"، والأكل والمواصلات بس اللي بتاخدهم من الأكاديمية.","info");
+  pushLog(s,"أول واحد قال عنك: «"+pick(FIRST_WORDS)+"».","good");
+  pushLog(s,"أهلك بيسألوا: الكورة دي هتوكل عيش؟","info");
+}
+// الجنسية بتحكم البداية: ابن بلد بيبدأ في أكاديمية بلده، وأول انتقال برة
+// بييجي بعد ما يثبت نفسه في بلده — مش في سن 16
+const NAT_LG={EG:"EG",SA:"SA",MA:"MA",DZ:"DZ",TN:"TN",LY:"LY",JO:"JO",IQ:"IQ",KW:"KW",QA:"QA",AE:"AE",
+  OM:"OM",BH:"BH",SD:"SD",YE:"YE",SY:"SY",LB:"LB",PS:"PS",EN:"EN",ES:"ES",IT:"IT",DE:"DE",FR:"FR",
+  PT:"PT",NL:"NL",BE:"BE",TR:"TR",GR:"GR",RU:"RU",UA:"UA",BR:"BR",AR:"AR",UY:"UY",CO:"CO",CL:"CL",
+  MX:"MX",US:"US",NG:"NG",GH:"GH",SN:"SN",CI:"CI",CM:"CM",ZA:"ZA",JP:"JP",KR:"KR",CN:"CN",AU:"AU"};
+function homeLeague(nat){return NAT_LG[nat]||"EG";}
+function homeCountry(s){return clubCountry(s.club.league)||homeLeague(s.nat);}
+// هل أثبت نفسه في بلده؟ (مباريات + سمعة + عمر)
+function earnedMove(s){
+  const apps=(s.history||[]).reduce((a,h)=>a+(h.apps||0),0);
+  return s.age>=19&&(apps>=40||s.rep>=32)||(s.caps||0)>=1;
+}
+// أكاديمية البداية: سحب من التلت الأدنى في كل دوري البلد (بما فيها الدرجة التانية)
+// بوزن بيرجّح الأضعف — البداية محسوسة إنها مسحوبة مش متعيّنة، والريماتش مش إعادة
+function pickAcademy(nat){
+  const code=homeLeague(nat);
+  const pool=[];
+  for(const lg of L){
+    if(lg.code!==code)continue;
+    lg.clubs.forEach((c,i)=>pool.push({league:lg.id,idx:i,st:clubStrength(lg.id,i)}));
+  }
+  if(!pool.length){const lg=leagueById(code);return {league:lg.id,idx:lg.clubs.length-1};}
+  pool.sort((a,b)=>a.st-b.st);
+  const third=Math.max(3,Math.ceil(pool.length/3));
+  const cut=pool.slice(0,third);
+  // وزن بيقل مع القوة: الأضعف في الأول
+  let tot=0;const w=cut.map((c,i)=>{const v=Math.exp(-1.8*i/cut.length);tot+=v;return v;});
+  let r=Math.random()*tot;
+  for(let i=0;i<cut.length;i++){r-=w[i];if(r<=0)return cut[i];}
+  return cut[0];
+}
 function newGame(o){
   o=o||{};
   const pos=o.pos||"CM";
-  const leagueId=o.league||"EG";
+  const nat=o.nat||"EG";
+  let leagueId,startIdx;
+  const homeLg=homeLeague(nat);
+  const wantsForeign=o.league&&clubCountry(o.league)!==homeLg;
+  if(o.clubIdx!=null&&!wantsForeign){leagueId=o.league||homeLg;startIdx=o.clubIdx;}
+  else{const a=pickAcademy(nat);leagueId=a.league;startIdx=a.idx;}
   const lg=leagueById(leagueId);
-  const startIdx=(o.clubIdx!=null)?o.clubIdx:(lg.clubs.length-1);
   const s={
-    v:1,name:(o.name||"لاعب").trim().slice(0,24),pos,nat:o.nat||"EG",
+    v:1,name:(o.name||"لاعب").trim().slice(0,24),pos,nat:nat,
     age:16,season:2026,
     club:{league:leagueId,idx:startIdx},
-    contract:{years:3,wage:wageFor(clubStrength(leagueId,startIdx),42,16)*.5,bonus:.02},
-    attrs:newAttrs(pos,R(-4,8)),
+    contract:{years:3,wage:wageFor(clubStrength(leagueId,startIdx),42,16,leagueId)*.5,bonus:.02},
+    attrs:newAttrs(pos,R(-4,8)),pot:Math.round((54+44*Math.pow(Math.random(),2.6))*10)/10,
     energy:100,morale:65,prof:52,mental:50,edu:35,
     fame:2,rep:5,exp:0,
     langs:{ar:100},
     agent:null,dream:o.dream||"EN",
-    academy:true,
+    academy:true,joinedSeason:2026,v:2,
+    items:[],upkeep:0,friends:[],partner:null,kids:[],followers:0,sponsors:[],postedThisSeason:false,free:null,agentCooldown:0,
     nt:{stage:"none",caps:0,goals:0,comps:[]},
     after:null,
     money:0,earned:0,
     squadNeed:R(.2,.9),
+    trust:50,fx:50,minutesMod:1,valueMod:1,delayed:[],usedDecisions:[],injuryRisk:0,
+    shirt:null,captain:false,banNext:0,awards:[],cards:{y:0,r:0},windowSeason:0,
     history:[],log:[],trophies:[],
     flags:{},
     pending:{kind:"agent"},
@@ -273,10 +406,34 @@ function newGame(o){
     lastReport:null,
     retired:false
   };
+  seedLog(s);
   return s;
 }
 
-function pushLog(s,t,kind){s.log.push({t,kind:kind||"info",season:s.season,age:s.age});if(s.log.length>400)s.log.shift();}
+const LRI="\u2066",PDI="\u2069";
+function seasonPair(s){return LRI+s.season+"/"+String((s.season+1)%100).padStart(2,"0")+PDI;}
+const EFF_LABELS={energy:"لياقة",morale:"سعادة",prof:"انضباط",mental:"عقلية",edu:"تعليم",fame:"شهرة",rep:"سمعة",
+  money:"فلوس",exp:"خبرة",attrs:"مهارات",rel:"علاقتك بالنادي",agentRel:"علاقتك بالوكيل",lang:"لغة",injury:"خطر إصابة"};
+function effectText(e){
+  if(!e)return "";
+  const out=[];
+  for(const k in e){
+    if(k==="flag"||k==="risky"||k==="injury")continue;
+    const v=e[k];
+    if(typeof v!=="number"||!v)continue;
+    const lab=EFF_LABELS[k]||k;
+    out.push(lab+" "+(v>0?"+":"-")+Math.abs(Math.round(v*10)/10));
+  }
+  if(e.injury)out.push("خطر إصابة "+(e.injury>0?"+":"-")+Math.abs(e.injury));
+  return out.join(" · ");
+}
+
+function pushLog(s,t,kind){
+  const last=s.log[s.log.length-1];
+  if(last&&last.t===t&&last.season===s.season)return;   // مفيش سطر مكرر في نفس الموسم
+  s.log.push({t,kind:kind||"info",season:s.season,age:s.age});
+  if(s.log.length>400)s.log.shift();
+}
 
 /* ---------- تطبيق تأثير ---------- */
 function applyEffects(s,e){
@@ -323,6 +480,12 @@ function node(s){
   if(p.kind==="contract")return contractNode(s);
   if(p.kind==="moment")return momentNode(s);
   if(p.kind==="aftercareer")return afterCareerNode(s);
+  if(p.kind==="decision")return decisionNode(s);
+  if(p.kind==="shirt")return shirtNode(s);
+  if(p.kind==="winter")return winterNode(s);
+  if(p.kind==="req")return requestNode(s);
+  if(p.kind==="free")return freeNode(s);
+  if(s.free)return freeNode(s);
   return {kind:"report",title:"—",lines:["..."],choices:[{label:"كمّل"}]};
 }
 
@@ -337,14 +500,14 @@ function agentNode(s){
 function preseasonNode(s){
   const lg=leagueName(s.club.league),cl=clubName(s.club.league,s.club.idx);
   return {kind:"preseason",title:"موسم "+(s.season)+"/"+((s.season+1)%100).toString().padStart(2,"0"),
-    sub:cl+" · "+lg+" · عندك "+s.age+" سنة",
+    sub:cl+" · "+lg+" · عندك "+cnt(s.age,"year"),
     text:"قبل ما الموسم يبدأ، المدرب بيسألك: هتركز في إيه السنة دي؟",
     choices:TRAINING.map(t=>({label:t.label+" — "+t.hint,id:t.id}))};
 }
 
 function eventNode(s){
   const ev=EVENTS.find(e=>e.id===s.pending.eventId)||EVENTS[0];
-  return {kind:"event",title:ev.title,text:ev.text,choices:ev.choices.map(c=>({label:c.t}))};
+  return {kind:"event",title:ev.title,text:ev.text,choices:ev.choices.map(c=>({label:c.t,sub:effectText(c.e)}))};
 }
 
 function reportNode(s){return s.lastReport;}
@@ -398,7 +561,7 @@ function resolveNego(s,i){
     return node(s);
   }
   s.contract={years:p.years,wage:wage,bonus:wage*.08,rel:s.contract.rel||50};
-  pushLog(s,msg+" (عقد "+p.years+" سنين)","good");
+  pushLog(s,msg+" (عقد "+cnt(p.years,"year")+")","good");
   startSeason(s);
   return node(s);
 }
@@ -406,7 +569,7 @@ function resolveNego(s,i){
 function offersNode(s){
   const p=s.pending;
   return {kind:"offers",title:"عروض الانتقالات",sub:p.note||"",offers:p.offers,
-    choices:p.offers.map((o,i)=>({label:"انتقل لـ "+o.club})).concat([{label:"أفضل أكمّل في ناديي"}])};
+    choices:p.offers.map((o,i)=>({label:"انتقل إلى "+o.club})).concat([{label:"أفضّل أكمّل في ناديي"}])};
 }
 
 function contractNode(s){
@@ -421,6 +584,51 @@ function contractNode(s){
     ]};
 }
 
+/* جمع عربي: 1 / 2 / 3-10 / 11+ */
+
+/* ---- كل عدد في اللعبة لازم يعدّي من هنا ----
+   جدول الأسماء المعدودة: [مفرد، مثنى، 3-10، 11+] */
+const NOUNS={
+  match:["مباراة","مباراتين","مباريات","مباراة"],
+  goal:["هدف","هدفين","أهداف","هدف"],
+  assist:["أسيست","أسيستين","أسيستات","أسيست"],
+  card:["إنذار","إنذارين","إنذارات","إنذار"],
+  trophy:["بطولة","بطولتين","بطولات","بطولة"],
+  season:["موسم","موسمين","مواسم","موسم"],
+  club:["نادي","ناديين","أندية","نادي"],
+  year:["سنة","سنتين","سنين","سنة"],
+  league:["دوري","دوريين","دوريات","دوري"],
+  cup:["كأس","كأسين","كؤوس","كأس"],
+  million:["مليون","مليونين","ملايين","مليون"],
+  thousand:["ألف","ألفين","آلاف","ألف"],
+  month:["شهر","شهرين","شهور","شهر"],
+  point:["نقطة","نقطتين","نقاط","نقطة"],
+  people:["شخص","شخصين","أشخاص","شخص"]
+};
+// اللغة بتاعة الواجهة — العدّ والأرقام بيتغيروا معاها
+function uiEn(){return (typeof CS_LANG!=="undefined")&&CS_LANG.get&&CS_LANG.get()==="en";}
+const NOUNS_EN={match:["match","matches"],goal:["goal","goals"],assist:["assist","assists"],
+  season:["season","seasons"],year:["year","years"],point:["point","points"],day:["day","days"],
+  month:["month","months"],trophy:["trophy","trophies"],cap:["cap","caps"],kid:["kid","kids"]};
+function cnt(n,key){
+  if(uiEn()){
+    const e=NOUNS_EN[key];
+    if(e)return isol(Math.abs(Math.round(n||0)))+" "+(Math.abs(Math.round(n||0))===1?e[0]:e[1]);
+  }
+  const t=NOUNS[key]; if(!t)return n+" "+key;
+  return arCount(n,t[0],t[1],t[2],t[3]);   // arCount بتحط الرقم بنفسها
+}
+function arCount(n,one,two,few,many){
+  n=Math.abs(Math.round(n||0));
+  if(n===1)return one;
+  if(n===2)return two;
+  if(n>=3&&n<=10)return n+" "+few;
+  return n+" "+many;
+}
+const ORD=["","الأول","التاني","التالت","الرابع","الخامس","السادس","السابع","التامن","التاسع","العاشر",
+"الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","التامن عشر",
+"التاسع عشر","العشرين","الحادي والعشرين","الثاني والعشرين","الثالث والعشرين","الرابع والعشرين"];
+function ordinal(n){n=Math.round(n||0);return ORD[n]||("الـ"+n);}
 function legacyLabel(v){
   if(v>=92)return {t:"أسطورة",d:"اسمك هيتقال مع أساطير الكورة."};
   if(v>=74)return {t:"نجم كبير",d:"الناس هتفضل تفتكرك وتتكلم عنك سنين."};
@@ -430,18 +638,139 @@ function legacyLabel(v){
 }
 
 function retiredNode(s){
+  const clubList=s.history.reduce((a,h)=>{if(a.indexOf(h.club)<0)a.push(h.club);return a;},[]);
+  // كل نادي بموسم الدخول والخروج، بالترتيب الزمني
+  const clubRows=(function(){
+    const rows=[];
+    for(const h of (s.history||[])){
+      const last=rows[rows.length-1];
+      if(last&&last.name===h.club)last.to=h.season;
+      else rows.push({name:h.club,from:h.season,to:h.season});
+    }
+    return rows;
+  })();
+  // الأكاديمية، وأكبر نادي لعبت فيه، ونادي أحسن موسم، وآخر نادي — والباقي يتلخص
+  // كل نادي بيتعرض — مفيش اختصار، وموسم الدخول والخروج في عزل ثنائي الاتجاه
+  const span=(a,b)=>(a===b?String(a):(LRI+a+"–"+b+PDI));
+  const clubsLine=clubRows.map(r=>r.name+" "+span(r.from,r.to)).join(' ← ');
+  // نسخة إنجليزي بنفس الترتيب بأسماء الداتا اللاتينية
+  const clubRowsEn=(function(){
+    const rows=[];
+    for(const h of (s.history||[])){
+      const last=rows[rows.length-1];
+      if(last&&last.name===h.clubEn)last.to=h.season;
+      else rows.push({name:h.clubEn||h.club,from:h.season,to:h.season});
+    }
+    return rows;
+  })();
+  const clubsLineEn=clubRowsEn.map(r=>r.name+" "+span(r.from,r.to)).join(' ← ');
+  const wonNt=(s.trophies||[]).filter(t=>t.nat);
+  // البطولات بتتجمع بالاسم: «دوري أبطال أوروبا ٢٠٤٢، ٢٠٤٣» بدل ٣ سطور متكررة
+  const trophyLine=(function(){
+    const order=[],map=new Map();
+    for(const t of (s.trophies||[])){
+      const k=t.t+(t.nat?" (المنتخب)":"");
+      if(!map.has(k)){map.set(k,[]);order.push(k);}
+      if(t.season&&map.get(k).indexOf(String(t.season))<0)map.get(k).push(String(t.season));
+    }
+    return order.map(k=>{const ys=map.get(k);
+      const nat=k.indexOf(" (المنتخب)")>=0;
+      const nm=compEn(nat?k.replace(" (المنتخب)",""):k)+(nat?(uiEn()?" (national team)":" (المنتخب)"):"");
+      return nm+(ys.length?" "+ys.join("، "):"");});
+  })();
+  // competitions he was part of, grouped per competition with its years, wins marked
+  const compsLine=(function(){
+    const list=(s.nt.comps||[]).filter(c=>c.indexOf("تصفيات")<0);
+    const map=new Map();
+    list.forEach(str=>{
+      const m=/^(.*?)\s+(\d{4})$/.exec(str);
+      const c=m?m[1]:str, y=m?m[2]:"";
+      if(!map.has(c))map.set(c,[]);
+      if(y&&map.get(c).indexOf(y)<0)map.get(c).push(y);
+    });
+    const out=[];
+    map.forEach((ys,c)=>{
+      const won=ys.filter(y=>wonNt.some(t=>t.t===c&&String(t.season)===y));
+      out.push(compEn(c)+(ys.length?" "+ys.join("، "):"")+(won.length?(uiEn()?" (champions "+won.join(" and ")+")":" (بطل "+won.join(" و ")+")"):""));
+    });
+    return out.slice(-4).join(" · ");
+  })();
   const best=s.history.reduce((a,h)=>h.rating>a.rating?h:a,s.history[0]||{rating:0,club:"—",season:0});
-  const legacy=Math.min(99,Math.round(s.rep*.5+s.fame*.3+s.trophies.length*4+s.earned*.4+s.edu*.1));
   const nt=s.nt||{stage:"none",caps:0,goals:0,comps:[]};
+  const lv=(s.history||[]).map(h=>h.st||45);
+  const peak=lv.length?Math.max.apply(null,lv):45;
+  const avg=lv.length?lv.reduce((a,b)=>a+b,0)/lv.length:45;
+  const big=(s.trophies||[]).filter(t=>t.big).length;
+  // المسيرة بتتقاس بمستوى الأندية والألقاب أولاً، والكابس والفلوس آخر حاجة
+  const natMajor=(s.trophies||[]).filter(t=>t.nat).length;
+  const capsB=nt.caps>100?4:nt.caps>50?3:nt.caps>20?2:0;
+  // المستوى اللي وصلتله هو اللي بيحكم؛ الألقاب وزنها محدود ومش بتغلب المستوى
+  const contWins=(s.trophies||[]).filter(t=>t.cont===1).length;
+  const contWins2=(s.trophies||[]).filter(t=>t.cont===2).length;
+  const awd=(s.awards||[]);
+  const ballon=awd.filter(a=>a.t==="الكرة الذهبية").length;
+  const contPoty=awd.filter(a=>/أفضل لاعب في|أحسن لاعب في/.test(a.t)&&!/الدوري|شاب/.test(a.t)).length;
+  const indiv=Math.min(ballon*5,8)+Math.min(contPoty*1.2,3.6);
+  const base=8+peak*.50+avg*.08+s.rep*.08+s.fame*.05+capsB+indiv;
+  const honScale=clamp((peak-40)/55,.22,1.15);
+  const honRaw=((s.trophies||[]).length*0.22+big*0.7+contWins*1.2+contWins2*0.5+natMajor*1.2)*honScale;
+  const hon=Math.min(honRaw,0.25*(base+honRaw));
+  let legacy=Math.round(base+hon);
+  // من غير بطولة قارية كبيرة مفيش ٩٢؛ و٩٥+ عايزة البطولة القارية + جايزة عالمية
+  if(contWins===0)legacy=Math.min(legacy,91);
+  if(legacy>=95&&!(contWins>0&&ballon>0))legacy=94;
+  // سقف ناعم: فوق ٩٠ الدرجة بتضيق بالتدريج بدل ما تتقص عند ٩٩، فمسيرتين عظيمتين
+  // بياخدوا رقمين مختلفين. ٩٩ مش بتوصلها غير مسيرة كملت كل بند.
+  if(legacy>96)legacy=96+3.5*(legacy-96)/((legacy-96)+6);   // سقف ٩٩٫٥
+  legacy=clamp(Math.round(legacy),5,99);
   return {kind:"retired",title:"اعتزلت",summary:{
-    name:s.name,age:s.age,pos:POSITIONS[s.pos].name,
-    clubs:s.history.reduce((a,h)=>{if(a.indexOf(h.club)<0)a.push(h.club);return a;},[]),
+    name:s.name,age:s.age,pos:POSITIONS[s.pos].name,posEn:POSITIONS[s.pos].en||POSITIONS[s.pos].name,
+    clubs:clubList,
+    clubsLine:clubsLine,clubsLineEn:clubsLineEn,
     seasons:s.history.length,
-    bestRating:best.rating,bestSeason:best.season,bestClub:best.club,
-    earned:s.earned,trophies:s.trophies,fame:s.fame,rep:s.rep,
-    caps:nt.caps,ntStage:nt.stage,ntName:(NATION[s.nat]||NATION.EG).name,
-    comps:(nt.comps||[]).slice(-4),
+    bestRating:best.rating,bestSeason:best.season,bestClub:best.club,bestClubEn:best.clubEn||best.club,
+    totalApps:(s.history||[]).reduce((a,h)=>a+(h.apps||0),0),
+    totalGoals:(s.history||[]).reduce((a,h)=>a+(h.goals||0),0),
+    totalAssists:(s.history||[]).reduce((a,h)=>a+(h.assists||0),0),
+    earned:s.earned,
+    trophies:trophyLine,
+    awards:(function(){
+      const order=[],map=new Map();
+      for(const a of (s.awards||[])){
+        if(!map.has(a.t)){map.set(a.t,[]);order.push(a.t);}
+        if(a.season&&map.get(a.t).indexOf(String(a.season))<0)map.get(a.t).push(String(a.season));
+      }
+      return order.map(k=>{const ys=map.get(k);
+      const nat=k.indexOf(" (المنتخب)")>=0;
+      const nm=compEn(nat?k.replace(" (المنتخب)",""):k)+(nat?(uiEn()?" (national team)":" (المنتخب)"):"");
+      return nm+(ys.length?" "+ys.join("، "):"");});
+    })(),
+    ntTrophies:(s.trophies||[]).filter(t=>t.nat),
+    fame:s.fame,rep:s.rep,
+    caps:nt.caps,ntStage:nt.stage,ntName:(NATION[s.nat]||NATION.EG).name,ntNameEn:(CO[s.nat]&&CO[s.nat].latin)||(NATION[s.nat]||NATION.EG).name,
+    comps:compsLine,
     legacy,label:legacyLabel(legacy),
+    contWins,contWins2,ballon,contPoty,peakSt:Math.round(peak),
+    records:(function(){
+      const h=s.history||[];
+      if(!h.length)return [];
+      const out=[];
+      const byGoals=h.slice().sort((a,b)=>(b.goals||0)-(a.goals||0))[0];
+      if(byGoals&&byGoals.goals)out.push(["أكتر موسم تهديف",(uiEn()?(byGoals.clubEn||byGoals.club):byGoals.club)+" · "+byGoals.season+" — "+cnt(byGoals.goals,"goal")]);
+      const byApps=h.slice().sort((a,b)=>(b.apps||0)-(a.apps||0))[0];
+      if(byApps&&byApps.apps)out.push(["أكتر موسم مشاركة",byApps.season+" — "+cnt(byApps.apps,"match")]);
+      // أطول إقامة في نادي واحد
+      let best={club:null,en:null,n:0},cur={club:null,en:null,n:0};
+      for(const r of h){
+        if(r.club===cur.club)cur.n++;
+        else cur={club:r.club,en:r.clubEn||r.club,n:1};
+        if(cur.n>best.n)best={club:cur.club,en:cur.en,n:cur.n};
+      }
+      if(best.club)out.push(["أطول إقامة",(uiEn()?best.en:best.club)+" — "+cnt(best.n,"season")]);
+      const peakClub=h.slice().sort((a,b)=>(b.st||0)-(a.st||0))[0];
+      if(peakClub)out.push(["أعلى نادي لعبته",uiEn()?(peakClub.clubEn||peakClub.club):peakClub.club]);
+      return out;
+    })(),
     after:s.after||null
   },choices:[{label:"كمّل"}]};
 }
@@ -456,14 +785,165 @@ function afterCareerNode(s){
       {label:"أبعد عن الكورة خلاص",sub:"حياة تانية بعيد عن الملعب"}]};
 }
 
+/* ---------- من غير نادي (free agent) ---------- */
+function freeNode(s){
+  s.free=s.free||{months:0};
+  const offers=s.pending&&s.pending.kind==="offers"?s.pending.offers:[];
+  return {kind:"free",title:"من غير نادي",months:s.free.months,
+    text:"قاعد من غير نادي. بتتمرن لوحدك، والمصاريف بتمشي، وأي عرض بيبقى أصغر من اللي فات.",
+    lines:[
+      "شهور من غير نادي: "+s.free.months,
+      "فلوسك: "+money(s.money)+" · مصاريفك الشهرية: "+money(0.03+(s.upkeep||0)),
+      "لياقتك بتنزل لو مش بتتمرن"
+    ],choices:[{label:"شهر كمان"},{label:"أتمرن لوحدي (لياقة تزيد 6 · طاقة تنقص 8)"}]};
+}
+function freeAdvance(s,i){
+  s.free=s.free||{months:0};
+  if(i===1){
+    s.energy=clamp(s.energy-8,5,100);
+    s.attrs.pos=clamp((s.attrs.pos||0)+.3,5,99);
+    pushLog(s,"اتمرنت لوحدك في جيم قريب من البيت.","choice");
+  }else{
+    s.free.months++;
+    s.money=Math.max(0,s.money-(0.03+(s.upkeep||0)));
+    s.energy=clamp(s.energy-5,5,100);
+    s.morale=clamp(s.morale-3,5,95);
+    pushLog(s,"شهر من غير نادي — المصاريف بتمشي ومفيش ماتشات.","bad");
+  }
+  // عروض الأندية الصغيرة
+  if(s.free.months>=1&&chance(.5+(s.rep/200))){
+    const pool=[];
+    for(const lg of L){
+      for(let k=0;k<lg.clubs.length;k++){
+        const st=clubStrength(lg.id,k);
+        if(st<=overall(s)-8&&st>=Math.max(20,overall(s)-30))pool.push({league:lg.id,idx:k,st});
+      }
+    }
+    if(pool.length){
+      const c=pick(pool);
+      const band=(clubAt(c.league,c.idx)||[0,0,0,2])[3]||2;
+      const w=Math.max(0.02,wageFor(c.st,overall(s),s.age,c.league)*.55);
+      s.pending={kind:"offers",offers:[{
+        club:clubName(c.league,c.idx),clubEn:clubNameEn(c.league,c.idx),clubFull:clubFull(c.league,c.idx),budget:band,
+        league:leagueTitle(c.league),leagueId:c.league,idx:c.idx,
+        strength:c.st,strengthLabel:stLabel(c.st,c.league,c.idx),wage:Math.round(w*100)/100,
+        bonus:Math.round(w*.05*100)/100,years:1,sign:Math.round(w*.05*100)/100,
+        goalB:0,trophyB:0,release:0,lang:CO[clubCountry(c.league)].lang,
+        langName:CO[clubCountry(c.league)].langName,knows:true,
+        note:"عرض إنقاذ — نادي أصغر ومبلغ أقل"
+      }],note:"أول عرض بعد الغياب"};
+      return node(s);
+    }
+  }
+  s.pending={kind:"free"};
+  return node(s);
+}
+
+/* ---------- السوشيال ميديا ---------- */
+function postNow(s,id){
+  const p=POSTS.find(x=>x.id===id);
+  if(!p)return node(s);
+  s.postedThisSeason=true;
+  const e=Object.assign({},p.e||{});
+  const fol=e.followers||0;delete e.followers;
+  s.followers=Math.max(0,(s.followers||0)+Math.round(fol*(1+s.fame/120)));
+  if(e.money){s.money+=e.money;s.earned+=e.money;delete e.money;}
+  applyEffects(s,e);
+  if(chance(p.risk||0)){
+    const hit=RI(1,3);
+    s.fame=clamp(s.fame-hit*.7,0,100);s.rep=clamp(s.rep-hit*.8,0,100);
+    s.morale=clamp(s.morale-hit*2,5,95);
+    if(s.sponsors.length&&chance(.5)){
+      const lost=s.sponsors.pop();
+      pushLog(s,"البوست عمل أزمة — "+lost.name+" سحب السبونسرية.","bad");
+    }else{
+      pushLog(s,"البوست عمل أزمة — ناس كتير هاجمتك والمدرب اتكلم معاك.","bad");
+    }
+  }else{
+    pushLog(s,p.log,"good");
+  }
+  return node(s);
+}
+
+/* ---------- الفلوس والحياة ---------- */
+function buy(s,id){
+  const it=PURCHASES.find(x=>x.id===id);
+  if(!it||s.money<it.price)return node(s);
+  s.money=Math.round((s.money-it.price)*1000)/1000;
+  if(it.keep)s.upkeep=Math.round(((s.upkeep||0)+it.keep)*1000)/1000;
+  s.items.push({id:it.id,label:it.label,price:it.price,season:s.season});
+  applyEffects(s,it.e||{});
+  pushLog(s,"اشتريت "+it.label+" بـ"+money(it.price)+".","good");
+  return node(s);
+}
+function socialDo(s,id){
+  const a=SOCIAL.find(x=>x.id===id);
+  if(!a||s.money<(a.cost||0))return node(s);
+  s.money=Math.max(0,Math.round((s.money-(a.cost||0))*1000)/1000);
+  applyEffects(s,a.e||{});
+  if(a.e&&a.e.risky==="social"&&chance(.22)){
+    s.fame=clamp(s.fame-RI(1,2),0,100);s.rep=clamp(s.rep-1,0,100);
+    pushLog(s,"البوست عمل كلام وحش عليك.","bad");
+  }else pushLog(s,a.log,"choice");
+  return node(s);
+}
+function meetPartner(s){
+  if(s.partner||s.age<19)return node(s);
+  const names=["سارة","مريم","نور","هبة","دينا","ياسمين","أميرة","رنا"];
+  s.partner={name:pick(names),close:45,married:false,season:s.season};
+  pushLog(s,"بدأت علاقة مع "+s.partner.name+".","good");
+  s.morale=clamp(s.morale+4,0,100);
+  return node(s);
+}
+function marry(s){
+  if(!s.partner||s.partner.married)return node(s);
+  const cost=Math.max(0.3,s.contract.wage*2);
+  if(s.money<cost){pushLog(s,"مش قادر تتجوز دلوقتي — الفلوس مش مكفية.","bad");return node(s);}
+  s.money-=cost;
+  s.partner.married=true;s.partner.close=clamp(s.partner.close+15,0,100);
+  s.morale=clamp(s.morale+10,0,100);
+  pushLog(s,"اتجوزت "+s.partner.name+" — الفرح كلّف "+money(cost)+".","good");
+  return node(s);
+}
+function haveKid(s){
+  if(!s.partner||!s.partner.married)return node(s);
+  if(s.kids.length>=3)return node(s);
+  const cost=Math.max(0.1,s.contract.wage*.6);
+  s.money=Math.max(0,s.money-cost);
+  s.kids.push({season:s.season,age:0});
+  s.upkeep=(s.upkeep||0)+0.02;
+  s.morale=clamp(s.morale+9,0,100);
+  s.energy=clamp(s.energy-6,5,100);
+  pushLog(s,"خلفت طفل — البيت كبر والمصاريف زادت.","good");
+  return node(s);
+}
+
 /* ---------- الاختيار ---------- */
 function choose(s,i){
   const p=s.pending||{};
+  if(p.kind==="shirt")return pickShirt(s,i);
+  if(p.kind==="winter")return winterPick(s,i);
+  if(p.kind==="req")return resolveRequest(s,i);
+  if(p.kind==="decision"){
+    const d=DECISIONS.find(x=>x.id===p.decisionId);
+    const o=d&&d.options[i];
+    if(o){
+      applyDecision(s,o);
+      s.usedDecisions=s.usedDecisions||[];s.usedDecisions.push(d.id);
+      pushLog(s,"قرار: "+d.title+" — "+o.label+".","choice");
+      if(o.delayed){
+        s.delayed=s.delayed||[];
+        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title});
+      }
+    }
+    return finishPeriod(s);
+  }
   if(p.kind==="agent"){
     const a=AGENTS[i]||AGENTS[1];
     s.agent={id:a.id,name:a.name,trait:a.trait,greed:a.greed,dealRisk:a.dealRisk,rel:a.rel};
     pushLog(s,"اخترت "+a.name+" وكيل ليك ("+a.trait+").","good");
     if(s.flags&&s.flags.repickAgent){s.flags.repickAgent=false;return finishPeriod(s);}
+    if(!s.shirt){s.pending={kind:"shirt"};return node(s);}
     startSeason(s);
     return node(s);
   }
@@ -480,6 +960,15 @@ function choose(s,i){
     const c=ev&&ev.choices[i];
     if(c){applyEffects(s,c.e);pushLog(s,c.r,"choice");}
     s.afterEvent=null;
+    if(s.flags&&s.flags.changeAgent){
+      s.flags.changeAgent=false;
+      const oldA=s.agent;
+      s.agent=null;s.agentCooldown=2;
+      pushLog(s,"غيرت وكيلك. أول موسمين هتكون لوحدك في السوق — مفيش عروض كتير.","bad");
+      s.flags.repickAgent=true;
+      s.pending={kind:"agent",repick:true};
+      return node(s);
+    }
     if(s.flags&&s.flags.fireAgent){
       s.flags.fireAgent=false;
       const old=s.agent;
@@ -533,9 +1022,9 @@ function choose(s,i){
   }
   if(p.kind==="contract"){
     if(i<3){
-      const years=[2,3,4][i];
+      const years=Math.min([2,3,4][i],s.age<18?3:5);
       s.pending={kind:"nego",ctx:"renew",years:years,base:renewWage(s),
-        text:"قررت تجدد "+years+" سنين. العرض الأساسي من النادي "+money(renewWage(s))+" في السنة — وكيلك مستني تعليماتك."};
+        text:"قررت تجدد "+cnt(years,"year")+". العرض الأساسي من النادي "+money(renewWage(s))+" في السنة — وكيلك مستني تعليماتك."};
       return node(s);
     }else{
       pushLog(s,"قررت مش تجدد. هتشوف السوق.","info");
@@ -546,6 +1035,9 @@ function choose(s,i){
     startSeason(s);
     return node(s);
   }
+  if(p.kind==="free"){
+    return freeAdvance(s,i);
+  }
   if(p.kind==="retired"){
     if(!s.after)s.pending={kind:"aftercareer"};
     return node(s);
@@ -555,37 +1047,292 @@ function choose(s,i){
 
 function renewWage(s){
   const st=clubStrength(s.club.league,s.club.idx);
-  return wageFor(st,overall(s),s.age);
+  return wageFor(st,overall(s),s.age,s.club.league);
 }
 
 /* ---------- الموسم ---------- */
 
 /* ---------- قرارات الفترة (5 مجموعات) ---------- */
-const PERIOD_ACTIONS={
- train:{label:"التمرين",opts:[
-  {id:"t1",label:"تمرين عادي",sub:"مستوى أعلى · لياقة تنقص 6",e:{attrs:{tech:.6,pass:.6,pos:.5},energy:-6,prof:1},log:"اتمرنت تمرين عادي."},
-  {id:"t2",label:"تمرين إضافي",sub:"مستوى أعلى بكتير · لياقة تنقص 14 · إصابة أقرب",e:{attrs:{tech:1.2,pass:1.1,shoot:.7,pos:.7},energy:-14,prof:2,injury:.12},log:"قعدت بعد التمرين لوحدك على الملعب — تمرين زيادة."},
-  {id:"t3",label:"جيم",sub:"بنية تزيد · لياقة تنقص 10",e:{attrs:{phys:1.8,pace:.7},energy:-10,prof:1},log:"نزلت الجيم ورفعت أوزان."},
-  {id:"t4",label:"راحة",sub:"لياقة تزيد 14 · سعادة تزيد 2",e:{energy:14,morale:2,prof:-1},log:"ارتحت النهارده من غير تمرين."}]},
- sleep:{label:"النوم",opts:[
-  {id:"s1",label:"أنام بدري",sub:"لياقة تزيد 10 · سعادة تنقص 1",e:{energy:10,morale:-1},log:"نمت بدري."},
-  {id:"s2",label:"نوم عادي",sub:"لياقة تزيد 3",e:{energy:3},log:"نمت عادي."},
-  {id:"s3",label:"سهر وخروجات",sub:"سعادة تزيد 6 · لياقة تنقص 12 · انضباط ينقص 3",e:{morale:6,energy:-12,prof:-3},log:"سهّرت مع صحابك لحد الفجر."}]},
- disc:{label:"الانضباط",opts:[
-  {id:"d1",label:"التزام بالمواعيد",sub:"انضباط يزيد 4 · ثقة المدرب تزيد",e:{prof:4,rel:.6},log:"حضرت كل حاجة في معادها — المدرب لاحظ."},
-  {id:"d2",label:"نظام أكل",sub:"لياقة تزيد 6 · انضباط يزيد 2",e:{energy:6,prof:2},log:"مشيت على نظام أكل."},
-  {id:"d3",label:"مشاكل مع المدرب",sub:"سعادة تزيد 4 · انضباط ينقص 5 · ثقة المدرب تنقص",e:{morale:4,prof:-5,rel:-1.4},log:"دخلت في كلام مع المدرب قدام الكل."}]},
- lang:{label:"تعلم لغة",opts:[
-  {id:"l1",label:"درس لغة",sub:"اللغة تزيد 12 · لياقة تنقص 4",e:{lang:1,energy:-4},log:"خدت درس في اللغة."},
-  {id:"l2",label:"قراية وثقافة",sub:"تعليم يزيد 3 · عقلية تزيد 1",e:{edu:3,mental:1},log:"قريت كتاب."}]},
- social:{label:"السوشيال والصحاب",opts:[
-  {id:"c1",label:"أنزل محتوى",sub:"شهرة تزيد 2.5 · ممكن أزمة",e:{fame:2.5,energy:-3,risky:"social"},log:"نزلت محتوى على السوشيال ميديا."},
-  {id:"c2",label:"خروج مع الصحاب",sub:"شهرة تزيد 1.6 · سعادة تزيد 4 · لياقة تنقص 2",e:{morale:4,fame:1.6,rep:.3,energy:-2},log:"خرجت مع صحابك واتصورت — الناس شافتك."},
-  {id:"c3",label:"أقعد أرتاح",sub:"سعادة تزيد 2 · عقلية تزيد 1",e:{morale:2,mental:1},log:"قعدت لوحدك ترتاح."}]}
-};
+const PERIOD_ACTIONS=(root.CS_CONTENT&&root.CS_CONTENT.periods)||{};;
+const GROUP_LEGEND=(root.CS_CONTENT&&root.CS_CONTENT.legends)||{};;
+/* ---------- أعمال يعملها اللاعب بنفسه (زي BitLife) ---------- */
+const SELF=(root.CS_CONTENT&&root.CS_CONTENT.self)||[];
+const PURCHASES=(root.CS_CONTENT&&root.CS_CONTENT.purchases)||[];
+const SOCIAL=(root.CS_CONTENT&&root.CS_CONTENT.social)||[];
+const POSTS=(root.CS_CONTENT&&root.CS_CONTENT.posts)||[];
+const SPONSOR_NAMES=(root.CS_CONTENT&&root.CS_CONTENT.sponsorNames)||["براند"];;
+
+/* ---------- رقم القميص ---------- */
+const SHIRT_OPTIONS=[10,9,7,11,8,6,4,1,17,23];
+function shirtWeight(n){
+  if(n===10)return {t:"رقم صانع الألعاب — الجمهور بيطلب منه كل حاجة",w:1};
+  if(n===9)return {t:"رقم المهاجم — الأهداف مش اختيار",w:1};
+  if(n===7)return {t:"رقم الجناح الكلاسيكي — مساحة وضغط أقل",w:.6};
+  if(n===1)return {t:"رقم الحارس — عالم تاني خالص",w:.4};
+  return {t:"رقم عادي، مش هيزعل حد ولا هيفرح حد",w:0};
+}
+function shirtNode(s){
+  return {kind:"shirt",title:"رقم قميصك",sub:"الأرقام مش أرقام",
+    text:"اختار رقمك قبل الموسم الأول. لو حد كبير في الفريق لابس نفس الرقم، مش مضمون إنه يسيبلك هو.",
+    choices:SHIRT_OPTIONS.map(n=>({label:"رقم "+n,sub:shirtWeight(n).t}))};
+}
+function pickShirt(s,i){
+  const n=SHIRT_OPTIONS[i]||10, w=shirtWeight(n);
+  const star=(s.rep<35&&(n===10||n===9||n===7));
+  if(star&&chance(.55)){
+    s.shirt=n+1;
+    s.morale=clamp(s.morale-4,0,100);
+    s.trust=clamp((s.trust==null?50:s.trust)-3,0,100);
+    pushLog(s,"طلبت رقم "+n+" — اللاعب الكبير في الفريق رفض يسيبلك هو، ولقيت نفسك بـ"+(n+1)+".","bad");
+  }else{
+    s.shirt=n;
+    pushLog(s,"لبست رقم "+n+".","info");
+    if(w.w>=1){s.fame=clamp(s.fame+1.5,0,100);s.morale=clamp(s.morale+3,0,100);}
+  }
+  startSeason(s);
+  return node(s);
+}
+
+/* ---------- شريطة الكابتن ---------- */
+function captainScore(s){
+  return ((s.trust==null?50:s.trust)*.6)+s.rep*.4+(s.age>=28?10:0)+(s.captain?6:0);
+}
+function captainCheck(s){
+  const sc=captainScore(s);
+  if(!s.captain&&s.age>=23&&sc>=64&&chance(.4)){
+    s.captain=true;s.morale=clamp(s.morale+6,0,100);
+    pushLog(s,"بقيت كابتن الفريق — الشريطة على دراعك.","good");
+  }else if(s.captain&&sc<52&&chance(.55)){
+    s.captain=false;s.morale=clamp(s.morale-9,0,100);s.rep=clamp(s.rep-1.5,0,100);
+    pushLog(s,"شالوا منك شريطة الكابتن.","bad");
+  }
+}
+
+/* ---------- الكروت والإيقاف ---------- */
+function cardsCheck(s,apps){
+  const y=Math.round(apps*(0.16+(s.prof<50?.1:0))*R(.7,1.5));
+  let bans=0;
+  if(y>=10)bans+=2;else if(y>=5)bans+=1;
+  const red=chance(.05+(s.prof<45?.05:0));
+  if(red)bans+=3;
+  s.cards={y:y,r:red?1:0};
+  if(bans){
+    s.banNext=bans;
+    pushLog(s,"إنذارات: "+y+(red?" وكارت أحمر":"")+" — إيقاف "+cnt(bans,"match")+".","bad");
+  }
+  return bans;
+}
+
+/* ---------- طلب الانتقال أو الإعارة ---------- */
+function requestNode(s){
+  const cl=clubName(s.club.league,s.club.idx);
+  return {kind:"req",title:"تطلب تنتقل؟",sub:cl,
+    text:"ممكن تطلب من النادي إنه يسيبك، أو تطلب إعارة تلعب بيها. الرد مش في إيدك، والطريقة اللي بتطلب بيها بتفرق في الرد وفي علاقتك بالنادي.",
+    choices:[
+      {label:"اطلب بشكل خاص — وكيلك يكلم الإدارة",sub:"بطيء · بيحافظ على علاقتك"},
+      {label:"اطلب علنًا في الإعلام",sub:"أسرع · بيضرب علاقتك بالنادي والجمهور"},
+      {label:"اطلب إعارة تلعب بيها",sub:"النادي هيوافق بس لو مش محتاجك"},
+      {label:"بلاش، أكمّل هنا",sub:"مفيش مخاطرة"}]};
+}
+function loanDest(s){
+  const ovr=overall(s);
+  const pool=[];
+  for(const lg of L){
+    for(let i=0;i<lg.clubs.length;i++){
+      const st=clubStrength(lg.id,i);
+      if(st>ovr+2||st<ovr-12)continue;
+      if(lg.id===s.club.league&&i===s.club.idx)continue;
+      if(clubCountry(lg.id)!==clubCountry(s.club.league))continue; // إعارة محلية
+      pool.push({league:lg.id,idx:i,st});
+    }
+  }
+  if(!pool.length)return null;
+  return pick(pool);
+}
+function resolveRequest(s,i){
+  s.reqSeason=s.season;
+  if(i===3){pushLog(s,"فكرت تطلب انتقال، وقفلت الموضوع.","info");s.pending={kind:"period"};return node(s);}
+  const trust=(s.trust==null?50:s.trust);
+  const ovr=overall(s), st=clubStrength(s.club.league,s.club.idx);
+  const important=clamp((trust/100)*.5+(ovr-st+10)/30*.3+(s.rep/100)*.2,0,.95);
+  const yearsLeft=s.contract.years||0;
+  const pricey=yearsLeft>=3||important>.62;
+
+  if(i===2){ // إعارة
+    const need=clamp((s.squadNeed||.5)*.6+(trust/100)*.4,0,1);
+    if(need>.55&&chance(.7)){
+      s.trust=clamp(trust-5,0,100);
+      pushLog(s,"طلبت إعارة — المدرب قال إنه محتاجك ومش هيسيبك تخرج.","bad");
+      s.pending={kind:"period"};return node(s);
+    }
+    const d=loanDest(s);
+    if(!d){s.trust=clamp(trust-3,0,100);pushLog(s,"مفيش نادي يوافق يستقبلك بإعارة في المستوى ده.","bad");s.pending={kind:"period"};return node(s);}
+    s.loan={from:{league:s.club.league,idx:s.club.idx},until:s.season+1};
+    const fromName=clubName(s.club.league,s.club.idx);
+    s.club={league:d.league,idx:d.idx};
+    s.squadNeed=R(.45,.95);
+    pushLog(s,"خرجت إعارة من "+fromName+" لـ"+clubName(d.league,d.idx)+" — هتلعب، وترجع آخر الموسم.","good");
+    s.morale=clamp(s.morale+6,0,100);
+    s.pending={kind:"period"};return node(s);
+  }
+
+  const isPublic=(i===1);
+  if(isPublic){
+    s.rep=clamp(s.rep-3,0,100);s.fame=clamp(s.fame+2,0,100);
+    s.trust=clamp(trust-12,0,100);
+    pushLog(s,"طلبت الانتقال علنًا على التليفزيون — الإدارة اتضايقت والجمهور انقسم.","bad");
+  }else{
+    s.trust=clamp(trust-2,0,100);
+    if(s.agent)s.agent.rel=clamp(s.agent.rel+3,0,100);
+  }
+
+  const acceptP=clamp(.5-important*.45+(yearsLeft<=1?.22:0)+(isPublic?.12:0),.06,.85);
+  if(chance(acceptP)){
+    pushLog(s,"النادي وافق يسمحلك بالانتقال"+(isPublic?" بعد الطلب العلني":" — وكيلك رتّب الموضوع بهدوء")+".","good");
+    if(pricey&&chance(.5)){
+      s.askingPrice=Math.round(valueFor(st,ovr,s.age)*R(1.8,3.2)*100)/100;
+      pushLog(s,"حطّوا سعر "+money(s.askingPrice)+" — سعر محدش هيدفعه.","bad");
+    }
+    openOffers(s,true);
+    if(s.pending.kind==="offers")return node(s);
+    s.pending={kind:"period"};return node(s);
+  }
+  s.trust=clamp(s.trust-(isPublic?8:4),0,100);
+  s.morale=clamp(s.morale-6,0,100);
+  pushLog(s,"النادي رفض طلبك وقال إنك بتكمّل معاهم"+(isPublic?"، والمدرب سابك بره التشكيل بعدها":"")+".","bad");
+  if(isPublic)s.minutesMod=(s.minutesMod||1)*.75;
+  s.pending={kind:"period"};return node(s);
+}
+
+/* ---------- نافذة الانتقالات الشتوية ---------- */
+function winterNode(s){
+  return {kind:"winter",title:"آخر يوم في يناير",sub:"نافذة الشتا",
+    text:"وكيلك على التليفون: عرض بيوصل النهارده، وبعد النهارده مفيش كلام لحد الصيف. لو رفضت، ممكن تقعد ٤ شهور مش بتلعب.",
+    choices:[{label:"اسمع العروض",sub:"ممكن تتحرك دلوقتي — وممكن الصفقة تفشكل وتقع"},
+             {label:"أقفل الباب لحد الصيف",sub:"تبقى في ناديك · ٤ شهور على الدكة أسهل"}]};
+}
+function winterPick(s,i){
+  if(i===0){
+    openOffers(s,false);
+    if(s.pending.kind==="offers")return node(s);
+    s.minutesMod=(s.minutesMod||1)*.7;
+    pushLog(s,"فتحت باب يناير والصفقة وقعت — قعدت باقي الموسم على الدكة.","bad");
+    return finishPeriod(s);
+  }
+  s.minutesMod=(s.minutesMod||1)*.82;
+  pushLog(s,"قفلت باب يناير — المدرب لعب باللي معاه.","info");
+  return finishPeriod(s);
+}
+
+/* ---------- الجوايز ---------- */
+const BIG5=["EN","ES","IT","DE","FR"];
+function awardsCheck(s,st){
+  const out=[];
+  const goals=st.goals, apps=st.apps, rating=st.rating, pos=st.pos;
+  if(goals>=18&&(s.pos==="ST"||s.pos==="W"))out.push({t:"هداف الدوري",v:.4,f:3});
+  if(s.age<=21&&apps>=18&&rating>=7.3)out.push({t:"أحسن لاعب شاب في الدوري",v:.5,f:4});
+  // أحسن لاعب في القارة: بطولتها القارية مع النادي، أو موسم استثنائي في قارة صغيرة
+  const cc=confOf(s.club.league), C=(CONF[cc]||{poty:"أفضل لاعب في القارة"});
+  const potyGap=(s.lastPoty==null?99:s.season-s.lastPoty);
+  if(((st.cont&&st.cont.won&&st.cont.tier===1&&rating>=7.2)||(cc!=="UEFA"&&s.rep>=82&&s.fame>=70&&pos<=1))&&potyGap>=2){
+    out.push({t:C.poty,v:1.5,f:9});s.lastPoty=s.season;
+  }
+  // الكرة الذهبية: دوري كبير + مستوى عالي + بطولة أوروبا مع النادي
+  const ballonGap=(s.lastBallon==null?99:s.season-s.lastBallon);
+  if(BIG5.indexOf(clubCountry(s.club.league))>=0&&rating>=7.6&&pos<=3&&s.rep>=78&&s.contThis===1&&ballonGap>=2){
+    out.push({t:"الكرة الذهبية",v:3.4,f:22});s.lastBallon=s.season;
+  }
+  for(const a of out){
+    s.awards=s.awards||[];
+    s.awards.push({t:a.t,season:s.season,club:clubLabel(s)});
+    s.valueMod=clamp((s.valueMod||1)*(1+a.v*.06),.7,1.8);
+    s.fame=clamp(s.fame+a.f,0,100);
+    s.rep=clamp(s.rep+1.2,0,100);
+    pushLog(s,"جائزة: "+a.t+" ("+seasonPair(s)+").","good");
+  }
+  return out;
+}
+
+/* ---------- القرارات الواقعية (٦١ موقف من ورقة البحث) ---------- */
+const DECISIONS=(root.CS_DECISIONS)||[];
+function decWhereOk(s,w){
+  if(!w||w==="any")return true;
+  const abroad=clubCountry(s.club.league)!=="EG";
+  return w==="abroad"?abroad:!abroad;
+}
+function decOpen(s,d){
+  const t=d.trig||{};
+  if(s.age<t.minAge||s.age>t.maxAge)return false;
+  if(!decWhereOk(s,t.where))return false;
+  if(t.need==="agent"&&!s.agent)return false;
+  if(t.need==="nt"&&(!s.nt||s.nt.stage!=="senior"))return false;
+  if(t.once!==false&&(s.usedDecisions||[]).indexOf(d.id)>=0)return false;
+  return true;
+}
+function pickDecision(s){
+  const pool=DECISIONS.filter(d=>decOpen(s,d));
+  if(!pool.length)return null;
+  const ok=pool.filter(d=>chance((d.trig&&d.trig.chance)||1));
+  if(!ok.length)return null;
+  return pick(ok);
+}
+const DEC_LABELS={m:"دقائق",t:"ثقة المدرب",f:"لياقة",r:"سمعة",k:"سوق","$":"فلوس",h:"سعادة"};
+function decDeltaText(dd){
+  const out=[];
+  ["m","t","f","r","k","$","h"].forEach(k=>{
+    const v=dd&&dd[k];
+    if(!v)return;
+    const unit=(k==="m")?"%":"";
+    out.push(DEC_LABELS[k]+" "+(v>0?"+":"-")+Math.abs(v)+unit);
+  });
+  return out.join(" · ");
+}
+function applyDecision(s,opt){
+  const d=(opt&&opt.d)||{};
+  if(d.m)s.minutesMod=clamp((s.minutesMod||1)*(1+d.m/100),.35,1.6);
+  if(d.t){
+    s.trust=clamp((s.trust==null?50:s.trust)+d.t*8,0,100);
+    s.contract.rel=clamp((s.contract.rel==null?50:s.contract.rel)+d.t*4,0,100);
+  }
+  if(d.f)s.injuryRisk=clamp((s.injuryRisk||0)+d.f*.05,0,1);
+  if(d.r)s.rep=clamp(s.rep+d.r*2.2,0,100);
+  if(d.k){
+    s.valueMod=clamp((s.valueMod||1)*(1+d.k*.04),.7,1.5);
+    if(d.k>0)s.fame=clamp(s.fame+d.k*.8,0,100);
+  }
+  if(d.$)s.money=Math.max(0,s.money+d.$*.05);
+  if(d.h)s.morale=clamp(s.morale+d.h*5,5,95);
+}
+function decisionNode(s){
+  const d=DECISIONS.find(x=>x.id===s.pending.decisionId)||DECISIONS[0];
+  return {kind:"decision",title:d.title,sub:"قرار",text:d.text,
+    choices:d.options.map(o=>({label:o.label,sub:decDeltaText(o.d)}))};
+}
+const SELF_PER_PERIOD=2;
+
+function selfNode(s){
+  const left=s.selfLeft==null?SELF_PER_PERIOD:s.selfLeft;
+  return {kind:"self",title:"اعملها بنفسك",sub:"الطاقة تسمح بحاجتين كمان في الفترة دي",
+    left,actions:SELF.map(a=>({id:a.id,label:a.label,cost:a.cost}))};
+}
+function selfAct(s,id){
+  const left=s.selfLeft==null?SELF_PER_PERIOD:s.selfLeft;
+  if(left<=0||s.energy<15)return node(s);
+  const a=SELF.find(x=>x.id===id);
+  if(!a)return node(s);
+  s.selfLeft=left-1;
+  applyEffects(s,a.e);
+  if(a.e.risky==="social"&&chance(.22)){
+    const hit=RI(1,2);
+    s.fame=clamp(s.fame-hit*.8,0,100);s.rep=clamp(s.rep-hit*.6,0,100);
+    pushLog(s,"البوست عمل كلام وحش — ناس هاجمتك.","bad");
+  }else pushLog(s,a.log,"choice");
+  return node(s);
+}
+
 function periodNode(s){
   const groups=Object.keys(PERIOD_ACTIONS).map(g=>({
-    id:g,label:PERIOD_ACTIONS[g].label,used:(s.usedGroups||{})[g]||null,
+    id:g,label:PERIOD_ACTIONS[g].label,used:(s.usedGroups||{})[g]||null,legend:GROUP_LEGEND[g]||"",
     opts:PERIOD_ACTIONS[g].opts.map(o=>({id:o.id,label:o.label,sub:o.sub}))}));
   const t=(s.period===1)?"نص الموسم الأول":"نص الموسم التاني";
   return {kind:"period",title:"فترة "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" — "+t,
@@ -614,6 +1361,11 @@ function advance(s){
   s.usedEvents=s.usedEvents||[];
   let cand=pool.filter(e=>!s.usedEvents.includes(e.id));
   if(!cand.length){s.usedEvents=[];cand=pool;}
+  const dec=pickDecision(s);
+  if(dec&&chance(.62)){
+    s.pending={kind:"decision",decisionId:dec.id};
+    return node(s);
+  }
   if(cand.length&&chance(.7)){
     const ev=pick(cand);s.usedEvents.push(ev.id);
     s.pending={kind:"event",eventId:ev.id};s.afterEvent="period";
@@ -623,7 +1375,10 @@ function advance(s){
 }
 function finishPeriod(s){
   if(s.period===1){
-    s.period=2;s.actionsLeft=3;s.usedGroups={};
+    s.period=2;s.actionsLeft=3;s.usedGroups={};s.selfLeft=SELF_PER_PERIOD;
+    if(s.age>=18&&s.windowSeason!==s.season&&chance(.28)){
+      s.windowSeason=s.season;s.pending={kind:"winter"};return node(s);
+    }
     pushLog(s,"نص الموسم — "+clubName(s.club.league,s.club.idx)+" دخل النص التاني.","season");
     s.pending={kind:"period"};
     return node(s);
@@ -659,7 +1414,7 @@ function momentNode(s){
 }
 function resolveMoment(s,i){
   const m=s.pending.moment||{opp:"—",score:1};
-  const dirs=["شمال","يمين","النص"];
+  const dirs=["على الشمال","على اليمين","في النص"];
   const dir=dirs[i]||"النص";
   const keeper=chance(.45)?"شمال":(chance(.85)?"يمين":"النص");
   const nerve=clamp((s.mental-45)/110+(s.prof-50)/140,-.3,.35);
@@ -668,12 +1423,12 @@ function resolveMoment(s,i){
   if(hit){
     s.rep=clamp(s.rep+2.4,0,100);s.fame=clamp(s.fame+2.8,0,100);
     s.morale=clamp(s.morale+7,0,100);s.mental=clamp(s.mental+1.5,0,100);
-    line="جبت ضربة الجزاء في الدقيقة 90 ضد "+m.opp+" ("+dir+"). الملعب انفجر.";
+    line="جبت ضربة الجزاء في الدقيقة 90 ضد "+m.opp+" — سددتها "+dir+". الملعب انفجر.";
     pushLog(s,line,"good");
   }else{
     s.rep=clamp(s.rep-.7,0,100);s.morale=clamp(s.morale-6,0,100);
     s.fame=clamp(s.fame+.5,0,100);s.mental=clamp(s.mental+.8,0,100);
-    line=(dir===keeper?"الحارس صد ضربة الجزاء":"ضربتها بره المرمى")+" في الدقيقة 90 ضد "+m.opp+" ("+dir+").";
+    line=(dir===keeper?"الحارس صد ضربة الجزاء":"ضربتها بره المرمى")+" في الدقيقة 90 ضد "+m.opp+" — سددتها "+dir+".";
     pushLog(s,line,"bad");
   }
   s.momentLine=line;s.momentDone=true;
@@ -684,7 +1439,7 @@ function resolveMoment(s,i){
 function startSeason(s){
   s.phase="season";
   s.momentDone=false;s.momentLine=null;
-  s.period=1;s.actionsLeft=3;s.usedGroups={};
+  s.period=1;s.actionsLeft=3;s.usedGroups={};s.selfLeft=SELF_PER_PERIOD;
   s.squadNeed=R(.15,.95);
   s.pending={kind:"period"};
 }
@@ -716,13 +1471,45 @@ function endSeason(s){
   // فرص المشاركة: نادي قوي + انت أقل منه = دكة
   const gap=perf-st;
   let minutes=clamp(.45+gap/60+s.squadNeed*.25,.08,.99);
+  // ثقة المدرب وقرارات اللاعب بتحكم الدقائق
+  minutes=clamp(minutes*(s.minutesMod||1)*(.86+((s.trust==null?50:s.trust)/100)*.28),.04,.99);
+  if(s.minutesMod&&s.minutesMod!==1)s.minutesMod=1+(s.minutesMod-1)*.5;
+  // قاعدة ٣: ابن ١٦-١٨ في نادي مصري كبير مش بيلعب أساسي (٠-٣ مباريات)
+  if(s.age<=18&&clubCountry(s.club.league)==="EG"&&st>=62)minutes=Math.min(minutes,.12);
   if(s.contract.years===0)minutes*=.6;
 
-  const rating=clamp(6.0+(perf-st)/28+gap/100+R(-.5,.6),3.5,9.9);
-  const apps=Math.round(minutes*34);
+  // المدرب بيتعلم من آخر ٣ مواسم — والدقايق بتتغير على اللي اتعلمه
+  const rf=recentForm(s,3);
+  if(rf.n>=2){
+    if(rf.rating>=7.15){
+      minutes=clamp(minutes*1.06,.04,.99);
+      if(s.aiCoach!==1){s.aiCoach=1;pushLog(s,"المدرب شاف آخر مواسمك وقرر يبني الفريق عليك — دقايقك بتزيد.","good");}
+    }else if(rf.rating<=6.05){
+      minutes=clamp(minutes*.92,.04,.99);
+      if(s.aiCoach!==2){s.aiCoach=2;pushLog(s,"المدرب مش مقتنع بمستواك في التدريب، ودقايقك بتقل.","bad");}
+    }else if(s.aiCoach){s.aiCoach=0;}
+  }
+  let markPen=0;
+  if(s.rep>=60&&rf.n>=2&&rf.rating>=7.3){
+    markPen=0.18;
+    if(!s.aiMark){s.aiMark=1;pushLog(s,"الخصوم بقوا يحطوا عليك رقابة مضاعفة بعد الموسم اللي فات.","bad");}
+  }else if(s.rep<55&&s.aiMark){s.aiMark=0;}
+  const rating=clamp(5.45+(ovr-50)*0.062+Math.max(-25,Math.min(gap,20))*0.02+R(-.35,.4)-markPen,3.5,9.9);
+  let apps=Math.round(minutes*42);
+  // إصابة في نص الموسم: بتاكل مباريات فعلاً، مش سطر في التقرير
+  const injP=clamp(0.07+(s.injuryRisk||0)*0.40+(s.energy<55?0.06:0)+(s.age>=30?0.03:0),0,0.50);
+  if(apps>6&&chance(injP)){
+    const out=Math.min(apps-2,RI(2,9));
+    apps-=out;
+    s.injuryRisk=clamp((s.injuryRisk||0)-0.2,0,1);
+    s.morale=clamp(s.morale-6,5,95);
+    pushLog(s,"إصابة في نص الموسم — غيبت "+cnt(out,"match")+" ونزلت من الحسابات.","bad");
+  }
+  if(s.banNext){const b=Math.min(apps,s.banNext);apps-=b;s.banNext=0;
+    pushLog(s,"قضيت الإيقاف ("+cnt(b,"match")+") — نزلت من الحسابات.","bad");}
   const posG=({GK:0,CB:.04,FB:.06,DM:.08,CM:.14,AM:.32,W:.35,ST:.6})[s.pos]||.1;
-  const goals=Math.round(apps*posG*(ovr/70)*R(.6,1.4));
-  const assists=Math.round(apps*(({GK:.01,CB:.05,FB:.18,DM:.14,CM:.28,AM:.42,W:.4,ST:.22})[s.pos]||.1)*(ovr/70)*R(.6,1.4));
+  let goals=Math.round(apps*posG*(ovr/70)*R(.6,1.4));
+  let assists=Math.round(apps*(({GK:.01,CB:.05,FB:.18,DM:.14,CM:.28,AM:.42,W:.4,ST:.22})[s.pos]||.1)*(ovr/70)*R(.6,1.4));
 
   // نتيجة الفريق
   const teamPerf=st+R(-8,8)+(ovr>st?4:0);
@@ -734,39 +1521,104 @@ function endSeason(s){
   const vis=({EG:.9,SA:1.3,AE:1,QA:1,MA:.85,TN:.8,DZ:.8,EN:1.6,ES:1.5,IT:1.45,DE:1.4,FR:1.35})[s.club.league]||1;
   const repBefore=s.rep, fameBefore=s.fame;
   let repGain=0;
-  if(apps>=15)repGain=clamp(1.0+(rating-6.3)*0.9*vis+goals*0.06+assists*0.05,0,5);
+  if(apps>=15)repGain=clamp(1.2+(rating-6.2)*1.0*vis+goals*0.07+assists*0.05,0,5.5);
   else repGain=clamp((rating-6.6)*0.4,0,1);
   if(apps<8&&rating<6.3)repGain=-0.4;
   s.rep=clamp(s.rep+repGain,0,100);
-  let fameGain=clamp(Math.max(0,rating-6.4)*1.1*vis*(st/75)+(pos<=2?1.4:0),0,4.5);
+  let fameGain=clamp(Math.max(0,rating-6.4)*1.1*vis*(st/95)+(pos<=2?1.2:0),0,4.5);
   if(s.squadNeed>0.72&&minutes>0.6)fameGain=clamp(fameGain+0.8,0,5);
   s.fame=clamp(s.fame+fameGain,0,100);
   s.exp=clamp(s.exp+8,0,100);
+  s.peakSt=Math.max(s.peakSt||st,st);
 
   // تطوير القدرات حسب السن
   grow(s,minutes,rating);
 
-  // فلوس الموسم
-  const wage=(s.contract.wage||.05);
+  // فلوس الموسم — الجنيه بيفقد قيمة (قاعدة ٤)
+  const fxOld=s.fx||50;
+  s.fx=Math.round(fxOld*(1+R(.04,.13))*10)/10;
+  let realCut=1;
+  if(clubCountry(s.club.league)==="EG")realCut=clamp(50/s.fx,.55,1);
+  if(s.fx/fxOld>1.09)pushLog(s,"الجنيه نزل قدام الدولار ("+s.fx+" جنيه للدولار) — مرتبك قيمته الحقيقية قلّت.","bad");
+  const wage=(s.contract.wage||.05)*realCut;
   s.money+=wage*.7; s.earned+=wage*.7;
+  // مصاريف الحياة والصيانة
+  const living=0.04+(s.upkeep||0)+s.kids.length*0.02;
+  s.money=Math.max(0,s.money-living);
+  if(s.money<=0.01)pushLog(s,"فلوسك خلصت — لازم تقلل المصاريف.","bad");
   if(pos<=3&&chance(.5)){const b=wage*.4;s.money+=b;s.earned+=b;}
   if(goals&&s.contract.goalB){const gb=goals*s.contract.goalB;s.money+=gb;s.earned+=gb;}
 
   // بطولات
   const trophy=[];
-  if(pos===1&&chance(.55)){trophy.push("الدوري");s.trophies.push({t:"الدوري",club:clubName(s.club.league,s.club.idx),season:s.season});}
-  if(pos<=4&&chance(.25)){trophy.push("كأس");s.trophies.push({t:"كأس",club:clubName(s.club.league,s.club.idx),season:s.season});}
+  if(pos===1&&chance(.55)){const tn=leagueTitle(s.club.league);trophy.push(tn);s.trophies.push({t:tn,club:clubFull(s.club.league,s.club.idx),season:s.season,big:true});}
+  if(pos<=4&&chance(.25)){const cn=cupName(s.club.league);trophy.push(cn);s.trophies.push({t:cn,club:clubFull(s.club.league,s.club.idx),season:s.season});}
+
+  // البطولات القارية للأندية — بتتلعب كل موسم حسب ترتيب النادي في اتحاده القاري
+  const cont=contCampaign(s,st,ovr,rating);
+  if(cont){apps+=cont.apps||0;goals+=cont.goals||0;}   // مباريات البطولة القارية جزء من الموسم
+  if(cont){
+    if(cont.trophy){trophy.push(cont.trophy.t);s.trophies.push(cont.trophy);}
+    s.contThis=cont.won?cont.tier:0;
+    if(cont.won&&cont.tier===1){s.contWins=(s.contWins||0)+1;
+      if(cont.conf==="UEFA")s.uclWins=(s.uclWins||0)+1;}
+  }else{s.contThis=0;}
+
+  captainCheck(s);
+  cardsCheck(s,apps);
+  const aw=awardsCheck(s,{goals,apps,rating,pos,cont:cont});
 
   // المنتخب
   const nt=nationCheck(s);
 
+  // إصابة خطيرة لو اللياقة واطية طول الموسم
+  if(s.energy<35&&chance(.28)){
+    if(chance(.3)){
+      // قاعدة ٦: الرباط الصليبي — ٧ شهور غياب، و٦٥٪ بس بيرجعوا على نفس المستوى
+      const back=chance(.65);
+      s.attrs.pace=clamp((s.attrs.pace||50)-(back?R(3,7):R(9,15)),5,99);
+      s.attrs.phys=clamp((s.attrs.phys||50)-(back?R(2,5):R(6,11)),5,99);
+      s.mental=clamp((s.mental||50)+(back?1.5:-1),0,100);
+      s.morale=clamp(s.morale-14,5,95);
+      s.injurySeasons=(s.injurySeasons||0)+1;
+      pushLog(s,"رباط صليبي — ٧ شهور غياب عن الملاعب و"+(back?"رجعت قريب من مستواك":"رجعت أقل من مستواك بمسافة"),"bad");
+    }else{
+      const out=RI(2,6);
+      s.attrs.pace=clamp((s.attrs.pace||50)-R(2,6),5,99);
+      s.attrs.phys=clamp((s.attrs.phys||50)-R(1,4),5,99);
+      s.morale=clamp(s.morale-10,5,95);
+      s.injurySeasons=(s.injurySeasons||0)+1;
+      pushLog(s,"إصابة عضلية خطيرة في آخر الموسم — غيبت "+out+" أسابيع ونزلت سرعتك.","bad");
+    }
+  }
   // الطاقة بتترجع
   s.energy=clamp(s.energy+40,30,100);
   s.morale=clamp(s.morale+(rating>6.8?4:-2),10,95);
   s.contract.years=Math.max(0,(s.contract.years||0)-1);
   s.seasons++;
+  s.agentCooldown=Math.max(0,(s.agentCooldown||0)-1);
+  // سوشيال: متابعين بيزيدوا من الشهرة والنتايج، وبيقلوا لو مفيش بوستات
+  const fGain=Math.round(s.fame*90+s.rep*45+apps*25+(s.postedThisSeason?400:0));
+  s.followers=Math.max(0,Math.round((s.followers||0)*(s.postedThisSeason?1.12:0.94)+fGain));
+  s.postedThisSeason=false;
+  // سبونسورات
+  if(s.fame>25&&s.sponsors.length<3&&chance(.45)){
+    const nm=pick(SPONSOR_NAMES.filter(x=>!s.sponsors.some(y=>y.name===x)));
+    if(nm){const per=Math.round((0.02+s.fame*0.004)*1000)/1000;s.sponsors.push({name:nm,per});
+      pushLog(s,"سبونسور جديد: "+nm+" — "+money(per)+" في السنة.","good");}
+  }
+  for(const sp of s.sponsors){s.money+=sp.per;s.earned+=sp.per;}
 
   if(trophy.length&&s.contract.trophyB){const tb=s.contract.trophyB*trophy.length;s.money+=tb;s.earned+=tb;}
+
+  // رجوع من الإعارة
+  if(s.loan&&s.loan.until<=s.season){
+    const back=s.loan.from;
+    pushLog(s,"رجعت من الإعارة لـ"+clubName(back.league,back.idx)+".","info");
+    s.club={league:back.league,idx:back.idx};
+    s.loan=null;
+    s.squadNeed=R(.2,.9);
+  }
 
   // التخرج من الأكاديمية
   if(s.academy&&(s.age>=18||apps>=6)){
@@ -774,22 +1626,49 @@ function endSeason(s){
     pushLog(s,"وقّعت أول عقد احترافي مع "+clubName(s.club.league,s.club.idx)+" — خلصت مرحلة الأكاديمية.","good");
   }
 
-  const h={season:s.season,age:s.age,club:clubLabel(s),league:leagueName(s.club.league),
+  const peak=s.peakSt||st;
+  const tCount=(s.trophies||[]).length;
+  // سقف السمعة والشهرة بيكبر مع أعلى مستوى لعبت فيه — القفلة القديمة كانت بتحبس
+  // اللاعب في ناديه: ١٠+٠٫٦٢×٧٦٫٥ = ٥٧ سمعة، يعني باب الأندية الكبيرة يتقفل للأبد
+  s.fame=Math.min(s.fame,16+peak*.70+tCount*2.2);
+  s.rep=Math.min(s.rep,14+peak*.85+tCount*1.6);
+
+  // الأثر المتأخر للقرارات (بعد موسمين)
+  if(s.delayed&&s.delayed.length){
+    const due=s.delayed.filter(x=>x.at<=s.season);
+    s.delayed=s.delayed.filter(x=>x.at>s.season);
+    for(const dd of due){
+      const half={};for(const k in (dd.d||{}))half[k]=dd.d[k]*.5;
+      applyDecision(s,{d:half});
+      pushLog(s,"من قرار «"+dd.title+"»: "+dd.text,"info");
+    }
+  }
+
+  const h={season:s.season,age:s.age,club:(s.academy?"أكاديمية ":"")+clubFull(s.club.league,s.club.idx),
+    clubEn:(s.academy?"Academy ":"")+(clubNameEn(s.club.league,s.club.idx)||clubFull(s.club.league,s.club.idx)),
+    leagueId:s.club.league,league:leagueTitle(s.club.league),st:Math.round(st),
     apps,goals,assists,rating:Math.round(rating*10)/10,pos,ovr:Math.round(ovr),wage:Math.round(wage*100)/100};
   s.history.push(h);
 
   const lines=[];
-  lines.push(apps+" مباراة · "+goals+" هدف · "+assists+" صناعة · تقييم "+h.rating);
-  lines.push("الفريق خلص "+pos+" في "+leagueName(s.club.league));
+  lines.push("الفريق خلص "+ordinal(pos)+" في "+leagueName(s.club.league));
   if(trophy.length)lines.push("بطولات: "+trophy.join(" و "));
+  if(cont&&cont.line)lines.push(cont.line);
+  if(aw&&aw.length)lines.push("جوايز: "+aw.map(a=>a.t).join(" · "));
+  if(s.captain)lines.push("كنت كابتن الفريق");
+  if(s.cards&&(s.cards.y||s.cards.r))lines.push("إنذارات: "+s.cards.y+(s.cards.r?" · كارت أحمر":""));
   if(s.squadNeed>0.72&&minutes>0.6){lines.push("مركزك كان ناقص في الفريق، فكنت أساسي وده زوّد شهرتك");}
   if(nt)lines.push("المنتخب: "+nt);
   if(s.momentLine)lines.push(s.momentLine);
   const dRep=Math.round((s.rep-repBefore)*10)/10, dFame=Math.round((s.fame-fameBefore)*10)/10;
-  lines.push("السمعة "+(dRep>=0?"زادت ":"قلّت ")+Math.abs(dRep)+" · الشهرة "+(dFame>=0?"زادت ":"قلّت ")+Math.abs(dFame)+" · مرتبك "+money(wage)+" في السنة");
-  pushLog(s,"— موسم "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" · "+clubLabel(s)+" —","season");
+  const dParts=[];
+  if(dRep)dParts.push("السمعة "+(dRep>0?"زادت ":"قلّت ")+Math.abs(dRep));
+  if(dFame)dParts.push("الشهرة "+(dFame>0?"زادت ":"قلّت ")+Math.abs(dFame));
+  dParts.push("مرتبك "+money(wage)+" في السنة");
+  lines.push(dParts.join(" · "));
+  pushLog(s,"— موسم "+seasonPair(s)+" · "+clubLabel(s)+" —","season");
   lines.forEach(l=>pushLog(s,l,"report"));
-  s.lastReport={kind:"report",title:"نهاية موسم "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0"),
+  s.lastReport={kind:"report",title:"نهاية موسم "+seasonPair(s),
     lines,stats:h,choices:[{label:"كمّل"}]};
 
   s.pending={kind:"report"};
@@ -797,14 +1676,22 @@ function endSeason(s){
   s.age++;
 }
 
+/* التطور: كل لاعب عنده سقف شخصي (pot) بيتحدد من أول يوم، والنمو بيقف لما يقرب منه.
+   الأرقام على مقياس القدرة: 2.55 نقطة في الموسم × منحنى السن × التدريب × المساحة الفاضلة. */
 function grow(s,minutes,rating){
   const a=s.age;
-  const curve=a<=20?1.5:a<=24?1.2:a<=28?0.75:a<=31?0.25:-0.6;
-  const train=(rating>6.6?1.15:0.9)*(s.prof/60)*clamp(minutes,.3,1);
+  const curve=a<=19?1.62:a<=23?1.42:a<=26?0.96:a<=29?0.28:a<=31?-0.22:-1.05;
+  const train=(rating>6.6?1.12:0.88)*(s.prof/55)*clamp(minutes,.22,1);
+  const pot=(s.pot==null?76:s.pot);
+  const head=pot-ability(s);
+  const room=clamp(head/6,0,1.2);
+  const dAb=curve*train*room*2.35;
   const w=POSITIONS[s.pos].attrs;
+  // التوزيع على صفات المركز: القسمة على مجموع المربعات عشان مجموع التغيير في القدرة = dAb
+  let tot=0;for(const k in w)tot+=w[k]*w[k];
   for(const k in s.attrs){
-    const focus=w[k]||.02;
-    const delta=curve*train*(0.6+focus*2.2)*R(.6,1.4);
+    const share=(w[k]||0)*w[k]/tot;
+    const delta=share>0?dAb*(w[k]/tot)*R(.72,1.28):(dAb<0?dAb*0.06:0);
     s.attrs[k]=clamp(s.attrs[k]+delta,5,99);
   }
   s.mental=clamp(s.mental+(a<28?1.2:.4),0,100);
@@ -828,14 +1715,14 @@ function nationCheck(s){
       nt.stage="youth";nt.caps+=RI(3,8);
       s.fame=clamp(s.fame+1.4,0,100);
       pushLog(s,"اتعينت في منتخب "+n.name+" للشباب.","good");
-      return "منتخب الشباب — "+nt.caps+" مباراة";
+      return "منتخب الشباب — "+cnt(nt.caps,"match");
     }
     return null;
   }
   if(nt.stage==="youth"){
     if(s.age<=21&&s.rep<seniorTh){
       nt.caps+=RI(2,6);
-      return "منتخب الشباب — "+nt.caps+" مباراة";
+      return "منتخب الشباب — "+cnt(nt.caps,"match");
     }
     if(s.rep>=seniorTh*.85&&chance(.75)){
       nt.stage="senior";nt.caps+=RI(1,3);
@@ -844,13 +1731,13 @@ function nationCheck(s){
       return "أول مباراة مع المنتخب الأول — "+n.name;
     }
     nt.caps+=RI(1,4);
-    return "منتخب الشباب — "+nt.caps+" مباراة";
+    return "منتخب الشباب — "+cnt(nt.caps,"match");
   }
 
   // 2) المنتخب الأول
   const caps=RI(2,8);nt.caps+=caps;
   nt.goals+=Math.round(caps*(({ST:.5,AM:.3,W:.3,CM:.12}[s.pos]||.03))*R(.4,1.2));
-  const parts=[n.name+" — "+caps+" مباراة"];
+  const parts=[n.name+" — "+cnt(caps,"match")];
   const african=["EG","MA","DZ","TN"].indexOf(s.nat)>=0;
 
   // تصفيات كأس العالم
@@ -864,54 +1751,183 @@ function nationCheck(s){
   // البطولة القارية كل سنتين
   if(s.season%2===1){
     const comp=african?"كأس أمم إفريقيا":(chance(.5)?"كأس آسيا":"كأس الخليج");
-    const win=chance(clamp((n.str-66)/90+s.rep/320,.06,.5));
-    if(win){
-      s.trophies.push({t:comp,club:n.name,season:s.season});
+    const run=ntRun(s,n.str);
+    if(run.won){
+      s.trophies.push({t:comp,club:n.name,season:s.season,nat:true});
       nt.comps.push(comp+" "+s.season);
       s.fame=clamp(s.fame+8,0,100);s.rep=clamp(s.rep+4,0,100);
-      pushLog(s,"كسبت "+comp+" مع "+n.name+".","good");
+      pushLog(s,"كسبت "+comp+" مع "+n.name+" — وصلنا النهائي وكسبناه.","good");
       parts.push(comp+" — كسبناها");
-    }else if(chance(.7)){
+    }else if(run.reached>=0){
       nt.comps.push(comp+" "+s.season);
-      parts.push(comp+" — خرجنا بدري");
+      if(run.reached>=2){
+        pushLog(s,comp+": وصلنا "+run.stage+" وخرجنا.","info");
+        parts.push(comp+" — "+run.stage);
+      }else parts.push(comp+" — خرجنا بدري");
     }
   }
 
   // كأس العرب
-  if(s.season%4===2&&chance(.5)){
+  if(s.season%4===0&&chance(.5)&&nt.comps.indexOf("كأس العرب "+s.season)<0){
     if(chance(clamp((n.str-64)/80,.1,.6))){
-      s.trophies.push({t:"كأس العرب",club:n.name,season:s.season});
+      s.trophies.push({t:"كأس العرب",club:n.name,season:s.season,nat:true});
       s.fame=clamp(s.fame+5,0,100);
+      nt.comps.push("كأس العرب "+s.season);
       parts.push("كأس العرب — كسبناها");
-    }else parts.push("كأس العرب — مشاركة");
+    }else{nt.comps.push("كأس العرب "+s.season);parts.push("كأس العرب — مشاركة");}
   }
   return parts.join(" · ");
 }
 
+/* ---------- قراءة الفورم: اللي المدرب والخصوم والوكيل بيتعلموه ---------- */
+function recentForm(s,n){
+  const h=(s.history||[]).slice(-(n||3));
+  if(!h.length)return {n:0,rating:0,goals:0,apps:0};
+  let r=0,g=0,a=0;
+  for(const x of h){r+=x.rating||6;g+=x.goals||0;a+=x.apps||0;}
+  return {n:h.length,rating:r/h.length,goals:g,apps:a};
+}
+/* ---------- مشوار المنتخب في البطولة: دور بدور مش سطر واحد ---------- */
+const NT_STAGES=["دور المجموعات","دور 16","ربع النهائي","نصف النهائي","النهائي"];
+function ntRun(s,nstr){
+  // احتمال تعدية كل دور: قوة المنتخب + سمعتك + مستواك
+  const base=clamp(.40+(nstr-62)/110+(s.rep||0)/420+(overall(s)-60)/300,.12,.88);
+  let reached=-1;
+  for(let i=0;i<NT_STAGES.length;i++){
+    const p=i===0?clamp(base+.20,.35,.95):clamp(base-.02*i,.15,.85);
+    if(chance(p))reached=i;else break;
+  }
+  const won=reached===NT_STAGES.length-1&&chance(clamp(base-.05,.15,.8));
+  return {reached,won,stage:reached>=0?NT_STAGES[reached]:null};
+}
+// أسماء البطولات والجوايز بالإنجليزي — مجموعات مقفولة، مش جُمل مولّدة
+const COMP_EN={"كأس أمم إفريقيا":"Africa Cup of Nations","كأس آسيا":"AFC Asian Cup","كأس الخليج":"Gulf Cup",
+ "كأس العرب":"Arab Cup","كأس العالم":"World Cup","دوري أبطال أوروبا":"UEFA Champions League",
+ "دوري أبطال إفريقيا":"CAF Champions League","دوري أبطال أفريقيا":"CAF Champions League","دوري أبطال آسيا":"AFC Champions League",
+ "كوبا ليبرتادوريس":"Copa Libertadores","دوري أبطال الكونكاكاف":"CONCACAF Champions Cup",
+ "الكرة الذهبية":"Ballon d'Or","أفضل لاعب في القارة":"Continental Player of the Year",
+ "هداف الدوري":"League top scorer","أفضل لاعب في الدوري":"League Player of the Season",
+ "أفضل لاعب شاب":"Young Player of the Year","أحسن لاعب شاب في الدوري":"League Young Player of the Year","حارس الموسم":"Goalkeeper of the Season",
+ "أفضل لاعب في أفريقيا":"African Player of the Year","أفضل لاعب في أوروبا":"European Player of the Year",
+ "أفضل لاعب في آسيا":"Asian Player of the Year","أفضل لاعب في أمريكا الجنوبية":"South American Player of the Year","كأس الولايات المتحدة":"US Open Cup","كأس السعودية":"King's Cup","كأس إنجلترا":"FA Cup","كأس إسبانيا":"Copa del Rey"};
+function compEn(t){
+  if(!uiEn())return t;
+  if(COMP_EN[t])return COMP_EN[t];
+  const lg=L.find(x=>x.name===t||x.latin===t);
+  if(lg)return lg.latin||t;
+  // كؤوس محلية: خريطة صريحة بالكأس نفسه، مش اشتقاق من البلد
+  const base=t.replace(/\s*\([^)]*\)\s*$/,"").trim();
+  for(const cc in CUP_NAME){if(CUP_NAME[cc]===base&&CUP_EN[cc])return CUP_EN[cc];}
+  return t;   // مش موجود؟ العربي لوحده — مفيش سطر مخلوط لغتين
+}
 /* ---------- الانتقالات ---------- */
+function playerLevel(s,ovr){
+  // السوق بيقرا مستواك + سمعتك + آخر موسم، مش مستواك لوحده
+  const last=s.history[s.history.length-1]||{};
+  const lr=last.rating||6.4;
+  return ovr+(s.rep-55)*0.30+(lr-6.8)*4.5;
+}
 function openOffers(s,force){
   const ovr=overall(s);
   const offers=[];
   const agent=s.agent||{offers:-.6,greed:1,dealRisk:.15,rel:40};
-  const lastR=(s.history[s.history.length-1]||{}).rating||6;
-  const count=Math.round(clamp((s.rep-10)/12+(agent.offers||0)+(lastR>7?1:0),0,5));
-  const pool=[];
+  const lastH=(s.history[s.history.length-1]||{});
+  const lastR=lastH.rating||6;
+  const lvl=playerLevel(s,ovr);
   const mySt=clubStrength(s.club.league,s.club.idx);
+  // أندية من مستواك وشوية فوقك؛ والأندية اللي تحتك بكتير مش بتفكر فيك
+  const maxSt=clamp(Math.max(ovr+2,lvl+3),20,102);
+  // أعلى مستوى نادي لعبت فيه فعلاً — الأندية العملاقة بتشتري من مستوى مش من فراغ
+  const maxPlayed=(s.history||[]).reduce((a,h)=>Math.max(a,h.st||0),0);
+  const minSt=Math.max(20,Math.min(mySt-8,lvl-20));
+  // الوكيل بيقرا آخر مواسمك زي أي حد: فورم حلو = عروض أكتر
+  const rfa=recentForm(s,3);
+  const formBias=rfa.n>=2?clamp((rfa.rating-6.6)*0.9,-0.6,0.8):0;
+  const count=Math.round(clamp((s.rep-8)/11+(agent.offers||0)+(lastR>7?1:0)+formBias-(s.agentCooldown||0),0,5));
+  const pool=[];
   for(const lg of L){
     for(let i=0;i<lg.clubs.length;i++){
       const st=clubStrength(lg.id,i);
-      if(st>ovr+12||st<Math.max(ovr-22,mySt-5))continue;
+      if(st>maxSt||st<minSt)continue;
+      // سلم بلدك: الأندية المحلية بتشوفك عن قرب، فبتقدر تنقلك درجة أو درجتين فوق مستواك
+      const homeClub=clubCountry(lg.id)===homeCountry(s);
+      // سلم البلد: كل درجة ليها أرضية — النادي الكبير مش بياخد حد لسه مستواه صغير
+      if(homeClub&&st>=74&&lvl<66)continue;
+      // النادي الكبير في بلدك بياخدك بعد ما تلعب في نادي محترم، مش من الدرجة التانية
+      if(homeClub&&st>=74&&maxPlayed<60)continue;
+      if(homeClub&&st>=62&&lvl<42)continue;
+      const maxHome=(homeClub&&s.age<=24)?Math.max(maxSt,Math.min(88,lvl+12)):maxSt;
+      if(st>maxHome)continue;
+      // مفيش انتقالات جانبية وهو طالع: يا قفزة حقيقية، يا عقدك خلص وبقيت حر
+      // لكن من ٣٠ سنة: النزول والانتقال الجانبي والرجوع لبلده بقت خيارات حقيقية
+      const downOK=s.age>=30;
+      if(!downOK&&st<=mySt+1&&!(s.contract&&(s.contract.years||0)<=0))continue;
+      if(downOK&&st<mySt-16)continue;
+      // السن بيسحب لتحت: ابن ٣٣ مش بيترقّى، وابن ٣٥ بياخد اللي يقبله
+      if(s.age>=32&&st>mySt-1)continue;
+      if(s.age>=35&&st>mySt-3)continue;
       if(lg.id===s.club.league&&i===s.club.idx)continue;
+      // قاعدة ١ (FIFA م.١٩): مفيش انتقال دولي قبل ١٨
+      if(s.age<18&&clubCountry(lg.id)!==clubCountry(s.club.league))continue;
+      // أول انتقال برة: لازم يكون أثبت نفسه في بلده الأول
+      if(clubCountry(lg.id)!==homeCountry(s)&&!earnedMove(s))continue;
+      // بوابة السمعة: النادي الكبير مش بيجيب حد لسه محدش سمع عنه
+      // بوابة متدرجة مش باب مقفول: النادي الكبير بيبص لك بنسبة بتزيد مع سمعتك
+      // ومستواك وآخر موسم واللي لعبت فيه — عشان القمة تبقى نادرة وثابتة مش حظ
+      if(st>=85){
+        const repOK=clamp((s.rep-58)/30,0,1);
+        const formOK=clamp((lastR-6.7)/1.0,0,1);
+        const levelOK=clamp((maxPlayed-58)/22,0,1);
+        const ageOK=s.age<=30?1:(s.age<=32?.6:.25);
+        const want=clamp(repOK*formOK*levelOK*ageOK,0,1);
+        if(!chance(want*(st>=92?0.15:0.32)))continue;
+      }
+      if(st>=78&&maxPlayed<50&&s.age>21)continue;
+      // الأجر: نادي بيدفع أقل من نص اللي بتقبضه مش هيعرض عليك
+      // مع السن اللاعب بيقبل ينزل بأجره عشان يلعب — النادي الصغير مش هيدفع رقم كبير
+      const wf=s.age>=33?0.15:(s.age>=30?0.30:0.55);
+      const wv=wageFor(st,ovr,s.age,lg.id);
+      if(s.contract&&s.contract.wage>0.05&&wv<s.contract.wage*wf)continue;
       pool.push({league:lg.id,idx:i,st});
     }
   }
-  // اختيار عروض
-  const picked=[];
-  for(let k=0;k<count&&pool.length;k++){
-    const idx=RI(0,pool.length-1);
-    const c=pool.splice(idx,1)[0];
-    if(picked.some(p=>p.league===c.league&&p.idx===c.idx))continue;
-    picked.push(c);
+  // اختيار عروض: بنسحب مستوى الأول (الشريحة) وبعدين نادي منها، عشان الشريحة اللي فيها
+  // ٥٨ نادي متغلبش شريحة القمة اللي فيها ٤ أندية
+  // السحب: أندية بلدك ليها سلم واضح (درجة تانية ← متوسط ← كبير)، فبنسحبها
+  // من نطاق أوسع ومركز أعلى. الأندية الأجنبية بتفضل ضيقة — البوابة المتدرجة
+  // هي اللي بتفتح القمة، مش السحب
+  const homeP=pool.filter(c=>clubCountry(c.league)===homeCountry(s));
+  const awayP=pool.filter(c=>clubCountry(c.league)!==homeCountry(s));
+  function drawFrom(arr,n,target,width,tail){
+    const out=[];
+    const tiers={};
+    for(const c of arr){(tiers[c.st]=tiers[c.st]||[]).push(c);}
+    const keys=Object.keys(tiers).map(Number).sort((a,b)=>b-a);
+    // ذيل أعلى أسمك للأندية المحلية: النادي اللي فوقك بيشوفك، بس الأرضية بتحمي
+    const tw=keys.map(st=>Math.exp(-Math.pow((st-target)/width,2))*(st>target?tail:1));
+    for(let k=0;k<n&&keys.length;k++){
+      let tot=0;for(const w of tw)tot+=w;
+      if(tot<=0)break;
+      let r=Math.random()*tot,j=0;
+      for(;j<tw.length-1;j++){r-=tw[j];if(r<=0)break;}
+      const st=keys[j], bag=tiers[st];
+      const c=bag.splice(RI(0,bag.length-1),1)[0];
+      if(!bag.length){keys.splice(j,1);tw.splice(j,1);}
+      if(out.some(p=>p.league===c.league&&p.idx===c.idx))continue;
+      out.push(c);
+    }
+    return out;
+  }
+  const nHome=homeP.length?Math.max(1,Math.round(count*0.6)):0;
+  // بعد ٣١ العروض بتبدأ تنزل مع السن، عشان المسيرة تنتهي تحت القمة مش عليها
+  const tgt=Math.min(102,lvl+4-(s.age>=31?(s.age-30)*4:0));
+  const picked=drawFrom(homeP,nHome,tgt,7,1.35)
+    .concat(drawFrom(awayP,count-nHome,tgt,7,1));
+  if(!picked.length&&pool.length)picked.push(pool[RI(0,pool.length-1)]);
+  // بعد ٣٢ لازم يكون فيه عرض نزول فعلي لو موجود — عشان المسيرة تنتهي تحت القمة
+  if(s.age>=32&&!picked.some(c=>c.st<=mySt)){
+    const low=pool.filter(c=>c.st<=mySt-2);
+    if(low.length)picked.push(low[RI(0,low.length-1)]);
   }
   picked.sort((a,b)=>b.st-a.st);
   for(const c of picked){
@@ -922,36 +1938,47 @@ function openOffers(s,force){
       s.lastReport.lines.push("اتفشكل: عرض من "+clubName(c.league,c.idx)+" اتفشكل — وكيلك طلب رقم كبير زيادة.");
       continue;
     }
-    const w=wageFor(c.st,ovr,s.age)*(agent.greed||1);
+    const w=wageFor(c.st,ovr,s.age,c.league)*(agent.greed||1);
     const band=(clubAt(c.league,c.idx)||[0,0,0,3])[3]||3;
     offers.push({
-      club:clubName(c.league,c.idx),clubEn:clubNameEn(c.league,c.idx),budget:band,
-      league:leagueName(c.league),leagueId:c.league,idx:c.idx,
-      strength:c.st,strengthLabel:stLabel(c.st),
+      club:clubName(c.league,c.idx),clubEn:clubNameEn(c.league,c.idx),clubFull:clubFull(c.league,c.idx),budget:band,
+      league:leagueTitle(c.league),leagueId:c.league,idx:c.idx,
+      strength:c.st,strengthLabel:stLabel(c.st,c.league,c.idx),
       wage:Math.round(w*100)/100,bonus:Math.round(w*.1*100)/100,
-      years:RI(2,4),sign:Math.round(w*.12*100)/100,
+      years:s.age<18?RI(1,3):(s.age>=30?RI(1,2):RI(2,4)),sign:signFor(c.league,w),
       goalB:Math.round(w*.03*100)/100,trophyB:Math.round(w*.15*100)/100,
-      release:Math.round(valueFor(c.st,ovr,s.age)*R(1.4,2.1)*100)/100,
+      release:releaseFor(c.league,valueFor(c.st,ovr,s.age)),
+      comm:null,
       lang:lang,langName:(CO[clubCountry(c.league)].langName),knows:know,
-      note:lang!=="ar"&&!know?("لازم تبدأ تتعلم "+CO[clubCountry(c.league)].langName+" قبل ما تروح"):""
+      note:lang!=="ar"&&!know?("مستواك في "+CO[clubCountry(c.league)].langName+" ضعيف — هتلعب أقل بـ4 نقاط قدرة لحد ما تتعلمها"):""
     });
   }
+  offers.forEach(o=>{o.comm=agentCommission(o.wage,o.years);});
   if(!offers.length){
     s.lastReport.lines.push("مفيش عروض تستاهل السنة دي.");
     s.pending={kind:"report"};
     if(force){s.contract.years=1;}
     return;
   }
-  s.pending={kind:"offers",offers,note:"العروض اللي وصلت لوكيلك ("+offers.length+")"};
+  s.pending={kind:"offers",offers,note:"العروض اللي وصلت لوكيلك"};
 }
-function stLabel(st){
-  if(st>=92)return "نادي عالمي";if(st>=82)return "نادي كبير";if(st>=70)return "نادي قوي";
-  if(st>=58)return "نادي متوسط";return "نادي صغير";
+const ST_BANDS=["نادي صغير","نادي متوسط","نادي قوي","نادي كبير","نادي عالمي"];
+function stLabel(st,leagueId,idx){
+  let band=st>=95?4:st>=85?3:st>=70?2:st>=58?1:0;
+  // قمة دوريها بتترفع درجة: العين (٦٨، تالت الإمارات) مش "نادي متوسط"
+  const lg=leagueById(leagueId);
+  if(lg&&lg.clubs.length&&idx!=null){
+    const pct=(idx+1)/lg.clubs.length;
+    if(pct<=.25&&band<4)band++;
+  }
+  return ST_BANDS[band];
 }
 
 function acceptOffer(s,o){
   const prev=clubName(s.club.league,s.club.idx);
   s.club={league:o.leagueId,idx:o.idx};
+  s.joinedSeason=s.season;
+  s.free=null;
   s.contract={years:o.years||3,wage:o.wage,bonus:o.bonus,sign:(o.sign||o.wage*.1),
     goalB:o.goalB||0,trophyB:o.trophyB||0,release:o.release||0,rel:50};
   if(o.sign){s.money+=o.sign;s.earned+=o.sign;}
@@ -959,9 +1986,9 @@ function acceptOffer(s,o){
   const lang=CO[clubCountry(o.leagueId)].lang;
   if(lang!=="ar"&&!(s.langs[lang]>0)){
     s.langs[lang]=8;
-    pushLog(s,"انتقلت من "+prev+" لـ"+o.club+" — وبدأت تتعلم "+CO[clubCountry(o.leagueId)].langName+" قبل السفر.","good");
+    pushLog(s,"انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" — وبدأت تتعلم "+CO[clubCountry(o.leagueId)].langName+" قبل السفر.","good");
   }else{
-    pushLog(s,"انتقلت من "+prev+" لـ"+o.club+" بـ"+money(o.wage)+" في السنة.","good");
+    pushLog(s,"انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" بـ"+money(o.wage)+" في السنة.","good");
   }
   startSeason(s);
 }
@@ -987,7 +2014,7 @@ function afterReport(s){
   }
   // فرصة انتقال لو الأداء عالي
   const last=s.history[s.history.length-1];
-  if(last&&(last.rating>6.6||s.rep>35||years<=1)&&chance(.78)){
+  if(last&&(last.rating>6.6||s.rep>35||years<=1)&&chance(.60)){
     openOffers(s,false);
     if(s.pending.kind==="offers")return;
   }
@@ -995,8 +2022,13 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,wageFor,valueFor,
-  POSITIONS,ATTR_NAMES,AGENTS,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS)};
+const API={newGame,node,choose,act,advance,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
+  CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
+  SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,freeNode,
+  DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,
+  SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
+  requestNode,resolveRequest};
 root.CS=API;
 if(typeof module!=="undefined")module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);
