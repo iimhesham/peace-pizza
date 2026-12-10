@@ -2497,7 +2497,7 @@ function ntTourDecision(s){
          fx:LB2(()=>"الفرصة +12 · لياقة -18 · خطر الإصابة +45%",()=>"edge +12 · fitness -18 · injury risk +45%"),
          log:LB2(()=>"لعبت "+st+" بإبرة. الجسم هيدفع التمن بعدين.",()=>"You played the quarter-final on an injection. The body will send the bill.")},
         {label:LB2(()=>"أرتاح الماتش",()=>"Sit this one out"),boost:-9,rest:true,
-         fx:LB2(()=>"الفرصة -9 · مفيش خطر إصابة · من غير كاب",()=>"edge -9 · no injury risk · no cap"),
+         fx:LB2(()=>"الفرصة -9 · مفيش خطر إصابة · من غير مباراة دولية",()=>"edge -9 · no injury risk · no cap earned"),
          log:LB2(()=>"قعدت برة في "+st+"، والعضلة ارتاحت.",()=>"You sat out the quarter-final and the muscle rested.")},
         {label:LB2(()=>"أخبّيها عن المدرب",()=>"Hide it from the coach"),boost:7,risk:.6,rep:-1,
          fx:LB2(()=>"الفرصة +7 · سمعة -1 · خطر الإصابة +60%",()=>"edge +7 · reputation -1 · injury risk +60%"),
