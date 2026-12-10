@@ -489,6 +489,7 @@ html[data-cs] .cs-themebtn,html[data-cs] .cs-langbtn{border-color:var(--card-edg
   padding:2px 0;border-bottom:1px dotted var(--line-soft);text-align:center}
 .cs-ntt .hd{font-family:var(--cond);font-size:.5rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line)}
 .cs-ntt .t{text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-ntt .t i{font-style:normal;color:var(--mut);font-size:.94em}
 .cs-ntt .p{color:var(--mut);font-variant-numeric:tabular-nums}
 .cs-ntt .pts{font-weight:700;color:var(--pitch);font-variant-numeric:tabular-nums}
 .cs-ntt .r.you{background:var(--paper-deep)}

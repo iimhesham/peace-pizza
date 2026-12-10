@@ -507,7 +507,7 @@ function lgTableHtml(tb){
       <div class="hd"><span class="p">#</span><span class="t">${esc(P("الفريق","Team"))}</span><span>${esc(P("ل","P"))}</span><span>${esc(P("ف","W"))}</span><span>${esc(P("ت","D"))}</span><span>${esc(P("خ","L"))}</span><span class="pts">${esc(P("ن","Pts"))}</span></div>
       ${rows}
     </div>
-    <div class="cs-hint">${esc(P("محاكاة: نفس عدد المباريات لكل فريق، والنقاط ٣ فوز + تعادل.","Simulated: every club has played the same number of games, and points are 3 for a win plus 1 for a draw."))}</div>
+    <div class="cs-hint">${esc(P("محاكاة: نفس عدد المباريات لكل فريق، والنقاط ٣ فوز + تعادل. الأرقام الصغيرة بعد اسم الفريق: الأهداف له:عليه.","Simulated: every club has played the same number of games, and points are 3 for a win plus 1 for a draw. The small numbers after a club are its goals for:against."))}</div>
     <div class="cs-choices"><button class="cs-choice" data-back="1"><span class="lbl">${esc(P("رجوع","Back"))}</span></button></div>`;
 }
 /* الجدول بيتفتح جوه الشاشة نفسها — مش بوب-أب ومش منطقة سكرول تانية */
@@ -526,7 +526,7 @@ function lgTableInline(){
       <div class="hd"><span class="p">#</span><span class="t">${esc(P("الفريق","Team"))}</span><span>${esc(P("ل","P"))}</span><span>${esc(P("ف","W"))}</span><span>${esc(P("ت","D"))}</span><span>${esc(P("خ","L"))}</span><span class="pts">${esc(P("ن","Pts"))}</span></div>
       ${rows}
     </div>
-    <div class="cs-hint">${esc(P("محاكاة: نفس عدد المباريات لكل فريق، وثلاث نقاط للفوز ونقطة للتعادل.","Simulated: every club has played the same number of games, three points for a win and one for a draw."))}</div>`;
+    <div class="cs-hint">${esc(P("محاكاة: نفس عدد المباريات لكل فريق، وثلاث نقاط للفوز ونقطة للتعادل. الأرقام الصغيرة بعد اسم الفريق: الأهداف له:عليه.","Simulated: every club has played the same number of games, three points for a win and one for a draw. The small numbers after a club are its goals for:against."))}</div>`;
   try{host.scrollIntoView({block:"start"});}catch(e){}
 }
 function ntTableHtml(tb){
