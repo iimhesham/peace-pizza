@@ -342,3 +342,29 @@ Checkpoint numbers (200-career runs, seeds 21 and 8): home giant 74+ reached 27/
 - The delayed-decision log line now renders the player's outcome, not the rationale: cleanOutcome() takes the first sentence only and rejects it if it holds a year (either digit form), a citation bracket or Latin words; otherwise the line falls back to the effect summary. Measured over the content: 184 delayed options, 183 keep their outcome sentence, 1 falls back, 0 keep a year/bracket/Latin.
 - Arabic-Indic digits are converted to Latin at render (latDigits in escHtml) so the page has one numeral system.
 - **gate_files.js** asserts career-sim/ is exactly the ten page files plus the gate scripts, and fails otherwise. Run it beside the club gate. The scratch list is deleted and /downloads/career-sim is cleaned too, because copying from that folder is how the scratch came back.
+
+## 14:35 — المنتخب: التصفيات بمجموعة وجدول (الأنظمة من مصادر، واللعبة بتتبع التغيير)
+
+**المصادر**
+- CAF, "CAF reveals new format for 2026 FIFA World Cup qualifiers" (19 May 2023): 54 اتحاد في ٩ مجموعات × ٦ فرق، دوري من دورين، أول كل مجموعة بيتأهل مباشرة (٩ مقاعد) + مقعد في الملحق الدولي. cafonline.com/news/caf-reveals-new-format-for-2026-fifa-world-cup-qualifiers/
+- CAF, "Everything you need to know about 2026 World Cup qualifying for Africa" (4 Jun 2024) + FIFA, "African qualifying" (10 Sep 2025): ٩ مقاعد مباشرة + واحد للملحق، من نوفمبر ٢٠٢٣ لنوفمبر ٢٠٢٥.
+- FIFA, "How the FIFA World Cup 26 will work with 48 teams" + BBC (20 Jun 2026): ٤٨ فريق، ١٢ مجموعة × ٤، ودور خروج مغلوب إضافي (دور ٣٢)، ١٠٤ مباريات.
+- CAF/Al Jazeera/Olympics.com (AFCON Morocco 2025): ٢٤ فريق، ٦ مجموعات × ٤، أول اتنين + أفضل ٤ ثوالث لدور ١٦، ٥٢ مباراة.
+- CAF, "Everything you need to know about AFCON PAMOJA 2027" (17 Jun 2026): كينيا وتنزانيا وأوغندا، ١٩ يونيو–١٧ يوليو ٢٠٢٧، ٢٤ فريق.
+- BBC Sport, "Afcon to be held every four years from 2028" (20 Dec 2025): بعد ٢٠٢٧ ونسخة ٢٠٢٨، البطولة بقت كل ٤ سنين. CAF فتحت التقديم لـ٢٠٢٨ و٢٠٣٢ و٢٠٣٦ (3 Jul 2026). 2028 AFCON: ٧ يونيو–١٠ يوليو ٢٠٢٨، ٢٤ فريق، المستضيف لم يُعلن.
+- CAF (قرعة تصفيات ٢٠٢٥ و٢٠٢٧): التصفيات = ٤٨ فريق في ١٢ مجموعة × ٤، ذهاب وعودة، ٦ جولات، أول اتنين بيتأهلوا (مجموعات المستضيف بتتظبط).
+- تصنيف الفيفا لاتحادات CAF الـ٥٤ بنقاطه (٢٥ نوفمبر ٢٠٢٦) من africanxi.com/fifa-rankings/africa/ ومقال CAF على ويكيبيديا.
+
+**قرار النظام:** اللعبة **بتتبع التغيير**. كأس أمم إفريقيا: ٢٠٢٧، ٢٠٢٨، ثم ٢٠٣٢/٢٠٣٦/٢٠٤٠/٢٠٤٤. كأس العالم: ٢٠٣٠/٢٠٣٤/٢٠٣٨/٢٠٤٢ بنظام ٤٨ فريق طول الفترة. لو CAF ما أعلنتش مستضيف، اللعبة ما بتسمّيش مستضيف.
+
+**تحويل اللعبة (أرقام اللعبة، مش وقائع):**
+- الموسم بسنة بدايته، وأي بطولة في صيف سنة Y بتقع في آخر موسم Y-1.
+- حجم المجموعة وجولاتها على النظام الحقيقي: كأس العالم ٦ فرق و١٠ جولات على ٣ مواسم؛ أمم إفريقيا ٤ فرق و٦ جولات على موسمين.
+- القرعة بأوعية التصنيف (فريق واحد من كل وعاء) زي ما CAF بتعمل، وعدد الأوعية = حجم المجموعة.
+- القوة = 70 + (نقاط الفيفا − 1580.49) × 0.0379، بين 38 و80 — عشان مصر تفضل 70 والمغرب 78 زي ما اللعبة كانت بتستخدمهم.
+- النتايج: أهداف بتوزيع بواسون، وأرض +٤ قوة، ومزاج حملة لكل فريق (form) عشان مجموعة تروح غلط.
+- التأهل: أول مجموعة كأس العالم مباشر، وتاني المجموعة ملحق بفرصة ٣٥٪ (رقم اللعبة، بديل عن مسار أفضل ٤ ثوالث عند CAF)؛ أمم إفريقيا أول اتنين.
+- التصفيات بتتاكل من موسم النادي: ٣.٢ لياقة لكل جولة، ومضاعف دقايق ينزل لـ٠.٨٦، وبيتطبقوا قبل ما الموسم يتحسب.
+- الجدول بيتفتح من تقرير الموسم بزرار «جدول المجموعة» — بطاقة، مش سطر في السجل.
+- النطاق: إعادة البناء دي لاتحادات CAF. الاتحادات التانية (آسيا/الخليج) على المسار القديم لحد ما أنظمتها تتأرشف.
+- كأس العرب: دوريتها مش متأرشفة في الجولة دي — سايبها زي ما هي، ومعلّمة للمراجعة.

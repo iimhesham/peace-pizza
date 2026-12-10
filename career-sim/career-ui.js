@@ -272,6 +272,20 @@ function choiceList(choices,primaryAt){
 }
 
 let offerIdx=0, lastOffers=null;
+/* جدول مجموعة التصفيات — بطاقة من البرنامج، مش سطر في السجل */
+function ntTableHtml(tb){
+  const isEn=CS_LANG.get()==="en";
+  const rows=(tb.rows||[]).map((r,i)=>
+    `<div class="r${r.you?" you":""}"><span class="p">${i+1}</span><span class="t">${esc(isEn?r.nameEn:r.name)}</span>`+
+    `<span>${r.p}</span><span>${r.w}</span><span>${r.d}</span><span>${r.l}</span><span class="pts">${r.pts}</span></div>`).join("");
+  return `<h3>${esc(tb.title)}</h3>
+    <div class="cs-ntt">
+      <div class="hd"><span class="p">#</span><span class="t">${esc(P("الفريق","Team"))}</span><span>${esc(P("ل","P"))}</span><span>${esc(P("ف","W"))}</span><span>${esc(P("ت","D"))}</span><span>${esc(P("خ","L"))}</span><span class="pts">${esc(P("ن","Pts"))}</span></div>
+      ${rows}
+    </div>
+    <div class="cs-hint">${esc(tb.note)}</div>
+    <div class="cs-choices"><button class="cs-choice" data-back="1"><span class="lbl">${esc(P("رجوع","Back"))}</span></button></div>`;
+}
 function modalFor(n){
   if(n.kind==="agent"){
     return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.sub)}</p>`+
@@ -295,6 +309,7 @@ function modalFor(n){
         <div><b>${st.goals}</b><span>${esc("الأهداف")}</span></div>
         <div><b>${st.assists}</b><span>${esc("الأسيست")}</span></div>
         <div><b>${st.rating}</b><span>${esc("التقييم")}</span></div></div>`:"")+
+      (n.ntTable?`<div class="cs-ntwrap"><button class="cs-ntopen" data-nt="1">${esc(P("جدول المجموعة","Group table"))} ›</button></div>`:"")+
       choiceList([{label:"كمّل"}],0)};
   }
   if(n.kind==="offers"){
@@ -486,6 +501,14 @@ function render(){
           render();
         };
       });
+      const ntb=box.querySelector("[data-nt]");
+      if(ntb)ntb.onclick=()=>{
+        const n2=CS.node(state);
+        openModal(ntTableHtml(n2.ntTable||{}),b2=>{
+          const back=b2.querySelector("[data-back]");
+          if(back)back.onclick=()=>{render();};
+        });
+      };
       const nb=box.querySelector("#csNewCareer");
       if(nb)nb.onclick=()=>{state=null;localStorage.removeItem(KEY);renderStart();};
     });

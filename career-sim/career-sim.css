@@ -432,3 +432,18 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-chips-scroll{scrollbar-width:thin}
 .cs-chips-scroll::-webkit-scrollbar{width:6px}
 .cs-chips-scroll::-webkit-scrollbar-thumb{background:rgba(20,33,26,.28);border-radius:3px}
+
+/* جدول مجموعة التصفيات */
+.cs-ntwrap{padding:4px 14px 0;text-align:center}
+.cs-ntt{padding:2px 14px 4px;font-size:.66rem;line-height:1.35}
+.cs-ntt .hd,.cs-ntt .r{display:grid;grid-template-columns:14px 1fr 16px 16px 16px 16px 24px;gap:2px;align-items:center;
+  padding:2px 0;border-bottom:1px dotted var(--line-soft);text-align:center}
+.cs-ntt .hd{font-family:var(--cond);font-size:.5rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line)}
+.cs-ntt .t{text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-ntt .p{color:var(--mut);font-variant-numeric:tabular-nums}
+.cs-ntt .pts{font-weight:700;color:var(--pitch);font-variant-numeric:tabular-nums}
+.cs-ntt .r.you{background:var(--paper-deep)}
+.cs-ntt .r.you .t{font-weight:700}
+.cs-ntopen{background:none;border:0;border-bottom:1px solid var(--gold);color:var(--pitch);font-family:var(--cond);
+  font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 2px 1px;cursor:pointer}
+.cs-ntopen:active{opacity:.7}

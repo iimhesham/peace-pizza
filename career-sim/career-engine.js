@@ -1585,6 +1585,8 @@ function nextSeasonStep(s){
 }
 
 function endSeason(s){
+  // تصفيات المنتخب بتتاكل من اللياقة ودقايق النادي قبل ما الموسم يتحسب
+  try{ntSeasonLoad(s);}catch(e){}
   const st=clubStrength(s.club.league,s.club.idx);
   const ovr=overall(s);
   const lf=langFactor(s);
@@ -1841,7 +1843,8 @@ function endSeason(s){
   pushLog(s,LB2(()=>"— موسم "+seasonPair(s)+" · "+clubLabel(s)+" —",()=>"— "+seasonPair(s)+" season · "+clubLabel(s)+" —"),"season");
   lines.forEach(l=>pushLog(s,l,"report"));
   s.lastReport={kind:"report",title:LB2(()=>"نهاية موسم "+seasonPair(s),()=>"End of the "+seasonPair(s)+" season"),
-    lines,stats:h,choices:[{label:"كمّل"}]};
+    lines,stats:h,ntTable:s.ntTableThis||null,choices:[{label:"كمّل"}]};
+  s.ntTableThis=null;
 
   s.pending={kind:"report"};
   s.season++;
@@ -1873,6 +1876,277 @@ function grow(s,minutes,rating){
   const need=CO[clubCountry(s.club.league)].lang;
   if(need!=="ar")s.langs[need]=clamp((s.langs[need]||0)+26,0,100);
   for(const k in s.langs)s.langs[k]=clamp(s.langs[k],0,100);
+}
+
+
+/* ===== المنتخب: تقويم البطولات والتصفيات =====
+   الموسم بيتسمى بسنة بدايته (2026 = 2026/27)، وأي بطولة بتتلعب في صيف سنة Y
+   بتقع في آخر موسم Y-1. الأنظمة والتقويم مصادرهم في NOTES.md.
+   كأس أمم إفريقيا: 2027 ثم 2028 ثم كل ٤ سنين (2028/2032/2036...) — CAF قررت دورة
+   أربع سنين من 2028، واللعبة بتتبع التغيير ده.
+   كأس العالم: 2030 و 2034 و 2038 و 2042 بنظام ٤٨ فريق (١٢ مجموعة × ٤). */
+const NT_EDITIONS=[
+  {comp:"afcon",ed:2027,qual:[2025,2026],finals:2026},
+  {comp:"afcon",ed:2028,qual:[2026,2027],finals:2027},
+  {comp:"afcon",ed:2032,qual:[2030,2031],finals:2031},
+  {comp:"afcon",ed:2036,qual:[2034,2035],finals:2035},
+  {comp:"afcon",ed:2040,qual:[2038,2039],finals:2039},
+  {comp:"afcon",ed:2044,qual:[2042,2043],finals:2043},
+  {comp:"wc",ed:2030,qual:[2027,2028,2029],finals:2029},
+  {comp:"wc",ed:2034,qual:[2031,2032,2033],finals:2033},
+  {comp:"wc",ed:2038,qual:[2035,2036,2037],finals:2037},
+  {comp:"wc",ed:2042,qual:[2039,2040,2041],finals:2041}
+];
+/* كل اتحادات CAF الـ54 بنقاط تصنيف الفيفا (25 نوفمبر 2026)، والقوة = 70 + (النقاط−1580.49)×0.0379
+   عشان مصر تفضل 70 والمغرب 78 زي ما هما في NATION. */
+const NT_CAF_POOL=[
+["MAR","المغرب","Morocco",78],
+["SEN","السنغال","Senegal",74],
+["EGY","مصر","Egypt",70],
+["CIV","كوت ديفوار","Ivory Coast",69],
+["NGA","نيجيريا","Nigeria",69],
+["ALG","الجزائر","Algeria",69],
+["COD","الكونغو الديمقراطية","DR Congo",67],
+["CMR","الكاميرون","Cameroon",67],
+["MLI","مالي","Mali",66],
+["RSA","جنوب إفريقيا","South Africa",66],
+["BFA","بوركينا فاسو","Burkina Faso",64],
+["TUN","تونس","Tunisia",63],
+["GHA","غانا","Ghana",62],
+["CPV","الرأس الأخضر","Cape Verde",62],
+["GUI","غينيا","Guinea",60],
+["ANG","أنغولا","Angola",59],
+["BEN","بنين","Benin",59],
+["GAB","الجابون","Gabon",58],
+["UGA","أوغندا","Uganda",58],
+["ZAM","زامبيا","Zambia",58],
+["MOZ","موزمبيق","Mozambique",57],
+["COM","جزر القمر","Comoros",56],
+["LBY","ليبيا","Libya",55],
+["GAM","غامبيا","The Gambia",55],
+["EQG","غينيا الاستوائية","Equatorial Guinea",55],
+["MAD","مدغشقر","Madagascar",55],
+["TAN","تنزانيا","Tanzania",54],
+["TOG","توجو","Togo",54],
+["NIG","النيجر","Niger",54],
+["KEN","كينيا","Kenya",54],
+["MTN","موريتانيا","Mauritania",54],
+["GNB","غينيا بيساو","Guinea-Bissau",54],
+["SDN","السودان","Sudan",54],
+["RWA","رواندا","Rwanda",53],
+["ZIM","زيمبابوي","Zimbabwe",53],
+["NAM","ناميبيا","Namibia",53],
+["MWI","مالاوي","Malawi",53],
+["SLE","سيراليون","Sierra Leone",53],
+["CGO","الكونغو","Congo",52],
+["BDI","بوروندي","Burundi",51],
+["BOT","بوتسوانا","Botswana",51],
+["LBR","ليبيريا","Liberia",51],
+["ETH","إثيوبيا","Ethiopia",51],
+["LES","ليسوتو","Lesotho",50],
+["CAF","إفريقيا الوسطى","Central African Republic",50],
+["SWZ","إسواتيني","Eswatini",47],
+["SSD","جنوب السودان","South Sudan",46],
+["MRI","موريشيوس","Mauritius",44],
+["CHA","تشاد","Chad",44],
+["ERI","إريتريا","Eritrea",44],
+["STP","ساو تومي وبرينسيبي","São Tomé and Príncipe",43],
+["DJI","جيبوتي","Djibouti",42],
+["SOM","الصومال","Somalia",41],
+["SEY","سيشل","Seychelles",40]
+];
+const NT_NAT={};NT_CAF_POOL.forEach(x=>{NT_NAT[x[0]]={ar:x[1],en:x[2],str:x[3]};});
+const NT_STAGES_WC=["دور المجموعات","دور 32","دور 16","ربع النهائي","نصف النهائي","النهائي"];
+function ntIsCaf(s){return !!(CO[s.nat]&&NT_CAF_POOL.some(x=>x[2].toLowerCase()===(CO[s.nat].latin||"").toLowerCase()))||s.nat==="EG"||s.nat==="MA"||s.nat==="DZ"||s.nat==="TN";}
+function ntStrOf(s,code){
+  if(code==="ME")return (NATION[s.nat]||NATION.EG).str;
+  return (NT_NAT[code]&&NT_NAT[code].str)||62;
+}
+function ntNameOf(s,code){
+  if(code==="ME")return (NATION[s.nat]||NATION.EG).name;
+  return (NT_NAT[code]&&NT_NAT[code].ar)||code;
+}
+function ntNameEn(s,code){
+  if(code==="ME")return natLatin(s.nat);
+  return (NT_NAT[code]&&NT_NAT[code].en)||code;
+}
+/* جدول الدوري بطريقة الدايرة: ٦ فرق = ١٠ جولات، ٤ فرق = ٦ جولات */
+function ntRounds(group){
+  const n=group.length,rounds=[];let arr=group.slice();
+  for(let r=0;r<n-1;r++){
+    const pair=[];
+    for(let i=0;i<n/2;i++)pair.push([arr[i],arr[n-1-i]]);
+    rounds.push(pair);
+    arr=[arr[0]].concat([arr[arr.length-1]].concat(arr.slice(1,arr.length-1)));
+  }
+  return rounds;
+}
+/* القرعة بتتصنّف بالتصنيف زي CAF: كل وعاء بيتاخد منه فريق واحد، ووعاء بلدك بيتشال */
+function ntDrawGroup(s,size){
+  const sorted=NT_CAF_POOL.slice().sort((a,b)=>b[3]-a[3]);
+  const pots=[];for(let i=0;i<size;i++)pots.push([]);
+  sorted.forEach((x,i)=>pots[Math.min(size-1,Math.floor(i*size/sorted.length))].push(x[0]));
+  const myEn=((CO[s.nat]&&CO[s.nat].latin)||"").toLowerCase();
+  const myPot=pots.findIndex(pot=>pot.some(c=>NT_NAT[c].en.toLowerCase()===myEn));
+  const group=["ME"];
+  for(let i=0;i<pots.length;i++){
+    if(i===myPot)continue;
+    const bag=pots[i].slice();
+    if(!bag.length)continue;
+    group.push(bag.splice(Math.floor(Math.random()*bag.length),1)[0]);
+  }
+  return group.slice(0,size);
+}
+function ntCampaign(s,ed){
+  s.nt.camp=s.nt.camp||{};
+  const key=ed.comp+ed.ed;
+  let c=s.nt.camp[key];
+  if(!c){
+    const size=ed.comp==="wc"?6:4;
+    const group=ntDrawGroup(s,size);
+    c=s.nt.camp[key]={comp:ed.comp,ed:ed.ed,group,md:0,mdTotal:2*(size-1),tab:{},done:false,qualified:false,
+      form:R(-6,4),oppForm:{}};
+    group.forEach(g=>{c.tab[g]={p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};if(g!=="ME")c.oppForm[g]=R(-3,3);});
+  }
+  return c;
+}
+function ntPois(l){let k=0,p=Math.exp(-l),acc=p,u=Math.random();while(u>acc&&k<8){k++;p*=l/k;acc+=p;}return k;}
+function ntMatchSim(s,c,a,b,bonus){
+  // الأرض بتدّي ٤ نقط قوة، والفرق في القوة بيتحول لمعدل أهداف
+  const f=v=>v==="ME"?(c.form||0):(c.oppForm[v]||0);
+  const sa=ntStrOf(s,a)+f(a)+(a==="ME"?bonus:0)+4,sb=ntStrOf(s,b)+f(b)+(b==="ME"?bonus:0);
+  const xg=v=>clamp(1.05+v*0.035,.25,3.6);
+  const ga=ntPois(xg(sa-sb)),gb=ntPois(xg(sb-sa));
+  const ta=c.tab[a],tb=c.tab[b];
+  ta.p++;tb.p++;ta.gf+=ga;ta.ga+=gb;tb.gf+=gb;tb.ga+=ga;
+  if(ga>gb){ta.w++;tb.l++;ta.pts+=3;}
+  else if(gb>ga){tb.w++;ta.l++;tb.pts+=3;}
+  else{ta.d++;tb.d++;ta.pts++;tb.pts++;}
+  return {ga,gb};
+}
+function ntTableRows(s,c){
+  return c.group.map(code=>({code,name:ntNameOf(s,code),nameEn:ntNameEn(s,code),you:code==="ME",
+    p:c.tab[code].p,w:c.tab[code].w,d:c.tab[code].d,l:c.tab[code].l,gf:c.tab[code].gf,ga:c.tab[code].ga,pts:c.tab[code].pts}))
+    .sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||x.name.localeCompare(y.name,"ar"));
+}
+function ntInSquad(s){
+  const nt=s.nt||{};
+  if(nt.stage!=="senior")return false;
+  const n=NATION[s.nat]||NATION.EG;
+  return overall(s)>=n.str-9||(s.rep||0)>=42;
+}
+/* جولات التصفيات في الموسم ده: النتايج في الجدول، والتكلفة على موسم النادي */
+function ntSeasonLoad(s){
+  s.ntLoadThis=null;
+  if(!ntIsCaf(s))return null;
+  s.nt=s.nt||{stage:"none",caps:0,goals:0,comps:[]};
+  const out={md:0,results:[]};
+  for(const ed of NT_EDITIONS){
+    if(ed.finals<s.season){
+      const stale=ntCampaign(s,ed);
+      if(!stale.done){stale.done=true;stale.qualified=false;stale.missed=true;}
+    }
+    if(ed.qual.indexOf(s.season)<0)continue;
+    const c=ntCampaign(s,ed);
+    if(c.md>=c.mdTotal)continue;
+    const per=Math.ceil(c.mdTotal/ed.qual.length);
+    const n=Math.min(per,c.mdTotal-c.md);
+    const rounds=ntRounds(c.group);
+    const bonus=ntInSquad(s)?clamp((overall(s)-((NATION[s.nat]||NATION.EG).str))/2.2,-2,7):0;
+    for(let k=0;k<n;k++){
+      const r=rounds[c.md%rounds.length];
+      let mine=null;
+      for(const p of r){
+        const res=ntMatchSim(s,c,p[0],p[1],bonus);
+        if(p[0]==="ME")mine={opp:p[1],gf:res.ga,ga:res.gb,home:true};
+        else if(p[1]==="ME")mine={opp:p[0],gf:res.gb,ga:res.ga,home:false};
+      }
+      c.md++;out.md++;
+      if(mine)out.results.push(mine);
+    }
+    if(c.md>=c.mdTotal&&!c.done)ntFinishCampaign(s,c,ed);
+  }
+  if(out.md&&ntInSquad(s)){
+    s.energy=clamp(s.energy-3.2*out.md,5,100);
+    s.minutesMod=(s.minutesMod||1)*Math.max(.86,1-0.014*out.md);
+    s.nt.caps+=out.md;
+    s.nt.goals+=Math.round(out.md*(({ST:.45,AM:.28,W:.3,CM:.12}[s.pos]||.03)));
+    out.played=true;
+  }
+  s.ntLoadThis=out;
+  return out;
+}
+function ntFinishCampaign(s,c,ed){
+  if(c.done)return;
+  c.done=true;
+  const rows=ntTableRows(s,c);
+  const pos=rows.findIndex(r=>r.code==="ME")+1;
+  c.pos=pos;
+  c.qualified=c.comp==="afcon"?(pos<=2):(pos===1||(pos===2&&chance(.35)));
+  const nm=c.comp==="afcon"?("كأس أمم إفريقيا "+ed.ed):("كأس العالم "+ed.ed);
+  const nmEn=c.comp==="afcon"?("Africa Cup of Nations "+ed.ed):("World Cup "+ed.ed);
+  if(c.qualified){
+    if(c.comp==="wc")s.fame=clamp(s.fame+4,0,100);
+    pushLog(s,LB2(()=>"تأهلنا ل"+nm+" — خلصنا "+ordinal(pos)+" في المجموعة.",()=>
+      "Qualified for the "+nmEn+" — finished "+ordEn(pos)+" in the group."),"good");
+  }else{
+    pushLog(s,LB2(()=>"مش هنلعب "+nm+" — خلصنا "+ordinal(pos)+" في المجموعة.",()=>
+      "No "+nmEn+" — finished "+ordEn(pos)+" in the group."),"bad");
+  }
+}
+function ntFinals(s,ed){
+  const n=NATION[s.nat]||NATION.EG;
+  const c=ntCampaign(s,ed);
+  if(!c.done)ntFinishCampaign(s,c,ed);
+  if(!c.qualified)return null;
+  const stages=ed.comp==="wc"?NT_STAGES_WC:NT_STAGES;
+  const comp=ed.comp==="wc"?"كأس العالم":"كأس أمم إفريقيا";
+  const compEd=comp+" "+ed.ed;
+  const run=ntRun(s,n.str,stages);
+  const inSquad=ntInSquad(s);
+  s.nt.comps.push(compEd);
+  if(run.won&&inSquad){
+    s.trophies.push({t:comp,club:n.name,season:ed.ed,nat:true});
+    s.fame=clamp(s.fame+8,0,100);s.rep=clamp(s.rep+4,0,100);
+    pushLog(s,LB2(()=>"كسبت "+compEd+" مع "+n.name+" — وصلنا النهائي وكسبناه.",()=>
+      "You won the "+compEnRaw(comp)+" with "+natLatin(s.nat)+" — reached the final and won it."),"good");
+    return LB2(()=>compEd+" — كسبناها",()=>compEnRaw(comp)+" "+ed.ed+" · won it");
+  }
+  if(run.reached>=0){
+    if(run.reached>=2)pushLog(s,LB2(()=>compEd+": وصلنا "+run.stage+" وخرجنا.",()=>compEnRaw(comp)+": out in the "+stageEn(run.stage)+"."),"info");
+    return LB2(()=>compEd+" — "+run.stage,()=>compEnRaw(comp)+" "+ed.ed+" · "+stageEn(run.stage));
+  }
+  return LB2(()=>compEd+" — خرجنا بدري",()=>compEnRaw(comp)+" "+ed.ed+" · out early");
+}
+/* سطر التصفيات في تقرير الموسم + الجدول اللي بيتفتح من التقرير */
+function ntCampaignLines(s){
+  if(!ntIsCaf(s))return null;
+  let live=null,liveEd=null;
+  for(const ed of NT_EDITIONS){
+    if(ed.qual.indexOf(s.season)>=0||ed.finals===s.season){live=ntCampaign(s,ed);liveEd=ed;}
+  }
+  const out={line:null,lines:[],table:null};
+  if(live&&live.md>0){
+    const rows=ntTableRows(s,live);
+    const me=live.tab["ME"],pos=rows.findIndex(r=>r.code==="ME")+1;
+    const tAr=live.comp==="wc"?("تصفيات كأس العالم "+live.ed):("تصفيات كأس أمم إفريقيا "+live.ed);
+    const tEn=live.comp==="wc"?("World Cup qualifying "+live.ed):("Africa Cup of Nations qualifying "+live.ed);
+    out.line=LB2(()=>tAr+" — "+ordinal(pos)+" في المجموعة · "+cnt(me.pts,"point"),
+      ()=>tEn+" · "+ordEn(pos)+" in the group · "+me.pts+(me.pts===1?" point":" points"));
+    out.lines.push(out.line);
+    out.table={title:LB2(()=>tAr,()=>tEn),rows,you:"ME",
+      note:LB2(()=>live.comp==="wc"?"أول المجموعة بيتأهل مباشرة · تاني المجموعة بيروح الملحق":
+        "أول اتنين في المجموعة بيتأهلوا",
+        ()=>live.comp==="wc"?"The group winner qualifies; second goes to the play-off":
+        "The top two in the group qualify")};
+    s.ntTableThis=out.table;
+  }
+  for(const ed of NT_EDITIONS){
+    if(ed.finals!==s.season)continue;
+    const line=ntFinals(s,ed);
+    if(line){out.line=line;out.lines.push(line);}
+  }
+  return out;
 }
 
 function nationCheck(s){
@@ -1930,43 +2204,30 @@ function nationCheck(s){
   const caps=RI(2,8);nt.caps+=caps;
   nt.goals+=Math.round(caps*(({ST:.5,AM:.3,W:.3,CM:.12}[s.pos]||.03))*R(.4,1.2));
   const parts=[LB2(()=>(n.name)+" — "+cnt(caps,"match"),()=>natLatin(s.nat)+" · "+caps+(caps===1?" match":" matches"))];
-  const african=["EG","MA","DZ","TN"].indexOf(s.nat)>=0;
 
-  // تصفيات كأس العالم
-  if(s.season%4===1||s.season%4===2){
-    if(chance(clamp((n.str-62)/60+s.rep/260,.12,.7))){
-      nt.comps.push("تصفيات كأس العالم "+s.season);
-      if(s.season%4===2){nt.comps.push("كأس العالم "+s.season);parts.push(LB2(()=>"تأهلنا لكأس العالم",()=>"qualified for the World Cup"));s.fame=clamp(s.fame+4,0,100);}
+  if(ntIsCaf(s)){
+    // إفريقيا: تصفيات حقيقية بمجموعة وجدول، والنهائيات على التقويم
+    const cl=ntCampaignLines(s);
+    if(cl&&cl.lines.length)cl.lines.forEach(l=>parts.push(l));
+  }else{
+    // اتحادات تانية (آسيا/الخليج): نفس المسار القديم — إعادة البناء دي لـ CAF
+    if(s.season%2===1){
+      const comp=chance(.5)?"كأس آسيا":"كأس الخليج";
+      const run=ntRun(s,n.str,NT_STAGES);
+      if(run.won){
+        s.trophies.push({t:comp,club:n.name,season:s.season,nat:true});
+        nt.comps.push(comp+" "+s.season);
+        s.fame=clamp(s.fame+8,0,100);s.rep=clamp(s.rep+4,0,100);
+        pushLog(s,"كسبت "+comp+" مع "+n.name+" — وصلنا النهائي وكسبناه.","good");
+        parts.push(LB2(()=>comp+" — كسبناها",()=>compEn(comp)+" · won it"));
+      }else if(run.reached>=0){
+        nt.comps.push(comp+" "+s.season);
+        if(run.reached>=2){
+          pushLog(s,comp+": وصلنا "+run.stage+" وخرجنا.","info");
+          parts.push(LB2(()=>comp+" — "+run.stage,()=>compEn(comp)+" · "+stageEn(run.stage)));
+        }else parts.push(LB2(()=>comp+" — خرجنا بدري",()=>compEn(comp)+" · out early"));
+      }
     }
-  }
-
-  // البطولة القارية كل سنتين
-  if(s.season%2===1){
-    const comp=african?"كأس أمم إفريقيا":(chance(.5)?"كأس آسيا":"كأس الخليج");
-    const run=ntRun(s,n.str);
-    if(run.won){
-      s.trophies.push({t:comp,club:n.name,season:s.season,nat:true});
-      nt.comps.push(comp+" "+s.season);
-      s.fame=clamp(s.fame+8,0,100);s.rep=clamp(s.rep+4,0,100);
-      pushLog(s,"كسبت "+comp+" مع "+n.name+" — وصلنا النهائي وكسبناه.","good");
-      parts.push(LB2(()=>comp+" — كسبناها",()=>compEn(comp)+" · won it"));
-    }else if(run.reached>=0){
-      nt.comps.push(comp+" "+s.season);
-      if(run.reached>=2){
-        pushLog(s,comp+": وصلنا "+run.stage+" وخرجنا.","info");
-        parts.push(LB2(()=>comp+" — "+run.stage,()=>compEn(comp)+" · "+stageEn(run.stage)));
-      }else parts.push(LB2(()=>comp+" — خرجنا بدري",()=>compEn(comp)+" · out early"));
-    }
-  }
-
-  // كأس العرب
-  if(s.season%4===0&&chance(.5)&&nt.comps.indexOf("كأس العرب "+s.season)<0){
-    if(chance(clamp((n.str-64)/80,.1,.6))){
-      s.trophies.push({t:"كأس العرب",club:n.name,season:s.season,nat:true});
-      s.fame=clamp(s.fame+5,0,100);
-      nt.comps.push("كأس العرب "+s.season);
-      parts.push(LB2(()=>"كأس العرب — كسبناها",()=>"Arab Cup · won it"));
-    }else{nt.comps.push("كأس العرب "+s.season);parts.push(LB2(()=>"كأس العرب — مشاركة",()=>"Arab Cup · took part"));}
   }
   return LB2(()=>parts.map(x=>x&&x.__l?x.__l[0]:x).join(" · "),()=>parts.map(x=>x&&x.__l?x.__l[1]:x).join(" · "));
 }
@@ -1981,16 +2242,17 @@ function recentForm(s,n){
 }
 /* ---------- مشوار المنتخب في البطولة: دور بدور مش سطر واحد ---------- */
 const NT_STAGES=["دور المجموعات","دور 16","ربع النهائي","نصف النهائي","النهائي"];
-function ntRun(s,nstr){
+function ntRun(s,nstr,stages){
   // احتمال تعدية كل دور: قوة المنتخب + سمعتك + مستواك
+  const ST=stages||NT_STAGES;
   const base=clamp(.40+(nstr-62)/110+(s.rep||0)/420+(overall(s)-60)/300,.12,.88);
   let reached=-1;
-  for(let i=0;i<NT_STAGES.length;i++){
+  for(let i=0;i<ST.length;i++){
     const p=i===0?clamp(base+.20,.35,.95):clamp(base-.02*i,.15,.85);
     if(chance(p))reached=i;else break;
   }
-  const won=reached===NT_STAGES.length-1&&chance(clamp(base-.05,.15,.8));
-  return {reached,won,stage:reached>=0?NT_STAGES[reached]:null};
+  const won=reached===ST.length-1&&chance(clamp(base-.05,.15,.8));
+  return {reached,won,stage:reached>=0?ST[reached]:null};
 }
 // أسماء البطولات والجوايز بالإنجليزي — مجموعات مقفولة، مش جُمل مولّدة
 const COMP_EN={"كأس أمم إفريقيا":"Africa Cup of Nations","كأس آسيا":"AFC Asian Cup","كأس الخليج":"Gulf Cup",
