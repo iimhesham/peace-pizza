@@ -327,3 +327,11 @@ body.dx-open .credits-toggle,body.dx-open .view-mode-toggle{visibility:hidden}
 /* اختصار الدُرج */
 .dx .hm-fc-off{filter:grayscale(.9) brightness(.75);opacity:.6}
 .dx .hm-fc-off .hm-fc-stamp{color:#e0707c}
+
+/* ---------- مسيرتي: محاكي المسيرة ---------- */
+a.hx-card{text-decoration:none}
+.hx-masirti{--stub:96px}
+.hx-masirti .hx-art{background:rgba(3,20,12,.35);color:#dff0e2}
+.hx-masirti .hx-body{border-top-color:rgba(227,178,60,.35)}
+.hx-masirti .hx-stamp{position:static;margin-top:-6px;font-size:11px;padding:3px 7px;color:#0d2a1b;background:#E3B23C;border-radius:999px;box-shadow:none;transform:none;letter-spacing:.04em;font-weight:700}
+@media(max-width:420px){.hx-masirti .hx-art svg:first-child{width:68px;height:50px}}
