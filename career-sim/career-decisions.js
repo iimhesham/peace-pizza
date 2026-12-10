@@ -6339,6 +6339,1082 @@ const decisions=[
    "chance": 0.4,
    "once": true
   }
+ },
+ {
+  "id": "p110",
+  "n": 110,
+  "sec": "extra",
+  "title": "التجديد: النادي عايز يمدد",
+  "titleEn": "Renewal: the club wants to extend",
+  "text": "عقدك باقي فيه سنة، والنادي عايز يمدد دلوقتي قبل ما يدخل الموسم الأخير. العرض أقل من سعر السوق، بس مضمون.",
+  "textEn": "You have a year left and the club wants to extend now, before the final season starts. The offer is under market, but it is guaranteed.",
+  "options": [
+   {
+    "label": "أمدد دلوقتي",
+    "labelEn": "Sign now",
+    "d": {
+     "$": 40,
+     "t": 1,
+     "k": -1
+    }
+   },
+   {
+    "label": "أستنى وأنا حر بعد سنة",
+    "labelEn": "Wait and be free in a year",
+    "d": {
+     "$": -10,
+     "k": 2,
+     "h": 1
+    }
+   },
+   {
+    "label": "أمدد بشرط جزائي منخفض",
+    "labelEn": "Sign with a low release clause",
+    "d": {
+     "$": 20,
+     "k": 1,
+     "t": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 20,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p111",
+  "n": 111,
+  "sec": "extra",
+  "title": "حقوق صورتك",
+  "titleEn": "Your image rights",
+  "text": "النادي عايز كل حقوق صورتك في العقد، ووكيلك بيقول إن ده مش طبيعي. الرقم اللي بيدفعوه مقابلها صغير جداً.",
+  "textEn": "The club wants your image rights written into the contract and your agent says that is not normal. The number they offer for them is very small.",
+  "options": [
+   {
+    "label": "أسيبها للنادي",
+    "labelEn": "Hand them over",
+    "d": {
+     "$": 15,
+     "t": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أحتفظ بيها وأتفاوض",
+    "labelEn": "Keep them and negotiate",
+    "d": {
+     "$": -5,
+     "t": -1,
+     "k": 1
+    }
+   },
+   {
+    "label": "أقسّمها بالنص",
+    "labelEn": "Split them down the middle",
+    "d": {
+     "$": 5,
+     "t": 1,
+     "k": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p112",
+  "n": 112,
+  "sec": "extra",
+  "title": "شركة عايزة اسمك",
+  "titleEn": "A brand wants your name",
+  "text": "شركة مشهورة عايزة صورتك على منتج، والفلوس حقيقية. المشكلة إن المنتج مش حاجة انت بتستخدمها أو بتصدقها.",
+  "textEn": "A well-known company wants your face on a product and the money is real. The problem is you do not use it and do not believe in it.",
+  "options": [
+   {
+    "label": "أوافق وأاخد الفلوس",
+    "labelEn": "Take the deal",
+    "d": {
+     "$": 45,
+     "r": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أرفض وأحافظ على اسمي",
+    "labelEn": "Refuse and keep my name clean",
+    "d": {
+     "$": -5,
+     "r": 1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أوافق بشرط أجرّبه شهر",
+    "labelEn": "Agree only after using it for a month",
+    "d": {
+     "$": 20,
+     "r": 1,
+     "f": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 22,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p113",
+  "n": 113,
+  "sec": "extra",
+  "title": "عرض غريب من واحد في المدرج",
+  "titleEn": "A strange offer from a man in the stand",
+  "text": "واحد جالك بعد التمرين وقالك إنه عايزك \"تريح\" في ماتش معين. مفيش تفاصيل، ومفيش اسم، بس فيه رقم كبير على الطربيزة.",
+  "textEn": "A man came up to you after training and said he wants you to take it easy in a certain match. No details, no name, but a big number on the table.",
+  "options": [
+   {
+    "label": "أرفض وأبلغ النادي",
+    "labelEn": "Refuse and report it to the club",
+    "d": {
+     "r": 1,
+     "t": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أسكت وأمشي",
+    "labelEn": "Say nothing and walk away",
+    "d": {
+     "h": -1,
+     "t": -1
+    }
+   },
+   {
+    "label": "أسمع للآخر",
+    "labelEn": "Hear him out",
+    "d": {
+     "$": 30,
+     "r": -2,
+     "h": -2
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.2,
+   "once": true
+  }
+ },
+ {
+  "id": "p114",
+  "n": 114,
+  "sec": "extra",
+  "title": "مالك جديد للنادي",
+  "titleEn": "A new owner at the club",
+  "text": "النادي اتشرى بمالك جديد عنده خطة كاملة، ومفيش مكانك فيها بالضرورة. أول حاجة عملها إنه غيّر المدير الرياضي.",
+  "textEn": "The club has been bought and the new owner has a full plan, with no guaranteed place for you in it. The first thing he changed was the sporting director.",
+  "options": [
+   {
+    "label": "أروح أقابله وأفهم الخطة",
+    "labelEn": "Go and hear the plan",
+    "d": {
+     "t": 1,
+     "k": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أسكت وألعب",
+    "labelEn": "Say nothing and play",
+    "d": {
+     "t": 1,
+     "f": 1,
+     "k": -1
+    }
+   },
+   {
+    "label": "أطلب من وكيلي يشوف عرض تاني",
+    "labelEn": "Have my agent look elsewhere",
+    "d": {
+     "k": 1,
+     "t": -1,
+     "$": -5
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.3,
+   "once": true
+  }
+ },
+ {
+  "id": "p115",
+  "n": 115,
+  "sec": "extra",
+  "title": "المدير الرياضي بيعيد بناء الفريق",
+  "titleEn": "The sporting director is rebuilding",
+  "text": "المدير الرياضي جايب خمس لاعيبة جديدة في مركزك ومراكز حواليك. هو بيقول إن ده \"مناخ تنافس\"، وانت بتسمع \"احتياطي\".",
+  "textEn": "The sporting director has signed five players in and around your position. He calls it competition; you hear bench.",
+  "options": [
+   {
+    "label": "أشتغل وأثبت إنه غلط",
+    "labelEn": "Work and prove him wrong",
+    "d": {
+     "t": 1,
+     "f": -2,
+     "k": 1
+    }
+   },
+   {
+    "label": "أطلب مقابلة معاه",
+    "labelEn": "Ask him for a meeting",
+    "d": {
+     "t": -1,
+     "k": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أطلب الرحيل",
+    "labelEn": "Ask to leave",
+    "d": {
+     "k": -1,
+     "$": -10,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p116",
+  "n": 116,
+  "sec": "extra",
+  "title": "استاد جديد باسمك",
+  "titleEn": "A new stadium and your name in the vote",
+  "text": "النادي بيعمل استاد جديد والجمهور بيصوّت على اسم المدرج. اسمك في اللستة، والناس اللي في اللستة معاك لاعيبة ماتوا.",
+  "textEn": "The club is building a new ground and the fans are voting on a stand name. You are on the list, and so are players who are dead.",
+  "options": [
+   {
+    "label": "أشجع التصويت",
+    "labelEn": "Push for the vote",
+    "d": {
+     "r": 2,
+     "h": 1,
+     "t": -1
+    }
+   },
+   {
+    "label": "أطلب إنهم يسيبوا الاسم للتاريخ",
+    "labelEn": "Ask them to leave it to history",
+    "d": {
+     "r": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أرفض وأسكت",
+    "labelEn": "Refuse to be part of it",
+    "d": {
+     "h": -1,
+     "r": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 26,
+   "maxAge": 36,
+   "where": "any",
+   "need": "",
+   "chance": 0.25,
+   "once": true
+  }
+ },
+ {
+  "id": "p117",
+  "n": 117,
+  "sec": "extra",
+  "title": "الكابتن بيعتزل",
+  "titleEn": "The captain is retiring",
+  "text": "الكابتن أعلن إن دي آخر سنة، والشريط هيبقى فاضي. المدرب بيسأل الغرفة مين اللي شايف نفسه مكانه.",
+  "textEn": "The captain has announced this is his last season and the armband will be free. The manager is asking the room who sees himself in it.",
+  "options": [
+   {
+    "label": "أطلب الشريط",
+    "labelEn": "Ask for it",
+    "d": {
+     "t": 1,
+     "r": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أسكت وأستنى",
+    "labelEn": "Stay quiet and wait",
+    "d": {
+     "t": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أرشح حد تاني",
+    "labelEn": "Put another name forward",
+    "d": {
+     "t": -1,
+     "r": 1,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 24,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p118",
+  "n": 118,
+  "sec": "extra",
+  "title": "راعيك الشخصي عايز حصة",
+  "titleEn": "Your personal sponsor wants a share",
+  "text": "الشركة اللي بترعاك من أول يوم عايزة حصة من أي عقد جديد توقعه، لأنها \"ساهمت في اللي انت فيه\". ده مش في أي ورقة.",
+  "textEn": "The company that has backed you since day one wants a share of any new contract, because it \"helped make you\". It is written nowhere.",
+  "options": [
+   {
+    "label": "أوافق على الحصة",
+    "labelEn": "Agree to the share",
+    "d": {
+     "$": -20,
+     "h": 1,
+     "r": 1
+    }
+   },
+   {
+    "label": "أرفض وأفك الشراكة",
+    "labelEn": "Refuse and end the partnership",
+    "d": {
+     "$": 10,
+     "r": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أخليها حصة من عقد واحد بس",
+    "labelEn": "Limit it to one contract only",
+    "d": {
+     "$": -8,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 22,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.3,
+   "once": true
+  }
+ },
+ {
+  "id": "p119",
+  "n": 119,
+  "sec": "life",
+  "title": "ابنك الأول",
+  "titleEn": "Your first child",
+  "text": "مراتك حامل، والولادة هتكون في نص الموسم. كل حاجة في حياتك هتتقسم نصين، ومفيش حاجة هتكون زي ما كانت.",
+  "textEn": "Your wife is pregnant and the birth will land in the middle of the season. Everything in your life will split in two, and nothing will be as it was.",
+  "options": [
+   {
+    "label": "أبقى معاها وأغيب عن ماتشين",
+    "labelEn": "Stay with her and miss two games",
+    "d": {
+     "m": -15,
+     "t": -1,
+     "h": 3
+    }
+   },
+   {
+    "label": "أكمل الموسم وأوصل بعد الولادة",
+    "labelEn": "Finish the run and arrive after",
+    "d": {
+     "h": -2,
+     "t": 1,
+     "f": 1
+    }
+   },
+   {
+    "label": "أجيب أهلها يقعدوا معاها",
+    "labelEn": "Have her family stay with her",
+    "d": {
+     "$": -6,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 24,
+   "maxAge": 38,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p120",
+  "n": 120,
+  "sec": "life",
+  "title": "أبوك تعب",
+  "titleEn": "Your father is ill",
+  "text": "أبوك دخل المستشفى وأنت في بلد تاني. الجهاز بيقول إن العملية بعد أسبوع، وماتشك اليوم اللي قبلها.",
+  "textEn": "Your father is in hospital and you are in another country. The surgery is in a week, and your match is the day before it.",
+  "options": [
+   {
+    "label": "أسافر وأغيب الماتش",
+    "labelEn": "Fly and miss the game",
+    "d": {
+     "m": -10,
+     "t": -1,
+     "h": 2
+    }
+   },
+   {
+    "label": "أكمل الماتش وأسافر بعده",
+    "labelEn": "Play, then fly",
+    "d": {
+     "h": -2,
+     "t": 1
+    }
+   },
+   {
+    "label": "أجيبله أحسن دكتور وأفضل مكاني",
+    "labelEn": "Bring him the best doctor and stay",
+    "d": {
+     "$": -40,
+     "h": -1,
+     "t": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 22,
+   "maxAge": 38,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p121",
+  "n": 121,
+  "sec": "life",
+  "title": "جواز أخوك",
+  "titleEn": "Your brother is getting married",
+  "text": "أخوك بيتجوز في الصيف، وأمك عايزة الفرح يكون فرح السنة. وانت اللي هتدفع، واللي هيجي يبصلك عشان تعمل حاجة.",
+  "textEn": "Your brother is marrying in the summer and your mother wants it to be the wedding of the year. You are paying, and everyone will look at you to make something happen.",
+  "options": [
+   {
+    "label": "أدفع الفرح الكبير",
+    "labelEn": "Pay for the big one",
+    "d": {
+     "$": -45,
+     "h": 2
+    }
+   },
+   {
+    "label": "أدفع وأسيبهم ينظموا",
+    "labelEn": "Pay and let them organise it",
+    "d": {
+     "$": -20,
+     "h": 1
+    }
+   },
+   {
+    "label": "أقول إن الفلوس مش في إيدي",
+    "labelEn": "Say the money is not there",
+    "d": {
+     "$": 5,
+     "h": -3
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 36,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p122",
+  "n": 122,
+  "sec": "extra",
+  "title": "غرفة العلاج لوحدك",
+  "titleEn": "The rehab room, alone",
+  "text": "شهرين علاج وانت لوحدك في جيم النادي، والفريق بيلعب ومش شايفك. اللي بيتعافى لوحده بيوصل أسرع أو بيسيب.",
+  "textEn": "Two months of rehab alone in the club gym while the team plays and does not see you. Men who rehab alone either come back quicker or stop coming.",
+  "options": [
+   {
+    "label": "أشتغل كل يوم",
+    "labelEn": "Work every single day",
+    "d": {
+     "f": 3,
+     "t": 1,
+     "h": -2
+    }
+   },
+   {
+    "label": "أخفف وأرجع بدري",
+    "labelEn": "Ease off and come back early",
+    "d": {
+     "f": -1,
+     "t": -1,
+     "m": 5
+    }
+   },
+   {
+    "label": "أطلب علاج بره النادي",
+    "labelEn": "Get treated outside the club",
+    "d": {
+     "$": -15,
+     "f": 2,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p123",
+  "n": 123,
+  "sec": "extra",
+  "title": "رأي طبيب تاني",
+  "titleEn": "A second opinion",
+  "text": "طبيب النادي بيقول ارتاح شهر، وطبيب تاني بيقول العملية أحسن. النادي مش هيحب إنك تسمع كلام حد بره.",
+  "textEn": "The club doctor says rest a month; another surgeon says operate. The club will not like you listening to someone outside.",
+  "options": [
+   {
+    "label": "أسمع للتاني",
+    "labelEn": "Go with the second opinion",
+    "d": {
+     "$": -8,
+     "f": 1,
+     "t": -1
+    }
+   },
+   {
+    "label": "أمشي على كلام النادي",
+    "labelEn": "Follow the club",
+    "d": {
+     "f": 1,
+     "t": 1
+    }
+   },
+   {
+    "label": "أجيب دكتور من بره النادي",
+    "labelEn": "Bring in an outside specialist",
+    "d": {
+     "$": -20,
+     "f": 2,
+     "t": -2
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p124",
+  "n": 124,
+  "sec": "extra",
+  "title": "المسكنات",
+  "titleEn": "The painkillers",
+  "text": "بقت بتاخد مسكن قبل كل تمرين عشان تقدر تنزل. مفيش حد في النادي عارف، وده اللي مخليه سهل.",
+  "textEn": "You take a painkiller before every session just to get on the pitch. Nobody at the club knows, which is what makes it easy.",
+  "options": [
+   {
+    "label": "أكمل عليهم",
+    "labelEn": "Keep taking them",
+    "d": {
+     "m": 8,
+     "f": -2,
+     "h": -1
+    }
+   },
+   {
+    "label": "أوقفهم",
+    "labelEn": "Stop",
+    "d": {
+     "f": 2,
+     "m": -8
+    }
+   },
+   {
+    "label": "أخفف الجرعة",
+    "labelEn": "Cut the dose",
+    "d": {
+     "f": 1,
+     "m": -3
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p125",
+  "n": 125,
+  "sec": "extra",
+  "title": "مدرب خاص في الصيف",
+  "titleEn": "A private coach for the summer",
+  "text": "مدرب متخصص بيشتغل مع لاعيبة كبار في الصيف على حاجة واحدة بس: إنك تبقى أسرع نص خطوة. مصلحته إنك تدفع.",
+  "textEn": "A specialist coach works with top players in the summer on one thing only: half a step of pace. His interest is that you pay.",
+  "options": [
+   {
+    "label": "أدفع وأشتغل معاه",
+    "labelEn": "Pay and work with him",
+    "d": {
+     "$": -25,
+     "f": 2,
+     "k": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أرتاح في الصيف",
+    "labelEn": "Rest in the summer",
+    "d": {
+     "f": 1,
+     "h": 2
+    }
+   },
+   {
+    "label": "أتمرن مع الفريق بس",
+    "labelEn": "Just train with the team",
+    "d": {
+     "f": -1,
+     "t": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p126",
+  "n": 126,
+  "sec": "abroad",
+  "title": "عشاء الراعي والكحول",
+  "titleEn": "The sponsor dinner",
+  "text": "الراعي عمل عشاء وكل الفريق بيشرب. الكاس بيعدي عليك، واللي جنبك بيبصلك عشان يشوف هتعمل إيه.",
+  "textEn": "The sponsor hosted a dinner and the whole squad is drinking. The glass comes to you and the man next to you is watching to see what you do.",
+  "options": [
+   {
+    "label": "أشرب عشان مكسّرش الجو",
+    "labelEn": "Drink to keep the peace",
+    "d": {
+     "h": 1,
+     "r": -1,
+     "f": -1
+    }
+   },
+   {
+    "label": "أرفض بهدوء",
+    "labelEn": "Decline quietly",
+    "d": {
+     "r": 1,
+     "t": -1
+    }
+   },
+   {
+    "label": "أمشي بدري",
+    "labelEn": "Leave early",
+    "d": {
+     "h": -1,
+     "t": -1,
+     "r": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 18,
+   "maxAge": 35,
+   "where": "abroad",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p127",
+  "n": 127,
+  "sec": "abroad",
+  "title": "حفلة غرفة الملابس",
+  "titleEn": "The dressing-room party",
+  "text": "الفريق عامل حفلة بعد الفوز، والغرفة كلها رايحة. المدرب مش هيعرف، بس المدينة كلها هتعرف.",
+  "textEn": "The squad is throwing a party after the win and the whole room is going. The manager will not know, but the city will.",
+  "options": [
+   {
+    "label": "أروح",
+    "labelEn": "Go",
+    "d": {
+     "h": 2,
+     "f": -1,
+     "t": 1
+    }
+   },
+   {
+    "label": "مش أروح",
+    "labelEn": "Do not go",
+    "d": {
+     "h": -1,
+     "f": 1,
+     "t": -1
+    }
+   },
+   {
+    "label": "أروح وأمشي بدري",
+    "labelEn": "Show up and leave early",
+    "d": {
+     "h": 1,
+     "f": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 32,
+   "where": "abroad",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p128",
+  "n": 128,
+  "sec": "extra",
+  "title": "طفل على باب التمرين كل يوم",
+  "titleEn": "A kid at the gate every morning",
+  "text": "فيه طفل بيستنى على باب التمرين كل يوم بقميص عليه اسمك. الأمن بقى بيطرده، وهو بيرجع تاني يوم.",
+  "textEn": "A kid waits at the training gate every morning in a shirt with your name on it. Security keeps moving him on and he keeps coming back.",
+  "options": [
+   {
+    "label": "أوقف وأتكلم معاه",
+    "labelEn": "Stop and talk to him",
+    "d": {
+     "r": 1,
+     "h": 1,
+     "f": -1
+    }
+   },
+   {
+    "label": "أمشي",
+    "labelEn": "Walk past",
+    "d": {
+     "h": -1,
+     "r": -1
+    }
+   },
+   {
+    "label": "أخلي الأمن يوصله هدية",
+    "labelEn": "Have security give him something",
+    "d": {
+     "$": -2,
+     "r": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p129",
+  "n": 129,
+  "sec": "extra",
+  "title": "الراجل اللي جابلك الكوتشي",
+  "titleEn": "The man who bought your first boots",
+  "text": "صاحب محل الكوتشي في حارتك هو اللي كان بيجيبلك أحذية ببلاش وانت صغير. المحل بقى على وشك يقفل.",
+  "textEn": "The boot-shop man from your street gave you shoes for free when you were a kid. The shop is about to close.",
+  "options": [
+   {
+    "label": "أروحله وأساعده",
+    "labelEn": "Go and help him",
+    "d": {
+     "$": -10,
+     "r": 1,
+     "h": 2
+    }
+   },
+   {
+    "label": "أبعتله فلوس بس",
+    "labelEn": "Just send money",
+    "d": {
+     "$": -15,
+     "h": -1
+    }
+   },
+   {
+    "label": "مش فاضي",
+    "labelEn": "I am not free",
+    "d": {
+     "h": -2,
+     "r": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 20,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.3,
+   "once": true
+  }
+ },
+ {
+  "id": "p130",
+  "n": 130,
+  "sec": "extra",
+  "title": "عايزين صورة الساعة ٢ بالليل",
+  "titleEn": "They want a photo at 2am",
+  "text": "رجعك من الماتش متأخر، وفيه ناس مستنية على باب البيت عايزين صورة. عندك تمرين الساعة ٩.",
+  "textEn": "You got home late from the match and there are people waiting outside the house for a photo. Training is at nine.",
+  "options": [
+   {
+    "label": "أنزل وأعمل الصور",
+    "labelEn": "Go down and take them",
+    "d": {
+     "h": 1,
+     "f": -2
+    }
+   },
+   {
+    "label": "أبعت رسالة اعتذار",
+    "labelEn": "Send an apology out",
+    "d": {
+     "r": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أقفل التليفون",
+    "labelEn": "Switch the phone off",
+    "d": {
+     "h": -1,
+     "f": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 34,
+   "where": "any",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p131",
+  "n": 131,
+  "sec": "extra",
+  "title": "حارتك عايزة ملعب",
+  "titleEn": "Your neighbourhood wants a pitch",
+  "text": "أهل الحارة عايزين يبنوا ملعب صغير للأطفال في الأرض اللي جنب البيت. طلبوا منك الاسم والفلوس.",
+  "textEn": "The neighbourhood wants a small pitch for the kids on the plot next to your house. They asked you for the name and the money.",
+  "options": [
+   {
+    "label": "أبني الملعب",
+    "labelEn": "Build it",
+    "d": {
+     "$": -35,
+     "r": 2,
+     "h": 2
+    }
+   },
+   {
+    "label": "أساعد بمبلغ صغير",
+    "labelEn": "Help with a smaller amount",
+    "d": {
+     "$": -8,
+     "r": 1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أوعد وأمشي",
+    "labelEn": "Promise and leave",
+    "d": {
+     "h": -1,
+     "r": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 36,
+   "where": "any",
+   "need": "",
+   "chance": 0.3,
+   "once": true
+  }
+ },
+ {
+  "id": "p132",
+  "n": 132,
+  "sec": "national",
+  "title": "الاتحاد عايزك في حفلة راعي",
+  "titleEn": "The federation wants you at a sponsor event",
+  "text": "الاتحاد عايزك في حفلة راعي قبل التصفيات بأربع أيام. الحفلة مش تدريب، والمدرب الوطني مش هيحب إنك تروح.",
+  "textEn": "The federation wants you at a sponsor event four days before a qualifier. It is not training, and the national coach will not like you going.",
+  "options": [
+   {
+    "label": "أروح",
+    "labelEn": "Go",
+    "d": {
+     "r": 1,
+     "f": -1,
+     "t": -1
+    }
+   },
+   {
+    "label": "أرفض",
+    "labelEn": "Refuse",
+    "d": {
+     "r": -1,
+     "f": 1
+    }
+   },
+   {
+    "label": "أروح وأتكلم عن مشاكل الاتحاد",
+    "labelEn": "Go and talk about the federation's problems",
+    "d": {
+     "r": 2,
+     "t": -1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 20,
+   "maxAge": 34,
+   "where": "any",
+   "need": "nt",
+   "chance": 0.3,
+   "once": true
+  }
+ },
+ {
+  "id": "p133",
+  "n": 133,
+  "sec": "extra",
+  "title": "أخو زميلك محتاج عملية",
+  "titleEn": "A teammate's brother needs an operation",
+  "text": "زميلك في الغرفة بيجمع فلوس لعملية أخوه، ومبلغ العملية بالنسبة لك شهر من مرتبك.",
+  "textEn": "A man in your dressing room is collecting for his brother's operation. The whole thing costs you a month of your wage.",
+  "options": [
+   {
+    "label": "أدفع العملية",
+    "labelEn": "Pay for it",
+    "d": {
+     "$": -12,
+     "r": 1,
+     "h": 2
+    }
+   },
+   {
+    "label": "أساعد بنص المبلغ",
+    "labelEn": "Cover half",
+    "d": {
+     "$": -5,
+     "h": 1
+    }
+   },
+   {
+    "label": "مش شغلي",
+    "labelEn": "Not my business",
+    "d": {
+     "h": -2
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 36,
+   "where": "any",
+   "need": "",
+   "chance": 0.3,
+   "once": true
+  }
  }
 ];
 root.CS_DECISIONS=decisions;

@@ -583,3 +583,20 @@ Twelve more, 97 -> 109.
   the same in every division.
 
 Dominance audit over all 109: only d23 remains dominant, the deliberate one.
+
+## Decision expansion, pack 5 (v117)
+
+Twelve more, 109 -> 121: contracts and the club beyond the pitch (p110-p118),
+then the family (p119-p121).
+
+- **Contracts (p110-p113)** — an extension offered below market with a year left,
+  image rights the club wants written in, a brand that wants your face on
+  something you do not use, and a man in the stand offering money to take it easy
+  in one match. That last one is the only decision in the file with a 0.2 chance
+  and it is the one the game treats most harshly.
+- **The club (p114-p118)** — a new owner with a plan that has no place for you, a
+  sporting director signing five players around your position, a stand vote with
+  your name next to players who are dead, a retiring captain's armband, and a
+  personal sponsor claiming a share of your next contract.
+- **Family (p119-p121)** — a first child born mid-season, a father in hospital in
+  another country, and a brother's wedding that everyone expects you to pay for.
