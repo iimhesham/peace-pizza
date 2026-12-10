@@ -231,6 +231,7 @@ function renderPeriod(n){
          <button class="cs-selfbtn" id="csBuyBtn">${esc("اشتري")}</button>
          <button class="cs-selfbtn" id="csLifeBtn">${esc("حياتي")}</button>
          <button class="cs-selfbtn" id="csReqBtn">${esc("طلب انتقال")}</button>
+         <button class="cs-selfbtn" id="csQuickBtn">${esc(P("كمّل الموسم","Finish the season"))}</button>
        </span></div>`+
     n.groups.map(g=>`<div class="cs-group ${g.used?"is-used":""}">
       <div class="cs-grow"><span class="cs-glabel">${esc(g.label)}</span>${g.legend?`<span class="cs-legend">${esc(g.legend)}</span>`:""}</div>
@@ -256,6 +257,18 @@ function renderPeriod(n){
   };
   const big=setBig(n,false);
   big.onclick=()=>{CS.advance(state);save();render();};
+  // كمّل الموسم: بيعدّي الفترات الباقية بالافتراضي، وبيقف أول ما يحصل حاجة محتاجة قرار
+  const qb=$("csQuickBtn");
+  if(qb)qb.onclick=()=>{
+    let guard=0;
+    while(guard++<12){
+      CS.advance(state);
+      const nn=CS.node(state);
+      if(nn.kind!=="period")break;              // قرار أو إصابة أو تقرير — قف
+      if(state.period>=3)break;
+    }
+    save();render();
+  };
 }
 
 /* ---------- البوب-أب ---------- */
