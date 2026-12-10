@@ -994,6 +994,14 @@ function resolveNego(s,i){
 
 function offersNode(s){
   const p=s.pending;
+  /* الترتيب بيتحسب وقت العرض على الشاشة، مش وقت بناء القايمة:
+     قايمة "باقي العروض" بعد التفاوض بتيجي من مكان تاني، ولازم تتقري بنفس المنطق —
+     الأقوى أولاً، وعند نفس القوة الأوروبي الكبير قبل غيره. */
+  if(p.offers&&p.offers.length>1){
+    const O5=["EN","ES","IT","DE","FR"];
+    const o5=o=>O5.includes(clubCountry(o.leagueId))?1:0;
+    p.offers=p.offers.slice().sort((a,b)=>b.strength-a.strength||o5(b)-o5(a)||clubCountry(a.leagueId).localeCompare(clubCountry(b.leagueId)));
+  }
   /* لو النادي رفض يجدد، مفيش خيار "أكمّل في ناديي" — القرار اتاخد فوق.
      خيار الاستمرار في الحالة دي كان بيخلي الخروج الإجباري ينتهي بالبقاء. */
   const stay={label:LB2(()=>"أكمّل في ناديي",()=>"Stay at my club")};
@@ -2119,8 +2127,9 @@ function worldField(s){
       // اسم مركّب مش مكرر جوه نفس القارة
       let ni=k,key="",pick=null;
       do{const f=firsts[ni%firsts.length],l=lasts[Math.floor(ni/firsts.length)%lasts.length];key=f[1]+" "+l[1];
-        const surname=l[1].toLowerCase();
-        if(!usedName[key]&&!usedName["#"+surname]){usedName[key]=1;usedName["#"+surname]=1;pick=[f[0]+" "+l[0],key];break;}ni++;}while(ni<k+2000);
+        const surname=l[1].toLowerCase(),first=f[1].toLowerCase();
+        if(!usedName[key]&&!usedName["#"+surname]&&!usedName["!"+first]){
+          usedName[key]=1;usedName["#"+surname]=1;usedName["!"+first]=1;pick=[f[0]+" "+l[0],key];break;}ni++;}while(ni<k+2000);
       if(!pick){const f=firsts[k%firsts.length],l=lasts[(k*7+3)%lasts.length];pick=[f[0]+" "+l[0],f[1]+" "+l[1]];}
       c.nm=pick;
       out.push({id:c.league+":"+c.idx,league:c.league,idx:c.idx,st:c.st,conf,pos:["ST","W","AM","CM","DM","CB","FB","GK"][Math.floor(simHash(seed+"p"+c.league+c.idx)*8)],
@@ -3186,7 +3195,7 @@ function endSeason(s){
   }
   lines.push(LB2(()=>"الفريق خلص "+ordinal(pos)+" في "+leagueName(s.club.league),()=>
     "The team finished "+ordEn(pos)+" in "+leagueNameEn(s.club.league)));
-  if(trophy.length)lines.push(LB2(()=>"بطولات: "+trophy.join(" و "),()=>"Trophies: "+trophy.map(compEnRaw).join(" and ")));
+  if(trophy.length)lines.push(LB2(()=>"بطولات: "+trophy.join(" و"),()=>"Trophies: "+trophy.map(compEnRaw).join(" and ")));
   if(cont&&cont.line)lines.push(cont.line);
   if(aw&&aw.length)lines.push(LB2(()=>"جوايز: "+aw.map(a=>a.t).join(" · "),()=>"Awards: "+aw.map(a=>compEnRaw(a.t)).join(" · ")));
   if(s.captain)lines.push(LB2(()=>"كنت كابتن الفريق",()=>"You captained the team"));
@@ -3783,7 +3792,11 @@ function ntCampaignLines(s,current){
   for(const ed of NT_EDITIONS){
     if(ed.finals!==s.season)continue;
     const line=ntFinals(s,ed,current);
-    if(line){out.line=line;out.lines.push(line);}
+    if(line){
+      /* البطولة نفسها في نفس الموسم: سطر التصفيات بيتشال، البطولة بتحكي القصة مرة واحدة */
+      if(live&&ed.comp===live.comp&&out.line){out.lines=out.lines.filter(x=>x!==out.line);out.line=null;}
+      out.line=line;out.lines.push(line);
+    }
   }
   return out;
 }
@@ -3804,7 +3817,7 @@ function nationCheck(s,current){
     const caps=ntIsCaf(s)?(first?1:0):RI(1,4);
     nt.caps+=caps;
     nt.goals+=Math.round(caps*(({ST:.5,AM:.3,W:.3,CM:.12}[s.pos]||.03))*matchTools(s).finish);
-    parts.push(LB2(()=>first?"أول استدعاء للمنتخب الأول: "+n.name:"في قائمة المنتخب الأول: "+n.name,()=>first?"First senior call-up: "+natLatin(s.nat):"In the senior squad: "+natLatin(s.nat)));
+    parts.push(LB2(()=>first?"أول استدعاء للمنتخب الأول — "+n.name:"قائمة المنتخب الأول — "+n.name,()=>first?"first senior call-up — "+natLatin(s.nat):"senior squad — "+natLatin(s.nat)));
   }else if(nt.stage!=="senior"&&s.age<=20&&current.apps>=7&&s.rep>=8){
     nt.stage="youth";
     nt.youthCaps=(nt.youthCaps||0)+RI(2,5);
@@ -4145,7 +4158,7 @@ function openOffers(s,force){
       for(const w of watching)markMarket(s,w.league,w.idx,"watch");
       if(s.lastReport&&!s.__watchLine){
         s.__watchLine=1;
-        s.lastReport.lines.push(LB2(()=>"أندية كبيرة بتتابعك: "+watching.map(w=>nm(w.league,w.idx)).join(" و ")+" — اهتمام مش عرض لسه.",
+        s.lastReport.lines.push(LB2(()=>"أندية كبيرة بتتابعك: "+watching.map(w=>nm(w.league,w.idx)).join(" و")+" — اهتمام مش عرض لسه.",
           ()=>"Big clubs are watching you: "+watching.map(w=>nm(w.league,w.idx)).join(" and ")+" — interest, not an offer yet."));
       }
     }
@@ -4160,7 +4173,7 @@ function openOffers(s,force){
     const know=lang==="ar"||(s.langs[lang]||0)>0;
     const risk=agent.dealRisk??.1;
     if(chance(risk)){ // الوكيل بيحرق الصفقة
-      (s.lastReport?.lines||[]).push(LB2(()=>"اتفشكل: عرض من "+nm(c.league,c.idx)+" اتفشكل — وكيلك طلب رقم كبير زيادة.",()=>"Collapsed: the offer from "+nm(c.league,c.idx)+" fell apart. Your agent asked too high."));
+      (s.lastReport?.lines||[]).push(LB2(()=>"عرض "+nm(c.league,c.idx)+" اتفشكل — وكيلك طلب رقم كبير زيادة.",()=>"The "+nm(c.league,c.idx)+" offer collapsed — your agent asked too high."));
       continue;
     }
     const w=wageFor(c.st,ovr,s.age,c.league)*(agent.greed||1);
@@ -4180,6 +4193,11 @@ function openOffers(s,force){
     });
   }
   offers.forEach(o=>{o.comm=agentCommission(o.wage,o.years);markMarket(s,o.leagueId,o.idx,"offer");});
+  /* الترتيب النهائي على قايمة العروض نفسها: الأقوى أولاً، وعند نفس القوة
+     الأوروبي الكبير قبل غيره، عشان أول كارت هو القرار اللي السلم موجود عشانه */
+  const ORD5=["EN","ES","IT","DE","FR"];
+  const ord5=o=>ORD5.includes(clubCountry(o.leagueId))?1:0;
+  offers.sort((a,b)=>b.strength-a.strength||ord5(b)-ord5(a)||clubCountry(a.leagueId).localeCompare(clubCountry(b.leagueId)));
   if(!offers.length){
     if(s.lastReport)s.lastReport.lines.push(LB2(()=>"مفيش عروض تستاهل السنة دي.",()=>"No offers worth taking this year."));
     s.pending={kind:force&&!s.contract.years?"free":"report"};
