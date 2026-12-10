@@ -5,10 +5,17 @@ const CS=require('./career-engine.js');
 const rng=x=>()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
 function player(){Math.random=rng(730); const s=CS.newGame({nat:'EG',pos:'W',name:'Test'});s.age=23;s.period=1;s.actionsLeft=3;s.pending={kind:'period'};s.contract={years:2,wage:.03,rel:50};return s;}
 function finish(s){
+  /* بنكمّل لحد ما الفترة تتغيّر فعلاً — القرار بيرجّع الشاشة لنفس الفترة */
+  const key=()=>s.season+':'+s.period;
+  const before=key();
   CS.advance(s);
-  for(let j=0;j<20;j++){
+  for(let j=0;j<80;j++){
     const n=CS.node(s);
-    if(n.kind==='period'||n.kind==='report')return;
+    if(!n)break;
+    if(n.kind==='period'){
+      if(key()!==before)return;
+      CS.advance(s);continue;
+    }
     CS.choose(s,0);
   }
   throw Error('period did not resolve');

@@ -51,7 +51,23 @@ for(const run of RUNS){
     CS.choose(s,Math.floor(Math.random()*Math.max(1,(nd.choices||[1]).length)));
   }
 }
+/* الادعاء اللي العينة ما وصلتوش: بنجرّبه بالإجبار، بدل ما البوابة تبقى عمياء.
+   بنفتح البطاقة اللي فيها الادعاء على حالة البلد الغلط ونتأكد إنها مقفولة. */
 let ok=true;
+for(const cl of CLAIMS){
+  if(fired[cl.id])continue;
+  const cards=(CS.DECISIONS||[]).filter(d=>cl.re.test([d.title,d.text,d.titleEn,d.textEn].filter(Boolean).join(' ')));
+  if(!cards.length){ok=false;console.log('  claim has no card behind it:',cl.id);continue;}
+  for(const d of cards){
+    const s=CS.newGame({name:'م',pos:'W',nat:'EG'});
+    s.age=Math.max(d.trig.minAge||16,16);s.season=2026+(s.age-16);
+    s.joinedSeason=s.season-(d.trig.minStay||4);
+    s.club={league:cl.id==='gulf'?'eng_premier':'egy_premier',idx:0};
+    s.contract.years=d.trig.maxYears!=null?0:s.contract.years;
+    if(CS.decOpen(s,d)){ok=false;bad.push(cl.label+" but the card opens outside it @ "+CS.clubLabel(s)+" ("+d.id+")");}
+    else fired[cl.id]=(fired[cl.id]||0)+1;
+  }
+}
 const missing=CLAIMS.filter(c=>!fired[c.id]).map(c=>c.id);
 console.log('claims fired:',JSON.stringify(fired));
 if(missing.length){ok=false;console.log('  never exercised (gate would be blind):',missing.join(', '));}

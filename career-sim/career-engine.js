@@ -2800,6 +2800,19 @@ function decOpen(s,d){
   if(!decWhereOk(s,t.where))return false;
   if(t.need==="agent"&&!s.agent)return false;
   if(t.need==="nt"&&!ntInSquad(s))return false;
+  /* v178: البطاقة اللي بتقول "في المنتخب" أو "قعدت موسمين" أو "آخر سنة في عقدك"
+     بقى ليها شرط حقيقي، مش كلام في النص بس */
+  if(t.needNt&&!ntInSquad(s))return false;
+  if(t.minStay!=null){
+    const stay=s.season-(s.joinedSeason==null?s.season:s.joinedSeason);
+    if(stay<t.minStay)return false;
+  }
+  if(t.minApps!=null){
+    const lastH=(s.history||[])[(s.history||[]).length-1]||null;
+    if(!lastH||(lastH.apps||0)<t.minApps)return false;
+  }
+  if(t.maxYears!=null&&(s.contract.years||0)>t.maxYears)return false;
+  if(t.inCountry&&t.inCountry.indexOf(clubCountry(s.club.league))<0)return false;
   // العيلة: البوابة بتقرا الحالة نفسها، ومفيش قرارين بيت ورا بعض
   if(!familyGate(s,t.need))return false;
   if(FAMILY_NEEDS.indexOf(t.need)>=0&&(s.familyCooldown||0)>s.season)return false;
@@ -4859,7 +4872,7 @@ const API={newGame,node,choose,act,advance,setCur,rebaseWage,legendFor,legendEch
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
   DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,inGulf,inEurope,GULF_CODES,clubCountryOf:clubCountry,wcField,ntTourField,ntTourOpponent,NT_WC_SLOTS,NT_WC_POOL,NT_WC_HOSTS,NT_CAF_POOL,
   SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
-  requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance,
+  decOpen,requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance,
   CUR_OF,CUR_NAME,FX,clubCountry,curFor,ntExitStage};
 root.CS=API;
 if(typeof module!=="undefined")module.exports=API;
