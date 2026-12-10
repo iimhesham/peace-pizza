@@ -3239,7 +3239,7 @@ function endSeason(s){
   if(s.captain)lines.push(LB2(()=>"كنت كابتن الفريق",()=>"You captained the team"));
   if(s.cards&&(s.cards.y||s.cards.r)&&!s.cardsShown)lines.push(LB2(()=>"إنذارات: "+s.cards.y+(s.cards.r?" · كارت أحمر":""),()=>"Bookings: "+s.cards.y+(s.cards.r?" · red card":"")));
   if(s.squadNeed>0.72&&minutes>0.6){lines.push(LB2(()=>"مركزك كان ناقص في الفريق، فكنت أساسي وده زوّد شهرتك",()=>"The squad was short in your position, so you started, and that raised your profile."));}
-  if(nt)lines.push(nt.__l?LB2(()=>"المنتخب: "+nt.__l[0],()=>"National team: "+nt.__l[1]):LB2(()=>"المنتخب: "+nt,()=>"National team: "+nt));
+  if(nt)lines.push(nt.__l?LB2(()=>/المنتخب/.test(nt.__l[0])?nt.__l[0]:"المنتخب: "+nt.__l[0],()=>/(senior squad|call-up|National team)/i.test(nt.__l[1])?nt.__l[1]:"National team: "+nt.__l[1]):LB2(()=>"المنتخب: "+nt,()=>"National team: "+nt));
   if(s.momentLine)lines.push(s.momentLine);
   const dRep=Math.round((s.rep-repBefore)*10)/10, dFame=Math.round((s.fame-fameBefore)*10)/10;
   const dParts=[];
