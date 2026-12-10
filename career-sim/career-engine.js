@@ -79,8 +79,9 @@ function clubName(leagueId,idx){const c=clubAt(leagueId,idx);return c?c[0]:"—"
 function clubNameEn(leagueId,idx){const c=clubAt(leagueId,idx);return c?c[1]:"—";}
 function nm(leagueId,idx){return EN()?clubNameEn(leagueId,idx):clubName(leagueId,idx);}
 function clubFull(leagueId,idx){
-  const lg=leagueById(leagueId);
-  return nm(leagueId,idx)+" · "+(EN()&&lg?natLatin(lg.code):clubCountry(leagueId));
+  const cc=clubCountry(leagueId);
+  const cn=EN()?natLatin(cc):((CO[cc]||{}).name||cc);   // الاسم مش الكود
+  return nm(leagueId,idx)+" · "+cn;
 }
 function clubLabel(s){
   if(s.free)return D("من غير نادي","No club");
