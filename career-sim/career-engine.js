@@ -614,6 +614,10 @@ function applyEffects(s,e){
   if(!e)return;
   if(e.attrs)for(const k in e.attrs)s.attrs[k]=clamp((s.attrs[k]||0)+e.attrs[k],5,99);
   if(e.energy)s.energy=clamp(s.energy+e.energy,0,100);
+  /* حمل التمرين: كل حاجة بتسحب لياقة بتتسجل كحمل، والراحة بتشيل منه.
+     ده اللي بيولّد الإصابة بعد كده — مش رقم سايب في الهوا. */
+  if(e.energy<0)s.loadRisk=clamp((s.loadRisk||0)+(-e.energy)/40,0,2);
+  else if(e.energy>=8)s.loadRisk=clamp((s.loadRisk||0)-0.25,0,2);
   if(e.morale)s.morale=clamp(s.morale+e.morale,0,100);
   if(e.prof)s.prof=clamp(s.prof+e.prof,0,100);
   if(e.mental)s.mental=clamp(s.mental+e.mental,0,100);
@@ -1955,14 +1959,28 @@ function endSeason(s){
   }else if(s.rep<55&&s.aiMark){s.aiMark=0;}
   const rating=clamp(5.45+(ovr-50)*0.062+Math.max(-25,Math.min(gap,20))*0.02+R(-.35,.4)-markPen,3.5,9.9);
   let apps=Math.round(minutes*42);
-  // إصابة في نص الموسم: بتاكل مباريات فعلاً، مش سطر في التقرير
-  const injP=clamp(0.07+(s.injuryRisk||0)*0.40+(s.energy<55?0.06:0)+(s.age>=30?0.03:0),0,0.50);
-  if(apps>6&&chance(injP)){
+  /* إصابة في نص الموسم — بتيجي من سبب انت عملته، مش من الصدفة.
+     مفيش حمل تمرين زيادة، واللياقة كويسة، ومفيش إصابة شايلها = مفيش إصابة. */
+  const injC=injuryChance(s);
+  const injP=injC.p;
+  if(apps>6&&injP>0&&chance(injP)){
     const out=Math.min(apps-2,RI(2,9));
     apps-=out;
-    s.injuryRisk=clamp((s.injuryRisk||0)-0.2,0,1);
     s.morale=clamp(s.morale-6,5,95);
-    pushLog(s,LB2(()=>"إصابة في نص الموسم — غيبت "+cnt(out,"match")+" ونزلت من الحسابات.",()=>"An injury mid-season — you missed "+cnt(out,"match")+" and dropped out of the reckoning."),"bad");
+    const cause=injC.cause;
+    if(cause==="hurt"){
+      s.injuryRisk=clamp(injC.hurt-0.35,0,1);
+      pushLog(s,LB2(()=>"نزلت تلعب وانت شايل إصابة خفيفة، والإصابة كبرت — غيبت "+cnt(out,"match")+" ونزلت من الحسابات.",
+        ()=>"You played on with a light knock and it grew into a real one — "+cnt(out,"match")+" out and off the books."),"bad");
+    }else if(cause==="load"){
+      s.loadRisk=clamp(injC.load-0.8,0,2);
+      pushLog(s,LB2(()=>"كنت بتتمرن زيادة على طول الفترة، والعضلة قالت كفاية — غيبت "+cnt(out,"match")+" ونزلت من الحسابات.",
+        ()=>"You kept adding training load and the muscle said enough — "+cnt(out,"match")+" out and off the books."),"bad");
+    }else{
+      s.loadRisk=clamp(injC.load-0.4,0,2);
+      pushLog(s,LB2(()=>"لياقتك كانت نازلة لـ "+Math.round(s.energy)+" وانت مش بترتاح — الجسم دفع التمن، غيبت "+cnt(out,"match")+".",
+        ()=>"Your fitness was down at "+Math.round(s.energy)+" and you kept going — the body sent the bill, "+cnt(out,"match")+" out."),"bad");
+    }
   }
   if(s.banNext){const full=s.banNext;const b=Math.min(apps,full);apps-=b;s.banNext=0;
     if(b<full){
@@ -2084,8 +2102,10 @@ function endSeason(s){
   // المنتخب
   const nt=nationCheck(s);
 
-  // إصابة خطيرة لو اللياقة واطية طول الموسم
-  if(s.energy<35&&chance(.28)){
+  // إصابة خطيرة — برضه بسبب: لياقة تحت ٣٥، أو حمل تمرين متراكم، أو ب تلعب وانت مصاب
+  const seC=injuryChance(s);
+  const seriousP=clamp((s.energy<35?0.12:0)+seC.load*0.10+seC.hurt*0.18,0,0.30);
+  if(seriousP>0&&chance(seriousP)){
     if(chance(.3)){
       // قاعدة ٦: الرباط الصليبي — ٧ شهور غياب، و٦٥٪ بس بيرجعوا على نفس المستوى
       const back=chance(.65);
@@ -2106,6 +2126,8 @@ function endSeason(s){
   }
   // الطاقة بتترجع
   s.energy=clamp(s.energy+40,30,100);
+  // الإجازة بترجّع الجسم: حمل التمرين بينزل نصه بين المواسم
+  s.loadRisk=clamp((s.loadRisk||0)*0.5,0,2);
   s.morale=clamp(s.morale+(rating>6.8?4:-2),10,95);
   s.contract.years=Math.max(0,(s.contract.years||0)-1);
   s.seasons++;
@@ -2451,6 +2473,16 @@ function ntFinishCampaign(s,c,ed){
    البطولة مش بوب-أب واحد بيرمي النتيجة كلها: كل دور بيتلعب لوحده،
    والنتيجة بتتكتب في السجل، والقرار بيقع قبل ربع النهائي وقبل النهائي،
    وتمنه بيدخل الموسم اللي بعده. */
+/* احتمال الإصابة وسببه — مصدر واحد للحقيقة: المحرك بيسحب منه، والاختبار بيقرا منه.
+   مفيش حمل تمرين، واللياقة كويسة، ومفيش إصابة شايلها = صفر. */
+function injuryChance(s){
+  const load=clamp(s.loadRisk||0,0,2);
+  const low=s.energy<50?(50-s.energy)/50:0;
+  const hurt=clamp(s.injuryRisk||0,0,1);
+  const pLoad=load*0.22,pLow=low*0.22,pHurt=hurt*0.50;
+  const cause=(pHurt>=pLoad&&pHurt>=pLow)?"hurt":(pLoad>=pLow?"load":"energy");
+  return {p:clamp(pLoad+pLow+pHurt,0,0.55),cause,pLoad,pLow,pHurt,load,low,hurt};
+}
 function ntTourStages(comp){
   return (comp==="wc"?NT_STAGES_WC:NT_STAGES).slice(1);
 }
@@ -3006,7 +3038,7 @@ const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleO
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
   DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,
   SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
-  requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign};
+  requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance};
 root.CS=API;
 if(typeof module!=="undefined")module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);
