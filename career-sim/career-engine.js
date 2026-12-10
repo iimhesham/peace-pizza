@@ -644,6 +644,7 @@ function node(s){
   if(s.pending&&s.pending.kind==="loanterms")return loanTermsNode(s);
   setCur(s);
   if(s.retired)return retiredNode(s);
+  if(s.ntTour)return ntTourNode(s);
   const p=s.pending||{};
   if(p.kind==="agent")return agentNode(s);
   if(p.kind==="preseason")return periodNode(s);
@@ -1197,6 +1198,7 @@ function haveKid(s){
 /* ---------- الاختيار ---------- */
 function choose(s,i){
   setCur(s);
+  if(s.ntTour)return ntTourChoose(s,i);
   const p=s.pending||{};
   if(p.kind==="shirt")return pickShirt(s,i);
   if(p.kind==="winter")return winterPick(s,i);
@@ -2292,6 +2294,19 @@ const NT_CAF_POOL=[
 ["SEY","سيشل","Seychelles",40]
 ];
 const NT_NAT={};NT_CAF_POOL.forEach(x=>{NT_NAT[x[0]]={ar:x[1],en:x[2],str:x[3]};});
+
+/* فرق برة إفريقيا لكأس العالم. الترتيب من تصنيف فيفا المنشور ١٨ نوفمبر ٢٠٢٦
+   (ويكيبيديا، جدول أعلى ٢٠)، والقوة على مقياس اللعبة مش نقاط فيفا:
+   أول ٤ = ٨٧، ٥-٨ = ٨٣، ٩-١٢ = ٨٠، ١٣-١٦ = ٧٧، ١٧-٢٠ = ٧٥.
+   المغرب والسنغال في وعاء CAF أصلاً، فبيتشالوا من هنا ومش بيتكرروا. */
+const NT_WORLD_POOL=[
+["ESP","إسبانيا","Spain",87],["ARG","الأرجنتين","Argentina",87],["FRA","فرنسا","France",87],["ENG","إنجلترا","England",87],
+["POR","البرتغال","Portugal",83],["BRA","البرازيل","Brazil",83],["BEL","بلجيكا","Belgium",83],["NED","هولندا","Netherlands",83],
+["COL","كولومبيا","Colombia",80],["GER","ألمانيا","Germany",80],["SUI","سويسرا","Switzerland",80],["MEX","المكسيك","Mexico",80],
+["ITA","إيطاليا","Italy",77],["CRO","كرواتيا","Croatia",77],["USA","الولايات المتحدة","United States",77],["JPN","اليابان","Japan",77],
+["NOR","النرويج","Norway",75],["URU","أوروغواي","Uruguay",75]
+];
+NT_WORLD_POOL.forEach(x=>{ if(!NT_NAT[x[0]])NT_NAT[x[0]]={ar:x[1],en:x[2],str:x[3]}; });
 const NT_STAGES_WC=["دور المجموعات","دور 32","دور 16","ربع النهائي","نصف النهائي","النهائي"];
 function ntIsCaf(s){return !!(CO[s.nat]&&NT_CAF_POOL.some(x=>x[2].toLowerCase()===(CO[s.nat].latin||"").toLowerCase()))||s.nat==="EG"||s.nat==="MA"||s.nat==="DZ"||s.nat==="TN";}
 function ntStrOf(s,code){
@@ -2430,29 +2445,175 @@ function ntFinishCampaign(s,c,ed){
       "No "+nmEn+" — finished "+ordEn(pos)+" in the group."),"bad");
   }
 }
+/* ---------- البطولة: دور بدور، والقرار بينها ----------
+   البطولة مش بوب-أب واحد بيرمي النتيجة كلها: كل دور بيتلعب لوحده،
+   والنتيجة بتتكتب في السجل، والقرار بيقع قبل ربع النهائي وقبل النهائي،
+   وتمنه بيدخل الموسم اللي بعده. */
+function ntTourStages(comp){
+  return (comp==="wc"?NT_STAGES_WC:NT_STAGES).slice(1);
+}
+function ntTourField(s,comp){
+  const myEn=((CO[s.nat]&&CO[s.nat].latin)||"").toLowerCase();
+  const seen={},out=[];
+  const push=x=>{
+    const en=NT_NAT[x[0]].en.toLowerCase();
+    if(en===myEn||seen[en])return;
+    seen[en]=1;out.push(x[0]);
+  };
+  NT_CAF_POOL.slice().sort((a,b)=>b[3]-a[3]).forEach(push);
+  if(comp==="wc")NT_WORLD_POOL.slice().sort((a,b)=>b[3]-a[3]).forEach(push);
+  return out;
+}
+function ntTourOpponent(s,comp,round){
+  const field=ntTourField(s,comp);
+  const topK=(comp==="wc"?[32,20,12,6,3]:[16,10,6,3])[Math.min(round,4)]||8;
+  const bag=field.slice(0,Math.min(field.length,topK));
+  return bag.length?bag[Math.floor(Math.random()*bag.length)]:(field[0]||"MAR");
+}
+function ntTourScore(s,opp,gf,ga,st){
+  // الدور مكتوب على النتيجة: "دور ١٦: مصر ٣ – ٢ غينيا" — مش رقم سايح
+  return LB2(()=>st+": "+ntNameOf(s,"ME")+" "+gf+" – "+ga+" "+ntNameOf(s,opp),
+             ()=>{const q=stageEn(st);return q.charAt(0).toUpperCase()+q.slice(1)+": "+ntNameEn(s,"ME")+" "+gf+" – "+ga+" "+ntNameEn(s,opp);});
+}
+function ntTourStart(s,ed){
+  const comp=ed.comp==="wc"?"كأس العالم":"كأس أمم إفريقيا";
+  const t={comp,compEd:comp+" "+ed.ed,ed:ed.ed,stages:ntTourStages(ed.comp),i:0,
+    lines:[],out:false,won:false,boost:0,dec:null,played:0,done:false};
+  s.ntTour=t;
+  return t;
+}
+function ntTourDecision(s){
+  const t=s.ntTour, st=t.stages[t.i];
+  if(!st)return null;
+  if(st==="ربع النهائي"&&!t.askedQF){
+    t.askedQF=true;
+    return {title:LB2(()=>"قبل "+st+": العضلة مشدودة",()=>"Before the quarter-final: a tight muscle"),
+      text:LB2(()=>"الطبيب بيقول العضلة مشدودة: ممكن تصمد ماتش واحد أو تتقطع. ولو قلت مش قادر، المدرب مش هيزعل.",
+        ()=>"The doctor says the muscle is tight: it might hold for one match or tear. Say you cannot, and the coach will not argue."),
+      opts:[
+        {label:LB2(()=>"ألعب بإبرة",()=>"Take the injection and play"),boost:12,risk:.45,
+         log:LB2(()=>"لعبت "+st+" بإبرة. الجسم هيدفع التمن بعدين.",()=>"You played the quarter-final on an injection. The body will send the bill.")},
+        {label:LB2(()=>"أرتاح الماتش",()=>"Sit this one out"),boost:-9,rest:true,
+         log:LB2(()=>"قعدت برة في "+st+"، والعضلة ارتاحت.",()=>"You sat out the quarter-final and the muscle rested.")},
+        {label:LB2(()=>"أخبّيها عن المدرب",()=>"Hide it from the coach"),boost:7,risk:.6,rep:-1,
+         log:LB2(()=>"خبّيت الإصابة ولعبت "+st+". حد في النادي عرف.",()=>"You hid it and played the quarter-final. Someone at the club found out.")}]};
+  }
+  if(st==="النهائي"&&!t.askedF){
+    t.askedF=true;
+    return {title:LB2(()=>"النهائي: الكورة لمين؟",()=>"The final: whose ball is it?"),
+      text:LB2(()=>"المدرب حاطط خطة تفتح اللعب من غيرك، ووكيلك بيقول الكل عارف إن النهائي نهائي انت.",
+        ()=>"The coach has set the team up to play through others, and your agent says everyone knows this final is yours."),
+      opts:[
+        {label:LB2(()=>"أطلب الكورة كلها",()=>"Demand the ball"),boost:9,blame:true,
+         log:LB2(()=>"طلبت الكورة كلها في النهائي.",()=>"You demanded the ball in the final.")},
+        {label:LB2(()=>"ألعب للفريق",()=>"Play for the team"),boost:2,trust:1,
+         log:LB2(()=>"لعبت للفريق في النهائي، والمدرب شاف ده.",()=>"You played for the team in the final, and the coach saw it.")},
+        {label:LB2(()=>"أكون أول واحد في البينالتي",()=>"Take the first penalty"),boost:4,pen:true,
+         log:LB2(()=>"قلت للمدرب هكون أول واحد في البينالتي.",()=>"You told the coach you would take the first penalty.")}]};
+  }
+  return null;
+}
+function ntTourNode(s){
+  const t=s.ntTour;
+  if(t.dec){
+    return {kind:"nt",title:t.dec.title,sub:t.dec.text,lines:t.lines.slice(-4),
+      choices:t.dec.opts.map(o=>({label:o.label}))};
+  }
+  return {kind:"nt",title:t.title||t.compEd,sub:t.sub||"",lines:t.lines.slice(-5),
+    choices:[{label:LB2(()=>"كمّل",()=>"Continue")}]};
+}
+function ntTourChoose(s,i){
+  const t=s.ntTour;
+  if(!t)return node(s);
+  if(t.dec){
+    const o=t.dec.opts[i]||t.dec.opts[0];
+    t.dec=null;
+    t.boost=o.boost||0;
+    if(o.rest)t.restThis=true;
+    if(o.risk){s.injuryRisk=clamp((s.injuryRisk||0)+o.risk,0,1);s.energy=clamp(s.energy-18,5,100);}
+    if(o.rep)s.rep=clamp(s.rep+o.rep,0,100);
+    if(o.trust)s.trust=clamp((s.trust==null?50:s.trust)+o.trust,0,100);
+    if(o.blame)t.blame=true;
+    if(o.pen)t.pen=true;
+    if(o.log)pushLog(s,o.log,"choice");
+    return ntTourPlayRound(s);
+  }
+  if(t.done){s.ntTour=null;return node(s);}
+  return ntTourPlayRound(s);
+}
+function ntTourPlayRound(s){
+  const t=s.ntTour;
+  if(t.out||t.done||t.i>=t.stages.length)return ntTourNode(s);
+  const st=t.stages[t.i];
+  const d=ntTourDecision(s);
+  if(d){t.dec=d;return ntTourNode(s);}
+  const opp=ntTourOpponent(s,t.comp==="كأس العالم"?"wc":"afcon",t.i);
+  // قوة الفرقة: قوة المنتخب + مستواك انت (أهم حاجة) + سمعتك + تأثير قرار الدور
+  const mine=ntStrOf(s,"ME")+(overall(s)-55)*0.5+(s.rep||0)/40+(t.boost||0);
+  const theirs=ntStrOf(s,opp)+R(-3,3);
+  const xg=v=>clamp(1.05+v*0.035,.25,3.6);
+  let gf=ntPois(xg(mine-theirs)),ga=ntPois(xg(theirs-mine));
+  let win=gf>ga;
+  if(gf===ga){
+    // إقصائية: وقت إضافي وبينالتي — البينالتي بتتاخد بالمهارة مش بالحظ بس
+    win=chance(clamp(.5+(mine-theirs)/55+(t.pen?0.1:0),.25,.78));
+    if(win)gf=ga+1;else ga=gf+1;
+  }
+  t.lines.push(ntTourScore(s,opp,gf,ga,st));
+  if(!t.restThis){t.played++;s.nt.caps++;}
+  t.restThis=false;
+  const last=t.i===t.stages.length-1;
+  if(!win){
+    t.out=true;t.done=true;
+    if(t.blame){
+      s.rep=clamp(s.rep-2,0,100);
+      pushLog(s,LB2(()=>"خرجنا، والصحافة حطّت الخروج على طلبك الكورة.",()=>"You went out, and the press put the exit on your demand for the ball."),"bad");
+    }
+    t.title=LB2(()=>t.compEd+" · "+st,()=>compEnRaw(t.comp)+" "+t.ed+" · "+stageEn(st));
+    t.sub=LB2(()=>"خرجنا من "+st+".",()=>"Out in the "+stageEn(st)+".");
+    pushLog(s,LB2(()=>t.compEd+": خرجنا من "+st+".",()=>compEnRaw(t.comp)+" "+t.ed+": out in the "+stageEn(st)+"."),"bad");
+    return ntTourNode(s);
+  }
+  if(last){
+    t.won=true;t.done=true;
+    const n=NATION[s.nat]||NATION.EG;
+    s.trophies.push({t:t.comp,club:n.name,season:t.ed,nat:true});
+    s.fame=clamp(s.fame+8,0,100);s.rep=clamp(s.rep+4,0,100);
+    s.morale=clamp(s.morale+10,5,95);
+    t.title=LB2(()=>t.compEd+" · النهائي",()=>compEnRaw(t.comp)+" "+t.ed+" · Final");
+    t.sub=LB2(()=>"كسبنا "+t.compEd+".",()=>"You won the "+compEnRaw(t.comp)+" "+t.ed+".");
+    pushLog(s,LB2(()=>"كسبت "+t.compEd+" مع "+n.name+".",()=>
+      "You won the "+compEnRaw(t.comp)+" "+t.ed+" with "+natLatin(s.nat)+"."),"good");
+    return ntTourNode(s);
+  }
+  t.i++;t.boost=0;
+  const nxt=t.stages[t.i];
+  t.title=LB2(()=>t.compEd+" · "+st,()=>compEnRaw(t.comp)+" "+t.ed+" · "+stageEn(st));
+  t.sub=LB2(()=>"عدّينا "+st+". الدور الجاي: "+nxt,()=>"Through the "+stageEn(st)+". Next: "+stageEn(nxt));
+  pushLog(s,LB2(()=>t.compEd+": عدّينا "+st+".",()=>compEnRaw(t.comp)+" "+t.ed+": through the "+stageEn(st)+"."),"good");
+  return ntTourNode(s);
+}
+
 function ntFinals(s,ed){
   const n=NATION[s.nat]||NATION.EG;
   const c=ntCampaign(s,ed);
   if(!c.done)ntFinishCampaign(s,c,ed);
   if(!c.qualified)return null;
-  const stages=ed.comp==="wc"?NT_STAGES_WC:NT_STAGES;
   const comp=ed.comp==="wc"?"كأس العالم":"كأس أمم إفريقيا";
   const compEd=comp+" "+ed.ed;
-  const run=ntRun(s,n.str,stages);
-  const inSquad=ntInSquad(s);
   s.nt.comps.push(compEd);
-  if(run.won&&inSquad){
-    s.trophies.push({t:comp,club:n.name,season:ed.ed,nat:true});
-    s.fame=clamp(s.fame+8,0,100);s.rep=clamp(s.rep+4,0,100);
-    pushLog(s,LB2(()=>"كسبت "+compEd+" مع "+n.name+" — وصلنا النهائي وكسبناه.",()=>
-      "You won the "+compEnRaw(comp)+" with "+natLatin(s.nat)+" — reached the final and won it."),"good");
-    return LB2(()=>compEd+" — كسبناها",()=>compEnRaw(comp)+" "+ed.ed+" · won it");
-  }
-  if(run.reached>=0){
-    if(run.reached>=2)pushLog(s,LB2(()=>compEd+": وصلنا "+run.stage+" وخرجنا.",()=>compEnRaw(comp)+": out in the "+stageEn(run.stage)+"."),"info");
+  const inSquad=ntInSquad(s);
+  if(!inSquad){
+    // مش في القائمة: البطولة بتتلعب من غيرك، والنتيجة سطر في التقرير
+    const run=ntRun(s,n.str,ed.comp==="wc"?NT_STAGES_WC:NT_STAGES);
+    if(run.won)pushLog(s,LB2(()=>"كسبوا "+compEd+" من غيرك.",()=>"They won the "+compEnRaw(comp)+" "+ed.ed+" without you."),"info");
+    else if(run.reached>=2)pushLog(s,LB2(()=>compEd+": وصلوا "+run.stage+" وخرجوا.",()=>compEnRaw(comp)+": out in the "+stageEn(run.stage)+"."),"info");
     return LB2(()=>compEd+" — "+run.stage,()=>compEnRaw(comp)+" "+ed.ed+" · "+stageEn(run.stage));
   }
-  return LB2(()=>compEd+" — خرجنا بدري",()=>compEnRaw(comp)+" "+ed.ed+" · out early");
+  // انت في القائمة: البطولة بقت أدوار بتمشي فيها
+  ntTourStart(s,ed);
+  return LB2(()=>compEd+" — وصلنا النهائيات. الأدوار جاية، وانت فيها.",()=>
+    compEnRaw(comp)+" "+ed.ed+" — you are in the squad for the finals.");
 }
 /* سطر التصفيات في تقرير الموسم + الجدول اللي بيتفتح من التقرير */
 function ntCampaignLines(s){
@@ -2837,7 +2998,7 @@ const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleO
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
   DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,
   SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
-  requestNode,resolveRequest};
+  requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign};
 root.CS=API;
 if(typeof module!=="undefined")module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);
