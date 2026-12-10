@@ -3876,7 +3876,7 @@ function nationCheck(s,current){
     const caps=ntIsCaf(s)?(first?1:0):RI(1,4);
     nt.caps+=caps;
     nt.goals+=Math.round(caps*(({ST:.5,AM:.3,W:.3,CM:.12}[s.pos]||.03))*matchTools(s).finish);
-    parts.push(LB2(()=>first?"أول استدعاء للمنتخب الأول — "+n.name:"قائمة المنتخب الأول — "+n.name,()=>first?"first senior call-up — "+natLatin(s.nat):"senior squad — "+natLatin(s.nat)));
+    parts.push(LB2(()=>first?"أول استدعاء للمنتخب الأول — "+n.name:n.name,()=>first?"First senior call-up — "+natLatin(s.nat):natLatin(s.nat)));
   }else if(nt.stage!=="senior"&&s.age<=20&&current.apps>=7&&s.rep>=8){
     nt.stage="youth";
     nt.youthCaps=(nt.youthCaps||0)+RI(2,5);
