@@ -25,5 +25,30 @@ if(missingInB.length)console.log('MISSING IN B',missingInB.join(','));
 if(leakedInA.length)console.log('SHOWED TOO EARLY',leakedInA.join(','));
 if(lostBase.length)console.log('BASE GROUP LOST',lostBase.join(','));
 const ok=!missingInB.length&&!leakedInA.length&&!lostBase.length&&ga.join()!==gb.join();
-console.log(ok?'PASS the period board follows the state':'FAIL the period board is still fixed');
-process.exit(ok?0:1);
+/* (ب) سحب الشرائح: ثابت جوه الفترة، ومختلف بين الفترات، والأساسي مايغيبش */
+function chips(s){s.pending={kind:'period'};const n=CS.node(s);
+  return n.groups.map(g=>g.id+':'+g.opts.map(o=>o.id).join('.')).join('|');}
+const c1=chips(b),c2=chips(b);
+const same=c1===c2;
+const b2=fresh();Object.assign(b2,b,{period:(b.period||1)+1,usedGroups:{}});
+const c3=chips(b2);
+const differs=c1!==c3;
+// شريحتين أساسيتين في كل صف أساسي
+const rowsOk=['train','sleep','disc'].every(id=>{
+  b.pending={kind:'period'};const n=CS.node(b);const g=n.groups.find(x=>x.id===id);
+  return g&&g.opts.length>=2;});
+/* (ج) جزاء التكرار: نفس الشريحة في فترتين ورا بعض بتأثير أصغر */
+const t1=fresh();t1.energy=60;t1.usedGroups={};t1.actionsLeft=3;t1.pending={kind:'period'};
+const e1=t1.energy;CS.act(t1,'train','t3');const drop1=e1-t1.energy;
+const t2=fresh();t2.energy=60;t2.period=(t1.period||1)+1;t2.chipUse=t1.chipUse;t2.usedGroups={};t2.actionsLeft=3;t2.pending={kind:'period'};
+const e2=t2.energy;CS.act(t2,'train','t3');const drop2=e2-t2.energy;
+const penalty=drop2<drop1;
+console.log('stable within the period:',same,'| different next period:',differs,'| base rows keep 2+ chips:',rowsOk);
+console.log('repeat penalty: first period -'+drop1+' fitness, next period -'+drop2);
+if(!same)console.log('FAIL the draw is not stable inside a period');
+if(!differs)console.log('FAIL two periods in a row draw the same chips');
+if(!rowsOk)console.log('FAIL a base row lost its always-available chips');
+if(!penalty)console.log('FAIL repeating the same chip costs the same');
+const ok2=ok&&same&&differs&&rowsOk&&penalty;
+console.log(ok2?'PASS the period board follows the state and the draw is seeded':'FAIL');
+process.exit(ok2?0:1);
