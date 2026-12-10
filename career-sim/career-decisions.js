@@ -1677,10 +1677,13 @@ const decisions=[
   "n": 26,
   "sec": "national",
   "title": "الاستدعاء بيتعارض مع مباراة النادي",
-  "text": "المنتخب عايزه في معسكر. النادي عنده ماتش حاسم في نفس الأسبوع، ومدربه قال \"لو مشيت، مش هتلعب لما ترجع\".",
+  "titleEn": "The call-up clashes with a club match",
+  "text": "المنتخب عايزك في معسكر. النادي عنده ماتش حاسم في نفس الأسبوع، ومدربه قال: \"لو مشيت، مش هتلعب لما ترجع\".",
+  "textEn": "The national team want you in camp. Your club have a decisive match that same week, and their coach has said that if you go, you will not play when you come back.",
   "options": [
    {
-    "label": "يروح المنتخب",
+    "label": "أروح المنتخب",
+    "labelEn": "Go with the national team",
     "d": {
      "m": -15.0,
      "t": -1.0,
@@ -1694,7 +1697,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يفضل مع النادي",
+    "label": "أفضل مع النادي",
+    "labelEn": "Stay with the club",
     "d": {
      "m": 10.0,
      "t": 2.0,
@@ -1708,7 +1712,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يطلب حل وسط: يروح المعسكر ويرجع قبل الماتش",
+    "label": "أطلب حل وسط: معسكر وأرجع قبل الماتش",
+    "labelEn": "Ask for a middle way: camp, back before the match",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -1736,11 +1741,14 @@ const decisions=[
   "id": "d27",
   "n": 27,
   "sec": "national",
-  "title": "أمم أفريقيا: يلعب وهو مجهد وممكن يتصاب؟",
-  "text": "البطولة في يناير. اللاعب لعب ٢٥ ماتش في ٤ شهور مع ناديه، وعنده إحساس شد في العضلة. النادي بعتله رسالة: \"خد بالك من نفسك\". البلد مستنية.",
+  "title": "أمم أفريقيا: تلعب وإنت مجهد؟",
+  "titleEn": "Afcon: do you play while running on empty?",
+  "text": "البطولة في يناير. لعبت ٢٥ ماتش في ٤ شهور مع ناديك، وعندك إحساس شد في العضلة. النادي بعتلك رسالة: \"خد بالك من نفسك\". والبلد مستنية.",
+  "textEn": "The tournament is in January. You have played 25 matches in four months for your club and there is a pull in your muscle. The club texted you to look after yourself. And the country is waiting.",
   "options": [
    {
-    "label": "يلعب كل الماتشات",
+    "label": "ألعب كل الماتشات",
+    "labelEn": "Play every match",
     "out": ["لعب كل حاجة، وبعدين العضلة قالت كلمتها في أسوأ وقت.", "He played everything, and then the muscle spoke up at the worst time."],
     "d": {
      "m": 30.0,
@@ -1755,7 +1763,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يلعب الماتشات المهمة بس ويرتاح في الصغيرة",
+    "label": "ألعب المهم بس وأرتاح في الصغيرة",
+    "labelEn": "Play the big ones, rest the rest",
     "d": {
      "m": 15.0,
      "t": 1.0,
@@ -1769,7 +1778,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يعتذر عن البطولة بسبب الإصابة",
+    "label": "أعتذر عن البطولة",
+    "labelEn": "Withdraw from the tournament",
     "d": {
      "m": 0.0,
      "t": -1.0,
@@ -1798,10 +1808,13 @@ const decisions=[
   "n": 28,
   "sec": "national",
   "title": "الاستبعاد من قائمة المنتخب",
-  "text": "القائمة نزلت ومفيش اسمه. هو كان أساسي السنة اللي فاتت. المدرب الوطني مكلمهوش حتى.",
+  "titleEn": "Dropped from the national squad",
+  "text": "القائمة نزلت ومفيش اسمك. إنت كنت أساسي السنة اللي فاتت. المدرب الوطني مكلمكش حتى.",
+  "textEn": "The squad is out and your name is not in it. You started last year. The national coach has not even called.",
   "options": [
    {
-    "label": "يسكت ويشتغل في ناديه",
+    "label": "أسكت وأشتغل في ناديي",
+    "labelEn": "Say nothing and get on with my club",
     "d": {
      "m": 10.0,
      "t": 1.0,
@@ -1815,7 +1828,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يطلع بيان/تصريح غاضب",
+    "label": "أطلع بيان غاضب",
+    "labelEn": "Put out an angry statement",
     "d": {
      "m": 0.0,
      "t": -1.0,
@@ -1829,7 +1843,8 @@ const decisions=[
     "why": "ناصر ماهر طلع بيان غاضب بعد استبعاده من معسكر نوفمبر ٢٠٢٥، وأحمد عاطف نشر بيان عن كواليس استبعاده من قائمة أمم أفريقيا ٢٠٢٥. [بطولات](https://www.btolat.com/news/384569) و[كورابيا](https://www.korabia.net/news/33335/%D8%A3%D8%AD%D9%85%D8%AF-%D8%B9%D8%A7%D8%B7%D9%81-%D9%8A%D9%83%D8%B4%D9%81-%D9%83%D9"
    },
    {
-    "label": "يتصل بالمدرب الوطني شخصياً ويسأله إيه الناقص",
+    "label": "أكلّم المدرب الوطني وأسأله إيه الناقص",
+    "labelEn": "Ring the national coach and ask what is missing",
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -1858,10 +1873,13 @@ const decisions=[
   "n": 29,
   "sec": "end",
   "title": "عرض \"موسم الوداع\"",
-  "text": "اللاعب عنده ٣٤ سنة. النادي عارض عليه موسم أخير براتب أقل، مع وعد بمهرجان اعتزال. لاعب في الدرجة الأولى عارض عليه ضعف الراتب.",
+  "titleEn": "The farewell-season offer",
+  "text": "عندك ٣٤ سنة. النادي عارض عليك موسم أخير براتب أقل، مع وعد بمهرجان اعتزال. ونادي في الدرجة الأولى عارض عليك ضعف الراتب.",
+  "textEn": "You are 34. Your club have offered a final season on lower wages, with a testimonial promised. A first-division club have offered you double.",
   "options": [
    {
-    "label": "ياخد موسم الوداع في ناديه الكبير",
+    "label": "آخد موسم الوداع في ناديي",
+    "labelEn": "Take the farewell season at my club",
     "d": {
      "m": -40.0,
      "t": 1.0,
@@ -1875,7 +1893,8 @@ const decisions=[
     "why": "وليد سليمان ودّع جمهور الأهلي في ٢٠٢٢ بعد ١٥ بطولة، وحسام غالي عمل مهرجان اعتزال في الإمارات ٢٠١٨. [أهل مصر — سليمان](https://ahlmasrnews.com/news/sport/12915847/%D8%B9%D9%84%D9%89-%D8%B7%D8%B1%D9%8A%D9%82%D8%A9-%D8%A3%D8%A8%D9%88-%D8%AA%D8%B1%D9%8A%D9%83%D8%A9-%D9%88%D9%84%D9%8A%D8%AF-%D8%B3%D9%84%"
    },
    {
-    "label": "ياخد فلوس أكتر في نادي أصغر",
+    "label": "آخد فلوس أكتر في نادي أصغر",
+    "labelEn": "Take the money at a smaller club",
     "d": {
      "m": 50.0,
      "t": 0.0,
@@ -1889,7 +1908,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يعتزل فوراً",
+    "label": "أعتزل فوراً",
+    "labelEn": "Retire now",
     "out": ["مشي وهو في القمة، والناس فضلت تفتكره كده.", "He walked out at the top, and that is how people remember him."],
     "d": {
      "m": -100.0,
@@ -1919,10 +1939,13 @@ const decisions=[
   "n": 30,
   "sec": "end",
   "title": "النزول درجة",
-  "text": "اللاعب عنده ٣٦ سنة، مفيش عروض في الممتاز. نادي في القسم الثاني عارض عليه يلعب أساسي براتب ٢٠٪ من اللي كان بياخده.",
+  "titleEn": "Going down a division",
+  "text": "عندك ٣٦ سنة، ومفيش عروض في الممتاز. نادي في القسم الثاني عارض عليك تلعب أساسي براتب ٢٠٪ من اللي كنت بتاخده.",
+  "textEn": "You are 36 and there are no offers in the top flight. A second-division club want you starting, for 20% of what you were on.",
   "options": [
    {
-    "label": "ينزل درجة ويلعب",
+    "label": "أنزل درجة وألعب",
+    "labelEn": "Go down a division and play",
     "d": {
      "m": 100.0,
      "t": 0.0,
@@ -1936,7 +1959,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يعتزل ويدوّر على شغل تاني",
+    "label": "أعتزل وأدوّر على شغل تاني",
+    "labelEn": "Retire and find another job",
     "out": ["بعد الكورة لقى نفسه بيدوّر على شغل عادي زي أي حد.", "After football he found himself looking for ordinary work like anyone else."],
     "d": {
      "m": -100.0,
@@ -1951,7 +1975,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يبقى في الممتاز كبديل قليل الدقائق",
+    "label": "أقعد في الممتاز كبديل",
+    "labelEn": "Stay in the top flight as a bench option",
     "d": {
      "m": -50.0,
      "t": 0.0,
@@ -1980,10 +2005,13 @@ const decisions=[
   "n": 31,
   "sec": "end",
   "title": "توقيت الاعتزال",
-  "text": "اللاعب عنده ٣٥، بيلعب ١٠ دقايق في الشهر، وجسمه بيقول له \"خلص\". في نفس الوقت عنده عرض سنة كمان براتب محترم.",
+  "titleEn": "When to stop",
+  "text": "عندك ٣٥، بتلعب ١٠ دقايق في الشهر، وجسمك بيقولك \"خلص\". في نفس الوقت عندك عرض سنة كمان براتب محترم.",
+  "textEn": "You are 35, playing ten minutes a month, and your body is telling you it is done. At the same time there is an offer of another year on good money.",
   "options": [
    {
     "label": "موسم كمان",
+    "labelEn": "One more season",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -1997,7 +2025,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يعتزل في نهاية الموسم",
+    "label": "أعتزل في نهاية الموسم",
+    "labelEn": "Retire at the end of the season",
     "d": {
      "m": -100.0,
      "t": 0.0,
@@ -2011,7 +2040,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يكمّل في دوري أقل قوة (الخليج/الدرجة التانية)",
+    "label": "أكمّل في دوري أقل قوة",
+    "labelEn": "Drop to a weaker league",
     "d": {
      "m": 60.0,
      "t": 0.0,
@@ -2040,10 +2070,13 @@ const decisions=[
   "n": 32,
   "sec": "end",
   "title": "آخر عرض خليجي",
-  "text": "اللاعب عنده ٣٢، لسه بيلعب كويس، وعنده عرض من نادي خليجي متوسط بعقد سنتين براتب ٣ أضعاف.",
+  "titleEn": "One last Gulf offer",
+  "text": "عندك ٣٢، لسه بتلعب كويس، وعندك عرض من نادي خليجي متوسط بعقد سنتين براتب ٣ أضعاف.",
+  "textEn": "You are 32, still playing well, and a mid-table Gulf club have offered a two-year deal at triple the wages.",
   "options": [
    {
-    "label": "ياخده",
+    "label": "آخده",
+    "labelEn": "Take it",
     "out": ["الأمان المالي وصل، والمسيرة هديت.", "The money came, and the career went quiet."],
     "d": {
      "m": 0.0,
@@ -2058,7 +2091,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يفضل في مصر ويبقى \"أسطورة النادي\"",
+    "label": "أفضل في مصر وأبقى أسطورة النادي",
+    "labelEn": "Stay in Egypt and become the club's legend",
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -2072,7 +2106,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يحاول أوروبا مرة أخيرة",
+    "label": "أحاول أوروبا مرة أخيرة",
+    "labelEn": "Try Europe one last time",
     "out": ["حاول، والباب كان مقفول.", "He tried, and the door was shut."],
     "d": {
      "m": -40.0,
@@ -2101,11 +2136,14 @@ const decisions=[
   "id": "d33",
   "n": 33,
   "sec": "end",
-  "title": "خلاف مع الوكيل",
-  "text": "الوكيل بيطالب بعمولة أكبر من المتفق عليه بعد ما جاب عرض كبير. اللاعب حاسس إنه بياخد فلوسه، والوكيل بيقول \"أنا اللي جبتلك العرض ده\".",
+  "title": "خلاف مع وكيلك",
+  "titleEn": "A fight with your agent",
+  "text": "الوكيل بيطالب بعمولة أكبر من المتفق عليه بعد ما جاب عرض كبير. حاسس إنه بياخد فلوسك، والوكيل بيقول: \"أنا اللي جبتلك العرض ده\".",
+  "textEn": "Your agent wants a bigger commission than agreed, after he brought you a big offer. You feel he is taking your money, and he says he is the one who got you the deal.",
   "options": [
    {
-    "label": "يدفع ويحافظ على العلاقة",
+    "label": "أدفع وأحافظ على العلاقة",
+    "labelEn": "Pay and keep the relationship",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -2119,7 +2157,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يمشي لوكيل تاني",
+    "label": "أمشي لوكيل تاني",
+    "labelEn": "Move to another agent",
     "out": ["الوكيل القديم مشي، والملف كله اتأخر موسم.", "The old agent left, and the whole file slipped a season."],
     "d": {
      "m": 0.0,
@@ -2134,7 +2173,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يمضي بنفسه ويقرا العقد",
+    "label": "أمضي بنفسي وأقرا العقد",
+    "labelEn": "Sign it myself, read the contract",
     "d": {
      "m": 0.0,
      "t": 0.0,
