@@ -371,6 +371,7 @@ const CUR_NAME={EGP:["جنيه","EGP"],EUR:["يورو","€"],GBP:["جنيه إ�
   IQD:["دينار عراقي","IQD"],LBP:["ليرة لبنانية","LBP"],SYP:["ليرة سورية","SYP"],
   SDG:["جنيه سوداني","SDG"],LYD:["دينار ليبي","LYD"],RSD:["دينار صربي","RSD"],
   TRY:["ليرة تركية","TRY"],BRL:["ريال برازيلي","BRL"],ARS:["بيزو أرجنتيني","ARS"],
+  MAD:["درهم مغربي","MAD"],TND:["دينار تونسي","TND"],DZD:["دينار جزائري","DZD"],
   JPY:["ين","¥"],KRW:["وون","KRW"],MXN:["بيزو مكسيكي","MXN"],CHF:["فرنك سويسري","CHF"],
   AUD:["دولار أسترالي","AUD"],CNY:["يوان","CNY"],PLN:["زلوتي","PLN"],CZK:["كرونة تشيكية","CZK"],
   DKK:["كرونة دنماركية","DKK"],SEK:["كرونة سويدية","SEK"],NOK:["كرونة نرويجية","NOK"],
@@ -389,6 +390,7 @@ const PPP={EG:7.5837, EN:0.6771, SC:0.6771, SA:1.7553, AE:2.327, QA:2.0483,
    للدولار الدولي (PA.NUS.PPP، أحدث سنة متاحة ٢٠٢٥/٢٠٢٤، اتجاب ١٠ ديسمبر ٢٠٢٦).
    التكلفة الشخصية = سلة × مؤشر البلد — مش رقم دولاري × سعر صرف. */
 const PPP_CUR={EGP:7.5837,GBP:0.677133,USD:1,EUR:0.61,SAR:1.755302,AED:2.326956,QAR:2.048298,
+  MAD:3.9318,TND:0.916,DZD:42.8461,
   KWD:0.175362,BHD:0.16204,OMR:0.181339,JOD:0.300588,IQD:492.933552,LBP:33594.2484,SYP:807.957028,
   SDG:1175.5877,LYD:2.070745,RSD:46.797068,TRY:16.203626,BRL:2.554408,ARS:567.297421,JPY:97.08005,
   KRW:816.329274,MXN:10.328951,CHF:0.930746,AUD:1.398943,CNY:3.397686,PLN:1.969559,CZK:12.993503,
@@ -1092,7 +1094,9 @@ function retiredNode(s){
     return order.map(k=>{const ys=map.get(k);
       const nat=k.indexOf(" (المنتخب)")>=0;
       const nm=compEn(nat?k.replace(" (المنتخب)",""):k)+(nat?(uiEn()?" (national team)":" (المنتخب)"):"");
-      return nm+(ys.length?" "+ys.join(uiEn()?", ":"، "):"");});
+      const shown=ys.slice(0,3), rest=ys.length-shown.length;
+      // علامة القطع بس — العدد الكامل بيتكتب في قايمة الشيت لو احتاج
+      return nm+(shown.length?" "+shown.join(uiEn()?", ":"، "):"")+(rest>0?"…":"");});
   })();
   // competitions he was part of, grouped per competition with its years, wins marked
   const compsLine=(function(){
@@ -1107,9 +1111,10 @@ function retiredNode(s){
     const out=[];
     map.forEach((ys,c)=>{
       const won=ys.filter(y=>wonNt.some(t=>t.t===c&&String(t.season)===y));
-      out.push(compEn(c)+(ys.length?" "+ys.join(uiEn()?", ":"، "):"")+(won.length?(uiEn()?" (champions "+won.join(" and ")+")":" (بطل "+won.join(" و ")+")"):""));
+      const shown=ys.slice(-3), rest=ys.length-shown.length;
+      out.push(compEn(c)+(shown.length?" "+(rest>0?"…":"")+shown.join(uiEn()?", ":"، "):"")+(won.length?(uiEn()?" (champions "+won.join(" and ")+")":" (بطل "+won.join(" و ")+")"):""));
     });
-    return out.slice(-4).join(" · ");
+    return out.slice(-3).join(" · ");
   })();
   const best=s.history.reduce((a,h)=>h.rating>a.rating?h:a,s.history[0]||{rating:0,club:"—",season:0});
   const nt=s.nt||{stage:"none",caps:0,goals:0,comps:[]};
@@ -1159,7 +1164,9 @@ function retiredNode(s){
       return order.map(k=>{const ys=map.get(k);
       const nat=k.indexOf(" (المنتخب)")>=0;
       const nm=compEn(nat?k.replace(" (المنتخب)",""):k)+(nat?(uiEn()?" (national team)":" (المنتخب)"):"");
-      return nm+(ys.length?" "+ys.join(uiEn()?", ":"، "):"");});
+      const shown=ys.slice(0,3), rest=ys.length-shown.length;
+      // علامة القطع بس — العدد الكامل بيتكتب في قايمة الشيت لو احتاج
+      return nm+(shown.length?" "+shown.join(uiEn()?", ":"، "):"")+(rest>0?"…":"");});
     })(),
     ntTrophies:(s.trophies||[]).filter(t=>t.nat),
     fame:s.fame,rep:s.rep,room:(s.room==null?50:s.room),roomWord:roomWord(s),
@@ -1567,7 +1574,7 @@ function marry(s){
   s.partner.married=true;s.partner.close=clamp(s.partner.close+15,0,100);
   setRel(s,"married");
   s.morale=clamp(s.morale+10,0,100);
-  pushLog(s,LB2(()=>"اتجوزت "+s.partner.name+" — الفرح كلّف "+money(cost,false)+".",()=>"You married "+s.partner.name+" — the wedding cost "+money(cost,true)+"."),"good");
+  pushLog(s,LB2(()=>"اتجوزت "+s.partner.name+" — الفرح كلّف "+money(cost,false)+".",()=>"You married "+(s.partner.nameEn||s.partner.name)+" — the wedding cost "+money(cost,true)+"."),"good");
   return node(s);
 }
 function familyTime(s){
@@ -1575,7 +1582,7 @@ function familyTime(s){
   s.partner.close=clamp(s.partner.close+14,0,100);
   s.energy=clamp(s.energy-5,5,100);
   s.morale=clamp(s.morale+3,0,100);
-  pushLog(s,LB2(()=>"قعدت يوم كامل مع "+s.partner.name+" — البيت رجع قريب.",()=>"You spent a whole day with "+s.partner.name+" — the two of you are close again."),"good");
+  pushLog(s,LB2(()=>"قعدت يوم كامل مع "+s.partner.name+" — البيت رجع قريب.",()=>"You spent a whole day with "+(s.partner.nameEn||s.partner.name)+" — the two of you are close again."),"good");
   return node(s);
 }
 function haveKid(s){
@@ -2744,14 +2751,14 @@ function endSeason(s){
       s.partner.warned=true;
       s.morale=clamp(s.morale-5,5,95);
       pushLog(s,LB2(()=>"البيت بقى بعيد — "+s.partner.name+" حاسة إنك مش موجود، والكورة واخداك كلها.",
-        ()=>"Home has gone quiet — "+s.partner.name+" feels you are never there, that football has all of you."),"bad");
+        ()=>"Home has gone quiet — "+(s.partner.nameEn||s.partner.name)+" feels you are never there, that football has all of you."),"bad");
     }
     if(s.partner.married&&s.partner.close<8&&chance(.45)){
       const cost=Math.max(.2,(s.contract.wage||.05)*1.5);
       s.money=Math.max(0,s.money-cost);
       s.morale=clamp(s.morale-14,5,95);
       pushLog(s,LB2(()=>"اتطلقت من "+s.partner.name+" — البيت اتكسر، والمصاريف زادت كمان.",
-        ()=>"Divorced from "+s.partner.name+" — the marriage broke up, and it cost you as well."),"bad");
+        ()=>"Divorced from "+(s.partner.nameEn||s.partner.name)+" — the marriage broke up, and it cost you as well."),"bad");
       setRel(s,"divorced");
     }
   }
@@ -3863,7 +3870,8 @@ const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleO
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
   DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,
   SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
-  requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance};
+  requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance,
+  CUR_OF,CUR_NAME,FX,clubCountry,curFor,ntExitStage};
 root.CS=API;
 if(typeof module!=="undefined")module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);
