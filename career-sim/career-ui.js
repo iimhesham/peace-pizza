@@ -503,6 +503,22 @@ function ntTableHtml(tb){
     <div class="cs-hint">${esc(tb.note)}</div>
     <div class="cs-choices"><button class="cs-choice" data-back="1"><span class="lbl">${esc(P("رجوع","Back"))}</span></button></div>`;
 }
+/* نتيجة تصويت الكرة الذهبية — بطاقة من البرنامج تحت تقرير الموسم */
+function ballotHtml(b){
+  const isEn=CS_LANG.get()==="en";
+  const rows=(b.rows||[]).map(r=>
+    `<div class="r${r.you?" you":""}"><span class="p">${r.rank||""}</span>`+
+    `<span class="t">${esc(isEn?r.en:r.ar)}${(isEn?r.clubEn:r.clubAr)?` <i>${esc(isEn?r.clubEn:r.clubAr)}</i>`:""}</span>`+
+    `<span class="pts">${r.points}</span></div>`).join("");
+  const note=b.note?(isEn?b.note.en:b.note.ar):"";
+  // السطر اللي بيشرح اللي حسم الجايزة بيتكتب فوق الجدول — تحت بيتغطى بزرار التكميل
+  return `<div class="cs-ballot">
+    <div class="bt">${esc(isEn?b.title.en:b.title.ar)}</div>
+    ${note?`<div class="bn">${esc(note)}</div>`:""}
+    <div class="hd"><span class="p">#</span><span class="t">${esc(P("اللاعب","Player"))}</span><span class="pts">${esc(P("نقاط","Pts"))}</span></div>
+    ${rows}
+  </div>`;
+}
 function modalFor(n){
   if(n.kind==="agent"){
     return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.sub)}</p>`+
@@ -536,6 +552,7 @@ function modalFor(n){
         <div><b>${st.assists}</b><span>${esc("الأسيست")}</span></div>
         <div><b>${st.rating}</b><span>${esc("التقييم")}</span></div></div>`:"")+
       (n.ntTable?`<div class="cs-ntwrap"><button class="cs-ntopen" data-nt="1">${esc(P("جدول المجموعة","Group table"))} ›</button></div>`:"")+
+      (n.ballot?ballotHtml(n.ballot):"")+
       choiceList([{label:"كمّل"}],0)};
   }
   if(n.kind==="free")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><div class="cs-report">${n.lines.map(l=>`<div>${esc(l)}</div>`).join("")}</div>`+choiceList(n.choices)};

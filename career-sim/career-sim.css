@@ -482,6 +482,19 @@ html[data-cs] .cs-themebtn,html[data-cs] .cs-langbtn{border-color:var(--card-edg
 .cs-ntt .pts{font-weight:700;color:var(--pitch);font-variant-numeric:tabular-nums}
 .cs-ntt .r.you{background:var(--paper-deep)}
 .cs-ntt .r.you .t{font-weight:700}
+.cs-ballot{padding:6px 14px 2px;font-size:.66rem;line-height:1.35}
+.cs-ballot .bt{font-family:var(--cond);font-size:.56rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--pitch);border-top:1px solid var(--line);padding-top:5px;margin-bottom:2px}
+.cs-ballot .bn{font-size:.6rem;line-height:1.4;color:var(--mut);padding:1px 0 3px}
+.cs-ballot .hd,.cs-ballot .r{display:grid;grid-template-columns:16px 1fr 26px;gap:3px;align-items:center;
+  padding:2px 0;border-bottom:1px dotted var(--line-soft)}
+.cs-ballot .hd{font-family:var(--cond);font-size:.5rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line)}
+.cs-ballot .t{text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-ballot .t i{font-style:normal;color:var(--mut);font-size:.58rem}
+.cs-ballot .p{color:var(--mut);font-variant-numeric:tabular-nums;text-align:center}
+.cs-ballot .pts{font-weight:700;color:var(--pitch);font-variant-numeric:tabular-nums;text-align:end}
+.cs-ballot .r.you{background:var(--paper-deep)}
+.cs-ballot .r.you .t{font-weight:700}
 .cs-ntopen{background:none;border:0;border-bottom:1px solid var(--gold);color:var(--pitch);font-family:var(--cond);
   font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 2px 1px;cursor:pointer}
 .cs-ntopen:active{opacity:.7}

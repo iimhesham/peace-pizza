@@ -74,12 +74,12 @@ Object.keys(star.attrs).forEach(k=>star.attrs[k]=92);
 star.history=[{apps:32,rating:8.3,st:86},{apps:36,rating:8.5,st:87}];
 assert(CS.scoutRead(star,92).odds>0);
 assert(CS.nationalRead(star).selected);
-const ballot={league:'eng_premier',season:2032,ovr:95,apps:38,rating:8.9,leagueWon:true,cupWon:true,
-  cont:{conf:'UEFA',tier:1,won:true,apps:10,stage:0},awards:['أفضل لاعب في الدوري','هداف الدوري','أفضل لاعب في أوروبا']};
+const ballot={league:'eng_premier',clubIdx:0,season:2032,ovr:95,pos:'ST',apps:38,goals:34,assists:11,rating:8.9,leagueWon:true,cupWon:true,
+  cont:{conf:'UEFA',tier:1,won:true,apps:10,stage:0},cards:{y:2,r:0},awards:['أفضل لاعب في الدوري','هداف الدوري','أفضل لاعب في أوروبا']};
 assert(CS.worldBallot(star,ballot).wins);
-assert(!CS.worldBallot(star,{...ballot,apps:8}).eligible);
-assert(!CS.worldBallot(star,{...ballot,cont:{...ballot.cont,apps:0}}).eligible);
-assert(CS.worldBallot(star,{...ballot,cont:null},{round:5,played:4,won:true}).eligible);
+// ميدالية من الدكة مش بتحسم جايزة فردية
+assert(!CS.worldBallot(star,{...ballot,apps:8,goals:1,assists:0,rating:6.6,awards:[],cards:{y:0,r:0}}).wins);
+assert(!CS.worldBallot(star,{...ballot,apps:8,goals:1,assists:0,rating:6.6,awards:[],cards:{y:0,r:0}}).nominated);
 star.history[0].apps=6;
 assert(CS.scoutRead(star,92).issues.includes('minutes'));
 assert(!CS.nationalRead(star,{apps:3,rating:8.9}).selected);

@@ -2045,25 +2045,256 @@ function awardsCheck(s,st){
   return out;
 }
 
-/* A game-only world ballot. Rival dossiers vary by season, never by the player's choices. */
+/* ---------- الكرة الذهبية: تصويت على المعايير، مش على نسبة ----------
+   فرانس فوتبول بتنشر تلات معايير: الأداء الفردي والطابع الحاسم، نتايج الفريق
+   وبطولاته في الموسم، والسلوك واللعب النظيف. والجايزة مش بتتحسب بنسبة:
+   مجال عالمي بيتولّد من داتا الأندية كل موسم، ولاعبنا واحد من المجال ده،
+   و١٨٠ مصوّت من القارات بيرتّبوا خمسة لكل واحد وبيوزّعوا ٦-٤-٣-٢-١ على الموسم.
+   اللي بيجمع أكتر نقاط بيكسب. مفيش سقف نسبة ومفيش تظبيط على رقم — الندرة
+   نتيجة إن المجال قوي، مش شرط دخول. */
+const BALLOT_JURY={UEFA:92,CONMEBOL:24,CAF:24,AFC:24,CONCACAF:16};
+const BALLOT_VOTERS=180;
+const BALLOT_POINTS=[6,4,3,2,1];
+const BALLOT_LEAGUES=["eng_premier","esp_laliga","ita_seriea","ger_bundesliga","fra_ligue1","por_primeira","ned_eredivisie","bra_seriea","arg_primera","eng_championship"];
+const BALLOT_SHORTLIST=30;
+const BALLOT_EXPECT={GK:.03,CB:.09,FB:.15,DM:.13,CM:.21,AM:.40,W:.45,ST:.56};
+const BALLOT_CRIT={ind:{ar:"الأداء الفردي",en:"individual performance"},
+  team:{ar:"البطولات ونتايج الفريق",en:"trophies and team results"},
+  cls:{ar:"اللعب النظيف",en:"fair play"}};
+/* أسماء مولّدة، مش لاعبين حقيقيين — كل قارة باسمها عشان المجال يبان حقيقي */
+const BALLOT_POOL={
+  UEFA:{first:[["أنطوان","Antoine"],["كيليان","Killian"],["ناثان","Nathan"],["يوناس","Jonas"],["لوكاس","Lukas"],["ماركو","Marco"],["لورينزو","Lorenzo"],["مارتن","Martin"],["إيفان","Ivan"],["يان","Jan"],["ستيجن","Stijn"],["لوران","Laurent"]],
+    last:[["دوبريه","Dubreuil"],["ريمي","Rémy"],["لوروا","Leroy"],["برانت","Brandt"],["فايغرت","Weigert"],["بيليني","Bellini"],["سانتيرو","Santiero"],["كوفاتش","Kovač"],["دراغيتش","Dragić"],["فان دير بيرغ","van der Berg"],["هولتسمان","Holtsman"],["فيرمير","Vermeire"]]},
+  CONMEBOL:{first:[["رافاييل","Rafael"],["ليوناردو","Leonardo"],["ماتيوس","Matheus"],["غابرييل","Gabriel"],["إميليانو","Emiliano"],["نيكولاس","Nicolás"],["توماس","Tomás"],["خوليان","Julián"],["لوكاس","Lucas"],["رودريغو","Rodrigo"],["سانتياغو","Santiago"],["دييغو","Diego"]],
+    last:[["سوزا","Souza"],["باريتو","Barreto"],["أندرادي","Andrade"],["ناسيمنتو","Nascimento"],["كورديرو","Cordero"],["بالديري","Baldieri"],["ريفيرو","Rivero"],["ميدينا","Medina"],["موريل","Morel"],["فيريرا","Ferreira"],["بينتو","Pinto"],["أورتيغا","Ortega"]]},
+  CAF:{first:[["تشوكو","Chuko"],["إيميكا","Emeka"],["سامويل","Samuel"],["يوسف","Youssef"],["أمين","Amine"],["كريم","Karim"],["مصطفى","Mostafa"],["مامادو","Mamadou"],["إبراهيما","Ibrahima"],["أوسمان","Ousmane"],["توندي","Tunde"],["دانيال","Daniel"]],
+    last:[["أوبي","Obi"],["نوانكا","Nwanka"],["أديتويو","Adetuyo"],["بن رحال","Ben Rahal"],["الشرقاوي","Charkaoui"],["حجاج","Haggag"],["الشامي","El Shami"],["ديالو","Diallo"],["كوني","Koné"],["أوكوي","Okoye"],["تراوري","Traoré"],["مينسا","Mensah"]]},
+  AFC:{first:[["كايتو","Kaito"],["ريوتا","Ryota"],["سونغ","Sung"],["هيرو","Hiro"],["علي","Ali"],["سالم","Salem"],["راشد","Rashed"],["تشانغ","Chang"]],
+    last:[["ناكامورا","Nakamura"],["سايتو","Saito"],["كيم","Kim"],["تاناكا","Tanaka"],["الحربي","Al Harbi"],["المنصوري","Al Mansouri"],["الجابر","Al Jaber"],["لي","Lee"]]},
+  CONCACAF:{first:[["تايلر","Tyler"],["ماركوس","Marcus"],["إميليو","Emilio"],["أندريس","Andrés"],["نواه","Noah"],["ديلان","Dylan"],["لويس","Luis"],["خافيير","Javier"]],
+    last:[["بروكس","Brooks"],["رايلي","Riley"],["كارديناس","Cárdenas"],["فيلاسكو","Velasco"],["برونر","Brunner"],["هيريرا","Herrera"],["مونرو","Monroe"],["كاستيو","Castillo"]]}
+};
+const BALLOT_FIELD={UEFA:70,CONMEBOL:18,CAF:12,AFC:12,CONCACAF:8};
+/* نجوم الموسم في بطولة منتخبات؟ نفس تقويم بطولات المنتخب في اللعبة */
+function ballotFinalsYear(season){
+  for(const ed of NT_EDITIONS)if(ed.finals===season)return ed.comp;
+  return null;
+}
+/* المجال العالمي: ٩٢ نجم من أقوى أندية الداتا في كل قارة، بيتولّد مرة واحدة للمسيرة */
+function worldField(s){
+  if(s.worldField&&s.worldField.length)return s.worldField;
+  const seed=String(s.nat||"EG")+"|"+String(s.name||"")+"|"+String(s.pos||"CM");
+  s.worldSeed=seed;
+  const byConf={};
+  for(const lg of L){
+    const conf=lg.conf||"UEFA";
+    for(let i=0;i<lg.clubs.length;i++){
+      const st=clubStrength(lg.id,i);
+      if(st>=64)(byConf[conf]=byConf[conf]||[]).push({league:lg.id,idx:i,st});
+    }
+  }
+  const out=[];
+  for(const conf in BALLOT_FIELD){
+    // أقوى الأندية في القارة هي اللي بتغذّي المجال — مش أندية الوسط
+    const all=(byConf[conf]||[]).slice().sort((a,b)=>b.st-a.st||(a.league+a.idx<b.league+b.idx?-1:1));
+    const pool=all.slice(0,Math.min(all.length,BALLOT_FIELD[conf]*3));
+    const names=BALLOT_POOL[conf]||BALLOT_POOL.UEFA;
+    const firsts=names.first.slice().sort((a,b)=>simHash(seed+conf+"f"+a[1])-simHash(seed+conf+"f"+b[1]));
+    const lasts=names.last.slice().sort((a,b)=>simHash(seed+conf+"l"+a[1])-simHash(seed+conf+"l"+b[1]));
+    const used={},usedName={};
+    // نص المجال من أعلى الأندية (أندية الصف الأول)، والباقي من باقي القائمة
+    const fromElite=Math.ceil(BALLOT_FIELD[conf]*.55);
+    const topN=Math.max(fromElite+4,Math.round(pool.length*.12));
+    for(let k=0;k<BALLOT_FIELD[conf]&&k<pool.length;k++){
+      const elite=k<fromElite;
+      const arr=elite?pool.slice(0,topN):pool;
+      let j=Math.floor((elite?simHash(seed+"|"+conf+"|e"+k):Math.pow(simHash(seed+"|"+conf+"|"+k),1.25))*arr.length),guard=0;
+      while(used[arr[j].league+":"+arr[j].idx]&&guard++<60)j=(j+1)%arr.length;
+      const c=arr[j];
+      used[c.league+":"+c.idx]=1;
+      // اسم مركّب مش مكرر جوه نفس القارة
+      let ni=k,key="";
+      do{const f=firsts[ni%firsts.length],l=lasts[Math.floor(ni/firsts.length)%lasts.length];key=f[1]+" "+l[1];
+        if(!usedName[key]){usedName[key]=1;c.nm=[f[0]+" "+l[0],key];break;}ni++;}while(ni<k+400);
+      out.push({id:c.league+":"+c.idx,league:c.league,idx:c.idx,st:c.st,conf,pos:["ST","W","AM","CM","DM","CB","FB","GK"][Math.floor(simHash(seed+"p"+c.league+c.idx)*8)],
+        name:c.nm||[firsts[0][0]+" "+lasts[0][0],firsts[0][1]+" "+lasts[0][1]],
+        base:Math.round((elite?clamp(86+(c.st-88)*.30+simHash(seed+"b"+c.league+c.idx)*7,82,97)
+          :clamp(70+(c.st-64)*.52+simHash(seed+"b"+c.league+c.idx)*9,72,92))*10)/10});
+    }
+  }
+  s.worldField=out;
+  return out;
+}
+/* موسم النجم: أرقام من مستواه وقوة ناديه، ومفيش أي صلة باختيارات اللاعب */
+function worldCandidateSeason(s,c,season){
+  const seed=s.worldSeed||"w";
+  const h=k=>simHash(seed+"|"+season+"|"+c.id+"|"+k);
+  const q=clamp(c.base+(h("q")-.5)*5,70,97);
+  const apps=Math.round(clamp(23+(q-80)*1.0+(h("a")-.5)*9,17,42));
+  const rating=Math.round(clamp(6.5+(q-70)*.078+(h("r")-.5)*.6,6.2,8.9)*10)/10;
+  const expect=BALLOT_EXPECT[c.pos]||.2,perf=clamp((q-68)/22,.15,1.35);
+  const goals=Math.round(apps*expect*perf*(.8+h("g")*.5));
+  const assists=Math.round(apps*expect*perf*(.45+h("s")*.45));
+  const leagueWon=h("l")<clamp((c.st-56)/70,0,.42);
+  const cupWon=h("c")<.20;
+  let cont=null;
+  if(h("x")<clamp((c.st-62)/80,.06,.62)){
+    const won=h("xw")<(c.st>=88?.22:.10);
+    cont={conf:c.conf,tier:1,won,stage:won?0:(h("xs")<.35?2:(h("xs")<.7?4:8)),apps:Math.round(6+h("xa")*6)};
+  }
+  let tour=null;
+  const fin=ballotFinalsYear(season);
+  if(fin){
+    const kind=fin==="wc"?"wc":(c.conf==="UEFA"?"euro":c.conf==="CONMEBOL"?"copa":"cont");
+    const p=clamp((q-78)/70,0,.26);
+    const win=h("tw")<p,fin2=h("tf")<p+.10,semi=h("ts")<p+.22;
+    tour={kind,won:win,final:!win&&fin2,semi:!win&&!fin2&&semi};
+  }
+  const y=Math.round(apps*(.11+h("y")*.13)),red=h("red")<.05?1:0;
+  // جوائز الفردي بتتنافس عليها نفس اللجنة: الهداف وأحسن لاعب في الدوري
+  const aw=[];
+  if((c.pos==="ST"||c.pos==="W")&&goals>=20)aw.push("هداف الدوري");
+  if(rating>=7.9&&apps>=28)aw.push("أفضل لاعب في الدوري");
+  if(cont&&cont.won&&cont.tier===1&&c.conf!=="UEFA"&&rating>=7.4)aw.push("أفضل لاعب في القارة");
+  return {id:c.id,name:c.name,pos:c.pos,league:c.league,idx:c.idx,conf:c.conf,club:[clubName(c.league,c.idx),clubNameEn(c.league,c.idx)],
+    apps,goals,assists,rating,leagueWon,cupWon,cont,tour,cards:{y,r:red},prof:red?45:70,awards:aw};
+}
+/* المعايير التلاتة، كل واحد من ١٠٠، والمجموع موزون زي ما الجايزة بتتقرا:
+   الأداء الفردي الأول، وبعده الفريق وبطولاته، وبعدهم السلوك */
+function ballotCriteria(c){
+  const apps=Math.max(1,c.apps||0),expect=BALLOT_EXPECT[c.pos]||.2;
+  const per=(c.goals||0)+.6*(c.assists||0),rate=per/apps;
+  const dec=Math.min(12,(c.awards||[]).reduce((n,k)=>n+({"هداف الدوري":2.5,"أفضل لاعب في الدوري":3,"أفضل لاعب في أوروبا":3,"أفضل لاعب في القارة":2.5,"أحسن لاعب شاب في الدوري":1}[k]||0),0));
+  const ind=clamp(clamp((c.rating-6.2)/2.4,0,1)*56+clamp(rate/Math.max(expect,.05),0,1.35)/1.35*32+dec,0,100);
+  const el=BIG5.includes(clubCountry(c.league))?1:(c.conf==="UEFA"?.72:c.conf==="CONMEBOL"?.82:.55);
+  let team=0;
+  if(c.leagueWon)team+=22*el;
+  if(c.cupWon)team+=6*el;
+  if(c.cont){
+    if(c.cont.won)team+=c.cont.conf==="UEFA"?26:19;
+    else if(c.cont.stage===2)team+=c.cont.conf==="UEFA"?15:10;
+    else if(c.cont.stage===4)team+=c.cont.conf==="UEFA"?9:6;
+  }
+  if(c.tour){
+    const wc=c.tour.kind==="wc";
+    if(c.tour.won)team+=wc?30:15;
+    else if(c.tour.final)team+=wc?19:9;
+    else if(c.tour.semi)team+=wc?10:5;
+  }
+  team=clamp(team,0,100);
+  const y=(c.cards&&c.cards.y)||0,red=(c.cards&&c.cards.r)||0;
+  const cls=clamp(100-4.5*y-28*red-((c.prof!=null&&c.prof<40)?12:0),0,100);
+  // معيار الفريق بيتقرا في حدود اللي اللاعب عمله بنفسه: بطولات من غير أداء فردي مش بتحسم الجايزة
+  const teamEff=team*clamp(.15+.85*(ind/75),0,1);
+  return {ind:Math.round(ind*10)/10,team:Math.round(team*10)/10,cls:Math.round(cls*10)/10,
+    total:Math.round((ind*.45+teamEff*.38+cls*.17)*10)/10};
+}
+/* لاعبنا كمرشّح: نفس المعايير، من أرقام موسمه هو */
+function ballotPlayerEntry(s,f,intl){
+  let tour=null;
+  if(intl&&intl.played>=1){
+    const kind=intl.comp==="كأس العالم"?"wc":"cont";
+    const rounds=intl.stages||5,won=!!intl.won;
+    tour={kind,won,final:!won&&intl.round>=rounds-1,semi:!won&&!intl.final&&intl.round>=rounds-2};
+  }else if(f.tour)tour=f.tour;
+  return {id:"you",you:true,name:null,pos:f.pos||s.pos,league:f.league,idx:f.clubIdx,
+    conf:confOf(f.league),club:[clubName(f.league,f.clubIdx),clubNameEn(f.league,f.clubIdx)],
+    apps:f.apps,goals:f.goals||0,assists:f.assists||0,rating:f.rating,
+    leagueWon:!!f.leagueWon,cupWon:!!f.cupWon,cont:f.cont||null,tour,
+    cards:f.cards||s.cards||{y:0,r:0},prof:s.prof,awards:f.awards||[]};
+}
+/* التصويت: كل مصوّت ليه وزنه في المعايير، وانحياز قارّته، وضجيجه.
+   بيرتّب خمسة وبيوزّع ٦-٤-٣-٢-١. مفيش مصوّت بيشوف نفس اللي التاني بيشوفه. */
+function runBallot(entries,season,seed){
+  const tally=new Map();
+  for(const e of entries)tally.set(e.c.id,{c:e.c,cr:e.cr,pts:0,firsts:0});
+  const base=entries.length;
+  for(const conf in BALLOT_JURY){
+    const n=BALLOT_JURY[conf];
+    for(let v=0;v<n;v++){
+      // مولّد أرقام سريع لكل مصوّت: بذرة واحدة من الموسم، وبعدها أرقام متتابعة
+      let st=(Math.floor(simHash(seed+"|"+season+"|"+conf+"#"+v)*4294967296)>>>0)||1;
+      const rnd=()=>{st=(Math.imul(st,1664525)+1013904223)>>>0;return st/4294967296;};
+      const wi=.40+(rnd()-.5)*.40,wt=.34+(rnd()-.5)*.34,wc=.12+(rnd()-.5)*.16;
+      const sum=wi+wt+wc;
+      // كل مصوّت متابع دوري معيّن — ده اللي بيخلي اللجنة متفقش على واحد
+      const fav=BALLOT_LEAGUES[Math.floor(rnd()*BALLOT_LEAGUES.length)];
+      const scores=new Array(base);
+      for(let i=0;i<base;i++){
+        const e=entries[i];
+        scores[i]={i,sc:(wi*e.cr.ind+wt*e.cr.team+wc*e.cr.cls)/sum+(e.c.conf===conf?4:0)+(e.c.league===fav?6:0)+(rnd()-.5)*28};
+      }
+      scores.sort((a,b)=>b.sc-a.sc||entries[b.i].cr.ind-entries[a.i].cr.ind||entries[b.i].cr.team-entries[a.i].cr.team);
+      for(let k=0;k<BALLOT_POINTS.length&&k<scores.length;k++){
+        const t=tally.get(entries[scores[k].i].c.id);
+        t.pts+=BALLOT_POINTS[k];
+        if(k===0)t.firsts++;
+      }
+    }
+  }
+  const board=Array.from(tally.values()).sort((a,b)=>b.pts-a.pts||b.firsts-a.firsts||b.cr.ind-a.cr.ind||b.cr.team-a.cr.team);
+  board.forEach((t,i)=>t.rank=i+1);
+  return board;
+}
 function worldBallot(s,f,international){
-  const eliteLeague=BIG5.includes(clubCountry(f.league));
-  const cont=f.cont||{}, intl=international||{};
-  const continent=cont.conf==="UEFA"&&cont.tier===1&&cont.apps>=6;
-  const majorClub=continent&&(cont.won||cont.stage===2||cont.stage===4);
-  const majorNation=intl.played>=3&&(intl.won||intl.round>=3);
-  const eligible=f.ovr>=85&&f.apps>=28&&f.rating>=7.7&&(majorClub||majorNation);
-  const top=clamp((f.rating-6.75)/1.85,0,1)*30;
-  const trophies=Math.min(25,(f.leagueWon?(eliteLeague?14:9):0)+(f.cupWon?5:0)+(continent&&cont.won?14:0)+(majorNation&&intl.won?10:0));
-  const tournament=Math.max(majorClub?(cont.won?20:cont.stage===2?18:15):0,majorNation?(intl.won?20:16):0);
-  const individual=Math.min(25,(f.awards||[]).reduce((n,k)=>n+(({"أفضل لاعب في الدوري":13,"هداف الدوري":8,"أحسن لاعب شاب في الدوري":4,"أفضل لاعب في أوروبا":12,"أفضل لاعب في القارة":10})[k]||0),0));
-  const raw=top+trophies+tournament+individual;
-  const score=Math.round(raw*10)/10;
-  const entrants=Array.from({length:7},(_,i)=>64+20*simHash("world:"+f.season+":"+i));
-  if(s.rival&&s.rival.season===f.season&&s.rival.ovr>=85&&s.rival.apps>=28)entrants.push(77+clamp(s.rival.rating-7.4,0,2.1)*7);
-  const rank=1+entrants.filter(x=>x>=raw).length;
-  return {eligible,score,rank,wins:eligible&&raw>=90&&rank===1,
-    podium:eligible&&raw>=77&&rank<=3,parts:{top,trophies,tournament,individual}};
+  const field=worldField(s);
+  const season=f.season,seed=s.worldSeed||"w";
+  const cands=field.map(c=>worldCandidateSeason(s,c,season));
+  const you=ballotPlayerEntry(s,f,international);
+  const all=cands.concat([you]).map(c=>({c,cr:ballotCriteria(c)}));
+  // القائمة المختصرة: أعلى ٣٠ بالمعايير. مفيش شرط نسبة للدخول
+  const ranked=all.slice().sort((a,b)=>b.cr.total-a.cr.total);
+  const inList=ranked.slice(0,BALLOT_SHORTLIST).some(x=>x.c.id==="you");
+  // التصويت بيتم على القائمة المختصرة دايمًا — الفايز لازم يبقى معروف حتى لو مش فيها
+  const board=runBallot(ranked.slice(0,BALLOT_SHORTLIST),season,seed);
+  const youRow=board.find(x=>x.c.id==="you")||null;
+  const winner=board[0]||null;
+  const parts=ballotCriteria(you);
+  const out={score:parts.total,parts,nominated:inList,fieldRank:ranked.findIndex(x=>x.c.id==="you")+1,fieldSize:all.length,
+    voters:BALLOT_VOTERS,youClub:you.club,points:youRow?youRow.pts:0,rank:youRow?youRow.rank:null,firsts:youRow?youRow.firsts:0,
+    wins:!!(youRow&&youRow.rank===1),podium:!!(youRow&&youRow.rank<=3),
+    winner:winner?{name:winner.c.id==="you"?["انت","You"]:winner.c.name,club:winner.c.club,conf:winner.c.conf,points:winner.pts,parts:winner.cr}:null,
+    top3:board.slice(0,3).map(x=>({name:x.c.id==="you"?["انت","You"]:x.c.name,club:x.c.club,points:x.pts,you:x.c.id==="you"})),
+    margin:winner&&board[1]?winner.pts-board[1].pts:null};
+  // اللي كسب الجايزة أو اللي كلّفها: أكبر فرق في معيار واحد
+  const cmp=winner&&winner.c.id!=="you"?winner.cr:(board[1]||null)&&board[1].cr;
+  if(cmp){
+    const keys=["ind","team","cls"].map(k=>({k,d:Math.round((winner.c.id!=="you"?cmp[k]-parts[k]:parts[k]-cmp[k])*10)/10}))
+      .sort((a,b)=>b.d-a.d);
+    out.gap=keys[0];
+  }
+  return out;
+}
+/* سطر السجل + بلوك التصويت اللي بيتعرض في تقرير الموسم */
+function ballotLine(b){
+  const w=b.winner?b.winner.name:null;
+  const crit=k=>BALLOT_CRIT[k]||BALLOT_CRIT.ind;
+  if(b.wins){
+    const by=b.gap?crit(b.gap.k):crit("ind");
+    return LB2(()=>"الكرة الذهبية: كسبتها بـ"+b.points+" نقطة من "+BALLOT_VOTERS+" مصوّت، وفارق "+b.margin+" عن التاني. اللي حسمها: "+by.ar+".",
+      ()=>"Ballon d'Or: you won it with "+b.points+" points from "+BALLOT_VOTERS+" voters, "+b.margin+" clear of second. What decided it: "+by.en+".");
+  }
+  if(b.nominated){
+    const by=b.gap?crit(b.gap.k):crit("ind");
+    if(b.podium)return LB2(()=>"الكرة الذهبية: مرتبة "+b.rank+" بـ"+b.points+" نقطة، والفايز "+w[0]+" بـ"+b.winner.points+". اللي فرق: "+by.ar+".",
+      ()=>"Ballon d'Or: you finished "+ordEn(b.rank)+" on "+b.points+" points; "+w[1]+" won it on "+b.winner.points+". The difference: "+by.en+".");
+    return LB2(()=>"الكرة الذهبية: مرتبة "+b.rank+" من "+BALLOT_SHORTLIST+" بـ"+b.points+" نقطة. الفايز "+w[0]+" بـ"+b.winner.points+"، واللي فرق بينك وبينه: "+by.ar+".",
+      ()=>"Ballon d'Or: "+ordEn(b.rank)+" of the "+BALLOT_SHORTLIST+" nominees on "+b.points+" points. "+w[1]+" won it on "+b.winner.points+"; the gap was "+by.en+".");
+  }
+  const top=b.top3[0];
+  return LB2(()=>"الكرة الذهبية: مكنتش في قائمة الـ"+BALLOT_SHORTLIST+" (ترتيبك "+b.fieldRank+" في المجال). الفايز "+top.name[0]+".",
+    ()=>"Ballon d'Or: you were not among the "+BALLOT_SHORTLIST+" nominees ("+ordEn(b.fieldRank)+" in the field). "+top.name[1]+" won it.");
+}
+function ballotBlock(b){
+  if(!b||!b.nominated)return null;
+  const rows=b.top3.map((x,i)=>({rank:i+1,ar:x.name[0],en:x.name[1],clubAr:x.club[0],clubEn:x.club[1],points:x.points,you:!!x.you}));
+  if(!b.top3.some(x=>x.you)&&b.rank){
+    rows.push({rank:b.rank,ar:"انت",en:"You",clubAr:(b.youClub||["",""])[0],clubEn:(b.youClub||["",""])[1],points:b.points,you:true});
+  }
+  const by=b.gap?(BALLOT_CRIT[b.gap.k]||BALLOT_CRIT.ind):null;
+  const note=by?{ar:(b.wins?"اللي حسم الجايزة: ":"اللي فرق: ")+by.ar,en:(b.wins?"What decided it: ":"The gap was ")+by.en}:null;
+  return {title:{ar:"الكرة الذهبية — تصويت "+BALLOT_VOTERS+" مصوّت",en:"Ballon d'Or — "+BALLOT_VOTERS+" voters"},
+    rank:b.rank,points:b.points,rows,note};
 }
 function closeBallot(s,t){
   const f=s.ballotSeason;
@@ -2071,7 +2302,7 @@ function closeBallot(s,t){
   f.closed=true;
   const b=worldBallot(s,f,t);
   s.lastBallot={...b,season:f.season};
-  if(b.eligible)s.ballotEligible=(s.ballotEligible||0)+1;
+  if(b.nominated)s.ballotEligible=(s.ballotEligible||0)+1;
   if(b.podium)s.ballotPodium=(s.ballotPodium||0)+1;
   if(b.wins)s.ballotWin=(s.ballotWin||0)+1;
   s.ballotBest=Math.max(s.ballotBest||0,b.score);
@@ -2082,12 +2313,13 @@ function closeBallot(s,t){
     s.fame=clamp(s.fame+22,0,100);s.rep=clamp(s.rep+2,0,100);
     s.valueMod=clamp((s.valueMod||1)*1.2,.7,1.8);
   }
-  if(f.ovr<80&&!b.eligible)return null;
-  const line=b.wins?LB2(()=>"الكرة الذهبية: كسبتها بعد موسم من الكبار.",()=>"Ballon d'Or: winner after a world-class season."):
-    b.podium?LB2(()=>"الكرة الذهبية: وصلت لمنصة التلاتة.",()=>"Ballon d'Or: you made the podium."):
-    b.eligible?LB2(()=>"موسمك دخّل اسمك في السباق، بس التصويت رجّح غيرك.",()=>"Your season put you in the Ballon d'Or race, but someone else led the vote."):
-    LB2(()=>"الكرة الذهبية لسه بعيدة: محتاجة موسم أساسي قوي ومشوار كبير لعبت فيه.",()=>"The Ballon d'Or is still out of reach: it needs an outstanding season as a regular and a major run you played in.");
-  if(t&&s.lastReport)s.lastReport.lines.push(line);
+  if(f.ovr<76&&!b.nominated)return null;
+  const line=ballotLine(b);
+  const block=ballotBlock(b);
+  if(t&&s.lastReport){
+    s.lastReport.lines.push(line);
+    if(block)s.lastReport.ballot=block;
+  }else s.ballotBlock=block;
   s.log.push({t:line,kind:b.wins?"good":"report",season:f.season,age:t?s.age-1:s.age});
   return line;
 }
@@ -2906,7 +3138,11 @@ function endSeason(s){
   const lines=[...promiseLines];
   if(storyLine)lines.push(storyLine);
   const ladder=ladderLine(s);if(ladder)lines.push(ladder);
-  s.ballotSeason={season:s.season,ovr,apps,rating,league:h.leagueId,club:h.club,cont:cont&&{conf:cont.conf,tier:cont.tier,won:cont.won,apps:cont.apps,stage:cont.stage},leagueWon:trophy.includes(h.league),cupWon:trophy.some(x=>x===cupName(playedClub.league)),awards:aw.map(x=>x.t)};
+  // كل اللي التصويت محتاجه من الموسم: الأرقام، الألقاب، البطولة القارية، الكروت
+  s.ballotSeason={season:s.season,ovr,apps,goals,assists,pos,rating,league:h.leagueId,club:h.club,clubIdx:playedClub.idx,
+    cont:cont&&{conf:cont.conf,tier:cont.tier,won:cont.won,apps:cont.apps,stage:cont.stage},
+    leagueWon:trophy.includes(h.league),cupWon:trophy.some(x=>x===cupName(playedClub.league)),
+    cards:{y:(s.cards&&s.cards.y)||0,r:(s.cards&&s.cards.r)||0},awards:aw.map(x=>x.t)};
   if(!s.ntTour){const ballot=closeBallot(s,null);if(ballot)lines.push(ballot);}
   if(s.coachLow>=2)lines.push(LB2(()=>"ثقة المدرب فضلت قليلة. دورك بقى أصغر، وتقدر تطلب انتقال أو إعارة.",()=>"Coach trust stayed low. Your role shrank, and you can ask for a move or a loan."));
   if(s.age>=18&&s.rivalShown!==rival.ahead){
@@ -2938,8 +3174,9 @@ function endSeason(s){
   ticker(s);
   lines.forEach(l=>pushLog(s,l,"report"));
   s.lastReport={kind:"report",title:LB2(()=>"نهاية موسم "+seasonPair(s),()=>"End of the "+seasonPair(s)+" season"),
-    lines,stats:h,ntTable:s.ntTableThis||null,choices:[{label:"كمّل"}]};
+    lines,stats:h,ntTable:s.ntTableThis||null,ballot:s.ballotBlock||null,choices:[{label:"كمّل"}]};
   s.ntTableThis=null;
+  s.ballotBlock=null;
 
   s.pending={kind:"report"};
   s.season++;
@@ -3408,7 +3645,7 @@ function ntTourChoose(s,i){
     if(o.log)pushLog(s,o.log,"choice");
     return ntTourPlayRound(s);
   }
-  if(t.done){closeBallot(s,{won:t.won,played:t.played,round:t.i+1});s.ntTour=null;return node(s);}
+  if(t.done){closeBallot(s,{won:t.won,played:t.played,round:t.i+1,comp:t.comp,stages:t.stages.length});s.ntTour=null;return node(s);}
   return ntTourPlayRound(s);
 }
 function ntTourPlayRound(s){
@@ -3965,7 +4202,7 @@ const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleO
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
-  DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,
+  DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,worldField,worldCandidateSeason,ballotCriteria,runBallot,ballotLine,ballotBlock,BALLOT_JURY,BALLOT_VOTERS,BALLOT_SHORTLIST,BALLOT_FIELD,BALLOT_POOL,
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
   DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,inGulf,inEurope,GULF_CODES,clubCountryOf:clubCountry,wcField,ntTourField,ntTourOpponent,NT_WC_SLOTS,NT_WC_POOL,NT_WC_HOSTS,NT_CAF_POOL,
