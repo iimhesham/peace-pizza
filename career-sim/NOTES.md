@@ -842,3 +842,15 @@ carries a risk several times higher than before.
 
 `test_injury.js` is a gate: it fails if a rested, fit player has any chance, if any
 cause fails to raise the chance, or if the cause name comes back wrong.
+
+## Transfer ladder — before/after (own simulation, not a sourced rate)
+Measured with the career engine in this repo, 40 careers per run, seeds 1-40, a 16-year-old Egyptian winger, "rational" policy (takes the strongest offer, stays otherwise). Sample: 85+ OVR seasons by age band.
+
+| band | before: big-5 / Gulf / other | after: big-5 / Gulf / other |
+| --- | --- | --- |
+| 24-29 | 5% / 37% / 58% (n=19) | 89% / 0% / 11% (n=9) |
+| 30-34 | 21% / 21% / 52% (n=29) | 67% / 0% / 33% (n=12) |
+
+90+ OVR seasons: before 0 of 19 at a big-5 club, 10 of 19 in the Gulf; after 6 of 6 at big-5 clubs.
+Offer composition at 85+ OVR, age 22-29: 6 of 6 offer windows carried at least one big-5 offer, average 4.3 offers per window.
+These are outputs of this simulator, labelled as such. Nothing here is a sourced real-world rate.
