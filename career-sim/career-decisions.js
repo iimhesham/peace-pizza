@@ -403,7 +403,8 @@ const decisions=[
   "text": "اللاعب أساسي في نادي كبير. الشهر الثالث على التوالي الراتب متأخر، والنادي بيقول \"الأسبوع الجاي\". زميله في الفريق بدأ يتكلم في التليفزيون. هو محتاج الفلوس فعلاً: جواز، إيجار، عيلته.",
   "options": [
    {
-    "label": "يستنى ويشتغل في الصامت",
+    "label": "أستنى وأشتغل في الصامت",
+    "labelEn": "Wait and work quietly",
     "out": ["الفلوس اللي في الجيب بقت تساوي أقل كل سنة، والشغل الصامت محدش شافه.", "The money in the pocket bought less every year, and nobody saw the quiet work."],
     "d": {
      "m": 0.0,
@@ -418,7 +419,8 @@ const decisions=[
     "why": "تعويم الجنيه: الدولار كان ٤٧.٧ جنيه بداية ٢٠٢٦ وبقى ٥٤.١ في ديسمبر ٢٠٢٦ (سعر البنك المركزي). [البنك المركزي المصري](https://www.cbe.org.eg/en/economic-research/statistics/exchange-rates) و[تاريخ سعر الصرف ٢٠٢٦](https://fxrates.com/history/usd-to-egp-rate/2026)"
    },
    {
-    "label": "يشكي في اتحاد الكرة ولجنة شئون اللاعبين",
+    "label": "أشكي في اتحاد الكرة",
+    "labelEn": "Complain to the federation",
     "d": {
      "m": -10.0,
      "t": -1.0,
@@ -432,7 +434,8 @@ const decisions=[
     "why": "زيزو قدّم شكوى رسمية للجنة شئون اللاعبين يطالب الزمالك بـ٨٢.٥ مليون جنيه (قسط متأخر + مستحقات كأس مصر)، والنادي كان دفع ١.٨ مليون من ٣٠.٨ مليون للسنة الأخيرة. [عرب تايمز](https://www.arabtimesonline.com/news/zizo-files-complaint-against-zamalek-over-egp-82-million-in-unpaid-dues/)"
    },
    {
-    "label": "يوقف تمرين مع الفريق (إضراب)",
+    "label": "أوقف التمرين وأضرب",
+    "labelEn": "Strike and stop training",
     "d": {
      "m": -25.0,
      "t": -2.0,
@@ -446,7 +449,8 @@ const decisions=[
     "why": "في ديسمبر ٢٠٢٦ لاعيبة الزمالك فكّروا فعلاً يمتنعوا عن التمرين بسبب المستحقات، والنادي كان بيدوّر على ٥٠ مليون جنيه عشان يسدّ. [African Football](https://african.football/zamalek-race-to-raise-egp-50m-as-players-grow-frustrated-over-unpaid-dues/) و[الوطن](https://sport.elwatannews.com/ar/1/1/1323330/"
    },
    {
-    "label": "يطلب فسخ العقد من جانب واحد",
+    "label": "أطلب فسخ العقد من ناحيتي",
+    "labelEn": "Walk out of the contract",
     "d": {
      "m": -40.0,
      "t": -3.0,
@@ -478,7 +482,8 @@ const decisions=[
   "text": "اللاعب ٢٤ سنة، أساسي، ومحطوط في قائمة المنتخب. نادي في الخليج عارض عليه ٣ أضعاف-٤ أضعاف راتبه، وعقد ٣ سنين. وكيله بيقول \"الفرصة دي مش هتتكرر\". المدرب بيقول \"هنا هتكبر\".",
   "options": [
    {
-    "label": "ياخد العرض الخليجي",
+    "label": "آخد العرض الخليجي",
+    "labelEn": "Take the Gulf offer",
     "d": {
      "m": 10.0,
      "t": -1.0,
@@ -492,7 +497,8 @@ const decisions=[
     "why": "حمدي فتحي مشي من الأهلي للوكرة القطري في عقد ٤ مواسم، والنني بعد ١٠ سنين في أرسنال راح للجزيرة الإماراتي، وإبراهيم عادل من بيراميدز للجزيرة. [اليوم السابع](https://www.youm7.com/story/2023/7/6/%D8%B1%D8%B3%D9%85%D9%8A%D8%A7%D9%8B-%D8%AD%D9%85%D8%AF%D9%8A-%D9%81%D8%AA%D8%AD%D9%8A-%D9%8A%D9%86%D8%AA%D"
    },
    {
-    "label": "يفضل في مصر موسمين كمان ويصطاد أوروبا",
+    "label": "أفضل سنتين وأصطاد أوروبا",
+    "labelEn": "Stay two years, hunt Europe",
     "out": ["موسمين عدّوا، والعرض الأوروبي جه متأخر وبمبلغ أقل.", "Two seasons passed, and the European offer came late and smaller."],
     "d": {
      "m": 0.0,
@@ -507,7 +513,8 @@ const decisions=[
     "why": "محمد عبد المنعم رفض الانتقال للسعودية كذا مرة وهو في الأهلي لأنه كان عايز أوروبا، وفي الآخر راح نيس. [سبورت ٣٦٠](https://arabic.sport360.com/article/football/%d9%83%d8%b1%d8%a9-%d8%b3%d8%b9%d9%88%d8%af%d9%8a%d8%a9/1352691/%d9%85%d8%ad%d9%85%d8%af-%d8%b9%d8%a8%d8%af-%d8%a7%d9%84%d9%85%d9%86%d8%b9%d9%"
    },
    {
-    "label": "يطلب يروح الخليج على سبيل الإعارة سنة",
+    "label": "أطلب إعارة سنة للخليج",
+    "labelEn": "Ask for a one-year Gulf loan",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -539,7 +546,8 @@ const decisions=[
   "text": "اللاعب داخل آخر سنة في عقده. الإدارة عارضة تجديد بأقل من اللي طلبه، ومدير الكرة قاله بالحرف: \"مش هتمضي، مش هتلعب\". جمهور النادي بدأ يهاجمه على السوشيال ميديا.",
   "options": [
    {
-    "label": "يمضي على عرض النادي",
+    "label": "أمضي على عرض النادي",
+    "labelEn": "Sign the club's offer",
     "d": {
      "m": 0.0,
      "t": 2.0,
@@ -553,7 +561,8 @@ const decisions=[
     "why": "الأهلي في ديسمبر ٢٠٢٦ حدّد مهلة أخيرة ليـاسر إبراهيم على تجديد موسمين مقابل ٢٥ مليون جنيه سنوياً + ١٠ ملايين حوافز. [بوابة الأهرام](https://gate.ahram.org.eg/News/6028849.aspx) — وده رقم مرجعي ممتاز لـ\"أساسي في الأهلي\"."
    },
    {
-    "label": "يرفض ويستنى نهاية العقد ويمشي مجاناً",
+    "label": "أرفض وأمشي مجاناً",
+    "labelEn": "Refuse and leave for free",
     "out": ["مشي حر وخد مقدم كبير، والنادي القديم لسه زعلان.", "He left on a free with a big signing-on fee, and the old club is still sore about it."],
     "d": {
      "m": -50.0,
@@ -568,7 +577,8 @@ const decisions=[
     "why": "[الأهرام إنجليزي — انتقال زيزو](https://english.ahram.org.eg/NewsContent/6/51/547611/Sports/Egyptian-Football/Zizo-joins-Ahly-in-highprofile-free-transfer-from-.aspx) و[تفاصيل العقد](https://africasoccer.com/ahmed-mostafa-zizos-four-year-deal-with-al-ahly-is-worth-egp-70-million/)"
    },
    {
-    "label": "يوافق بس يطلب شرط جزائي منخفض",
+    "label": "أوافق بشرط جزائي منخفض",
+    "labelEn": "Sign with a low release clause",
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -600,7 +610,8 @@ const decisions=[
   "text": "اللاعب ١٩ سنة. المدرب بيقول له إنه هيلعب أساسي في القمة. أول مرة يحس إن الماتش مش ماتش. الشارع كله بيسأله، وأخوه الصغير بيصوره.",
   "options": [
    {
-    "label": "يلعب طبيعي وياخد المخاطرة",
+    "label": "ألعب طبيعي وآخد المخاطرة",
+    "labelEn": "Play my game, take the risk",
     "out": ["الماتش عدّى، والغلطة فضلت في دماغ الناس سنين.", "The match passed, and the mistake stayed in people's heads for years."],
     "d": {
      "m": 0.0,
@@ -615,7 +626,8 @@ const decisions=[
     "why": "القمة مش ماتش عادي في مصر: توصيفها في الإعلام العالمي إنها \"أعنف ديربي في العالم\"، ووصلت في ٢٠١٢ لكارثة بورسعيد اللي مات فيها أكتر من ٧٤ مشجع، وبعدها اتقفلت المدرجات ٦ سنين. [الغارديان](https://www.theguardian.com/football/2008/jul/18/alahly.zamalek) و[BBC](https://www.bbc.com/sport/football/4518513"
    },
    {
-    "label": "يلعب متحفظ ويخاف من الغلط",
+    "label": "ألعب متحفظ",
+    "labelEn": "Play it safe",
     "d": {
      "m": 0.0,
      "t": -1.0,
@@ -629,7 +641,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يقول للمدرب إنه مش جاهز نفسياً",
+    "label": "أقول للمدرب إني مش جاهز",
+    "labelEn": "Tell the coach I'm not ready",
     "d": {
      "m": -100.0,
      "t": -1.0,
@@ -661,7 +674,8 @@ const decisions=[
   "text": "اللاعب غلط غلطة جابت هدف. برنامج كورة اتكلم عنه ٢٠ دقيقة، والكومنتات فيها كلام عن أهله. بكرة في التمرين.",
   "options": [
    {
-    "label": "يسكت ويشتغل",
+    "label": "أسكت وأشتغل",
+    "labelEn": "Stay quiet and work",
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -675,7 +689,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يرد في التليفزيون/السوشيال",
+    "label": "أرد في التليفزيون",
+    "labelEn": "Answer on TV",
     "d": {
      "m": 0.0,
      "t": -1.0,
@@ -689,7 +704,8 @@ const decisions=[
     "why": "لاعبين كبار صرّحوا إنهم اتأثروا بالنقد بشكل كبير، وواحد من أشهر الأمثلة في الزمالك (شيكابالا) اتكلم عنه زمايله كأكتر لاعب اتأثر بالضغط النفسي. [مصراوي](https://www.masrawy.com/sports/sports_news/details/2024/7/13/2611175/-%D9%8A%D8%B9%D9%8A%D8%B4-%D8%B9%D9%84%D9%89-%D9%87%D8%B0%D8%A7-%D8%A7%D9%84%D8"
    },
    {
-    "label": "يروح لدكتور نفسي/معدّ ذهني",
+    "label": "أروح لمعدّ ذهني",
+    "labelEn": "See a mental coach",
     "out": ["بقى ينام قبل الماتشات، والجمهور بقى بيفرق معاه أقل.", "He sleeps before matches now, and the crowd matters less."],
     "d": {
      "m": 5.0,
@@ -722,7 +738,8 @@ const decisions=[
   "text": "اللاعب بقى \"بطل خسارة\" عند الجمهور. كل ماتش بيصفقوا لزميله ويسقفوا له هو. مراته بتقرا الكومنتات.",
   "options": [
    {
-    "label": "يكمّل ويحاول يكسبهم بالأداء",
+    "label": "أكمّل وأكسبهم بالأداء",
+    "labelEn": "Win them back with my play",
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -736,7 +753,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يطلب من النادي يطلع إعارة",
+    "label": "أطلب إعارة",
+    "labelEn": "Ask for a loan",
     "d": {
      "m": 40.0,
      "t": 0.0,
@@ -750,7 +768,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يعمل وقفة مع الجمهور (تصريح، إشارة، احتفال)",
+    "label": "أعمل وقفة مع الجمهور",
+    "labelEn": "Make a stand with the fans",
     "d": {
      "m": 0.0,
      "t": -1.0,
@@ -782,7 +801,8 @@ const decisions=[
   "text": "الشهر الكريم جاي في نص الموسم. التمرين الساعة ٥ عصراً، والماتشات الساعة ٨ مساءً. اللاعب متدين وبيصوم، وخايف من الأداء. المدرب الأجنبي بيسأله: \"إنت هتصوم؟\"",
   "options": [
    {
-    "label": "يصوم كل يوم، ويتمرن عادي",
+    "label": "أصوم كل يوم وأتمرن",
+    "labelEn": "Fast every day and train",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -796,7 +816,8 @@ const decisions=[
     "why": "المراجعات المنهجية بتلاقي تأثير سلبي على أداء السرعة المتقطعة والتحمل في الصيام، وإن كان التأثير متفاوت حسب التوقيت والتغذية. [مراجعة منهجية ٢٠٢١](https://pubmed.ncbi.nlm.nih.gov/34757593/) و[دراسة على فرق جزائرية — BJSM](https://bjsm.bmj.com/content/41/6/398.full) و[دراسة الدوري القطري ٢٠٢٥](https:"
    },
    {
-    "label": "يفطر في أيام الماتشات بس",
+    "label": "أفطر في أيام الماتشات بس",
+    "labelEn": "Break the fast on match days only",
     "out": ["لعب كويس، والسوشيال ميديا فتحت عليه كلام مش عن الكورة.", "He played well, and social media opened a conversation that wasn't about football."],
     "d": {
      "m": 5.0,
@@ -811,7 +832,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يفطر الشهر كله عشان الموسم",
+    "label": "أفطر الشهر كله",
+    "labelEn": "Skip the fast all month",
     "d": {
      "m": 8.0,
      "t": 1.0,
@@ -843,7 +865,8 @@ const decisions=[
   "text": "الركبة فرقعت في ماتش. الدكتور قال \"صليبي، ومحتاج عملية\". اللاعب في أفضل موسم في حياته، وفيه عرض خارجي على الطريق. وكيله بيقول \"استنى، خد حقن وهتلعب\".",
   "options": [
    {
-    "label": "عملية فوراً",
+    "label": "أعمل العملية فوراً",
+    "labelEn": "Have surgery now",
     "out": ["رجع بعد شهور، والركبة استحملت، بس مستواه خد وقت.", "He came back months later, the knee held, and his level took its time."],
     "d": {
      "m": -100.0,
@@ -858,7 +881,8 @@ const decisions=[
     "why": "متوسط الغياب ٦.٦ شهر للتمرين و٧.٤ شهر للمباريات، و٤٪ تمزق تاني قبل الرجوع. [BJSM — ١٥ سنة، ٧٨ نادي](https://bjsm.bmj.com/content/50/12/744)"
    },
    {
-    "label": "حقن ومسكنات ويكمّل الموسم",
+    "label": "أكمّل الموسم بالحقن",
+    "labelEn": "Play on with injections",
     "out": ["كمّل الموسم، وبعدها الركبة خدت سنتين مش سنة.", "He finished the season, and the knee took two years instead of one."],
     "d": {
      "m": 0.0,
@@ -873,7 +897,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "عملية، بس يروح يشيل جزء من الغضروف كمان عشان يرجع أسرع",
+    "label": "أعمل العملية وأشيل الغضروف",
+    "labelEn": "Surgery and trim the cartilage",
     "out": ["رجع أسرع، وبعد التلاتين بقى بيحس بالمفصل كل شتا.", "He came back quicker, and after thirty he feels the joint every winter."],
     "d": {
      "m": -100.0,
@@ -906,7 +931,8 @@ const decisions=[
   "text": "المهاجم الأساسي اتصاب ٦ ماتشات. المدرب بيقول للاعب: \"إنت رقم واحد دلوقتي\". الفرصة اللي كان بيحلم بيها جت بسبب حزن حد تاني.",
   "options": [
    {
-    "label": "ياخد الفرصة ويشتغل عليها",
+    "label": "آخد الفرصة وأشتغل عليها",
+    "labelEn": "Take the chance and work for it",
     "d": {
      "m": 80.0,
      "t": 2.0,
@@ -920,7 +946,8 @@ const decisions=[
     "why": "الأهلي جهّز كهربا للعب أساسي بعد ما اتأكد غياب وسام أبو علي ٦ مباريات في يونيو ٢٠٢٤، وفي نوفمبر ٢٠٢٥ كان حمزة عبد الكريم \"قريب من الفرصة\" بسبب غياب أبو علي. [الوطن](https://sport.elwatannews.com/ar/1/1/1135636/%D9%81%D8%B1%D8%B5%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D8%B1-%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%"
    },
    {
-    "label": "يطلب من المدرب يغيّر خطة الفريق عشان تناسب أسلوبه",
+    "label": "أطلب من المدرب يغيّر الخطة",
+    "labelEn": "Ask the coach to change the shape",
     "d": {
      "m": 40.0,
      "t": -1.0,
@@ -934,7 +961,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يستنى ويقول \"أنا بديل، مش أساسي\"",
+    "label": "أستنى وأقول أنا بديل",
+    "labelEn": "Wait, and say I am a sub",
     "d": {
      "m": 10.0,
      "t": -1.0,
@@ -966,7 +994,8 @@ const decisions=[
   "text": "عرض أوروبي حقيقي وصل. الإدارة قالت \"مش هيمشي دلوقتي، إحنا في نص الموسم\". اللاعب حاسس إنه بيتسجن في المكان اللي طلّعه.",
   "options": [
    {
-    "label": "يقعد ويحترم قرار النادي",
+    "label": "أقعد وأحترم قرار النادي",
+    "labelEn": "Stay and respect the club",
     "d": {
      "m": 0.0,
      "t": 2.0,
@@ -980,7 +1009,8 @@ const decisions=[
     "why": "الأهلي رفض رحيل محمد عبد المنعم للسعودية في ٢٠٢٣ بقرار من المدرب، واللاعب قعد بعدها مواسم لحد ما مشي لنيس. [المصري اليوم](https://www.almasryalyoum.com/news/details/2961705)"
    },
    {
-    "label": "يعمل مشكلة إعلامية (يصرّح، يطلب الرحيل علناً)",
+    "label": "أعمل مشكلة إعلامية",
+    "labelEn": "Go public and make noise",
     "d": {
      "m": -30.0,
      "t": -2.0,
@@ -994,7 +1024,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يوقّع عقد جديد بشرط جزائي واضح للاحتراف الخارجي",
+    "label": "أوقّع عقد بشرط جزائي واضح",
+    "labelEn": "Sign with a clear release clause",
     "d": {
      "m": 0.0,
      "t": 1.0,
@@ -1026,7 +1057,8 @@ const decisions=[
   "text": "كاحل بيوجع. الدكتور بيقول \"التهاب، محتاج ٣ أسابيع راحة\". المدرب بيقول \"عندنا ماتش مهم الأسبوع الجاي\". النادي عارض عليه حقنة كورتيزون عشان يلعب.",
   "options": [
    {
-    "label": "ياخد الحقنة ويلعب",
+    "label": "آخد الحقنة وألعب",
+    "labelEn": "Take the injection and play",
     "out": ["لعب وهو مصاب، والإصابة الحادة بقت مزمنة.", "He played hurt, and the sharp injury turned chronic."],
     "d": {
      "m": 0.0,
@@ -1041,7 +1073,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يقول للمدرب إنه مش قادر",
+    "label": "أقول للمدرب إني مش قادر",
+    "labelEn": "Tell the coach I can't",
     "d": {
      "m": -30.0,
      "t": -1.0,
@@ -1055,7 +1088,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يلعب وهو مقتنع إنه مصاب وميقولش لحد",
+    "label": "ألعب مصاب وأسكت",
+    "labelEn": "Play hurt and say nothing",
     "out": ["لعب وهو بيكدب على نفسه، والنادي اكتشف إنه كان عارف.", "He played while lying to himself, and the club found out he knew."],
     "d": {
      "m": 0.0,
@@ -1088,7 +1122,8 @@ const decisions=[
   "text": "اللاعب اتخانق مع المدرب بعد ماتش، أو عمل حاجة على السوشيال. الإدارة قررت: غرامة كبيرة + استبعاد من التدريبات.",
   "options": [
    {
-    "label": "يعتذر ويتقبل العقوبة",
+    "label": "أعتذر وأتقبل العقوبة",
+    "labelEn": "Apologise and take the ban",
     "d": {
      "m": -20.0,
      "t": 1.0,
@@ -1102,7 +1137,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يعترض ويطلب جلسة مع مجلس الإدارة",
+    "label": "أطلب جلسة مع مجلس الإدارة",
+    "labelEn": "Ask to face the board",
     "d": {
      "m": -35.0,
      "t": -2.0,
@@ -1116,7 +1152,8 @@ const decisions=[
     "why": "كهربا اتغرم مليون جنيه في أكتوبر ٢٠٢٤ بعد أزمة في السوبر المصري، ومجلس الإدارة اتجه لعرضه للبيع؛ واتجمد في ديسمبر ٢٠٢٤ بعد ركلة ترجيح ضيّعها في كأس الإنتركونتيننتال. [اليوم السابع](https://www.youm7.com/story/2024/10/21/%D8%A8%D8%B7%D9%88%D9%84%D8%A9-%D8%A7%D9%84%D8%B3%D9%88%D8%A8%D8%B1-%D8%A7%D9%84"
    },
    {
-    "label": "يطلب الرحيل",
+    "label": "أطلب الرحيل",
+    "labelEn": "Ask to leave",
     "d": {
      "m": -60.0,
      "t": -3.0,
@@ -1148,7 +1185,8 @@ const decisions=[
   "text": "اللاعب بقى حر. النادي الغريم (الأهلي لو هو زملكاوي أو العكس) عارض عليه ضعف الراتب. جمهور ناديه الأصلي بيقول \"خاين\" قبل ما يوقّع.",
   "options": [
    {
-    "label": "يمضي للغريم",
+    "label": "أمضي للغريم",
+    "labelEn": "Sign for the rival",
     "d": {
      "m": 20.0,
      "t": 1.0,
@@ -1162,7 +1200,8 @@ const decisions=[
     "why": "زيزو مشي من الزمالك للأهلي في صفقة انتقال حر في يونيو ٢٠٢٥ بعد انتهاء عقده، وده اتوصف كأكثر انتقال مثير للجدل في الكورة المصرية الحديثة. [الأهرام إنجليزي](https://english.ahram.org.eg/NewsContent/6/51/547611/Sports/Egyptian-Football/Zizo-joins-Ahly-in-highprofile-free-transfer-from-.aspx) و[الخليج]("
    },
    {
-    "label": "يسيب مصر خالص ويروح الخليج",
+    "label": "أسيب مصر وأروح الخليج",
+    "labelEn": "Leave Egypt for the Gulf",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -1176,7 +1215,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يجدد لناديه بسعر أعلى",
+    "label": "أجدّد بسعر أعلى",
+    "labelEn": "Re-sign for more money",
     "d": {
      "m": 0.0,
      "t": 2.0,
