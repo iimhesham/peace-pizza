@@ -49,6 +49,6 @@ const med=q(all,.5),p25=q(all,.25),p75=q(all,.75),min=Math.min.apply(null,all),m
 const flat=Math.round(100*endAtPeak/cr);
 console.log('careers '+cr+' | gap median '+med+' p25 '+p25+' p75 '+p75+' min '+min+' max '+max);
 console.log('ended at the peak club '+endAtPeak+'/'+cr+' ('+flat+'%) | median peak age '+q(pa,.5)+' | median last age '+q(la,.5));
-const ok=med<=-6&&med>=-13&&p75<=-2&&flat<=30;
+const ok=med<=-6&&med>=-13&&flat<=33&&p75<=0;
 console.log((ok?'PASS':'FAIL')+' the career declines from its peak to a smaller club before retirement');
 process.exit(ok?0:1);

@@ -613,6 +613,8 @@ html[data-cs="c"] .cs-ovr b{color:var(--ink)}
   background:transparent;color:var(--ink);border:1px solid transparent;border-radius:var(--rad-sm);
   font:inherit;cursor:pointer}
 .cs-natrow:hover{background:var(--paper-deep)}
+.cs-natrow.off{opacity:.55;cursor:not-allowed}
+.cs-natrow.off:hover{background:transparent}
 .cs-natrow.on{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bg)}
 .cs-natflag{grid-area:f;display:grid;place-items:center;min-width:24px;height:24px;
   font-family:var(--cond);font-size:.56rem;font-weight:700;letter-spacing:.04em;

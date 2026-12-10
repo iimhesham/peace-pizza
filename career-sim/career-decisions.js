@@ -1742,8 +1742,8 @@ const decisions=[
   "textEn": "The national team want you in camp. Your club have a decisive match that same week, and their coach has said that if you go, you will not play when you come back.",
   "options": [
    {
-    "label": "أروح المنتخب",
-    "labelEn": "Go with the national team",
+    "label": "أروح المنتخب وأسيب ماتش النادي",
+    "labelEn": "Go with the national team and miss the club game",
     "d": {
      "m": -15.0,
      "t": -1.0,
@@ -2077,8 +2077,8 @@ const decisions=[
   "textEn": "You are 35, playing ten minutes a month, and your body is telling you it is done. At the same time there is an offer of another year on good money.",
   "options": [
    {
-    "label": "موسم كمان",
-    "labelEn": "One more season",
+    "label": "أكمل موسم كمان وأعتزل في نهايته",
+    "labelEn": "One more season, then retire at the end of it",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -2141,8 +2141,8 @@ const decisions=[
   "textEn": "You are 32, still playing well, and a mid-table Gulf club have offered a two-year deal at triple the wages.",
   "options": [
    {
-    "label": "آخده",
-    "labelEn": "Take it",
+    "label": "آخد العرض الخليجي وأعتزل هناك",
+    "labelEn": "Take the Gulf offer and retire out there",
     "out": [
      "الأمان المالي وصل، والمسيرة هديت.",
      "The money came, and the career went quiet."
@@ -2447,8 +2447,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "أسكت ومقولش حاجة",
-    "labelEn": "Say nothing",
+    "label": "أسكت ومقولش حاجة قدام الفريق",
+    "labelEn": "Say nothing in front of the squad",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -2880,8 +2880,8 @@ const decisions=[
   "textEn": "The club has offered a six-month loan to a side in the same league fighting relegation. The coach says \"you'll come back stronger\".",
   "options": [
    {
-    "label": "أقبل",
-    "labelEn": "Accept",
+    "label": "أوافق على إعارة يناير وألعب أساسي",
+    "labelEn": "Take the January loan and play every week",
     "out": [
      "لعب دقايق حقيقية، ورجع أقوى.",
      "He played real minutes, and came back stronger."
@@ -2899,8 +2899,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "أرفض وأقعد",
-    "labelEn": "Refuse and stay",
+    "label": "أرفض الإعارة وأقعد على دكة ناديي",
+    "labelEn": "Refuse the loan and sit on my club's bench",
     "out": [
      "قعد نص سنة من غير ماتشات.",
      "He sat out half a year without a match."
@@ -3171,8 +3171,8 @@ const decisions=[
     "why": "محمد صلاح اتجوز ماجي وهو ٢١ سنة في نجريج، وخلفوا مكة ٢٠١٤ وكيان ٢٠٢٠، والإعلام بيوصف حياته كحياة راجل عيلة. [الشرق](https://sports.asharq.com/football/60853/%D8%AD-%D8%A8-%D8%A7%D9%84%D8%B7%D9%81%D9%88%D9%84%D8%A9-%D9%85%D9%86-%D9%87%D9%8A-%D9%85%D8%A7%D8%AC%D9%8A-%D8%B2%D9%88%D8%AC%D8%A9-%D9%85%D8%"
    },
    {
-    "label": "أستنى لما أستقر",
-    "labelEn": "Wait until I am settled",
+    "label": "أستنى لحد ما أستقر في نادي واحد",
+    "labelEn": "Wait until I am settled at one club",
     "d": {
      "$": 10.0,
      "h": -1.0,
@@ -4037,8 +4037,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "أستنى لما أكبر",
-    "labelEn": "Wait until I am older",
+    "label": "أستنى لما أكبر وأقرر بعدين",
+    "labelEn": "Wait until I am older and decide then",
     "out": [
      "السن عدّى، والفلوس مشيت أسرع منه.",
      "The years passed, and the money went faster than he did."
@@ -4713,8 +4713,8 @@ const decisions=[
   "textEn": "The club needs cash before the end of the financial year and an offer has come in. The coach does not want to lose you, but the board pay the wages.",
   "options": [
    {
-    "label": "أوافق على البيع",
-    "labelEn": "Agree to the sale",
+    "label": "أوافق على البيع وأمشي للنادي اللي عايزني",
+    "labelEn": "Agree to the sale and go where they want me",
     "d": {
      "$": 120,
      "k": 3,
@@ -4809,8 +4809,8 @@ const decisions=[
   "textEn": "The club wants another forward, and the only way to fund it is to make you part of the deal: you go the other way.",
   "options": [
    {
-    "label": "أوافق على المقايضة",
-    "labelEn": "Agree to the swap",
+    "label": "أوافق على المقايضة وأمشي",
+    "labelEn": "Agree to the swap and go",
     "d": {
      "m": 15,
      "t": 1,
@@ -5409,8 +5409,8 @@ const decisions=[
   "textEn": "Something said inside the dressing room reached the press and the manager wants to know who said it. He suspects more than one man.",
   "options": [
    {
-    "label": "أسكت",
-    "labelEn": "Say nothing",
+    "label": "أسكت ومردش على كلام غرفة الملابس",
+    "labelEn": "Say nothing about the dressing-room talk",
     "d": {
      "t": -1,
      "h": -1
@@ -5515,8 +5515,8 @@ const decisions=[
     }
    },
    {
-    "label": "أستنى لما أستقر",
-    "labelEn": "Wait until I am settled",
+    "label": "أستنى لحد ما أستقر مادياً",
+    "labelEn": "Wait until I am settled financially",
     "d": {
      "$": 10,
      "h": -2
@@ -5764,8 +5764,8 @@ const decisions=[
   "textEn": "After you stop, the club offers you a seat on the board. Decisions there are not made on the pitch, and the men you would sit with are the ones you used to play against.",
   "options": [
    {
-    "label": "أوافق",
-    "labelEn": "Take the seat",
+    "label": "أقعد على مجلس إدارة النادي",
+    "labelEn": "Take the seat on the club's board",
     "d": {
      "$": 30,
      "r": 1,
@@ -5898,8 +5898,8 @@ const decisions=[
   "textEn": "The club says citizenship frees the foreigner slot and makes you a starter. But it is an identity, not a form.",
   "options": [
    {
-    "label": "أوافق",
-    "labelEn": "Agree",
+    "label": "أوافق وأاخد الجنسية الجديدة",
+    "labelEn": "Take the passport",
     "d": {
      "r": 2,
      "h": -1,
@@ -5907,8 +5907,8 @@ const decisions=[
     }
    },
    {
-    "label": "أرفض",
-    "labelEn": "Refuse",
+    "label": "أرفض وأكمل بجنسيتي",
+    "labelEn": "Refuse and keep my nationality",
     "d": {
      "h": 1,
      "r": -1,
@@ -5961,8 +5961,8 @@ const decisions=[
     }
    },
    {
-    "label": "أسكت",
-    "labelEn": "Say nothing",
+    "label": "أسكت ومردش على جمهور النادي",
+    "labelEn": "Say nothing to the club's fans",
     "d": {
      "t": 1,
      "h": -2
@@ -5996,8 +5996,8 @@ const decisions=[
     }
    },
    {
-    "label": "أرفض",
-    "labelEn": "Refuse",
+    "label": "أرفض أشيل شنط الكبار وأقولها في وشهم",
+    "labelEn": "Refuse to carry the bags and say it to their faces",
     "d": {
      "t": -1,
      "h": 1
@@ -6536,8 +6536,8 @@ const decisions=[
     }
    },
    {
-    "label": "أسكت وألعب",
-    "labelEn": "Say nothing and play",
+    "label": "أسكت وأخلّي لعبي هو الرد",
+    "labelEn": "Say nothing and let my football answer",
     "d": {
      "t": 1,
      "f": 1,
@@ -6636,8 +6636,8 @@ const decisions=[
     }
    },
    {
-    "label": "أرفض وأسكت",
-    "labelEn": "Refuse to be part of it",
+    "label": "أرفض المشروع وأسكت",
+    "labelEn": "Refuse the project and say nothing",
     "d": {
      "h": 1,
      "r": -1
@@ -6672,8 +6672,8 @@ const decisions=[
     }
    },
    {
-    "label": "أسكت وأستنى",
-    "labelEn": "Stay quiet and wait",
+    "label": "أسكت وأستنى قرار النادي",
+    "labelEn": "Say nothing and wait for the club's call",
     "d": {
      "t": 1,
      "h": 1
@@ -7075,8 +7075,8 @@ const decisions=[
     }
    },
    {
-    "label": "أرفض بهدوء",
-    "labelEn": "Decline quietly",
+    "label": "أرفض الكحول بهدوء وأمشي",
+    "labelEn": "Decline the drink quietly and leave",
     "d": {
      "r": 2,
      "t": -1
@@ -7111,8 +7111,8 @@ const decisions=[
   "textEn": "The squad is throwing a party after the win and the whole room is going. The manager will not know, but the city will.",
   "options": [
    {
-    "label": "أروح",
-    "labelEn": "Go",
+    "label": "أروح حفلة غرفة الملابس",
+    "labelEn": "Go to the dressing-room party",
     "d": {
      "h": 2,
      "f": -1,
@@ -7166,8 +7166,8 @@ const decisions=[
     }
    },
    {
-    "label": "أمشي",
-    "labelEn": "Walk past",
+    "label": "أمشي وأسيب الطفل واقف على الباب",
+    "labelEn": "Walk past the kid at the gate",
     "d": {
      "h": -1,
      "r": -1
@@ -7333,8 +7333,8 @@ const decisions=[
   "textEn": "The federation wants you at a sponsor event four days before a qualifier. It is not training, and the national coach will not like you going.",
   "options": [
    {
-    "label": "أروح",
-    "labelEn": "Go",
+    "label": "أروح حفلة الراعي وأمثل النادي",
+    "labelEn": "Go to the sponsor's party for the club",
     "d": {
      "r": 1,
      "f": -1,
@@ -7342,8 +7342,8 @@ const decisions=[
     }
    },
    {
-    "label": "أرفض",
-    "labelEn": "Refuse",
+    "label": "أرفض وأبعت اعتذار رسمي للاتحاد",
+    "labelEn": "Refuse and send the federation a formal apology",
     "d": {
      "r": -1,
      "f": 1

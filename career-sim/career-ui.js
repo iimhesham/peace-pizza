@@ -122,8 +122,9 @@ function renderStart(){
     seen.add(id);
     const nm=isEn?(CS.CO[id].latin||id):(CS.CO[id].name||id);
     const own=(CS.homeLeague?CS.homeLeague(id):null);
-    const lg=(own===id)?lgName(own):(isEn?"No academy in the data":"من غير أكاديمية");
-    return `<button class="cs-natrow ${sel.nat===id?"on":""}" data-nat="${id}" data-search="${(nm+" "+(CS.CO[id].latin||"")+" "+(CS.CO[id].name||"")).toLowerCase()}">`+
+    const lg=own?lgName(own):(isEn?"No academy in the data":"من غير أكاديمية");
+    const off=own?"":` data-off="1" aria-disabled="true"`;
+    return `<button class="cs-natrow ${sel.nat===id?"on":""}${own?"":" off"}" data-nat="${id}"${off} data-search="${(nm+" "+(CS.CO[id].latin||"")+" "+(CS.CO[id].name||"")).toLowerCase()}">`+
       `<span class="cs-natflag">${esc(id)}</span>`+
       `<span class="cs-natname">${esc(nm)}</span>`+
       `<span class="cs-natleague">${esc(lg)}</span>`+
@@ -139,8 +140,9 @@ function renderStart(){
   $("csNatList").innerHTML=html;
   filterNat();
   const ownSel=(CS.homeLeague?CS.homeLeague(sel.nat):null);
-  $("csAcad").textContent=(ownSel===sel.nat)?lgName(ownSel)
-    :(isEn?"No academy in the data — you start at the nearest league":"من غير أكاديمية في الداتا — هتبدأ من أقرب دوري");
+  $("csAcad").textContent=ownSel?lgName(ownSel)
+    :(isEn?"No academy in the data — pick another country":"من غير أكاديمية في الداتا — اختار بلد تاني");
+  const lst=$("csNatList");if(lst)lst.scrollTop=0;   // القايمة بتبدأ من أول سطر، مش من نصه
   const LANGEN={EN:"English",ES:"Spanish",IT:"Italian",DE:"German",FR:"French"};
   $("csDreamChips").innerHTML=["EN","ES","IT","DE","FR"].map(id=>
     `<button class="cs-chip ${sel.dream===id?"on":""}" data-dream="${id}">${isEn?LANGEN[id]:CS.CO[id].langName}</button>`).join("");
@@ -688,6 +690,7 @@ function render(){
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-pos],[data-league],[data-dream],[data-nat]");
   if(!t)return;
+  if(t.dataset.off)return;   // بلد من غير دوري في الداتا — مش بيتختار
   if(t.dataset.pos)sel.pos=t.dataset.pos;
   if(t.dataset.nat){sel.nat=t.dataset.nat;renderStart();}
   if(t.dataset.dream)sel.dream=t.dataset.dream;

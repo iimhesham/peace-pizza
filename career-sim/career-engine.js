@@ -478,12 +478,22 @@ function seedLog(s){
 }
 // الجنسية بتحكم البداية: ابن بلد بيبدأ في أكاديمية بلده، وأول انتقال برة
 // بييجي بعد ما يثبت نفسه في بلده — مش في سن 16
-const NAT_LG={EG:"EG",SA:"SA",MA:"MA",DZ:"DZ",TN:"TN",LY:"LY",JO:"JO",IQ:"IQ",KW:"KW",QA:"QA",AE:"AE",
-  OM:"OM",BH:"BH",SD:"SD",YE:"YE",SY:"SY",LB:"LB",PS:"PS",EN:"EN",ES:"ES",IT:"IT",DE:"DE",FR:"FR",
-  PT:"PT",NL:"NL",BE:"BE",TR:"TR",GR:"GR",RU:"RU",UA:"UA",BR:"BR",AR:"AR",UY:"UY",CO:"CO",CL:"CL",
-  MX:"MX",US:"US",NG:"NG",GH:"GH",SN:"SN",CI:"CI",CM:"CM",ZA:"ZA",JP:"JP",KR:"KR",CN:"CN",AU:"AU"};
-function homeLeague(nat){return NAT_LG[nat]||"EG";}
-function homeCountry(s){return clubCountry(s.club.league)||homeLeague(s.nat);}
+/* بلد اللاعب → دوري البداية، مشتق من ملف الدوريات نفسه.
+   اختيار المستوى: أقل تير الأول، وبعدها الأعلى أساس. البلد اللي مالهوش دوري بيرجع null،
+   ومفيش أي "افتراضي مصر" في أي حتة — اللي بينده لازم يتعامل مع null. */
+const NAT_LG=(function(){
+  const best={};
+  for(const lg of L){
+    const c=lg.code;if(!c)continue;
+    const tier=(lg.tier==null?9:lg.tier), base=(lg.base||0);
+    const cur=best[c];
+    if(!cur||tier<cur.tier||(tier===cur.tier&&base>cur.base))best[c]={id:lg.id,tier,base};
+  }
+  const out={};for(const c in best)out[c]=best[c].id;
+  return out;
+})();
+function homeLeague(nat){return NAT_LG[nat]||null;}
+function homeCountry(s){return clubCountry(s.club.league)||homeLeague(s.nat)||null;}
 // هل أثبت نفسه في بلده؟ (مباريات + سمعة + عمر)
 function earnedMove(s){
   const apps=(s.history||[]).reduce((a,h)=>a+(h.apps||0),0);
@@ -493,6 +503,7 @@ function earnedMove(s){
 // بوزن بيرجّح الأضعف — البداية محسوسة إنها مسحوبة مش متعيّنة، والريماتش مش إعادة
 function pickAcademy(nat){
   const code=homeLeague(nat);
+  if(!code)return null;               // بلد من غير دوري في الداتا: مفيش أكاديمية تبدأ منها
   const pool=[];
   for(const lg of L){
     if(lg.code!==code)continue;
@@ -514,6 +525,7 @@ function newGame(o){
   const nat=o.nat||"EG";
   let leagueId,startIdx;
   const homeLg=homeLeague(nat);
+  if(!homeLg)throw new Error("no league in the data for "+nat);
   const wantsForeign=o.league&&clubCountry(o.league)!==homeLg;
   if(o.clubIdx!=null&&!wantsForeign){leagueId=o.league||homeLg;startIdx=o.clubIdx;}
   else{const a=pickAcademy(nat);leagueId=a.league;startIdx=a.idx;}
@@ -1866,6 +1878,25 @@ const POOL_CHIPS={
     {id:"p_sc1",label:LB2(()=>"زيارة عائلية",()=>"A family visit"),sub:"سعادة تزيد 3 · لياقة تنقص 1",e:{morale:3,energy:-1},when:s=>(s.kids||[]).length>0||isMarried(s),w:2,log:LB2(()=>"قعدت يوم مع العيلة من غير كورة.",()=>"You spent a day with the family, no football.")},
     {id:"p_sc2",label:LB2(()=>"بوست مع الجمهور",()=>"Post with the fans"),sub:"شهرة تزيد 1 · سمعة تزيد 0.5",e:{fame:1,rep:.5,energy:-2},when:s=>s.fame>=30,w:1.6,log:LB2(()=>"نزلت بوست مع الجمهور — الكومنتات كانت حلوة.",()=>"You posted with the fans — the replies were kind.")}]
 };
+/* بُليّات الصفوف الشرطية: السوق، البيت، الوكيل، التأهيل، الإعلام.
+   نفس قاعدة الصفوف الأساسية — شريحتين أساسيتين والباقي بيتسحب متزرّع. */
+Object.assign(POOL_CHIPS,{
+  market:[
+    {id:"p_mk4",label:LB2(()=>"اطلب من الوكيل عروض من برة",()=>"Ask your agent for offers from abroad"),sub:"الوكيل يزيد · شهرة تزيد 1 · سعادة تنقص 1",e:{agentRel:5,fame:1,morale:-1},when:s=>!!s.agent,w:1.6,log:LB2(()=>"كلمت وكيلك: عايز أسماء من برة، مش كلام.",()=>"You told your agent: names from abroad, not talk.")},
+    {id:"p_mk5",label:LB2(()=>"راجع عقود اللاعيبة الكبار",()=>"Look at what the big names earn"),sub:"عقلية تزيد 1 · سمعة تزيد 1",e:{mental:1,rep:1},w:1.2,log:LB2(()=>"قعدت تقرا أرقام عقود اللاعيبة الكبار وتعرف قيمتك.",()=>"You read what the big names earn and worked out your worth.")}],
+  family:[
+    {id:"p_fm4",label:LB2(()=>"اتكلم معاها في الفلوس والمستقبل",()=>"Talk to her about money and the future"),sub:"قربها يزيد 5 · سعادة تنقص 1",e:{partner:5,morale:-1},w:1.5,log:LB2(()=>"قعدتوا تتكلموا في الفلوس والخطوة الجاية بصراحة.",()=>"You sat down and talked money and the next move, honestly.")},
+    {id:"p_fm5",label:LB2(()=>"فسحها هي والولاد",()=>"Take her and the kids out"),sub:"سعادة تزيد 4 · لياقة تنقص 2 · فلوس تنقص",e:{morale:4,energy:-2,money:-.008},w:1.3,log:LB2(()=>"خرجتوا كل واحد في يوم واحد، من غير موبايل.",()=>"You took them all out for a day, phones away.")}],
+  agent:[
+    {id:"p_ag4",label:LB2(()=>"خليه يجيبلك عرض رعاية أحذية",()=>"Get him to bring a boot deal"),sub:"فلوس تزيد · شهرة تزيد 1",e:{money:.02,fame:1},when:s=>s.fame>=30,w:1.4,log:LB2(()=>"وكيلك جابلك عرض رعاية من براند أحذية.",()=>"Your agent brought you a boot deal.")},
+    {id:"p_ag5",label:LB2(()=>"راجع معاه بنود عقدك",()=>"Go through your contract with him"),sub:"عقلية تزيد 1 · علاقته تزيد 3",e:{mental:1,agentRel:3},w:1.2,log:LB2(()=>"قعدتوا على العقد بند بند — عرفت إنت واقع في إيه.",()=>"You went through the deal clause by clause and saw where you stand.")}],
+  rehab:[
+    {id:"p_rh4",label:LB2(()=>"جلسة علاج طبيعي زيادة",()=>"An extra physio session"),sub:"خطر الإصابة ينقص · لياقة تزيد 4",e:{injury:-0.08,energy:4},w:1.6,log:LB2(()=>"خدت جلسة علاج زيادة النهارده.",()=>"You took an extra physio session today.")},
+    {id:"p_rh5",label:LB2(()=>"نام 9 ساعات لحد الماتش",()=>"Nine hours a night until the match"),sub:"لياقة تزيد 10 · انضباط يزيد 1",e:{energy:10,prof:1},w:1.4,log:LB2(()=>"نمت 9 ساعات كل ليلة لحد الماتش.",()=>"You slept nine hours a night until the match.")}],
+  media:[
+    {id:"p_md4",label:LB2(()=>"بوست شكر للجمهور",()=>"A thank-you post to the fans"),sub:"شهرة تزيد 1 · سمعة تزيد 1",e:{fame:1,rep:1},w:1.5,log:LB2(()=>"نزلت بوست شكر للجمهور بعد الماتش.",()=>"You posted a thank-you to the fans after the match.")},
+    {id:"p_md5",label:LB2(()=>"مقابلة مع صحفي بتحبه",()=>"An interview with a writer you trust"),sub:"شهرة تزيد 2 · سعادة تزيد 2",e:{fame:2,morale:2},w:1.2,log:LB2(()=>"عملت مقابلة مع صحفي بتحبه — الكلام طلع زي ما قلته.",()=>"You gave an interview to a writer you trust — it came out as you said it.")}]
+});
 const BASE_KEEP=2;   // شريحتين أساسيتين مايخرجوش من الصف أبداً
 function periodSeed(s){return ((s.season||0)*7919)+((s.period||1)*104729)+((s.club&&s.club.idx)||0);}
 function seededRand(seed){let x=seed||1;return function(){x=(x*1103515245+12345)&0x7fffffff;return x/0x7fffffff;};}
@@ -1913,7 +1944,10 @@ function groupList(s){
   });
   COND_GROUPS.forEach(cg=>{
     if(!cg.when(s))return;
-    const opts=cg.opts.filter(o=>!o.when||o.when(s));
+    const base=cg.opts.filter(o=>!o.when||o.when(s));
+    const keep=base.slice(0,BASE_KEEP);
+    const extra=base.slice(BASE_KEEP);
+    const opts=keep.concat(extra,drawnChips(s,cg.id,keep.length));
     if(!opts.length)return;
     const at=out.findIndex(x=>x.id===cg.after);
     if(at>=0)out.splice(at+1,0,{id:cg.id,label:cg.label,legend:cg.legend,opts});
@@ -3129,7 +3163,7 @@ function openOffers(s,force){
   }
   const nHome=homeP.length?Math.max(1,Math.round(count*0.6)):0;
   // بعد ٣١ العروض بتبدأ تنزل مع السن، عشان المسيرة تنتهي تحت القمة مش عليها
-  const tgt=Math.min(102,lvl+4-(s.age>=31?(s.age-30)*1.6:0));
+  const tgt=Math.min(102,lvl+4-(s.age>=31?(s.age-30)*1.8:0));
   const picked=drawFrom(homeP,nHome,tgt,7,1.35)
     .concat(drawFrom(awayP,count-nHome,tgt,7,1));
   if(!picked.length&&pool.length)picked.push(pool[RI(0,pool.length-1)]);
@@ -3232,7 +3266,7 @@ function afterReport(s){
     if((s.age>=36&&chance(.4))||(s.age>=38&&chance(.7))){retireState(s,"contract");s.pending={kind:"retired"};return;}
     /* من ٣٢ النادي مش بيجدد أوتوماتيك: كل سنة بتقل فرصة التجديد،
        ولو النادي قال لأ، اللاعب بينزل السوق وهو أكبر من إنه يطلع تاني. */
-    const keepP=s.age<32?1:(s.age<=33?.3:(s.age<=34?.12:.03));
+    const keepP=s.age<32?1:(s.age<=33?.25:(s.age<=34?.08:.02));
     if(s.age>=32&&!chance(keepP)){
       pushLog(s,LB2(()=>clubName(s.club.league,s.club.idx)+" قررت مش تجدد عقدك. السوق مفتوح، والسن بيقول حاجة واحدة.",()=>
         nm(s.club.league,s.club.idx)+" decided not to renew your deal. The market is open, and your age says one thing."),"bad");
