@@ -5804,6 +5804,541 @@ const decisions=[
    "chance": 0.35,
    "once": true
   }
+ },
+ {
+  "id": "p98",
+  "n": 98,
+  "sec": "abroad",
+  "title": "المدرب بيتكلم لغة مش بتاعتك",
+  "titleEn": "The manager speaks a language you do not",
+  "text": "المدرب بيشرح الخطة بسرعة ولهجة محلية، والغرفة كلها فهمت غيرك. هو مش هيشرح تاني.",
+  "textEn": "The manager explains the plan fast, in a local accent, and the whole room understood except you. He will not repeat it.",
+  "options": [
+   {
+    "label": "أسأل زميلي يترجم",
+    "labelEn": "Ask a teammate to translate",
+    "d": {
+     "t": 1,
+     "h": -1,
+     "r": -1
+    }
+   },
+   {
+    "label": "أسكت وأعمل اللي شايفه",
+    "labelEn": "Say nothing and play what I see",
+    "d": {
+     "t": -2,
+     "f": -1
+    }
+   },
+   {
+    "label": "آخد دروس لغة مكثفة",
+    "labelEn": "Take intensive language lessons",
+    "d": {
+     "$": -6,
+     "t": 1,
+     "f": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 18,
+   "maxAge": 35,
+   "where": "abroad",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p99",
+  "n": 99,
+  "sec": "abroad",
+  "title": "عيد لوحدك في مدينة باردة",
+  "titleEn": "A holiday alone in a cold city",
+  "text": "كل الفريق سافر لعيلته والمدينة بقت فاضية. انت في شقة بتسمع فيها الماتشات العربية عشان تحس إنك في حتة مألوفة.",
+  "textEn": "The whole squad went to their families and the city emptied out. You are in a flat with Arabic commentary on, so the place feels familiar.",
+  "options": [
+   {
+    "label": "أروح بلدي في الإجازة",
+    "labelEn": "Fly home for the break",
+    "d": {
+     "$": -8,
+     "h": 2,
+     "f": -1
+    }
+   },
+   {
+    "label": "أقعد وأتمرن",
+    "labelEn": "Stay and train",
+    "d": {
+     "f": 2,
+     "h": -2
+    }
+   },
+   {
+    "label": "أعمل عشاء مع المصريين هنا",
+    "labelEn": "Cook for the Egyptians in town",
+    "d": {
+     "$": -3,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 18,
+   "maxAge": 35,
+   "where": "abroad",
+   "need": "",
+   "chance": 0.35,
+   "once": true
+  }
+ },
+ {
+  "id": "p100",
+  "n": 100,
+  "sec": "abroad",
+  "title": "النادي عايزك تاخد الجنسية",
+  "titleEn": "The club wants you to take citizenship",
+  "text": "النادي بيقول إن الجنسية هتحل مكان اللاعب الأجنبي في القائمة، وهياخدوك أساسي. بس دي هوية، مش ورقة.",
+  "textEn": "The club says citizenship frees the foreigner slot and makes you a starter. But it is an identity, not a form.",
+  "options": [
+   {
+    "label": "أوافق",
+    "labelEn": "Agree",
+    "d": {
+     "r": 2,
+     "h": -1,
+     "t": 1
+    }
+   },
+   {
+    "label": "أرفض",
+    "labelEn": "Refuse",
+    "d": {
+     "h": 1,
+     "r": -1,
+     "t": -1
+    }
+   },
+   {
+    "label": "أسأل بلدي الأول",
+    "labelEn": "Ask home first",
+    "d": {
+     "t": -1,
+     "r": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 22,
+   "maxAge": 35,
+   "where": "abroad",
+   "need": "",
+   "chance": 0.3,
+   "once": true
+  }
+ },
+ {
+  "id": "p101",
+  "n": 101,
+  "sec": "abroad",
+  "title": "جمهور النادي مش عايزك",
+  "titleEn": "The club's fans do not want you here",
+  "text": "فيه لافتة في المدرج ضد الأجانب، وفيها اسمك. النادي طلع بيان، والبيان مش هيمنع حد.",
+  "textEn": "There is a banner in the stand against foreign players, with your name on it. The club put out a statement; statements do not stop anyone.",
+  "options": [
+   {
+    "label": "أرد على الملعب",
+    "labelEn": "Answer on the pitch",
+    "d": {
+     "t": 1,
+     "r": 2,
+     "f": -1
+    }
+   },
+   {
+    "label": "أطلب من النادي يوقفهم",
+    "labelEn": "Ask the club to ban them",
+    "d": {
+     "r": -1,
+     "t": -1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أسكت",
+    "labelEn": "Say nothing",
+    "d": {
+     "t": 1,
+     "h": -2
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 35,
+   "where": "abroad",
+   "need": "",
+   "chance": 0.3,
+   "once": true
+  }
+ },
+ {
+  "id": "p102",
+  "n": 102,
+  "sec": "academy",
+  "title": "الكبار بيخلوك تشيل الشنط",
+  "titleEn": "The older lads make you carry the bags",
+  "text": "في الأكاديمية الكبار بيوصلوا والشنط عليك انت والصغيرين. دي عادة قديمة، وكل واحد في الفريق عملها قبلك.",
+  "textEn": "At the academy the senior lads arrive and the bags land on you and the youngest. It is an old custom, and every player before you did it.",
+  "options": [
+   {
+    "label": "أعملها وأسكت",
+    "labelEn": "Carry them and say nothing",
+    "d": {
+     "t": 1,
+     "f": -1
+    }
+   },
+   {
+    "label": "أرفض",
+    "labelEn": "Refuse",
+    "d": {
+     "t": -1,
+     "h": 1
+    }
+   },
+   {
+    "label": "أعملها وأطلب مقابل",
+    "labelEn": "Carry them and ask for something back",
+    "d": {
+     "t": 1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 16,
+   "maxAge": 18,
+   "where": "any",
+   "need": "",
+   "chance": 1.0,
+   "once": true
+  }
+ },
+ {
+  "id": "p103",
+  "n": 103,
+  "sec": "academy",
+  "title": "ابن المدرب بيلعب مكانك",
+  "titleEn": "The coach's son plays your position",
+  "text": "المدرب بيحط ابنه مكانك في كل ماتش مهم، وانت بتلعب الماتشات اللي مش فارقة. الغرفة كلها شايفة ده.",
+  "textEn": "The coach plays his son ahead of you in every important game, and you get the ones that do not matter. The whole squad can see it.",
+  "options": [
+   {
+    "label": "أشتغل وأستنى",
+    "labelEn": "Work and wait",
+    "d": {
+     "t": 1,
+     "f": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أتكلم مع الإدارة",
+    "labelEn": "Go to the club's management",
+    "d": {
+     "t": -2,
+     "r": -1
+    }
+   },
+   {
+    "label": "أطلب إعارة لنادي تاني",
+    "labelEn": "Ask for a loan elsewhere",
+    "d": {
+     "m": 10,
+     "t": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 16,
+   "maxAge": 18,
+   "where": "any",
+   "need": "",
+   "chance": 1.0,
+   "once": true
+  }
+ },
+ {
+  "id": "p104",
+  "n": 104,
+  "sec": "academy",
+  "title": "مدرب الفريق الأول نزّلك تمرين",
+  "titleEn": "The first-team coach called you up",
+  "text": "مدرب الفريق الأول طلبك تمرين واحد مع الكبار. تمرين واحد بس، بس الكل هيشوفك فيه.",
+  "textEn": "The first-team coach wants you for one session with the seniors. One session, but everyone will be watching it.",
+  "options": [
+   {
+    "label": "أروح وأشتغل بجهد زيادة",
+    "labelEn": "Go and train harder than anyone",
+    "d": {
+     "f": -2,
+     "t": 2
+    }
+   },
+   {
+    "label": "أروح وألعب بأمان",
+    "labelEn": "Go and keep it safe",
+    "d": {
+     "t": 1,
+     "r": -1
+    }
+   },
+   {
+    "label": "أعتذر عشان ماتش الناشئين",
+    "labelEn": "Turn it down for the youth game",
+    "d": {
+     "t": -2,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 16,
+   "maxAge": 18,
+   "where": "any",
+   "need": "",
+   "chance": 1.0,
+   "once": true
+  }
+ },
+ {
+  "id": "p105",
+  "n": 105,
+  "sec": "academy",
+  "title": "أصحابك عايزينك تنزل بالليل",
+  "titleEn": "Your friends want you out at night",
+  "text": "أصحابك من أيام المدرسة بيتجمعوا كل خميس، وانت بقالك شهور بتقول مش فاضي. لو مقعدتش معاهم، هيسيبوك.",
+  "textEn": "Your school friends meet every week and you have said you are busy for months. Keep saying no and they will stop asking.",
+  "options": [
+   {
+    "label": "أخرج معاهم",
+    "labelEn": "Go out with them",
+    "d": {
+     "h": 2,
+     "f": -2,
+     "t": -1
+    }
+   },
+   {
+    "label": "أقعد في البيت",
+    "labelEn": "Stay in",
+    "d": {
+     "h": -1,
+     "f": 1
+    }
+   },
+   {
+    "label": "أخرج ساعة بس",
+    "labelEn": "Show up for an hour",
+    "d": {
+     "h": 1,
+     "f": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 16,
+   "maxAge": 18,
+   "where": "any",
+   "need": "",
+   "chance": 1.0,
+   "once": true
+  }
+ },
+ {
+  "id": "p106",
+  "n": 106,
+  "sec": "extra",
+  "title": "صراع الهبوط",
+  "titleEn": "The relegation fight",
+  "text": "الفريق في آخر الجدول وبيلعب ماتش كل أسبوع زي نهائي. المدرب عايز منك حاجة واحدة: مترجعش بالكورة لورا.",
+  "textEn": "The team is at the bottom and every week is a final. The manager wants one thing from you: stop playing the ball backwards.",
+  "options": [
+   {
+    "label": "أطلب الكورة في كل ماتش",
+    "labelEn": "Demand the ball every game",
+    "d": {
+     "t": 2,
+     "f": -2,
+     "r": 1
+    }
+   },
+   {
+    "label": "ألعب بأمان",
+    "labelEn": "Play safe",
+    "d": {
+     "t": -1,
+     "f": 1
+    }
+   },
+   {
+    "label": "أجمع الفريق",
+    "labelEn": "Get the squad together",
+    "d": {
+     "r": 1,
+     "t": 1,
+     "f": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 35,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p107",
+  "n": 107,
+  "sec": "extra",
+  "title": "آخر خمس ماتشات في الصدارة",
+  "titleEn": "Five games left at the top",
+  "text": "الفريق في الصدارة وباقي خمس ماتشات. كل نقطة بقت بتتحسب، والصحافة بتحسب معاها.",
+  "textEn": "The team is top with five games left. Every point counts now, and the press are counting them too.",
+  "options": [
+   {
+    "label": "أشيل الفريق",
+    "labelEn": "Carry the team",
+    "d": {
+     "r": 2,
+     "f": -2,
+     "h": 1
+    }
+   },
+   {
+    "label": "ألعب زي أي ماتش",
+    "labelEn": "Play it like any other",
+    "d": {
+     "t": 1,
+     "f": 1
+    }
+   },
+   {
+    "label": "أشتغل على نفسي بس",
+    "labelEn": "Just look after my own game",
+    "d": {
+     "r": -1,
+     "f": 2
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 35,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p108",
+  "n": 108,
+  "sec": "extra",
+  "title": "نهائي الكأس في الدقيقة ٩٠",
+  "titleEn": "The cup final, 90th minute",
+  "text": "النتيجة تعادل، وفيه ضربة جزاء. الكابتن بيبصلك، والجمهور كله واقف. اللي هيضربها هيبقى اسمه في تاريخ النادي أو في اللستة اللي بيتريقوا عليها.",
+  "textEn": "The score is level and there is a penalty. The captain looks at you and the whole ground is standing. Take it and your name goes into the club's history or into the list they laugh about.",
+  "options": [
+   {
+    "label": "أضربها",
+    "labelEn": "Take it",
+    "d": {
+     "r": 2,
+     "h": 1,
+     "f": -1
+    }
+   },
+   {
+    "label": "أمررها لزميلي",
+    "labelEn": "Hand it to a teammate",
+    "d": {
+     "t": 1,
+     "h": -1,
+     "r": -1
+    }
+   },
+   {
+    "label": "أرفض وأمشي",
+    "labelEn": "Walk away from it",
+    "d": {
+     "t": -2,
+     "r": -2,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 35,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
+ },
+ {
+  "id": "p109",
+  "n": 109,
+  "sec": "extra",
+  "title": "آخر ماتش والمدرب عايزك تلعب مصاب",
+  "titleEn": "The last game, and the manager wants you on one leg",
+  "text": "الفريق محتاج نقطة واحدة عشان يفضل في الدوري، والمدرب بيقولك العب ولو نص جاهز. ركبتك مش هتقول لأ.",
+  "textEn": "The team needs one point to stay up and the manager says play even at half fit. Your knee will not argue either way.",
+  "options": [
+   {
+    "label": "ألعب مصاب",
+    "labelEn": "Play injured",
+    "d": {
+     "m": 10,
+     "f": -3,
+     "t": 2,
+     "r": 1
+    }
+   },
+   {
+    "label": "أقول مش قادر",
+    "labelEn": "Tell him I cannot",
+    "d": {
+     "t": -2,
+     "f": 2,
+     "h": -1
+    }
+   },
+   {
+    "label": "أقعد على الدكة وأساعد من بره",
+    "labelEn": "Sit on the bench and help from there",
+    "d": {
+     "t": 1,
+     "r": 1,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 35,
+   "where": "any",
+   "need": "",
+   "chance": 0.4,
+   "once": true
+  }
  }
 ];
 root.CS_DECISIONS=decisions;

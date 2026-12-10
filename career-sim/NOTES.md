@@ -564,3 +564,22 @@ Twelve more, 85 -> 97.
 Dominance audit: p93 was dominant on first pass (refusing cost nothing) and was
 fixed by giving the refusal a happiness cost — turning down an old player's
 project is not free socially. d23 remains the only deliberate one.
+
+## Decision expansion, pack 4 (v116)
+
+Twelve more, 97 -> 109.
+
+- **Abroad (p98-p101, `where:"abroad"`)** — a manager explaining in a dialect you
+  do not follow, a holiday alone in an empty city, a club pushing citizenship to
+  free a foreigner slot, and a banner in the stand with your name on it. These
+  only open once he is actually out of Egypt.
+- **Academy (p102-p105, 16-18)** — carrying the senior lads' bags, a coach
+  playing his son ahead of you, one session with the first team, and friends who
+  will stop calling if he keeps saying no. The youth years had six decisions;
+  now they have ten, which is what a 16-year-old needs to feel a career start.
+- **Season-defining (p106-p109)** — a relegation fight, five games left at the
+  top, a penalty in the 90th minute of a cup final, and a manager asking for one
+  point on one leg. These fire on any club, at any level, because the pressure is
+  the same in every division.
+
+Dominance audit over all 109: only d23 remains dominant, the deliberate one.
