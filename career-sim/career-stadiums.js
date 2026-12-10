@@ -1,10 +1,12 @@
 /* =========================================================
-   محاكي المسيرة — ملاعب وأندية الديربي
-   كل ملعب هنا مصدره مكتوب في NOTES.md (ويكيبيديا: 2026–27 Egyptian Premier League،
-   قسم Stadiums and locations، واللي بدوره بيستشهد بـ FilGoal).
-   الاسم العربي للملعب هو الاسم المتعارف عليه للملعب المذكور بالإنجليزي في المصدر.
-   مفيش ملعب مخترع هنا: النادي اللي مالهوش ملعب في الجدول بياخد سطر بديل
-   مكتوب عليه إنه بديل («على ملعب النادي»)، مش اسم مخترع.
+   محاكي المسيرة — ملاعب الأندية
+   كل ملعب هنا ليه مصدر مكتوب في NOTES.md:
+   - الدوري المصري 2026–27: ويكيبيديا، قسم Stadiums and locations.
+   - الدوريات الخمسة الكبرى 2026–27: نفس القسم في صفحة كل دوري على ويكيبيديا.
+   الاسم العربي متسجّل للملاعب المصرية من الاسم المتعارف عليه.
+   ملاعب الدوريات الخمسة مسجّلة باسمها الرسمي اللاتيني زي ما المصدر كتبه،
+   ومش بنخترع ليها نطق عربي غير موثّق — بتظهر بين علامتي تنصيص في السطر العربي.
+   النادي اللي مالهوش ملعب في الجدول بياخد سطر بديل بيسمّي النادي، مش اسم مخترع.
    ========================================================= */
 (function(root){
 const stadiums={
@@ -27,9 +29,105 @@ const stadiums={
   "منتخب السويس بتروجت":{ar:"استاد الكلية الحربية",en:"Cairo Military Academy Stadium"},
   "غزل المحلة":{ar:"استاد غزل المحلة",en:"Ghazl El Mahalla Stadium"},
   "بترول أسيوط":{ar:"استاد أسيوط الجامعي",en:"Asiut University Stadium"},
-  "القناة":{ar:"استاد قناة السويس",en:"Suez Canal Stadium"}
+  "القناة":{ar:"استاد قناة السويس",en:"Suez Canal Stadium"},
+  "أتالانتا":{ar:"New Balance Arena",en:"New Balance Arena"},
+  "أتلتيك بلباو":{ar:"Estadio San Mamés",en:"Estadio San Mamés"},
+  "أتلتيكو مدريد":{ar:"Estadio Riyadh Air Metropolitano",en:"Estadio Riyadh Air Metropolitano"},
+  "أرسنال":{ar:"Emirates Stadium",en:"Emirates Stadium"},
+  "أستون فيلا":{ar:"Villa Park",en:"Villa Park"},
+  "ألافيس":{ar:"Campo de Fútbol de Mendizorrotza",en:"Campo de Fútbol de Mendizorrotza"},
+  "أنجيه":{ar:"Stade Raymond Kopa",en:"Stade Raymond Kopa"},
+  "أودينيزي":{ar:"Bluenergy Stadium",en:"Bluenergy Stadium"},
+  "أوساسونا":{ar:"Estadio El Sadar",en:"Estadio El Sadar"},
+  "أوغسبورغ":{ar:"WWK Arena",en:"WWK Arena"},
+  "أوكسير":{ar:"Stade Abbé Deschamps",en:"Stade Abbé Deschamps"},
+  "أينتراخت فرانكفورت":{ar:"Deutsche Bank Park",en:"Deutsche Bank Park"},
+  "إبسويتش تاون":{ar:"Portman Road",en:"Portman Road"},
+  "إسبانيول":{ar:"Estadi Cornellà-El Prat",en:"Estadi Cornellà-El Prat"},
+  "إشبيلية":{ar:"Estadio Ramón Sánchez-Pizjuán",en:"Estadio Ramón Sánchez-Pizjuán"},
+  "إلتشي":{ar:"Estadio Martínez Valero",en:"Estadio Martínez Valero"},
+  "إلفرسبيرغ":{ar:"Waldstadion an der Kaiserlinde",en:"Waldstadion an der Kaiserlinde"},
+  "إنتر ميلان":{ar:"Stadio Giuseppe Meazza",en:"Stadio Giuseppe Meazza"},
+  "إيفرتون":{ar:"Hill Dickinson Stadium",en:"Hill Dickinson Stadium"},
+  "بادربورن":{ar:"Home Deluxe Arena",en:"Home Deluxe Arena"},
+  "بارما":{ar:"Stadio Ennio Tardini",en:"Stadio Ennio Tardini"},
+  "باريس إف سي":{ar:"Stade Jean-Bouin",en:"Stade Jean-Bouin"},
+  "باريس سان جيرمان":{ar:"Parc des Princes",en:"Parc des Princes"},
+  "باير ليفركوزن":{ar:"BayArena",en:"BayArena"},
+  "بايرن ميونخ":{ar:"Allianz Arena",en:"Allianz Arena"},
+  "برايتون":{ar:"Falmer Stadium",en:"Falmer Stadium"},
+  "برشلونة":{ar:"Spotify Camp Nou",en:"Spotify Camp Nou"},
+  "بريست":{ar:"Stade Francis-Le Blé",en:"Stade Francis-Le Blé"},
+  "برينتفورد":{ar:"Brentford Community Stadium",en:"Brentford Community Stadium"},
+  "بورنموث":{ar:"Dean Court",en:"Dean Court"},
+  "بوروسيا دورتموند":{ar:"Signal Iduna Park",en:"Signal Iduna Park"},
+  "بوروسيا مونشنغلادباخ":{ar:"Borussia-Park",en:"Borussia-Park"},
+  "بولونيا":{ar:"Stadio Renato Dall'Ara",en:"Stadio Renato Dall'Ara"},
+  "تروا":{ar:"Stade de l'Aube",en:"Stade de l'Aube"},
+  "تشيلسي":{ar:"Stamford Bridge",en:"Stamford Bridge"},
+  "توتنهام":{ar:"Tottenham Hotspur Stadium",en:"Tottenham Hotspur Stadium"},
+  "تورينو":{ar:"Stadio Olimpico Grande Torino",en:"Stadio Olimpico Grande Torino"},
+  "تولوز":{ar:"Stadium de Toulouse",en:"Stadium de Toulouse"},
+  "جنوى":{ar:"Stadio Luigi Ferraris",en:"Stadio Luigi Ferraris"},
+  "خيتافي":{ar:"Estadio Coliseum",en:"Estadio Coliseum"},
+  "ديبورتيفو لاكورونيا":{ar:"Estadio ABANCA-Riazor",en:"Estadio ABANCA-Riazor"},
+  "راسينغ سانتاندير":{ar:"Campos de Sport de El Sardinero",en:"Campos de Sport de El Sardinero"},
+  "رايو فايكانو":{ar:"Campo de Fútbol de Vallecas",en:"Campo de Fútbol de Vallecas"},
+  "روما":{ar:"Stadio Olimpico",en:"Stadio Olimpico"},
+  "ريال بيتيس":{ar:"Estadio La Cartuja de Sevilla",en:"Estadio La Cartuja de Sevilla"},
+  "ريال سوسيداد":{ar:"Reale Arena",en:"Reale Arena"},
+  "ريال مدريد":{ar:"Bernabéu",en:"Bernabéu"},
+  "رين":{ar:"Roazhon Park",en:"Roazhon Park"},
+  "ساسولو":{ar:"Mapei Stadium – Città del Tricolore",en:"Mapei Stadium – Città del Tricolore"},
+  "ستراسبورغ":{ar:"Stade de la Meinau",en:"Stade de la Meinau"},
+  "سندرلاند":{ar:"Stadium of Light",en:"Stadium of Light"},
+  "سيلتا فيغو":{ar:"Estadio ABANCA Balaídos",en:"Estadio ABANCA Balaídos"},
+  "شالكه":{ar:"Veltins-Arena",en:"Veltins-Arena"},
+  "شتوتغارت":{ar:"MHPArena",en:"MHPArena"},
+  "فالنسيا":{ar:"Camp de Mestalla",en:"Camp de Mestalla"},
+  "فرايبورغ":{ar:"Europa-Park Stadion",en:"Europa-Park Stadion"},
+  "فروزينوني":{ar:"Stadio Benito Stirpe",en:"Stadio Benito Stirpe"},
+  "فولهام":{ar:"Craven Cottage",en:"Craven Cottage"},
+  "فياريال":{ar:"Estadio de la Cerámica",en:"Estadio de la Cerámica"},
+  "فيردر بريمن":{ar:"Weserstadion",en:"Weserstadion"},
+  "فينيسيا":{ar:"Stadio Pier Luigi Penzo",en:"Stadio Pier Luigi Penzo"},
+  "فيورنتينا":{ar:"Stadio Artemio Franchi",en:"Stadio Artemio Franchi"},
+  "كالياري":{ar:"Unipol Domus",en:"Unipol Domus"},
+  "كريستال بالاس":{ar:"Selhurst Park",en:"Selhurst Park"},
+  "كوفنتري سيتي":{ar:"Coventry Building Society Arena",en:"Coventry Building Society Arena"},
+  "كولن":{ar:"RheinEnergieStadion",en:"RheinEnergieStadion"},
+  "كومو":{ar:"Stadio Giuseppe Sinigaglia",en:"Stadio Giuseppe Sinigaglia"},
+  "لاتسيو":{ar:"Stadio Olimpico",en:"Stadio Olimpico"},
+  "لانس":{ar:"Stade Bollaert-Delelis",en:"Stade Bollaert-Delelis"},
+  "لايبزيغ":{ar:"Red Bull Arena",en:"Red Bull Arena"},
+  "لوريان":{ar:"Stade du Moustoir",en:"Stade du Moustoir"},
+  "لومان":{ar:"Stade Marie-Marvingt",en:"Stade Marie-Marvingt"},
+  "لوهافر":{ar:"Stade Océane",en:"Stade Océane"},
+  "ليتشي":{ar:"Stadio Via del Mare-Ettore Giardiniero",en:"Stadio Via del Mare-Ettore Giardiniero"},
+  "ليدز يونايتد":{ar:"Elland Road",en:"Elland Road"},
+  "ليفانتي":{ar:"Estadi Ciutat de València",en:"Estadi Ciutat de València"},
+  "ليفربول":{ar:"Anfield",en:"Anfield"},
+  "ليل":{ar:"Stade Pierre-Mauroy",en:"Stade Pierre-Mauroy"},
+  "ليون":{ar:"Groupama Stadium",en:"Groupama Stadium"},
+  "مارسيليا":{ar:"Stade Vélodrome",en:"Stade Vélodrome"},
+  "مالقة":{ar:"Estadio La Rosaleda",en:"Estadio La Rosaleda"},
+  "مانشستر سيتي":{ar:"City of Manchester Stadium",en:"City of Manchester Stadium"},
+  "مانشستر يونايتد":{ar:"Old Trafford",en:"Old Trafford"},
+  "ماينز":{ar:"MEWA Arena",en:"MEWA Arena"},
+  "موناكو":{ar:"Stade Louis II",en:"Stade Louis II"},
+  "مونزا":{ar:"Stadio Brianteo",en:"Stadio Brianteo"},
+  "ميلان":{ar:"San Siro",en:"San Siro"},
+  "نابولي":{ar:"Stadio Diego Armando Maradona",en:"Stadio Diego Armando Maradona"},
+  "نوتنغهام فورست":{ar:"City Ground",en:"City Ground"},
+  "نيس":{ar:"Allianz Riviera",en:"Allianz Riviera"},
+  "نيوكاسل يونايتد":{ar:"St James' Park",en:"St James' Park"},
+  "هال سيتي":{ar:"MKM Stadium",en:"MKM Stadium"},
+  "هامبورغ":{ar:"Volksparkstadion",en:"Volksparkstadion"},
+  "هوفنهايم":{ar:"PreZero Arena",en:"PreZero Arena"},
+  "يوفنتوس":{ar:"Allianz Stadium",en:"Allianz Stadium"},
+  "يونيون برلين":{ar:"Stadion An der Alten Försterei",en:"Stadion An der Alten Försterei"}
 };
-/* الديربيات: أندية موجودة في داتا الأندية، والمصدر مكتوب في NOTES */
+/* الديربيات: أندية موجودة في داتا الأندية، والمصادر في NOTES */
 const derbies=[
   {a:"الأهلي",b:"الزمالك",ar:"ديربي القاهرة",en:"the Cairo derby"},
   {a:"الاتحاد السكندري",b:"سموحة",ar:"ديربي الإسكندرية",en:"the Alexandria derby"}

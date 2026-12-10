@@ -2292,6 +2292,13 @@ function leagueStrengths(leagueId){
   TABLE_CACHE[leagueId]=out;
   return out;
 }
+/* اسم الدوري في وسط جملة إنجليزية: الأداة جاية من الداتا، مش متحطوطة في السطر */
+const LEAGUE_IN=(root.CS_CONTENT&&root.CS_CONTENT.leagueIn)||{};
+function leagueIn(leagueId){
+  if(LEAGUE_IN[leagueId])return LEAGUE_IN[leagueId];
+  const lg=leagueById(leagueId);
+  return (lg&&lg.latin)||leagueName(leagueId);
+}
 function leagueFinish(leagueId,teamPerf){
   const sts=leagueStrengths(leagueId);const n=sts.length||20;
   let pos=1;for(let i=0;i<sts.length;i++)if(sts[i]>teamPerf)pos++;
@@ -3197,8 +3204,10 @@ function resolveMoment(s,i){
   const venueAr=m.venue||stadiumOf(s.club.league,s.club.idx).ar;
   const venueEn=m.venueEn||stadiumOf(s.club.league,s.club.idx).en;
   const dbyAr=m.derby, dbyEn=m.derbyEn;
+  /* الملعب اللي اسمه لاتيني بس بيتكتب بين علامتي تنصيص في السطر العربي */
+  const venueShowAr=/[A-Za-z]/.test(venueAr)?("«"+venueAr+"»"):venueAr;
   const line=LB2(
-    ()=>dbyAr?("في "+dbyAr+" على "+venueAr+"، "+text[0].replace("الهجمة الأخيرة","الهجمة الأخيرة")+m.opp+'.'):(text[0]+m.opp+" على "+venueAr+'.'),
+    ()=>dbyAr?("في "+dbyAr+" على "+venueShowAr+"، "+text[0]+m.opp+'.'):(text[0]+m.opp+" على "+venueShowAr+'.'),
     ()=>dbyEn?("In "+dbyEn+" at "+venueEn+", "+text[1].charAt(0).toLowerCase()+text[1].slice(1)+(m.oppEn||m.opp)+'.'):(text[1]+(m.oppEn||m.opp)+" at "+venueEn+'.'));
   const derbyMul=m.derby?1.8:1;               // الديربي بيكبر في الإحساس مش في الأرقام
   if(hit){s.rep=clamp(s.rep+2.4*derbyMul,0,100);s.fame=clamp(s.fame+2.8*derbyMul,0,100);s.morale=clamp(s.morale+7*derbyMul,0,100);s.mental=clamp(s.mental+1.5,0,100);
@@ -3207,9 +3216,10 @@ function resolveMoment(s,i){
     if(m.derby)s.trust=clamp((s.trust==null?50:s.trust)-3.5,0,100);}
   if(m.derby){
     const rec=s.derbyRecord||(s.derbyRecord={});
-    const k=m.derby;const cur=rec[k]||{w:0,d:0,l:0,season:s.season};
-    if(cur.season!==s.season){cur.season=s.season;cur.w=0;cur.d=0;cur.l=0;}
+    const k=m.derby;const cur=rec[k]||{w:0,d:0,l:0,season:s.season,res:[]};
+    if(cur.season!==s.season){cur.season=s.season;cur.w=0;cur.d=0;cur.l=0;cur.res=[];}
     if(hit)cur.w++;else cur.l++;
+    (cur.res||(cur.res=[])).push(hit?"w":"l");
     rec[k]=cur;
   }
   const mark={type,success:hit,season:s.season,line};
@@ -3575,10 +3585,17 @@ function endSeason(s){
     const rec=s.derbyRecord;
     for(const k in rec){const d=rec[k];
       if(d&&d.season===s.season&&(d.w+d.d+d.l)>0){
-        const arParts=[d.w?d.w+" فوز":"",d.d?d.d+" تعادل":"",d.l?d.l+" خسارة":""].filter(Boolean).join(" و");
-        const enParts=[d.w?d.w+" won":"",d.d?d.d+" drawn":"",d.l?d.l+" lost":""].filter(Boolean).join(", ");
-        lines.push(LB2(()=>"ديربي "+k.replace(/^ديربي /,"")+": "+arParts+" — الجمهور مش بينسى ماتش زي ده.",
-          ()=>"The derby: "+enParts+" — the fans do not forget a match like that."));
+        const res=(d.res&&d.res.length)?d.res:null;
+        const total=res?res.length:(d.w+d.d+d.l);
+        /* ماتش واحد: النتيجة بكلمة واحدة. ماتشين: بنسمّي كل ماتش بالترتيب عشان الرقم ميبقاش ملخبط */
+        const arOne=d.w?"فوز":(d.l?"خسارة":"تعادل");
+        const enOne=d.w?"won":(d.l?"lost":"drawn");
+        const arSeq=res?res.map(r=>r==="w"?"فوز":(r==="l"?"خسارة":"تعادل")).join(" وبعدها "):arOne;
+        const enSeq=res?res.map(r=>r==="w"?"won":(r==="l"?"lost":"drawn")).join(" then "):enOne;
+        const arBody=total<=1?arOne:(arSeq+" في "+total+" ماتشات");
+        const enBody=total<=1?enOne:(enSeq+" in "+total+" derby matches");
+        lines.push(LB2(()=>"ديربي "+k.replace(/^ديربي /,"")+": "+arBody+" — الجمهور مش بينسى ماتش زي ده.",
+          ()=>"The derby: "+enBody+" — the fans do not forget a match like that."));
       }
     }
   }
@@ -3595,7 +3612,7 @@ function endSeason(s){
   const playedLeagueId=playedClub.league;
   const playedLeagueAr=leagueName(playedLeagueId);
   lines.push(LB2(()=>"الفريق خلص "+ordinal(pos)+" في "+playedLeagueAr,()=>
-    "The team finished "+ordEn(pos)+" in "+leagueEnArt(playedLeagueId)));
+    "The team finished "+ordEn(pos)+" in "+leagueIn(playedLeagueId)));
   if(trophy.length)lines.push(LB2(()=>"بطولات: "+trophy.join(" و"),()=>"Trophies: "+trophy.map(compEnRaw).join(" and ")));
   if(cont&&cont.line)lines.push(cont.line);
   if(aw&&aw.length)lines.push(LB2(()=>"جوايز: "+aw.map(a=>a.t).join(" · "),()=>"Awards: "+aw.map(a=>compEnRaw(a.t)).join(" · ")));
@@ -4693,7 +4710,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,setCur,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,setCur,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
