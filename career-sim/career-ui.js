@@ -79,6 +79,7 @@ function migrate(st){
   }
   if(st.familyCooldown==null)st.familyCooldown=0;
   if(!st.firedFamily)st.firedFamily=[];
+  CS.developmentPreview(st);
   return st;
 }
 
@@ -91,8 +92,7 @@ function renderStart(){
   $("csBadge").style.display="";
   $("csBadge").textContent=CS_T("badge");
   $("csTitle").textContent=CS_T("brand");
-  $("csSub").textContent="من أكاديمية وعندك 16 سنة لحد الاعتزال. كل قرار بيفرق في المستوى والسمعة والشهرة والفلوس."+
-    (oldSave?" · مسيرتك القديمة مش متوافقة مع النسخة الجديدة — ابدأ مسيرة جديدة.":"");
+  $("csSub").textContent=CS_T("start.sub")+(oldSave?P(" · مسيرتك القديمة مش متوافقة مع النسخة الجديدة. ابدأ مسيرة جديدة."," · Your old save isn't compatible. Start a new career."):"");
   const isEn=CS_LANG.get()==="en";
   $("csPosChips").innerHTML=CS.POSITIONS_LIST.map(p=>
     `<button class="cs-chip ${sel.pos===p?"on":""}" data-pos="${p}">${isEn?(CS.POSITIONS[p].en||CS.POSITIONS[p].name):CS.POSITIONS[p].name}</button>`).join("");
@@ -146,9 +146,17 @@ function renderStart(){
     :(isEn?"No academy in the data — pick another country":"من غير أكاديمية في الداتا — اختار بلد تاني");
   /* القايمة بتفتح على البلد المختار نفسه، مش على أول سطر */
   const lst=$("csNatList");
-  if(lst){const on=lst.querySelector(".cs-natrow.on");
-    const hdr=on?on.parentNode.previousElementSibling:null;
-    lst.scrollTop=on?Math.max(0,((hdr&&hdr.classList.contains("cs-natregion")?hdr:on).offsetTop)-lst.offsetTop-4):0;}
+  if(lst){
+    const on=lst.querySelector(".cs-natrow.on");
+    const hdr=on?on.parentElement.previousElementSibling:null;
+    if(on&&on.getClientRects().length){
+      const listTop=lst.getBoundingClientRect().top+lst.clientTop;
+      const selected=on.getBoundingClientRect();
+      const headerTop=hdr?hdr.getBoundingClientRect().top:selected.top;
+      const top=selected.bottom-headerTop+8<=lst.clientHeight?headerTop:selected.top;
+      lst.scrollTop+=top-listTop-4;
+    }else lst.scrollTop=0;
+  }
   const LANGEN={EN:"English",ES:"Spanish",IT:"Italian",DE:"German",FR:"French"};
   $("csDreamChips").innerHTML=["EN","ES","IT","DE","FR"].map(id=>
     `<button class="cs-chip ${sel.dream===id?"on":""}" data-dream="${id}">${isEn?LANGEN[id]:CS.CO[id].langName}</button>`).join("");
@@ -185,7 +193,8 @@ function renderHead(){
   const se=CS.seasonPair(s);
   $("csBadge").style.display="none";
   $("csTitle").textContent=CS_T("brand");
-  $("csSub").innerHTML=[esc(s.name),esc(CS.cnt(s.age,"year")),esc(CS.POSITIONS[s.pos].name),esc(cl),se].join(" · ");
+  const pos=CS.POSITIONS[s.pos];
+  $("csSub").innerHTML=[esc(s.name),esc(CS.cnt(s.age,"year")),esc(P(pos.name,pos.en||pos.name)),esc(cl),se].join(" · ");
 }
 
 /* ---------- البارات + سطر المعلومات ---------- */
@@ -260,8 +269,8 @@ const P=(ar,en)=>({__l:[ar,en]});
 function renderProfile(){
   const s=state;
   const w=CS.POSITIONS[s.pos].attrs;
-  const keys=Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0,6);
-  const attrs=keys.map(k=>`<div class="cs-attr"><span>${esc(P(CS.ATTR_NAMES[k],(CS.ATTR_EN||{})[k]||CS.ATTR_NAMES[k]))}</span><u><span style="width:${Math.round(s.attrs[k])}%"></span></u><b>${Math.round(s.attrs[k])}</b></div>`).join("");
+  const keys=Object.keys(CS.ATTR_NAMES).sort((a,b)=>(w[b]||0)-(w[a]||0));
+  const attrs=keys.map(k=>`<div class="cs-attr"><span>${esc(P(CS.ATTR_NAMES[k],(CS.ATTR_EN||{})[k]||CS.ATTR_NAMES[k]))}</span><u><span style="width:${Math.round(s.attrs[k])}%"></span></u><b>${k==="weakFoot"?`${Math.min(5,1+Math.floor(s.attrs[k]/20))} ★`:Math.round(s.attrs[k])}</b></div>`).join("");
   const langs=Object.keys(s.langs).filter(k=>s.langs[k]>0).map(k=>{
     const pair={ar:["العربية","Arabic"],en:["الإنجليزية","English"],es:["الإسبانية","Spanish"],it:["الإيطالية","Italian"],de:["الألمانية","German"],fr:["الفرنسية","French"]}[k]||[k,k];
     return `<span>${esc(P(pair[0],pair[1]))} ${Math.round(s.langs[k])}%</span>`;}).join("");
@@ -269,6 +278,7 @@ function renderProfile(){
     `<tr><td>${h.season}</td><td>${esc(h.club)}</td><td>${h.apps}</td><td>${h.goals}</td><td>${h.rating}</td></tr>`).join("");
   $("csProfileBody").innerHTML=`
     <div class="cs-attrs">${attrs}</div>
+    ${s.rival?`<div class="cs-line">${esc(P("منافسك في المركز","Positional rival"))}: ${esc(P(s.rival.name[0],s.rival.name[1]))} · ${esc(P("التقييم","Rating"))} ${s.rival.rating.toFixed(1)}</div>`:""}
     <div class="cs-line">${[CS_T("profile.exp",{n:Math.round(s.exp)}),CS_T("profile.mental",{n:Math.round(s.mental)}),CS_T("profile.prof",{n:Math.round(s.prof)}),CS_T("profile.edu",{n:Math.round(s.edu)})].map(esc).join(" · ")}</div>
     <div class="cs-line">${langs||esc(P("لغات: —","Languages: —"))}</div>
     ${hist?`<table class="cs-hist"><thead><tr><th>${esc(CS_T("profile.season"))}</th><th>${esc(CS_T("profile.club"))}</th><th>${esc(CS_T("profile.apps"))}</th><th>${esc(CS_T("profile.goals"))}</th><th>${esc(CS_T("profile.rating"))}</th></tr></thead><tbody>${hist}</tbody></table>`:""}
@@ -294,10 +304,56 @@ function setBig(n,disabled){
   return big;
 }
 
+function focusLabel(id){
+  const f=CS.DEV_FOCUS[id]||CS.DEV_FOCUS.club;
+  return P(f.ar,f.en);
+}
+function developmentModal(){
+  const p=CS.developmentPreview(state);
+  const trainerCosts=P(CS.money(p.cost,false),CS.money(p.cost,true));
+  const rows=Object.entries(CS.DEV_FOCUS).map(([id,f])=>`<button class="cs-choice${id===p.focus?" primary":""}" data-focus="${id}" aria-pressed="${id===p.focus}" ${p.locked||p.changed||id===p.focus?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(focusLabel(id))}</span><span class="sub">${esc(P(f.arHint,f.enHint))}</span></span></button>`).join("");
+  const help=p.changed?P("اختيارك اتسجل. تقدر تغيّره الفترة الجاية.","Focus set. You can change it next period."):P("اختار خطة للفترة. هتفضل مكملة لحد ما تغيّرها.","Set a focus for this period. It stays until you change it.");
+  const coach=CS.managerRead(state);
+  const trainer=P("مدرب خاص", "Personal trainer");
+  const active=P("شغّال", "On");
+  const inactive=P("متوقف", "Off");
+  const gains=Object.entries(p.gains).filter(([,v])=>v>=.05).map(([k,v])=>esc(P(CS.ATTR_NAMES[k],CS.ATTR_EN[k]))+" +"+esc(Math.round(v*10)/10)).join(" · ");
+  openModal(`<h3>${esc(P("خطة تطويرك","Your development plan"))}</h3><p>${esc(help)}</p>
+    ${coach.observed?`<p>${esc(P("مدربك", "Your coach"))}: ${esc(P(coach.pref.ar,coach.pref.en))}</p>`:""}
+    <div class="cs-choices">${rows}</div>
+    ${gains?`<p>${esc(P("من أول الموسم (شغل إضافي)","This season (extra work)"))}: ${gains}</p>`:""}
+    <div class="cs-choices"><button class="cs-choice" id="csTrainer" aria-pressed="${p.trainer}" ${p.locked||p.trainerChanged||(!p.trainer&&!p.canAfford)?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(trainer)} · ${esc(p.trainer?active:inactive)}</span><span class="sub">${esc(trainerCosts)} · ${esc(P("لكل فترة تدريب مركز. مش بيتحاسب وقت الراحة أو تمرين النادي.","Per focused training period. No charge during recovery or club training."))}${!p.trainer&&!p.canAfford?" · "+esc(P("الفلوس مش كفاية","Not enough cash")):""}</span></span></button></div>
+    <div class="cs-sheet-footer"><button class="cs-big" id="csDevBack">${esc(P("ارجع للفترة","Back to the period"))}</button></div>`,box=>{
+    const redraw=()=>{save();renderPeriod(CS.node(state));developmentModal();$("csDevBack").focus({preventScroll:true});};
+    box.querySelectorAll("[data-focus]").forEach(el=>el.onclick=()=>{if(CS.setDevelopment(state,el.dataset.focus))redraw();});
+    $("csTrainer").onclick=()=>{if(CS.setTrainer(state,!p.trainer))redraw();};
+    $("csDevBack").onclick=()=>{closeModal();$("csDevBtn").focus({preventScroll:true});};
+  });
+}
+
+function periodBoardModal(){
+  const n=CS.node(state);
+  const rows=n.groups.map(g=>`<div class="cs-group ${g.used?"is-used":""}">
+      <div class="cs-grow"><span class="cs-glabel">${esc(g.label)}</span>${g.legend?`<span class="cs-legend">${esc(g.legend)}</span>`:""}</div>
+      <div class="cs-opts">${g.opts.map(o=>
+        `<button class="cs-opt ${g.used===o.id?"on":""}" data-g="${g.id}" data-o="${o.id}" title="${esc(o.sub)}" ${(g.used||n.actionsLeft<=0)?"disabled":""}>${esc(o.label)}</button>`).join("")}</div>
+    </div>`).join("");
+  openModal(`<h3>${esc(P("قرارات الفترة","Period board"))}</h3><p>${esc(n.why||"")}</p><div class="cs-board-sheet">${rows}</div><div class="cs-sheet-footer"><button class="cs-big" id="csBoardBack">${esc(P("ارجع للفترة","Back to the period"))}</button></div>`,box=>{
+    box.querySelectorAll(".cs-opt").forEach(el=>el.onclick=()=>{
+      const top=box.scrollTop;
+      CS.act(state,el.dataset.g,el.dataset.o);save();
+      renderHud();renderFeed();renderProfile();renderPeriod(CS.node(state));periodBoardModal();
+      $("csModalBox").scrollTop=top;
+    });
+    $("csBoardBack").onclick=()=>{closeModal();$("csBoardBtn").focus({preventScroll:true});};
+  });
+}
+
 /* ---------- القرارات في الشاشة ---------- */
 function renderPeriod(n){
   const box=$("csAction");
   const left=(state.selfLeft==null?CS.SELF_PER_PERIOD:state.selfLeft);
+  const dev=CS.developmentPreview(state);
   box.innerHTML=
     `<div class="cs-dec-head"><span>${esc("قرارات الفترة")} <b>${n.actionsLeft}</b> ${esc("من")} 3</span>
        <span class="cs-mini">
@@ -308,16 +364,11 @@ function renderPeriod(n){
          <button class="cs-selfbtn" id="csReqBtn">${esc("طلب انتقال")}</button>
          <button class="cs-selfbtn" id="csQuickBtn">${esc(P("كمّل الموسم","Finish the season"))}</button>
        </span></div>`+
+    `<button class="cs-devbtn" id="csDevBtn"><span>${esc(P("خطة التطوير","Development"))}</span><b>${esc(focusLabel(dev.focus))} <span aria-hidden="true">${CS_LANG.get()==="en"?"›":"‹"}</span></b></button>`+
     (n.why?`<div class="cs-why">${esc(n.why)}</div>`:"")+
-    n.groups.map(g=>`<div class="cs-group ${g.used?"is-used":""}">
-      <div class="cs-grow"><span class="cs-glabel">${esc(g.label)}</span>${g.legend?`<span class="cs-legend">${esc(g.legend)}</span>`:""}</div>
-      <div class="cs-opts">${g.opts.map(o=>
-        `<button class="cs-opt ${g.used===o.id?"on":""}" data-g="${g.id}" data-o="${o.id}" title="${esc(o.sub)}" ${(g.used||n.actionsLeft<=0)?"disabled":""}>${esc(o.label)}</button>`).join("")}</div>
-    </div>`).join("");
-  box.querySelectorAll(".cs-opt").forEach(el=>el.onclick=()=>{
-    CS.act(state,el.dataset.g,el.dataset.o);save();
-    renderHud();renderFeed();renderPeriod(CS.node(state));
-  });
+    `<button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period board"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button>`;
+  $("csBoardBtn").onclick=()=>periodBoardModal();
+  $("csDevBtn").onclick=()=>{developmentModal();$("csDevBack").focus({preventScroll:true});};
   const sb=$("csSelfBtn");
   if(sb)sb.onclick=()=>selfModal();
   const pb=$("csPostBtn");
@@ -349,9 +400,11 @@ function renderPeriod(n){
 
 /* ---------- البوب-أب ---------- */
 function openModal(html,bind){
-  $("csModalBox").innerHTML=html;
-  if(bind)bind($("csModalBox"));
+  const box=$("csModalBox");
+  box.innerHTML=html;
+  if(bind)bind(box);
   $("csModal").classList.add("open");
+  box.scrollTop=0;
 }
 function closeModal(){$("csModal").classList.remove("open");}
 
@@ -431,6 +484,7 @@ function modalFor(n){
       (n.ntTable?`<div class="cs-ntwrap"><button class="cs-ntopen" data-nt="1">${esc(P("جدول المجموعة","Group table"))} ›</button></div>`:"")+
       choiceList([{label:"كمّل"}],0)};
   }
+  if(n.kind==="free")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><div class="cs-report">${n.lines.map(l=>`<div>${esc(l)}</div>`).join("")}</div>`+choiceList(n.choices)};
   if(n.kind==="offers"){
     // كارت واحد في المرة مع باجر — العروض الخمسة كانت بتعمل بوب-أب أطول من الشاشة
     if(lastOffers!==n.offers){lastOffers=n.offers;offerIdx=0;}
@@ -461,7 +515,7 @@ function modalFor(n){
       </div>`+
       `<div class="cs-choices">`+
         `<button class="cs-choice primary" data-i="${offerIdx}"><span class="lbl">${esc(CS_T("offer.move",{club:CS_LANG.get()==="en"?(o.clubEn||o.club):o.club}))}</span></button>`+
-        `<button class="cs-choice" data-i="${N}"><span class="lbl">${esc(CS_T("offer.stay"))}</span></button>`+
+        (!n.noStay?`<button class="cs-choice" data-i="${N}"><span class="lbl">${esc(CS_T("offer.stay"))}</span></button>`:"")+
       `</div>`};
   }
   if(n.kind==="retired"){
@@ -698,7 +752,7 @@ document.addEventListener("click",e=>{
   if(!t)return;
   if(t.dataset.off)return;   // بلد من غير دوري في الداتا — مش بيتختار
   if(t.dataset.pos)sel.pos=t.dataset.pos;
-  if(t.dataset.nat){sel.nat=t.dataset.nat;renderStart();}
+  if(t.dataset.nat)sel.nat=t.dataset.nat;
   if(t.dataset.dream)sel.dream=t.dataset.dream;
   renderStart();
 });

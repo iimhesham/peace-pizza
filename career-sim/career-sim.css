@@ -636,3 +636,18 @@ html[data-cs="c"] .cs-ovr b{color:var(--ink)}
 .cs-choice.on .cs-delta,.cs-choice.primary .cs-delta{opacity:.95}
 .cs-risk{font-family:var(--cond);font-size:.56rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
   color:var(--loss);border:1px solid currentColor;border-radius:2px;padding:0 4px;vertical-align:1px}
+
+/* Persistent development plan */
+.cs-devbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--rad-sm);
+  min-height:32px;padding:3px 8px;margin:3px 0;font:inherit;font-size:.69rem;text-align:start;cursor:pointer}
+.cs-devbtn b{color:var(--pitch)}
+.cs-devbtn:focus-visible,.cs-box [data-focus]:focus-visible{outline:2px solid var(--pitch);outline-offset:1px}
+
+.cs-board-sheet{padding:0 12px 8px}
+.cs-box > .cs-big{width:calc(100% - 24px);margin:4px 12px 0}
+.cs-choices .cs-choice:disabled{opacity:.66;cursor:default}
+.cs-choices .cs-choice.primary:disabled{opacity:1}
+.cs-profile[open]{max-height:36dvh;overflow-y:auto}
+
+.cs-sheet-footer{position:sticky;bottom:0;z-index:2;background:var(--paper);padding:6px 12px 7px;border-top:1px solid var(--line)}

@@ -1,0 +1,91 @@
+/* Run the real period/season path. Decisions and the RNG start identically. */
+const assert=require('node:assert/strict');
+global.window=global;
+const fs=require('node:fs'),vm=require('node:vm');
+for(const f of ['career-clubs.js','career-content.js','career-decisions.js'])vm.runInThisContext(fs.readFileSync(__dirname+'/'+f,'utf8'));
+const CS=require('./career-engine.js');
+const random=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+function player(pos='W'){
+  Math.random=random(87);
+  const s=CS.newGame({name:'Test',pos,nat:'EG'});
+  s.pending={kind:'period'};
+  s.period=1;s.actionsLeft=3;s.usedGroups={};
+  s.money=.02;s.trust=58;s.injuryRisk=0;
+  return s;
+}
+function advance(s){
+  assert.equal(CS.node(s).kind,'period');
+  CS.advance(s);
+  for(let guard=0;guard<15;guard++){
+    const n=CS.node(s);
+    if(n.kind==='period'||n.kind==='report')return;
+    CS.choose(s,0);
+  }
+  throw Error('period did not resolve');
+}
+const out={};
+for(const focus of ['club','foot','pace','tech','role','recovery']){
+  const s=player();
+  const init={...s.attrs};
+  if(focus!=='club')assert(CS.setDevelopment(s,focus));
+  if(focus!=='club')assert.equal(CS.setDevelopment(s,'club'),false);
+  const res={};
+  advance(s);
+  assert.equal(CS.developmentPreview(s).focus,focus);
+  assert.equal(CS.developmentPreview(s).changed,false);
+  res.halfEnergy=s.energy;
+  res.halfGain=CS.developmentPreview(s).gains;
+  advance(s);
+  assert.equal(CS.node(s).kind,'report');
+  res.seasonGain=s.development.gains;
+  res.tools=CS.matchTools(s);
+  res.attrs=s.attrs;
+  res.form=s.history.at(-1);
+  res.initial=init;
+  out[focus]=res;
+}
+assert.equal(out.club.attrs.weakFoot,out.club.initial.weakFoot);
+assert(out.foot.attrs.weakFoot-out.foot.initial.weakFoot>6);
+assert(out.foot.tools.finish-out.club.tools.finish>.03);
+assert(out.pace.halfGain.pace>.7);
+assert(out.pace.halfEnergy<out.tech.halfEnergy);
+assert(out.tech.halfGain.tech>.9&&out.tech.halfGain.pass>0);
+assert(out.role.halfGain.pace>0&&out.role.halfGain.tech>0);
+assert.deepEqual(out.recovery.seasonGain,{});
+assert(out.recovery.halfEnergy>=out.pace.halfEnergy);
+assert.equal(out.foot.form.ovr,out.club.form.ovr); // weak foot changes actions, not headline OVR
+const withTrainer=player();
+assert(CS.setDevelopment(withTrainer,'foot'));assert(CS.setTrainer(withTrainer,true));
+assert.equal(CS.setTrainer(withTrainer,false),false);
+advance(withTrainer);
+assert(withTrainer.development.gains.weakFoot>out.foot.halfGain.weakFoot);
+assert(Math.abs(withTrainer.money-(.02-CS.developmentPreview(withTrainer).cost))<1e-9);
+const broke=player();broke.money=0;
+assert.equal(CS.setTrainer(broke,true),false);
+const gk=player('GK');gk.attrs.reflex=86;gk.attrs.handle=86;
+assert(CS.matchTools(gk).saves>CS.matchTools(player('GK')).saves+.25);
+const veteran=player();veteran.age=33;veteran.attrs.pace=95;
+assert(CS.setDevelopment(veteran,'pace'));advance(veteran);
+assert.equal(veteran.attrs.pace,95);
+for(const [id,r] of Object.entries(out))console.log(id, JSON.stringify(r.seasonGain),'| finish',r.tools.finish.toFixed(3),'| create',r.tools.create.toFixed(3),'| club rating',r.form.rating);
+console.log('PASS persistent focus, real seasonal specialization, age ceiling, load trade-off, trainer gain and budget');
+const star=player('ST');star.age=26;star.rep=90;star.pot=98;
+Object.keys(star.attrs).forEach(k=>star.attrs[k]=92);
+star.history=[{apps:32,rating:8.3,st:86},{apps:36,rating:8.5,st:87}];
+assert(CS.scoutRead(star,92).odds>0);
+assert(CS.nationalRead(star).selected);
+const ballot={league:'eng_premier',season:2032,ovr:95,apps:38,rating:8.9,leagueWon:true,cupWon:true,
+  cont:{conf:'UEFA',tier:1,won:true,apps:10,stage:0},awards:['أفضل لاعب في الدوري','هداف الدوري','أفضل لاعب في أوروبا']};
+assert(CS.worldBallot(star,ballot).wins);
+assert(!CS.worldBallot(star,{...ballot,apps:8}).eligible);
+assert(!CS.worldBallot(star,{...ballot,cont:{...ballot.cont,apps:0}}).eligible);
+assert(CS.worldBallot(star,{...ballot,cont:null},{round:5,played:4,won:true}).eligible);
+star.history[0].apps=6;
+assert(CS.scoutRead(star,92).issues.includes('minutes'));
+assert(!CS.nationalRead(star,{apps:3,rating:8.9}).selected);
+star.energy=33;
+assert(CS.nationalRead(star).issues.includes('fitness'));
+const outOfContract=player();outOfContract.contract.years=0;outOfContract.pending={kind:'free'};outOfContract.free={months:5};
+CS.choose(outOfContract,0);
+assert.equal(CS.node(outOfContract).kind,'retired');
+console.log('PASS elite scouting requires two seasons; selection checks actual participation and fitness; ballot excludes bench medals; no-club failure ends visibly');
