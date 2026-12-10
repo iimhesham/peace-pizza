@@ -2057,7 +2057,9 @@ const BALLOT_VOTERS=180;
 const BALLOT_POINTS=[6,4,3,2,1];
 const BALLOT_LEAGUES=["eng_premier","esp_laliga","ita_seriea","ger_bundesliga","fra_ligue1","por_primeira","ned_eredivisie","bra_seriea","arg_primera","eng_championship"];
 const BALLOT_SHORTLIST=30;
-const BALLOT_EXPECT={GK:.03,CB:.09,FB:.15,DM:.13,CM:.21,AM:.40,W:.45,ST:.56};
+/* توقّع الأهداف لكل مركز: نفس أرقام محاكي المباراة بالظبط (posG في نهاية الموسم)،
+   عشان أرقام المجال العالمي تبقى من نفس الموديل اللي بيلعب بيه اللاعب */
+const BALLOT_EXPECT={GK:.01,CB:.04,FB:.06,DM:.08,CM:.14,AM:.32,W:.35,ST:.60};
 const BALLOT_CRIT={ind:{ar:"الأداء الفردي",en:"individual performance"},
   team:{ar:"البطولات ونتايج الفريق",en:"trophies and team results"},
   cls:{ar:"اللعب النظيف",en:"fair play"}};
@@ -2105,7 +2107,7 @@ function worldField(s){
     const lasts=names.last.slice().sort((a,b)=>simHash(seed+conf+"l"+a[1])-simHash(seed+conf+"l"+b[1]));
     const used={},usedName=GLOBAL_USED_NAME;
     // نص المجال من أعلى الأندية (أندية الصف الأول)، والباقي من باقي القائمة
-    const fromElite=Math.ceil(BALLOT_FIELD[conf]*.55);
+    const fromElite=Math.ceil(BALLOT_FIELD[conf]*.62);
     const topN=Math.max(fromElite+4,Math.round(pool.length*.12));
     for(let k=0;k<BALLOT_FIELD[conf]&&k<pool.length;k++){
       const elite=k<fromElite;
@@ -2123,8 +2125,8 @@ function worldField(s){
       c.nm=pick;
       out.push({id:c.league+":"+c.idx,league:c.league,idx:c.idx,st:c.st,conf,pos:["ST","W","AM","CM","DM","CB","FB","GK"][Math.floor(simHash(seed+"p"+c.league+c.idx)*8)],
         name:c.nm||[firsts[0][0]+" "+lasts[0][0],firsts[0][1]+" "+lasts[0][1]],
-        base:Math.round((elite?clamp(86+(c.st-88)*.30+simHash(seed+"b"+c.league+c.idx)*7,82,97)
-          :clamp(70+(c.st-64)*.52+simHash(seed+"b"+c.league+c.idx)*9,72,92))*10)/10});
+        base:Math.round((elite?clamp(88+(c.st-88)*.35+simHash(seed+"b"+c.league+c.idx)*6,84,97)
+          :clamp(72+(c.st-64)*.52+simHash(seed+"b"+c.league+c.idx)*9,74,93))*10)/10});
     }
   }
   s.worldField=out;
@@ -2179,20 +2181,24 @@ function leagueLevel(leagueId){
 }
 /* المعايير التلاتة، كل واحد من ١٠٠، والمجموع موزون زي ما الجايزة بتتقرا:
    الأداء الفردي الأول، وبعده الفريق وبطولاته، وبعدهم السلوك */
-function ballotCriteria(c){
+/* الأداء الفردي الخام: التقييم + المساهمة بالنسبة لمركز اللاعب + الجوايز الفردية،
+   مضروب في قوة الدوري. الرقم ده بيقارن بأحسن رقم في المجال في نفس الموسم، مش بمقياس مطلق. */
+function rawIndOf(c){
   const apps=Math.max(1,c.apps||0),expect=BALLOT_EXPECT[c.pos]||.2;
   const per=(c.goals||0)+.6*(c.assists||0),rate=per/apps;
   const dec=Math.min(12,(c.awards||[]).reduce((n,k)=>n+({"هداف الدوري":2.5,"أفضل لاعب في الدوري":3,"أفضل لاعب في أوروبا":3,"أفضل لاعب في القارة":2.5,"أحسن لاعب شاب في الدوري":1}[k]||0),0));
-  // رقم في دوري قوي غير رقم في دوري ضعيف: الأداء الفردي بيتوزن بقوة الدوري
   const lvl=leagueLevel(c.league);
-  const rawInd=clamp((c.rating-6.2)/2.4,0,1)*56+clamp(rate/Math.max(expect,.05),0,1.35)/1.35*32+dec;
-  const ind=clamp(rawInd*clamp(.62+.42*lvl,.62,1.04),0,100);
+  const raw=clamp((c.rating-6.2)/2.4,0,1)*56+clamp(rate/Math.max(expect,.05),0,1.35)/1.35*32+dec;
+  return clamp(raw*clamp(.62+.42*lvl,.62,1.04),0,100);
+}
+function ballotCriteria(c,ref){
+  const ind=clamp(ref>0?(rawIndOf(c)/ref)*100:rawIndOf(c),0,100);
   const el=BIG5.includes(clubCountry(c.league))?1:(c.conf==="UEFA"?.72:c.conf==="CONMEBOL"?.82:.55);
   let team=0;
   if(c.leagueWon)team+=22*el;
   if(c.cupWon)team+=6*el;
   if(c.cont){
-    if(c.cont.won)team+=c.cont.conf==="UEFA"?26:19;
+    if(c.cont.won)team+=c.cont.conf==="UEFA"?(c.cont.tier===1?26:11):(c.cont.tier===1?19:8);
     else if(c.cont.stage===2)team+=c.cont.conf==="UEFA"?15:10;
     else if(c.cont.stage===4)team+=c.cont.conf==="UEFA"?9:6;
   }
@@ -2262,7 +2268,10 @@ function worldBallot(s,f,international){
   const season=f.season,seed=s.worldSeed||"w";
   const cands=field.map(c=>worldCandidateSeason(s,c,season));
   const you=ballotPlayerEntry(s,f,international);
-  const all=cands.concat([you]).map(c=>({c,cr:ballotCriteria(c)}));
+  // المرجع: أحسن أداء فردي في المجال الموسم ده، واللاعب بيتقاس عليه
+  const entries=cands.concat([you]);
+  let ref=0;for(const c of entries)ref=Math.max(ref,rawIndOf(c));
+  const all=entries.map(c=>({c,cr:ballotCriteria(c,ref)}));
   // القائمة المختصرة: أعلى ٣٠ بالمعايير. مفيش شرط نسبة للدخول
   const ranked=all.slice().sort((a,b)=>b.cr.total-a.cr.total);
   const inList=ranked.slice(0,BALLOT_SHORTLIST).some(x=>x.c.id==="you");
@@ -2270,7 +2279,7 @@ function worldBallot(s,f,international){
   const board=runBallot(ranked.slice(0,BALLOT_SHORTLIST),season,seed);
   const youRow=board.find(x=>x.c.id==="you")||null;
   const winner=board[0]||null;
-  const parts=ballotCriteria(you);
+  const parts=ballotCriteria(you,ref);
   const out={score:parts.total,parts,nominated:inList,fieldRank:ranked.findIndex(x=>x.c.id==="you")+1,fieldSize:all.length,
     voters:BALLOT_VOTERS,youClub:you.club,points:youRow?youRow.pts:0,rank:youRow?youRow.rank:null,firsts:youRow?youRow.firsts:0,
     wins:!!(youRow&&youRow.rank===1),podium:!!(youRow&&youRow.rank<=3),
