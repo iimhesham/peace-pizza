@@ -413,6 +413,7 @@ function lifeModal(){
   if(!s.partner)rows.push({id:"meet",label:P("ابدأ علاقة","Start a relationship"),sub:s.age<19?P("لازم تكون ١٩ سنة","You have to be 19"):P("ممكن تلاقي حد — بتبدأ علاقة","You might meet someone — it starts a relationship")});
   if(s.partner&&!s.partner.married)rows.push({id:"marry",label:P("اتجوز "+s.partner.name,"Marry "+s.partner.name),sub:P("فرح بيكلّف فلوس · سعادة كبيرة","A wedding costs money · big happiness")});
   if(s.partner&&s.partner.married&&(s.kids||[]).length<3)rows.push({id:"kid",label:P("خلف عيل","Have a child"),sub:P("سعادة تزيد · مصاريف تزيد","More happiness · more costs")});
+  if(s.partner)rows.push({id:"family",label:P("اقعد مع العيلة","Spend the day with family"),sub:P("البيت يرجع قريب · طاقة تنقص","Closer at home · less fitness")});
   rows.push({id:"friends",label:P("اخرج مع صحابك","Go out with your friends"),sub:P("سعادة تزيد · طاقة تنقص","More happiness · less fitness")});
   rows.push({id:"charity",label:P("اتبرع لجمعية","Donate to a charity"),sub:P("سمعة تزيد · فلوس تنقص","More reputation · less money")});
   rows.push({id:"party",label:P("حفلة في بيتك","Party at your place"),sub:P("شهرة وسعادة · انضباط ينقص","Fame and happiness · less discipline")});
@@ -425,6 +426,7 @@ function lifeModal(){
     box.querySelectorAll("[data-life]").forEach(el=>el.onclick=()=>{
       const id=el.dataset.life;
       if(id==="meet")CS.meetPartner(state);
+      else if(id==="family")CS.familyTime(state);
       else if(id==="marry")CS.marry(state);
       else if(id==="kid")CS.haveKid(state);
       else CS.socialDo(state,id);

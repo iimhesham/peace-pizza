@@ -215,12 +215,12 @@ const self=[
  {id:"video",label:"تحليل ماتشاتك",cost:"عقلية تزيد 1 · تعليم يزيد 1",e:{mental:1,edu:1},log:"قعدت تتفرج على ماتشاتك وتاخد ملاحظات."}
 ];
 const purchases=[
- {id:"phone",label:"موبايل جديد",price:0.03,keep:0,desc:"حاجة صغيرة لنفسك",e:{morale:3}},
- {id:"watch",label:"ساعة غالية",price:0.25,keep:0,desc:"شكل قدام الناس",e:{morale:4,fame:1.5}},
- {id:"car",label:"عربية",price:1.2,keep:0.02,desc:"تريحك في المشاوير · مصاريف سنوية",e:{morale:6,fame:2}},
- {id:"flat",label:"شقة",price:4,keep:0.03,desc:"بيت ليك · مصاريف سنوية",e:{morale:9}},
- {id:"villa",label:"فيلا",price:15,keep:0.08,desc:"بيت كبير · مصاريف كبيرة",e:{morale:12,fame:4}},
- {id:"family",label:"أساعد أهلي",price:0.5,keep:0,desc:"فلوس لأهلك — سعادة من غير شهرة",e:{morale:8,rep:.5}}
+ {id:"phone",label:"موبايل جديد",labelEn:"new phone",price:0.03,keep:0,desc:"حاجة صغيرة لنفسك",e:{morale:3}},
+ {id:"watch",label:"ساعة غالية",labelEn:"expensive watch",price:0.25,keep:0,desc:"شكل قدام الناس",e:{morale:4,fame:1.5}},
+ {id:"car",label:"عربية",labelEn:"car",price:1.2,keep:0.02,desc:"تريحك في المشاوير · مصاريف سنوية",e:{morale:6,fame:2}},
+ {id:"flat",label:"شقة",labelEn:"flat",price:4,keep:0.03,desc:"بيت ليك · مصاريف سنوية",e:{morale:9}},
+ {id:"villa",label:"فيلا",labelEn:"villa",price:15,keep:0.08,desc:"بيت كبير · مصاريف كبيرة",e:{morale:12,fame:4}},
+ {id:"family",label:"أساعد أهلي",labelEn:"support for your family",price:0.5,keep:0,desc:"فلوس لأهلك — سعادة من غير شهرة",e:{morale:8,rep:.5}}
 ];
 /* ---------- حياة اجتماعية ---------- */
 const socialActions=[

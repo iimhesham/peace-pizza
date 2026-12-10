@@ -864,7 +864,7 @@ function retiredNode(s){
       }
       if(best.club)out.push(["أطول إقامة",(uiEn()?best.en:best.club)+" — "+cnt(best.n,"season")]);
       const peakClub=h.slice().sort((a,b)=>(b.st||0)-(a.st||0))[0];
-      if(peakClub)out.push(["أعلى نادي لعبته",uiEn()?(peakClub.clubEn||peakClub.club):peakClub.club]);
+      if(peakClub)out.push(["أعلى نادي لعبت فيه",uiEn()?(peakClub.clubEn||peakClub.club):peakClub.club]);
       return out;
     })(),
     after:s.after||null
@@ -1001,6 +1001,14 @@ function marry(s){
   pushLog(s,"اتجوزت "+s.partner.name+" — الفرح كلّف "+money(cost)+".","good");
   return node(s);
 }
+function familyTime(s){
+  if(!s.partner)return node(s);
+  s.partner.close=clamp(s.partner.close+14,0,100);
+  s.energy=clamp(s.energy-5,5,100);
+  s.morale=clamp(s.morale+3,0,100);
+  pushLog(s,LB2(()=>"قعدت يوم كامل مع "+s.partner.name+" — البيت رجع قريب.",()=>"You spent a whole day with "+s.partner.name+" — the two of you are close again."),"good");
+  return node(s);
+}
 function haveKid(s){
   if(!s.partner||!s.partner.married)return node(s);
   if(s.kids.length>=3)return node(s);
@@ -1026,7 +1034,7 @@ function choose(s,i){
     if(o){
       applyDecision(s,o);
       s.usedDecisions=s.usedDecisions||[];s.usedDecisions.push(d.id);
-      pushLog(s,LB2(()=>"قرار: "+d.title+" — "+o.label+".",()=>"Decision: "+t1(d.title)+" — "+t1(o.label)+"."),"choice");
+      pushLog(s,LB2(()=>"قرار: "+d.title+".",()=>"Decision: "+t1(d.title)+"."),"choice");
       if(o.delayed){
         s.delayed=s.delayed||[];
         s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title,out:o.out});
@@ -1659,7 +1667,43 @@ function endSeason(s){
   // مصاريف الحياة والصيانة
   const living=0.04+(s.upkeep||0)+s.kids.length*0.02;
   s.money=Math.max(0,s.money-living);
-  if(s.money<=0.01)pushLog(s,"فلوسك خلصت — لازم تقلل المصاريف.","bad");
+  if(s.money<=0.01){
+    pushLog(s,LB2(()=>"فلوسك خلصت — لازم تقلل المصاريف.",()=>"Your money is gone. You have to cut the spending."),"bad");
+    // المصاريف اللي بتسحب كل موسم بتاكل الجيب: أول حاجة بتتباع أغلى حاجة بتصرف
+    const owned=(s.items||[]).filter(x=>x&&PURCHASES.some(p=>p.id===x.id&&p.keep));
+    if(owned.length){
+      const worst=owned.slice().sort((a,b)=>{
+        const ka=(PURCHASES.find(p=>p.id===a.id)||{}).keep||0, kb=(PURCHASES.find(p=>p.id===b.id)||{}).keep||0;
+        return kb-ka;})[0];
+      const pr=PURCHASES.find(p=>p.id===worst.id);
+      const back=Math.round(pr.price*.55*1000)/1000;
+      s.upkeep=Math.max(0,Math.round(((s.upkeep||0)-pr.keep)*1000)/1000);
+      s.items=s.items.filter(x=>x!==worst);
+      s.money+=back;
+      s.morale=clamp(s.morale-6,5,95);
+      pushLog(s,LB2(()=>"مش قادر تغطي مصاريف "+pr.label+" — بعته بـ"+money(back,false)+" وربّيت نفسك.",
+        ()=>"You could not cover the "+((pr.labelEn)||pr.label)+" any more — you sold it for "+money(back,true)+"."),"bad");
+    }
+  }
+  // العيلة بتطلب وقت: القرب بينقص كل موسم لو مفيش حد بيسأل
+  if(s.partner){
+    const kidCount=(s.kids||[]).length;
+    s.partner.close=clamp(s.partner.close-(2.5+kidCount*1.5),0,100);
+    if(s.partner.close<20&&!s.partner.warned){
+      s.partner.warned=true;
+      s.morale=clamp(s.morale-5,5,95);
+      pushLog(s,LB2(()=>"البيت بقى بعيد — "+s.partner.name+" حاسة إنك مش موجود، والكورة واخداك كلها.",
+        ()=>"Home has gone quiet — "+s.partner.name+" feels you are never there, that football has all of you."),"bad");
+    }
+    if(s.partner.married&&s.partner.close<8&&chance(.45)){
+      const cost=Math.max(.2,(s.contract.wage||.05)*1.5);
+      s.money=Math.max(0,s.money-cost);
+      s.morale=clamp(s.morale-14,5,95);
+      pushLog(s,LB2(()=>"اتطلقت من "+s.partner.name+" — البيت اتكسر، والمصاريف زادت كمان.",
+        ()=>"Divorced from "+s.partner.name+" — the marriage broke up, and it cost you as well."),"bad");
+      s.partner=null;
+    }
+  }
   if(pos<=3&&chance(.5)){const b=wage*.4;s.money+=b;s.earned+=b;}
   if(goals&&s.contract.goalB){const gb=goals*s.contract.goalB;s.money+=gb;s.earned+=gb;}
 
@@ -1716,9 +1760,9 @@ function endSeason(s){
   s.followers=Math.max(0,Math.round((s.followers||0)*(s.postedThisSeason?1.12:0.94)+fGain));
   s.postedThisSeason=false;
   // سبونسورات
-  if(s.fame>25&&s.sponsors.length<3&&chance(.45)){
+  if((s.fame>25||(s.followers||0)>50000)&&s.sponsors.length<3&&chance(.45)){
     const nm=pick(SPONSOR_NAMES.filter(x=>!s.sponsors.some(y=>y.name===x)));
-    if(nm){const per=Math.round((0.02+s.fame*0.004)*1000)/1000;s.sponsors.push({name:nm,per});
+    if(nm){const per=Math.round((0.02+s.fame*0.004+Math.min((s.followers||0)/400000,0.06))*1000)/1000;s.sponsors.push({name:nm,per});
       pushLog(s,LB2(()=>"سبونسور جديد: "+nm+" — "+money(per,false)+" في السنة.",()=>
         "New sponsor: "+(SPONSOR_EN[nm]||nm)+" — "+money(per,true)+" a year."),"good");}
   }
@@ -2178,7 +2222,7 @@ function afterReport(s){
 const API={newGame,node,choose,act,advance,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
-  SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,freeNode,
+  SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
   DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,
   SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
   requestNode,resolveRequest};
