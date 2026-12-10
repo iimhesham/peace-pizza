@@ -854,7 +854,7 @@ function retiredNode(s){
       const byGoals=h.slice().sort((a,b)=>(b.goals||0)-(a.goals||0))[0];
       if(byGoals&&byGoals.goals)out.push(["أكتر موسم تهديف",(uiEn()?(byGoals.clubEn||byGoals.club):byGoals.club)+" · "+byGoals.season+" — "+cnt(byGoals.goals,"goal")]);
       const byApps=h.slice().sort((a,b)=>(b.apps||0)-(a.apps||0))[0];
-      if(byApps&&byApps.apps)out.push(["أكتر موسم مشاركة",byApps.season+" — "+cnt(byApps.apps,"match")]);
+      if(byApps&&byApps.apps)out.push(["أكتر موسم مشاركة",(uiEn()?(byApps.clubEn||byApps.club):byApps.club)+" · "+byApps.season+" — "+cnt(byApps.apps,"match")]);
       // أطول إقامة في نادي واحد
       let best={club:null,en:null,n:0},cur={club:null,en:null,n:0};
       for(const r of h){
