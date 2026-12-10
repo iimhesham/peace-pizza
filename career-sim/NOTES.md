@@ -494,3 +494,32 @@ Checkpoint numbers (200-career runs, seeds 21 and 8): home giant 74+ reached 27/
 - **تحذير تحت ١٥٪:** أي بار حالة تحت ١٥ بيحمرّ (الشريط والرقم والليبل) — الإحصائية المنهارة بقت واضحة بدل ما تكون زينة.
 - **غرفة الملابس:** رقم مخفي (`s.room`) بيتحرك مع كل قرار من الثقة والسمعة، ومحدش بيشوفه غير في موضعين: سطر الكابتن (معاك / منقسمة / ضدك / ضاعت) وكارت الاعتزال ("غرفة الملابس في الآخر").
 - **كمّل الموسم:** زرار بيمشي بالفترات الباقية بالافتراضي وبيقف أول ما يحصل حاجة تستاهل وقفة (قرار، إصابة، تقرير). اللاعب اللي عايز يخلص الموسم في تاب واحد بقى عنده، واللي عايز يقرر كل حاجة لسه عنده التفاصيل.
+
+## Decision expansion, pack 1 (v113)
+
+The audited 61-decision set was too small to survive a career: at ~4 decisions a
+season, a 20-season save drew from the same well more than once and the player
+learned the answer key. Expansion runs in themed packs. Pack 1 adds 12, taking
+the file to 73.
+
+- **Derby pack (p62-p65)** — the Cairo derby, the Istanbul derby, a Milan derby,
+  and a stoppage-time derby penalty. Local rivalries, not generic "big match".
+  All four are `where:"eg"`-or-generic and gated on `derby` context.
+- **Agent pack (p66-p69)** — the agent takes a cut of a boot deal, sells the
+  player to a club he does not want, pushes a move to a star team too early,
+  and a Gulf offer that pays triple. The agent is a person with his own
+  interests, not an advisor who works for free.
+- **Media pack (p70-p73)** — a TV segment declaring the player finished, a
+  journalist fishing for a dressing-room story, a restaurant bill, and a
+  teammate asking him to fake an injury.
+
+Repetition is prevented structurally: `decOpen` checks `usedDecisions` before a
+decision can be drawn, so a decision seen once cannot come back in the same
+career. With 73 authored decisions the no-repeat pool now covers a long save.
+
+Dominance audit re-run over all 73 after the pack landed. Two new decisions
+were dominant and were fixed by cost, not by nerfing the reward: p65 (hit the
+derby penalty first time) now costs fitness, p70 (answer the "finished" segment
+on the pitch) now costs fitness too. `d23` remains dominant and is left
+deliberately — see the d23 note above; a loan being the right move for a young
+player is a truth about football, not an audit failure.

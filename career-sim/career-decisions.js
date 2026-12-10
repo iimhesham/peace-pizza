@@ -4157,6 +4157,559 @@ const decisions=[
    "chance": 1.0,
    "once": true
   }
+ },
+ {
+  "id": "p62",
+  "n": 62,
+  "sec": "extra",
+  "title": "الديربي: الأهلي والزمالك",
+  "titleEn": "The derby: Ahly and Zamalek",
+  "text": "المدرب بيقولك إن الديربي مش ماتش عادي، والجمهور بيسأل عليك في الشارع. لو لعبت وهزأت، هتبقى نجم البلد. لو خسرت، هيتقال إنك بتضيع في الماتشات الكبيرة.",
+  "textEn": "The coach tells you the derby is not a normal game, and strangers stop you in the street. Play well and the whole country knows your name. Lose it and they say you vanish in the big ones.",
+  "options": [
+   {
+    "label": "ألعب على المسؤولية وأنا متوتر",
+    "labelEn": "Play with the weight on me",
+    "d": {
+     "m": 10,
+     "t": 1,
+     "f": -1,
+     "r": 2,
+     "h": -1
+    }
+   },
+   {
+    "label": "ألعب حر ومش بحسب حاجة",
+    "labelEn": "Play free, count nothing",
+    "d": {
+     "m": 10,
+     "t": -1,
+     "f": 0,
+     "r": 1,
+     "h": 2
+    }
+   },
+   {
+    "label": "أطلب أقعد على الدكة",
+    "labelEn": "Ask to sit it out",
+    "d": {
+     "m": -30,
+     "t": -2,
+     "f": 2,
+     "r": -2,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 18,
+   "maxAge": 34,
+   "where": "eg",
+   "chance": 0.5
+  }
+ },
+ {
+  "id": "p63",
+  "n": 63,
+  "sec": "extra",
+  "title": "الديربي: المشجعين على باب التدريب",
+  "titleEn": "The derby: fans at the training gate",
+  "text": "قبل الديربي بمية ساعة، مئات المشجعين وقفوا على بوابة التمرين وعايزين يشوفوك. الأمن بيقول إن الخروج من الباب ده مش آمن، والباب التاني بعيد عنهم.",
+  "textEn": "Two hours before the derby, hundreds of fans are at the training gate and they want to see you. Security says the front gate is not safe and the other gate is out of their way.",
+  "options": [
+   {
+    "label": "أخرج لهم وأسلّم عليهم",
+    "labelEn": "Go out and greet them",
+    "d": {
+     "r": 2,
+     "f": -1,
+     "t": -1,
+     "h": 2
+    }
+   },
+   {
+    "label": "أخرج من الباب التاني",
+    "labelEn": "Leave by the back gate",
+    "d": {
+     "r": -1,
+     "t": 1,
+     "h": 0
+    }
+   },
+   {
+    "label": "أطلب من النادي يخرج حد يكلمهم",
+    "labelEn": "Ask the club to send someone out",
+    "d": {
+     "r": 0,
+     "t": 0,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 18,
+   "maxAge": 34,
+   "where": "eg",
+   "chance": 0.4
+  }
+ },
+ {
+  "id": "p64",
+  "n": 64,
+  "sec": "extra",
+  "title": "الديربي: التحام أول دقيقة",
+  "titleEn": "The derby: a tackle in the first minute",
+  "text": "أول دقيقة في الديربي، والكورة بينك وبين لاعب معروف بالخشونة. لو دخلتله قوي هتكسب الجمهور وتاخد كارت. لو سبتها، هو اللي هيدخل عليك.",
+  "textEn": "First minute of the derby, the ball is between you and the player everyone knows for going in hard. Go in strong and the crowd is yours, with a card to go with it. Pull out and he goes in on you.",
+  "options": [
+   {
+    "label": "أدخل قوي وأكسب الجمهور",
+    "labelEn": "Go in hard and take the crowd",
+    "d": {
+     "r": 2,
+     "t": 1,
+     "f": -2,
+     "h": 1
+    }
+   },
+   {
+    "label": "أسيبها وألعب بالعقل",
+    "labelEn": "Pull out and play smart",
+    "d": {
+     "r": -1,
+     "t": 0,
+     "f": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أستفزه بالكلام",
+    "labelEn": "Wind him up",
+    "d": {
+     "r": 1,
+     "t": 0,
+     "f": -1,
+     "h": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 34,
+   "chance": 0.4
+  }
+ },
+ {
+  "id": "p65",
+  "n": 65,
+  "sec": "extra",
+  "title": "الديربي: الهدف في الوقت بدل الضايع",
+  "titleEn": "The derby: a goal in stoppage time",
+  "text": "الدقيقة ٩٤، والنتيجة تعادل. الكورة جاتلك في المنطقة وانت لوحدك مع الحارس. المدرب بيصرخ، والملعب ساكت.",
+  "textEn": "94th minute, the game is level, the ball falls to you alone with the keeper. The coach is screaming and the ground has gone quiet.",
+  "options": [
+   {
+    "label": "أسدد على طول",
+    "labelEn": "Hit it first time",
+    "d": {
+     "m": 5,
+     "t": 2,
+     "r": 2,
+     "h": 1,
+     "f": -1.0
+    }
+   },
+   {
+    "label": "أهديها وأدور على زميل",
+    "labelEn": "Take a touch and look for a teammate",
+    "d": {
+     "m": 5,
+     "t": -1,
+     "r": 0,
+     "h": -1
+    }
+   },
+   {
+    "label": "أجري بيها للركنة وأكسب وقت",
+    "labelEn": "Run it to the corner and kill the clock",
+    "d": {
+     "m": 5,
+     "t": -2,
+     "r": -1,
+     "h": 0
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 34,
+   "chance": 0.35
+  }
+ },
+ {
+  "id": "p66",
+  "n": 66,
+  "sec": "extra",
+  "title": "وكيلك عايز عمولة زيادة",
+  "titleEn": "Your agent wants a bigger cut",
+  "text": "وكيلك بيقول إنه تعب في الصفقة الجديدة وعايز نسبة أكبر من غير ما يقولك قبل ما توقّع. هو اللي جابلك العرض، بس الرقم اللي بيطلبه مش في العقد.",
+  "textEn": "Your agent says he worked the new deal and wants a bigger cut, raised after you signed. He is the one who brought the offer, but the number is not in the contract.",
+  "options": [
+   {
+    "label": "أدفعله وأحافظ على العلاقة",
+    "labelEn": "Pay him and keep the relationship",
+    "d": {
+     "$": -15,
+     "h": 1,
+     "t": 0
+    }
+   },
+   {
+    "label": "أرفض وأفكر أغير وكيل",
+    "labelEn": "Refuse and think about changing agent",
+    "d": {
+     "$": 0,
+     "h": -2,
+     "k": -1
+    }
+   },
+   {
+    "label": "أتفق معاه على نسبة من الجاي",
+    "labelEn": "Agree a cut of the next deal",
+    "d": {
+     "$": -5,
+     "h": 0,
+     "k": 1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 20,
+   "maxAge": 34,
+   "need": "agent",
+   "chance": 0.5
+  }
+ },
+ {
+  "id": "p67",
+  "n": 67,
+  "sec": "extra",
+  "title": "وكيلك بيبيعك لنادي مش عايزه",
+  "titleEn": "Your agent is selling you to a club you do not want",
+  "text": "وكيلك جابلِك عرض من نادي أقل، بس عمولته فيه أعلى. بيقولك إن الدقائق هناك مضمونة، وانت عارف إن الدوري هناك أضعف.",
+  "textEn": "Your agent brings an offer from a smaller club where his commission is bigger. He says the minutes are guaranteed; you know the league is weaker.",
+  "options": [
+   {
+    "label": "أوافق وألعب",
+    "labelEn": "Agree and play",
+    "d": {
+     "m": 25,
+     "t": -1,
+     "r": -1,
+     "$": 20,
+     "h": -1
+    }
+   },
+   {
+    "label": "أرفض وأفضل مكاني",
+    "labelEn": "Refuse and stay",
+    "d": {
+     "m": -15,
+     "t": 1,
+     "r": 1,
+     "$": -5,
+     "h": 1
+    }
+   },
+   {
+    "label": "أكلم النادي الكبير بنفسي",
+    "labelEn": "Call the bigger club myself",
+    "d": {
+     "m": 5,
+     "t": 0,
+     "r": 1,
+     "k": 1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 33,
+   "need": "agent",
+   "chance": 0.45
+  }
+ },
+ {
+  "id": "p68",
+  "n": 68,
+  "sec": "extra",
+  "title": "وكيلك بقى نجم أكبر منك",
+  "titleEn": "Your agent is becoming the story",
+  "text": "وكيلك بقى بيتكلم في التلفزيون أكتر منك، وبيقول قرارات منسوبة ليك مش عارفها. الناس بقت تسميه «وكيل اللاعبين».",
+  "textEn": "Your agent is on TV more than you are, announcing decisions in your name you never made. People are starting to call him the players' agent.",
+  "options": [
+   {
+    "label": "أكلمه وحدد الحدود",
+    "labelEn": "Sit him down and set limits",
+    "d": {
+     "t": 1,
+     "h": 1,
+     "k": -1
+    }
+   },
+   {
+    "label": "أسيبها — هو بيجيب شغل",
+    "labelEn": "Leave it, he brings work",
+    "d": {
+     "k": 1,
+     "r": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أغير وكيل بهدوء",
+    "labelEn": "Change agent quietly",
+    "d": {
+     "$": -10,
+     "h": 0,
+     "k": 1,
+     "t": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 22,
+   "maxAge": 34,
+   "need": "agent",
+   "chance": 0.4
+  }
+ },
+ {
+  "id": "p69",
+  "n": 69,
+  "sec": "extra",
+  "title": "وكيلك عايز يوديك الخليج",
+  "titleEn": "Your agent wants the Gulf",
+  "text": "وكيلك بيقول إن الخليج فلوسه أكتر من أوروبا، وإنك هتندم لو ما أخدتش العرض. انت لسه عندك حلم أوروبي.",
+  "textEn": "Your agent says the Gulf pays more than Europe and you will regret not taking it. You still have the European dream.",
+  "options": [
+   {
+    "label": "أسمع كلامه وأروح الخليج",
+    "labelEn": "Listen and take the Gulf",
+    "d": {
+     "$": 150,
+     "m": 10,
+     "r": -2,
+     "k": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أرفض وأكمل في أوروبا",
+    "labelEn": "Refuse and stay in Europe",
+    "d": {
+     "$": -20,
+     "m": 0,
+     "r": 2,
+     "k": 2,
+     "h": 1
+    }
+   },
+   {
+    "label": "أخليه يجيب العرض ويقرر النادي",
+    "labelEn": "Let him bring it and let the club decide",
+    "d": {
+     "$": 30,
+     "k": 1,
+     "h": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 23,
+   "maxAge": 32,
+   "need": "agent",
+   "chance": 0.4
+  }
+ },
+ {
+  "id": "p70",
+  "n": 70,
+  "sec": "extra",
+  "title": "إعلام: برنامج بيقول إنك خلصت",
+  "titleEn": "A show says you are finished",
+  "text": "محلل معروف قال في برنامج إنك «خلصت» وإن النادي بيضيع فلوسه فيك. اللقطة بقت viral، وكل الناس بتتكلم عنها.",
+  "textEn": "A well-known pundit said on air that you are finished and the club is wasting money on you. The clip is everywhere and everyone has an opinion.",
+  "options": [
+   {
+    "label": "أرد في التلفزيون",
+    "labelEn": "Answer on TV",
+    "d": {
+     "r": 1,
+     "t": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أسكت وأرد على الملعب",
+    "labelEn": "Say nothing and answer on the pitch",
+    "d": {
+     "m": 10,
+     "t": 1,
+     "r": 2,
+     "h": 1,
+     "f": -1.0
+    }
+   },
+   {
+    "label": "أعمل بوست طويل أشرح فيه",
+    "labelEn": "Post a long statement",
+    "d": {
+     "r": -1,
+     "t": -1,
+     "h": -1,
+     "k": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 21,
+   "maxAge": 34,
+   "chance": 0.45
+  }
+ },
+ {
+  "id": "p71",
+  "n": 71,
+  "sec": "extra",
+  "title": "إعلام: صحفي عايز قصة عن غرفة الملابس",
+  "titleEn": "A journalist wants a dressing-room story",
+  "text": "صحفي بيكلمك وبيقول إنه عنده معلومات عن مشاكل في غرفة الملابس، وعايز منك تأكيد. لو اتكلمت، الصفحات هتتقلب على المدرب.",
+  "textEn": "A journalist says he has a story about problems in the dressing room and wants you to confirm it. If you talk, the back pages turn on the coach.",
+  "options": [
+   {
+    "label": "أتكلم وأقول الحقيقة",
+    "labelEn": "Talk and tell the truth",
+    "d": {
+     "r": 1,
+     "t": -3,
+     "h": 1
+    }
+   },
+   {
+    "label": "أرفض وأقفل الموضوع",
+    "labelEn": "Refuse and shut it down",
+    "d": {
+     "t": 2,
+     "r": -1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أقول كلام عام ومفهوش حاجة",
+    "labelEn": "Give a nothing answer",
+    "d": {
+     "r": 0,
+     "t": 0,
+     "h": 0
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 20,
+   "maxAge": 34,
+   "chance": 0.4
+  }
+ },
+ {
+  "id": "p72",
+  "n": 72,
+  "sec": "extra",
+  "title": "إعلام: كاميرا بتصورك في مطعم",
+  "titleEn": "A camera catches you at a restaurant",
+  "text": "صورة ليك في مطعم فخم الساعة واحدة بالليل قبل ماتش مهم بثلاث أيام. الصورة بقت على كل الجرائد.",
+  "textEn": "A photo of you in an expensive restaurant at one in the morning, three days before a big game. It is in every paper.",
+  "options": [
+   {
+    "label": "أعتذر للجمهور والمدرب",
+    "labelEn": "Apologise to the fans and the coach",
+    "d": {
+     "t": 1,
+     "r": 1,
+     "h": -1
+    }
+   },
+   {
+    "label": "أقول إنها حياتي الشخصية",
+    "labelEn": "Say it is my private life",
+    "d": {
+     "t": -1,
+     "r": -1,
+     "h": 2
+    }
+   },
+   {
+    "label": "أسكت وأتمرن بجد",
+    "labelEn": "Say nothing and train hard",
+    "d": {
+     "m": 5,
+     "t": 1,
+     "r": 0,
+     "h": 0
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 33,
+   "chance": 0.45
+  }
+ },
+ {
+  "id": "p73",
+  "n": 73,
+  "sec": "extra",
+  "title": "إعلام: بيقولوا إنك بتتمارض",
+  "titleEn": "They say you are faking it",
+  "text": "غيبت عن التمرين يومين بسبب شد عضلي، والصحافة بتقول إنك بتتمارض عشان مش عايز تلعب الماتش الجاي.",
+  "textEn": "You missed two days with a muscle strain and the press says you are faking it to skip the next game.",
+  "options": [
+   {
+    "label": "أطلع تقرير طبي",
+    "labelEn": "Release the medical report",
+    "d": {
+     "t": 1,
+     "r": 1,
+     "h": 0
+    }
+   },
+   {
+    "label": "ألعب وأنا مش جاهز",
+    "labelEn": "Play anyway",
+    "d": {
+     "m": 10,
+     "f": -2,
+     "t": 1,
+     "r": 1
+    }
+   },
+   {
+    "label": "أكمل العلاج وأسكت",
+    "labelEn": "Finish the treatment and say nothing",
+    "d": {
+     "m": -10,
+     "f": 2,
+     "t": -1,
+     "r": -1
+    }
+   }
+  ],
+  "trig": {
+   "minAge": 19,
+   "maxAge": 34,
+   "chance": 0.4
+  }
  }
 ];
 root.CS_DECISIONS=decisions;
