@@ -176,11 +176,11 @@ html[data-theme="dark"] .cs-cash{color:var(--gold-lt)}
 }
 .cs-logtitle::after{content:"";flex:1;height:1px;background:var(--line)}
 .cs-feed{
-  flex:1 1 auto;min-height:44px;overflow-y:auto;overscroll-behavior:contain;
+  flex:1 1 auto;min-height:44px;overflow-y:auto;overscroll-behavior:contain;padding-top:6px;
   border-inline-start:1px dashed var(--line);
   padding-inline-start:8px;position:relative;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 18px),transparent 100%);
-          mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 18px),transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 18px),transparent 100%);
+          mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 18px),transparent 100%);
 }
 .cs-feed::-webkit-scrollbar{width:3px}
 .cs-feed::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}

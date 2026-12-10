@@ -12,16 +12,33 @@ const $=id=>document.getElementById(id);
 const body=document.body;
 // عزل الأرقام في RTL عشان الإشارات ما تتقلبش
 const isoNum=t=>String(t==null?"":t).replace(/[+\u2212-]?\d+(?:[.,]\d+)?(?:\/\d+)?%?/g,m=>"\u2066"+m+"\u2069");
-const escHtml=t=>isoNum(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* مراجع القرارات متخزنة كـ [اسم المصدر](لينك) — الشاشة بتعرض اسم المصدر بس */
+const stripMd=t=>String(t==null?"":t).replace(/\[([^\]]+)\]\(([^)]*)\)/g,"$1").replace(/\*\*/g,"");
+const escHtml=t=>isoNum(stripMd(t)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // كل نص بيوصل للشاشة بيعدي من طبقة الترجمة الأول (عربي = زي ما هو)
 const esc=t=>escHtml(typeof CS_TX==="function"?CS_TX(t):t);
 
-function fmtNum(n){
+/* عدّ المتابعين: في الإنجليزي K و M، وفي العربي ألف/مليون — والوحدة
+   لازم تفضل عربية عشان ما يتقريش "K16" بالعكس */
+function fmtNumEn(n){
   n=Math.round(n||0);
   if(n>=1000000)return (Math.round(n/100000)/10)+"M";
   if(n>=1000)return Math.round(n/1000)+"k";
   return String(n);
 }
+function fmtNumAr(n){
+  n=Math.round(n||0);
+  if(n>=1000000){
+    const v=Math.round(n/100000)/10;
+    return v===1?"مليون":(v===2?"مليونين":v+" ملايين");
+  }
+  if(n>=1000){
+    const v=Math.round(n/1000);
+    return v===1?"ألف":(v===2?"ألفين":v+" آلاف");
+  }
+  return String(n);
+}
+function fmtNum(n){return CS_LANG.get()==="en"?fmtNumEn(n):fmtNumAr(n);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function load(){
   try{
@@ -146,8 +163,9 @@ function renderHud(){
 /* ---------- سجل الحياة ---------- */
 function renderFeed(){
   const log=(state.log||[]).slice(-60).reverse();
+  const pair=y=>y+"/"+String((y+1)%100).padStart(2,"0");   // الموسم كامل، مش السنة بس
   $("csFeed").innerHTML=log.map(l=>
-    `<div class="cs-item ${l.kind||"info"}">${esc(l.t)}<span class="cs-tag">${l.season}</span></div>`).join("");
+    `<div class="cs-item ${l.kind||"info"}">${esc(l.t)}<span class="cs-tag">${isoNum(pair(l.season))}</span></div>`).join("");
 }
 
 /* ---------- ملف اللاعب ---------- */
@@ -337,7 +355,7 @@ function postModal(){
   const s=state;
   const done=!!s.postedThisSeason;
   const html=`<h3>السوشيال ميديا</h3>
-    <p class="cs-hint">${(s.followers||0)>0?(fmtNum(s.followers)+" متابع"):"لسه محدش يعرفك"} · `+
+    <p class="cs-hint">${(s.followers||0)>0?CS_T("post.followers",{n:fmtNum(s.followers)}):CS_T("post.unknown")} · `+
     `${done?"نزلت بوست الموسم ده خلاص":"عندك بوست واحد كل موسم"}</p>`+
     `<div class="cs-choices">`+CS.POSTS.map(p=>
       `<button class="cs-choice" data-post="${p.id}" ${done?"disabled":""}><span class="lbl">${esc(p.label)}<span class="sub">${esc(p.desc||"")}</span></span></button>`).join("")+

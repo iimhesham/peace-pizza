@@ -429,8 +429,12 @@ function effectText(e){
 }
 
 function pushLog(s,t,kind){
-  const last=s.log[s.log.length-1];
-  if(last&&last.t===t&&last.season===s.season)return;   // مفيش سطر مكرر في نفس الموسم
+  // مفيش سطر مكرر في نفس الموسم — بنبص على الموسم كله مش على آخر سطر بس
+  for(let i=s.log.length-1;i>=0;i--){
+    const e=s.log[i];
+    if(e.season!==s.season)break;
+    if(e.t===t)return;
+  }
   s.log.push({t,kind:kind||"info",season:s.season,age:s.age});
   if(s.log.length>400)s.log.shift();
 }
