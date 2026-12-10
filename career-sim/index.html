@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="theme-color" content="#050706">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="محاكي مسيرة لاعب كورة — بروتوتايب">
+<title>محاكي المسيرة — بروتوتايب</title>
+<link rel="icon" type="image/svg+xml" href="../icons/favicon.svg">
+<link rel="stylesheet" href="../css/style.css?v=10">
+<link rel="stylesheet" href="career-sim.css">
+</head>
+<body>
+<div class="app cs-app">
+
+  <header class="cs-head">
+    <div class="cs-badge">بروتوتايب · مش متضاف للموقع</div>
+    <h1 class="cs-title">محاكي المسيرة</h1>
+    <p class="cs-sub">من أكاديمية وعندك 16 سنة لحد الاعتزال. كل قرار بيفرق في المستوى والسمعة والشهرة والفلوس.</p>
+    <div class="cs-pitch"></div>
+  </header>
+
+  <!-- شاشة البداية -->
+  <section id="csStart" class="cs-start">
+    <div class="card">
+      <div class="cs-field">
+        <label class="cs-label" for="csName">اسمك</label>
+        <input id="csName" class="cs-input" type="text" maxlength="24" placeholder="اكتب اسم اللاعب" autocomplete="off">
+      </div>
+
+      <div class="cs-field">
+        <span class="cs-label">مركزك في الملعب</span>
+        <div id="csPosChips" class="cs-chips"></div>
+      </div>
+
+      <div class="cs-field">
+        <span class="cs-label">تبدأ من أكاديمية في</span>
+        <div id="csLeagueChips" class="cs-chips"></div>
+      </div>
+
+      <div class="cs-field">
+        <span class="cs-label">الدوري اللي بتحلم بيه (هتتعلم لغته)</span>
+        <div id="csDreamChips" class="cs-chips"></div>
+      </div>
+
+      <div class="cs-choices">
+        <button id="csStartBtn" class="cs-choice primary"><span class="lbl">ابدأ المسيرة</span></button>
+      </div>
+      <p class="cs-foot">اللعبة بتتحفظ على الجهاز لوحده. البروتوتايب ده فيه الأكاديمية، القرارات، التطور، العروض، التجديد، اللغة والمنتخب.</p>
+    </div>
+  </section>
+
+  <!-- اللعبة -->
+  <section id="csGame" class="hidden">
+    <div class="cs-hud" id="csHud"></div>
+    <div class="cs-feed" id="csFeed"></div>
+    <details class="cs-profile" id="csProfile">
+      <summary>ملف اللاعب — القدرات واللغات والسجل</summary>
+      <div id="csProfileBody"></div>
+    </details>
+    <div class="card cs-action" id="csAction"></div>
+    <div style="text-align:center;margin-bottom:26px">
+      <button class="cs-restart" id="csRestart">مسيرة جديدة</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="career-clubs.js"></script>
+<script src="career-engine.js"></script>
+<script src="career-ui.js"></script>
+</body>
+</html>
