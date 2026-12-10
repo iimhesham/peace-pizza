@@ -72,7 +72,7 @@ function t1(x){
   try{return compEn(x);}catch(e){return x;}
 }
 const STAGE_EN={"دور المجموعات":"group stage","دور 16":"round of 16","ربع النهائي":"quarter-final","نصف النهائي":"semi-final","النهائي":"final"};
-function stageEn(t){return STAGE_EN[t]||t;}
+function stageEn(t){return STAGE_EN[t]||CONT_STAGE_EN[t]||t;}
 function natLatin(code){return (CO[code]&&CO[code].latin)||((NATION[code]||{}).name)||code;}
 function dirEn(d){return d==="على الشمال"?"to the left":d==="على اليمين"?"to the right":"down the middle";}
 function clubName(leagueId,idx){const c=clubAt(leagueId,idx);return c?c[0]:"—";}
@@ -103,6 +103,31 @@ function leagueTitle(leagueId){
   return (lg&&lg.name)?lg.name:("دوري "+((CO[clubCountry(leagueId)]||{}).name||""));
 }
 function leagueName(leagueId){const lg=leagueById(leagueId);return lg?lg.name:"—";}
+const SPONSOR_EN={"بيبسي مصر":"Pepsi Egypt","اتصالات":"Etisalat","فودافون":"Vodafone","نايكي":"Nike",
+  "أديداس":"Adidas","لوكس":"Lux","جهينة":"Juhayna","أوراسكوم":"Orascom","طيران الإمارات":"Emirates","بنك مصر":"Banque Misr"};
+const LANG_EN={fr:"French",en:"English",es:"Spanish",it:"Italian",de:"German",pt:"Portuguese",
+  nl:"Dutch",tr:"Turkish",ar:"Arabic",ru:"Russian",el:"Greek",pl:"Polish",sv:"Swedish",da:"Danish",
+  no:"Norwegian",cs:"Czech",hr:"Croatian",sr:"Serbian",ro:"Romanian",hu:"Hungarian",bg:"Bulgarian",
+  ja:"Japanese",ko:"Korean",zh:"Chinese",fa:"Persian",he:"Hebrew",sw:"Swahili",id:"Indonesian",th:"Thai"};
+function langEn(code){return LANG_EN[code]||code;}
+function leagueNameEn(leagueId){const lg=leagueById(leagueId);return (lg&&lg.latin)?lg.latin:leagueName(leagueId);}
+function ordEn(n){n=Math.round(n||0);const v=n%100,sfx=["th","st","nd","rd"];return n+(sfx[(v-20)%10]||sfx[v]||sfx[0]);}
+/* نص بلغتين: esc() بيختار الفرع حسب اللغة لحظة الرسم */
+function LB(ar,en){return {__l:[ar,en]};}
+/* خريطة الاسم العربي للنادي → اللاتيني، من نفس ملف الأندية */
+let CLUB_AR2EN=null;
+function ar2en(x){
+  if(!CLUB_AR2EN){
+    CLUB_AR2EN={};
+    try{for(const lg of CS_LEAGUES){for(const c of (lg.clubs||[])){if(c&&c[0]&&c[1])CLUB_AR2EN[c[0]]=c[1];}}}catch(e){}
+  }
+  return CLUB_AR2EN[x]||x;
+}
+function clubFullEn(leagueId,idx){
+  const c=clubAt(leagueId,idx);if(!c)return leagueNameEn(leagueId);
+  const co=(typeof CS_COUNTRIES!=="undefined"&&CS_COUNTRIES[clubCountry(leagueId)])||null;
+  return c[1]+(co&&co.latin?" · "+co.latin:"");
+}
 
 /* أسماء البطولات المحلية — "الكأس" لوحدها مش بتقول أي كأس */
 const CUP_EN={EG:"Egypt Cup",SA:"King's Cup",AE:"UAE President's Cup",QA:"Emir of Qatar Cup",
@@ -161,6 +186,9 @@ function playTie(A,B){
   return {winner:aWin?A:B,aggA:aWin?hi:lo,aggB:aWin?lo:hi};
 }
 const CONT_STAGE={2:"النهائي",4:"نص النهائي",8:"ربع النهائي",16:"دور الـ16",32:"دور الـ32",64:"دور الـ64"};
+const CONT_STAGE_EN={"النهائي":"final","نص النهائي":"semi-final","نصف النهائي":"semi-final",
+  "ربع النهائي":"quarter-final","دور الـ16":"round of 16","دور 16":"round of 16",
+  "دور الـ32":"round of 32","دور الـ64":"round of 64","دور المجموعات":"group stage"};
 function contGoalsFor(s,ovr){
   const pg=({GK:0,CB:.04,FB:.06,DM:.08,CM:.14,AM:.32,W:.35,ST:.6})[s.pos]||.1;
   return poisson(Math.max(.02,pg*2*(ovr/72)));
@@ -207,12 +235,15 @@ function contCampaign(s,st,ovr,rating){
   s.contApps=(s.contApps||0)+myApps;
   let line;
   const gpart=myGoals>0?(" · سجلت "+cnt(myGoals,"goal")):"";
+  const gpartEn=myGoals>0?(" · scored "+myGoals+(myGoals===1?" goal":" goals")):"";
+  const cNameEn=compEn(comp.name),opEn=lostTo?ar2en(lostTo.name):"";
   if(won){
-    line="بطل "+comp.name+"!"+gpart;
+    line=LB("بطل "+comp.name+"!"+gpart,"Won the "+cNameEn+"!"+gpartEn);
   }else if((stage||2)===2){
-    line=comp.name+": خسرنا النهائي أمام "+lostTo.name+gpart;
+    line=LB(comp.name+": خسرنا النهائي أمام "+lostTo.name+gpart,cNameEn+": lost the final to "+opEn+gpartEn);
   }else{
-    line=comp.name+": خرجنا من "+CONT_STAGE[stage||2]+" على يد "+lostTo.name+gpart;
+    line=LB(comp.name+": خرجنا من "+CONT_STAGE[stage||2]+" على يد "+lostTo.name+gpart,
+      cNameEn+": out in the "+stageEn(CONT_STAGE[stage||2])+" to "+opEn+gpartEn);
   }
   const trophy=won?{t:comp.name,club:clubFull(s.club.league,s.club.idx),season:s.season,big:true,cont:comp.tier}:null;
   return {comp,conf,won,tier:comp.tier,line,trophy,goals:myGoals,apps:myApps};
@@ -345,12 +376,16 @@ function newAttrs(pos,quality){
 
 const FIRST_WORDS=["الحق ياض، الراجل ده عنده حاجة","لو اشتغل على شماله هيبقى لاعب","جسمه صغير، بس شايف الملعب",
   "أحسن واحد في سنّه في المركز ده","بيسدد بالاتنين، وده اللي بيخلي المدربين يستحملوه","ذكي من غير كورة، وده أصعب حاجة تتعلم"];
+const FIRST_WORDS_EN=["He's got something, this kid","If he works on his left he'll be a player","Small body, but he sees the pitch",
+  "The best in his age group in that position","Shoots with both feet, and that's what keeps coaches patient with him","Smart without the ball, and that's the hardest thing to teach"];
 function seedLog(s){
   const cl=clubName(s.club.league,s.club.idx);
   const pos=POSITIONS[s.pos].name;
-  pushLog(s,"سنة "+s.season+" — عندك 16 سنة، وبتلعب في أكاديمية "+cl+".","info");
+  pushLog(s,LB("سنة "+s.season+" — عندك 16 سنة، وبتلعب في أكاديمية "+cl+".",
+    "Season "+s.season+" — you're 16, playing at the "+clubNameEn(s.club.league,s.club.idx)+" academy."),"info");
   pushLog(s,"مركزك "+pos+"، والأكل والمواصلات بس اللي بتاخدهم من الأكاديمية.","info");
-  pushLog(s,"أول واحد قال عنك: «"+pick(FIRST_WORDS)+"».","good");
+  const fw=pick(FIRST_WORDS);
+  pushLog(s,LB("أول واحد قال عنك: «"+fw+"».","The first one to say it about you: «"+(FIRST_WORDS_EN[FIRST_WORDS.indexOf(fw)]||fw)+"»."),"good");
   pushLog(s,"أهلك بيسألوا: الكورة دي هتوكل عيش؟","info");
 }
 // الجنسية بتحكم البداية: ابن بلد بيبدأ في أكاديمية بلده، وأول انتقال برة
@@ -579,17 +614,20 @@ function resolveNego(s,i){
   let wage, msg, kind="good";
   if(roll<ch){
     wage=Math.min(p.base*eff,p.base*tol*1.25);
-    msg="النادي وافق على "+money(wage)+" في السنة"+(a.greed>1.2?" بعد ما وكيلك شد الحبل.":".");
+    msg=LB("النادي وافق على "+money(wage)+" في السنة"+(a.greed>1.2?" بعد ما وكيلك شد الحبل.":"."),
+      "The club agreed to "+money(wage)+" a year"+(a.greed>1.2?" after your agent squeezed them.":"."));
     a.rel=clamp(a.rel+(i===2?7:4),0,100);
   }else if(roll<ch+0.2){
     wage=p.base*tol*0.98;
-    msg="النادي رفض الزيادة وثبّت العرض على "+money(wage)+" في السنة.";
+    msg=LB("النادي رفض الزيادة وثبّت العرض على "+money(wage)+" في السنة.",
+      "The club refused the raise and held the offer at "+money(wage)+" a year.");
     a.rel=clamp(a.rel+(i===2?-2:1),0,100);
   }else{
     kind="bad";
     a.rel=clamp(a.rel-6,0,100);
     if(p.ctx==="offer"){
-      pushLog(s,"الصفقة اتفشكلت: وكيلك طلب "+money(p.base*eff)+" والنادي سحب العرض.","bad");
+      pushLog(s,LB("الصفقة اتفشكلت: وكيلك طلب "+money(p.base*eff)+" والنادي سحب العرض.",
+        "The deal collapsed: your agent asked for "+money(p.base*eff)+" and the club pulled the offer."),"bad");
       if(p.rest&&p.rest.length){s.pending={kind:"offers",offers:p.rest,note:"فاضل العروض دي"};return node(s);}
       s.pending={kind:"report",title:D("مفيش صفقة","No deal"),lines:[D("العرض اتسحب بعد طلب وكيلك المرتفع.","The offer was pulled after your agent asked high."),D("هتفضل في "+nm(s.club.league,s.club.idx)+" الموسم الجاي.","You stay at "+nm(s.club.league,s.club.idx)+" next season.")],choices:[{label:"كمّل"}]};
       s.lastReport=s.pending;
@@ -608,7 +646,8 @@ function resolveNego(s,i){
     return node(s);
   }
   s.contract={years:p.years,wage:wage,bonus:wage*.08,rel:s.contract.rel||50};
-  pushLog(s,msg+" (عقد "+cnt(p.years,"year")+")","good");
+  pushLog(s,LB((msg.__l?msg.__l[0]:msg)+" (عقد "+cnt(p.years,"year")+")",
+    (msg.__l?msg.__l[1]:msg)+" ("+p.years+"-year contract)"),"good");
   startSeason(s);
   return node(s);
 }
@@ -723,7 +762,7 @@ function retiredNode(s){
     return order.map(k=>{const ys=map.get(k);
       const nat=k.indexOf(" (المنتخب)")>=0;
       const nm=compEn(nat?k.replace(" (المنتخب)",""):k)+(nat?(uiEn()?" (national team)":" (المنتخب)"):"");
-      return nm+(ys.length?" "+ys.join("، "):"");});
+      return nm+(ys.length?" "+ys.join(uiEn()?", ":"، "):"");});
   })();
   // competitions he was part of, grouped per competition with its years, wins marked
   const compsLine=(function(){
@@ -738,7 +777,7 @@ function retiredNode(s){
     const out=[];
     map.forEach((ys,c)=>{
       const won=ys.filter(y=>wonNt.some(t=>t.t===c&&String(t.season)===y));
-      out.push(compEn(c)+(ys.length?" "+ys.join("، "):"")+(won.length?(uiEn()?" (champions "+won.join(" and ")+")":" (بطل "+won.join(" و ")+")"):""));
+      out.push(compEn(c)+(ys.length?" "+ys.join(uiEn()?", ":"، "):"")+(won.length?(uiEn()?" (champions "+won.join(" and ")+")":" (بطل "+won.join(" و ")+")"):""));
     });
     return out.slice(-4).join(" · ");
   })();
@@ -790,7 +829,7 @@ function retiredNode(s){
       return order.map(k=>{const ys=map.get(k);
       const nat=k.indexOf(" (المنتخب)")>=0;
       const nm=compEn(nat?k.replace(" (المنتخب)",""):k)+(nat?(uiEn()?" (national team)":" (المنتخب)"):"");
-      return nm+(ys.length?" "+ys.join("، "):"");});
+      return nm+(ys.length?" "+ys.join(uiEn()?", ":"، "):"");});
     })(),
     ntTrophies:(s.trophies||[]).filter(t=>t.nat),
     fame:s.fame,rep:s.rep,
@@ -1071,7 +1110,8 @@ function choose(s,i){
     if(i<3){
       const years=Math.min([2,3,4][i],s.age<18?3:5);
       s.pending={kind:"nego",ctx:"renew",years:years,base:renewWage(s),
-        text:"قررت تجدد "+cnt(years,"year")+". العرض الأساسي من النادي "+money(renewWage(s))+" في السنة — وكيلك مستني تعليماتك."};
+        text:LB("قررت تجدد "+cnt(years,"year")+". العرض الأساسي من النادي "+money(renewWage(s))+" في السنة — وكيلك مستني تعليماتك.",
+          "You said renew, "+years+" years. The club's base offer is "+money(renewWage(s))+" a year — your agent is waiting for instructions.")};
       return node(s);
     }else{
       pushLog(s,"قررت مش تجدد. هتشوف السوق.","info");
@@ -1162,7 +1202,7 @@ function cardsCheck(s,apps){
   if(y>=10)bans+=2;else if(y>=5)bans+=1;
   const red=chance(.05+(s.prof<45?.05:0));
   if(red)bans+=3;
-  s.cards={y:y,r:red?1:0};
+  s.cards={y:y,r:red?1:0};s.cardsShown=!!bans;
   if(bans){
     s.banNext=bans;
     pushLog(s,D("إنذارات: "+y+(red?" وكارت أحمر":"")+" — إيقاف "+cnt(bans,"match")+".","Bookings: "+y+(red?", plus a red card":"")+" · banned for "+cnt(bans,"match")+"."),"bad");
@@ -1347,7 +1387,7 @@ function applyDecision(s,opt){
     s.valueMod=clamp((s.valueMod||1)*(1+d.k*.04),.7,1.5);
     if(d.k>0)s.fame=clamp(s.fame+d.k*.8,0,100);
   }
-  if(d.$)s.money=Math.max(0,s.money+d.$*.05);
+  if(d.$)s.money=Math.max(0,s.money+d.$/1000);   // d.$ بالآلاف، والجيب بالملايين
   if(d.h)s.morale=clamp(s.morale+d.h*5,5,95);
 }
 function decisionNode(s){
@@ -1552,8 +1592,13 @@ function endSeason(s){
     s.morale=clamp(s.morale-6,5,95);
     pushLog(s,"إصابة في نص الموسم — غيبت "+cnt(out,"match")+" ونزلت من الحسابات.","bad");
   }
-  if(s.banNext){const b=Math.min(apps,s.banNext);apps-=b;s.banNext=0;
-    pushLog(s,"قضيت الإيقاف ("+cnt(b,"match")+") — نزلت من الحسابات.","bad");}
+  if(s.banNext){const full=s.banNext;const b=Math.min(apps,full);apps-=b;s.banNext=0;
+    if(b<full){
+      pushLog(s,LB("الإيقاف كان "+cnt(full,"match")+" وقضيت "+cnt(b,"match")+" بس — نزلت من الحسابات.",
+        "The ban was "+full+" matches, you served "+b+" — off the books."),"bad");
+    }else{
+      pushLog(s,LB("قضيت الإيقاف ("+cnt(b,"match")+") — نزلت من الحسابات.","Served the ban ("+b+" matches) — off the books."),"bad");
+    }}
   const posG=({GK:0,CB:.04,FB:.06,DM:.08,CM:.14,AM:.32,W:.35,ST:.6})[s.pos]||.1;
   let goals=Math.round(apps*posG*(ovr/70)*R(.6,1.4));
   let assists=Math.round(apps*(({GK:.01,CB:.05,FB:.18,DM:.14,CM:.28,AM:.42,W:.4,ST:.22})[s.pos]||.1)*(ovr/70)*R(.6,1.4));
@@ -1652,7 +1697,8 @@ function endSeason(s){
   if(s.fame>25&&s.sponsors.length<3&&chance(.45)){
     const nm=pick(SPONSOR_NAMES.filter(x=>!s.sponsors.some(y=>y.name===x)));
     if(nm){const per=Math.round((0.02+s.fame*0.004)*1000)/1000;s.sponsors.push({name:nm,per});
-      pushLog(s,"سبونسور جديد: "+nm+" — "+money(per)+" في السنة.","good");}
+      pushLog(s,LB("سبونسور جديد: "+nm+" — "+money(per)+" في السنة.",
+        "New sponsor: "+(SPONSOR_EN[nm]||nm)+" — "+money(per)+" a year."),"good");}
   }
   for(const sp of s.sponsors){s.money+=sp.per;s.earned+=sp.per;}
 
@@ -1690,7 +1736,7 @@ function endSeason(s){
       // السجل بيحكي اللي حصل للاعب، مش البحث اللي ورا الميكانيكا
       // سطر السجل: نتيجة اللاعب نفسها. o.out لو مكتوبة، وإلا تأثير القرار بالأرقام.
       const body=dd.out?t1(dd.out):shortEffect(dd.d||{});
-      pushLog(s,D("بعد سنتين من قرار «"+dd.title+"»: "+body,"Two years on from the «"+t1(dd.title)+"» decision: "+body),"info");
+      pushLog(s,LB("بعد سنتين من قرار «"+dd.title+"»: "+body,"Two years on from the «"+t1(dd.title)+"» decision: "+body),"info");
     }
   }
 
@@ -1701,12 +1747,13 @@ function endSeason(s){
   s.history.push(h);
 
   const lines=[];
-  lines.push("الفريق خلص "+ordinal(pos)+" في "+leagueName(s.club.league));
+  lines.push(LB("الفريق خلص "+ordinal(pos)+" في "+leagueName(s.club.league),
+    "The team finished "+ordEn(pos)+" in the "+leagueNameEn(s.club.league)));
   if(trophy.length)lines.push(D("بطولات: ","Trophies: ")+trophy.map(t1).join(D(" و "," and ")));
   if(cont&&cont.line)lines.push(cont.line);
   if(aw&&aw.length)lines.push(D("جوايز: ","Awards: ")+aw.map(a=>t1(a.t)).join(" · "));
   if(s.captain)lines.push("كنت كابتن الفريق");
-  if(s.cards&&(s.cards.y||s.cards.r))lines.push(D("إنذارات: ","Bookings: ")+s.cards.y+(s.cards.r?D(" · كارت أحمر"," · red card"):""));
+  if(s.cards&&(s.cards.y||s.cards.r)&&!s.cardsShown)lines.push(D("إنذارات: ","Bookings: ")+s.cards.y+(s.cards.r?D(" · كارت أحمر"," · red card"):""));
   if(s.squadNeed>0.72&&minutes>0.6){lines.push("مركزك كان ناقص في الفريق، فكنت أساسي وده زوّد شهرتك");}
   if(nt)lines.push(D("المنتخب: ","National team: ")+nt);
   if(s.momentLine)lines.push(s.momentLine);
@@ -1853,7 +1900,7 @@ function ntRun(s,nstr){
 // أسماء البطولات والجوايز بالإنجليزي — مجموعات مقفولة، مش جُمل مولّدة
 const COMP_EN={"كأس أمم إفريقيا":"Africa Cup of Nations","كأس آسيا":"AFC Asian Cup","كأس الخليج":"Gulf Cup",
  "كأس العرب":"Arab Cup","كأس العالم":"World Cup","دوري أبطال أوروبا":"UEFA Champions League",
- "دوري أبطال إفريقيا":"CAF Champions League","دوري أبطال أفريقيا":"CAF Champions League","دوري أبطال آسيا":"AFC Champions League",
+ "دوري أبطال إفريقيا":"CAF Champions League","دوري أبطال أفريقيا":"CAF Champions League","دوري أبطال آسيا":"AFC Champions League","الدوري الأوروبي":"Europa League","كأس إنجلترا":"FA Cup","كأس رئيس الإمارات":"UAE President's Cup","دوري أدنوك للمحترفين":"UAE Pro League","دوري نجوم قطر":"Qatar Stars League","دوري المؤتمر الأوروبي":"Conference League","كأس ليبرتادوريس":"Copa Libertadores","كأس سود أمريكانا":"Copa Sudamericana",
  "كوبا ليبرتادوريس":"Copa Libertadores","دوري أبطال الكونكاكاف":"CONCACAF Champions Cup",
  "الكرة الذهبية":"Ballon d'Or","أفضل لاعب في القارة":"Continental Player of the Year",
  "هداف الدوري":"League top scorer","أفضل لاعب في الدوري":"League Player of the Season",
@@ -1868,6 +1915,14 @@ function compEn(t){
   // كؤوس محلية: خريطة صريحة بالكأس نفسه، مش اشتقاق من البلد
   const base=t.replace(/\s*\([^)]*\)\s*$/,"").trim();
   for(const cc in CUP_NAME){if(CUP_NAME[cc]===base&&CUP_EN[cc])return CUP_EN[cc];}
+  // كأس مش في الخريطة؟ اسم البلد اللاتيني + Cup
+  if(base.indexOf("كأس")===0){
+    const cc3=Object.keys(CO).find(c=>CO[c].name&&base.indexOf(CO[c].name)>=0);
+    if(cc3)return ((CS_COUNTRIES[cc3]&&CS_COUNTRIES[cc3].latin)||CO[cc3].latin||CO[cc3].name)+" Cup";
+  }
+  // دوري مش في الجدول؟ أول دوري في نفس البلد
+  const cc4=Object.keys(CO).find(c=>CO[c].name&&base.indexOf(CO[c].name)>=0);
+  if(cc4){const lg2=L.filter(x=>clubCountry(x.id)===cc4);if(lg2.length)return lg2[0].latin||t;}
   return t;   // مش موجود؟ العربي لوحده — مفيش سطر مخلوط لغتين
 }
 /* ---------- الانتقالات ---------- */
@@ -2000,7 +2055,8 @@ function openOffers(s,force){
       release:releaseFor(c.league,valueFor(c.st,ovr,s.age)),
       comm:null,
       lang:lang,langName:(CO[clubCountry(c.league)].langName),knows:know,
-      note:lang!=="ar"&&!know?("مستواك في "+CO[clubCountry(c.league)].langName+" ضعيف — هتلعب أقل بـ4 نقاط قدرة لحد ما تتعلمها"):""
+      note:lang!=="ar"&&!know?LB("مستواك في "+CO[clubCountry(c.league)].langName+" ضعيف — هتلعب أقل بـ4 نقاط قدرة لحد ما تتعلمها",
+        "Your "+langEn(CO[clubCountry(c.league)].lang)+" is weak — you play 4 ability points down until you learn it"):""
     });
   }
   offers.forEach(o=>{o.comm=agentCommission(o.wage,o.years);});
@@ -2036,9 +2092,11 @@ function acceptOffer(s,o){
   const lang=CO[clubCountry(o.leagueId)].lang;
   if(lang!=="ar"&&!(s.langs[lang]>0)){
     s.langs[lang]=8;
-    pushLog(s,"انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" — وبدأت تتعلم "+CO[clubCountry(o.leagueId)].langName+" قبل السفر.","good");
+    pushLog(s,LB("انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" — وبدأت تتعلم "+CO[clubCountry(o.leagueId)].langName+" قبل السفر.",
+      "Moved from "+ar2en(prev)+" to "+((o.leagueId!=null)?clubFullEn(o.leagueId,o.idx):ar2en(o.clubFull||o.club))+" — and started learning "+langEn(CO[clubCountry(o.leagueId)].lang)+" before the move."),"good");
   }else{
-    pushLog(s,"انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" بـ"+money(o.wage)+" في السنة.","good");
+    pushLog(s,LB("انتقلت من "+prev+" إلى "+(o.clubFull||o.club)+" بـ"+money(o.wage)+" في السنة.",
+      "Moved from "+ar2en(prev)+" to "+((o.leagueId!=null)?clubFullEn(o.leagueId,o.idx):ar2en(o.clubFull||o.club))+" on "+money(o.wage)+" a year."),"good");
   }
   startSeason(s);
 }

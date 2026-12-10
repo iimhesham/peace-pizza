@@ -19,7 +19,11 @@ const AR_DIGITS={"\u0660":"0","\u0661":"1","\u0662":"2","\u0663":"3","\u0664":"4
 const latDigits=t=>String(t==null?"":t).replace(/[\u0660-\u0669]/g,d=>AR_DIGITS[d]||d);
 const escHtml=t=>isoNum(latDigits(t)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // كل نص بيوصل للشاشة بيعدي من طبقة الترجمة الأول (عربي = زي ما هو)
-const esc=t=>escHtml(typeof CS_TX==="function"?CS_TX(stripMd(t)):stripMd(t));
+const esc=t=>{
+  // نص بلغتين: اختار الفرع قبل أي معالجة
+  if(t&&typeof t==="object"&&t.__l)t=t.__l[(typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en")?1:0];
+  return escHtml(typeof CS_TX==="function"?CS_TX(stripMd(t)):stripMd(t));
+};
 
 /* عدّ المتابعين: في الإنجليزي K و M، وفي العربي ألف/مليون — والوحدة
    لازم تفضل عربية عشان ما يتقريش "K16" بالعكس */
