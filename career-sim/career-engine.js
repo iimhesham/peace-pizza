@@ -1520,7 +1520,18 @@ function applyDecision(s,opt){
     s.valueMod=clamp((s.valueMod||1)*(1+d.k*.04),.7,1.5);
     if(d.k>0)s.fame=clamp(s.fame+d.k*.8,0,100);
   }
-  if(d.$)s.money=Math.max(0,s.money+decMoney(s,d.$));   // نسبة من مرتبه، مش رقم دولي
+  if(d.$){
+    const delta=decMoney(s,d.$);
+    if(delta<0&&s.money+delta<0){
+      // الفلوس مش مكفية: بنقولها في اللوج بدل ما نشيل كل اللي في الجيب في صمت
+      const had=s.money,paid=had;
+      s.money=0;
+      pushLog(s,LB2(()=>"الفلوس مكفتش: كان معاك "+money(had,false)+" ودفعتهم كلهم، والحساب بقى صفر.",
+        ()=>"You could not cover it: you had "+money(had,true)+", you paid all of it, and the balance is now zero."),"bad");
+    }else{
+      s.money=Math.max(0,s.money+delta);
+    }
+  }
   if(d.h)s.morale=clamp(s.morale+d.h*5,5,95);
 }
 function decisionNode(s){
@@ -1529,7 +1540,8 @@ function decisionNode(s){
     title:d.titleEn?{__l:[d.title,d.titleEn]}:d.title,
     sub:{__l:["قرار","Decision"]},
     text:d.textEn?{__l:[d.text,d.textEn]}:d.text,
-    choices:d.options.map(o=>({label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d,s)}))};
+    choices:d.options.map(o=>{const cost=(o.d&&o.d.$<0)?Math.abs(decMoney(s,o.d.$)):0;const short=cost>s.money?(cost-s.money):0;
+      return {label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d,s),short};})};
 }
 const SELF_PER_PERIOD=2;
 
@@ -2595,7 +2607,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,setCur,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
