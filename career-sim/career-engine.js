@@ -1750,7 +1750,7 @@ function endSeason(s){
 
   const lines=[];
   lines.push(LB("الفريق خلص "+ordinal(pos)+" في "+leagueName(s.club.league),
-    "The team finished "+ordEn(pos)+" in the "+leagueNameEn(s.club.league)));
+    "The team finished "+ordEn(pos)+" in "+leagueNameEn(s.club.league)));
   if(trophy.length)lines.push(D("بطولات: ","Trophies: ")+trophy.map(x=>compEn(x)).join(D(" و "," and ")));
   if(cont&&cont.line)lines.push(cont.line);
   if(aw&&aw.length)lines.push(D("جوايز: ","Awards: ")+aw.map(a=>compEn(a.t)).join(" · "));

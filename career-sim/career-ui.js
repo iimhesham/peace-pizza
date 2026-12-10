@@ -239,6 +239,8 @@ function renderPeriod(n){
   big.disabled=false;
   const bigLbl=(n.big&&n.big.__l)?n.big.__l[(typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en")?1:0]:(n.big||"الفترة اللي بعدها");
   big.firstChild.textContent=(typeof CS_TX==="function"?CS_TX(bigLbl):bigLbl)+" ";
+  const chev=big.querySelector("span");
+  if(chev)chev.textContent=(typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en")?"\u00bb":"\u2039";
   big.onclick=()=>{CS.advance(state);save();render();};
 }
 
@@ -277,10 +279,10 @@ function modalFor(n){
     return {html:`<h3>${esc(n.title)}</h3><div class="cs-report">`+
       (n.lines||[]).map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`+
       (st.apps!=null?`<div class="cs-stats">
-        <div><b>${st.apps}</b><span>المباريات</span></div>
-        <div><b>${st.goals}</b><span>الأهداف</span></div>
-        <div><b>${st.assists}</b><span>الأسيست</span></div>
-        <div><b>${st.rating}</b><span>التقييم</span></div></div>`:"")+
+        <div><b>${st.apps}</b><span>${esc("المباريات")}</span></div>
+        <div><b>${st.goals}</b><span>${esc("الأهداف")}</span></div>
+        <div><b>${st.assists}</b><span>${esc("الأسيست")}</span></div>
+        <div><b>${st.rating}</b><span>${esc("التقييم")}</span></div></div>`:"")+
       choiceList([{label:"كمّل"}],0)};
   }
   if(n.kind==="offers"){

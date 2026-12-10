@@ -420,6 +420,10 @@ const TXEN={
 "قرارات الفترة":"Period decisions",
 "من":"of",
 "اشتري حاجة":"Buy something",
+"المباريات":"Matches",
+"الأهداف":"Goals",
+"الأسيست":"Assists",
+"التقييم":"Rating",
 "كأس الكونفدرالية الأفريقية":"CAF Confederation Cup",
 "بطل كأس الكونفدرالية الأفريقية! · سجلت ⁨\u0001⁩ goals":"CAF Confederation Cup winner! · scored \u0001 goals",
 "Trophies: كأس الكونفدرالية الأفريقية":"Trophies: CAF Confederation Cup",
@@ -1060,6 +1064,7 @@ const TXEN={
 "لو سجل، بيبقى أساسي حتى بعد رجوع المصاب. لو ما سجلش، بيرجع للدكة وبيبقى عنده سمعة \"اللي جاتله فرصة وضيّعها\".":"Score and you stay a starter even when the injured man returns. Don't, and you're back on the bench as «the one who got a chance and wasted it».",
 "العيلة عايزة فرح في قاعة كبيرة، والصحاب عايزين \"فرح النجم\". الحساب: قاعة + شبكة + فرش = مبلغ كبير من أول عقد.":"The family want a big hall, your friends want a star's wedding. The bill: hall, gifts, furniture, a large sum out of your first contract.",
 /*__EN_INJECT_END__*/
+
 
 
 
