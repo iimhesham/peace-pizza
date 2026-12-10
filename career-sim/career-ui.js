@@ -121,7 +121,8 @@ function renderStart(){
   const row=(id)=>{
     seen.add(id);
     const nm=isEn?(CS.CO[id].latin||id):(CS.CO[id].name||id);
-    const lg=lgName(CS.homeLeague?CS.homeLeague(id):"egy_premier");
+    const own=(CS.homeLeague?CS.homeLeague(id):null);
+    const lg=(own===id)?lgName(own):(isEn?"No academy in the data":"من غير أكاديمية");
     return `<button class="cs-natrow ${sel.nat===id?"on":""}" data-nat="${id}" data-search="${(nm+" "+(CS.CO[id].latin||"")+" "+(CS.CO[id].name||"")).toLowerCase()}">`+
       `<span class="cs-natflag">${esc(id)}</span>`+
       `<span class="cs-natname">${esc(nm)}</span>`+
@@ -137,7 +138,9 @@ function renderStart(){
   if(rest.length)html+=`<div class="cs-natregion" data-region="other">${esc(isEn?"Other":"بلاد تانية")}</div><div class="cs-natrows">${rest.map(row).join("")}</div>`;
   $("csNatList").innerHTML=html;
   filterNat();
-  $("csAcad").textContent=lgName(CS.homeLeague?CS.homeLeague(sel.nat):"egy_premier");
+  const ownSel=(CS.homeLeague?CS.homeLeague(sel.nat):null);
+  $("csAcad").textContent=(ownSel===sel.nat)?lgName(ownSel)
+    :(isEn?"No academy in the data — you start at the nearest league":"من غير أكاديمية في الداتا — هتبدأ من أقرب دوري");
   const LANGEN={EN:"English",ES:"Spanish",IT:"Italian",DE:"German",FR:"French"};
   $("csDreamChips").innerHTML=["EN","ES","IT","DE","FR"].map(id=>
     `<button class="cs-chip ${sel.dream===id?"on":""}" data-dream="${id}">${isEn?LANGEN[id]:CS.CO[id].langName}</button>`).join("");
@@ -346,9 +349,28 @@ function closeModal(){$("csModal").classList.remove("open");}
 
 const num=i=>`<span class="n">${i+1}</span>`;
 
+const DELTA_AR={ "$":"فلوس", f:"لياقة", k:"شهرة", h:"سعادة", m:"دقايق", r:"سمعة", t:"انضباط" };
+const DELTA_EN={ "$":"money", f:"fitness", k:"fame", h:"happiness", m:"minutes", r:"standing", t:"trust" };
+function deltaChips(c){
+  if(!c.deltas||!c.deltas.length)return c.sub?`<span class="sub">${esc(c.sub)}</span>`:"";
+  const isEn=CS_LANG.get()==="en";
+  const N=isEn?DELTA_EN:DELTA_AR;
+  const unit=k=>(k==="m")?"%":"";
+  const shown=c.deltas.filter(d=>!(d.k==="$"&&Math.abs(d.money||0)<1));
+  if(!shown.length)return c.sub?`<span class="sub">${esc(c.sub)}</span>`:"";
+  return `<span class="cs-deltas">`+shown.map(d=>{
+    const up=d.v>0;
+    const num=(d.k==="$")?((up?"+":"−")+CS.money(Math.abs(d.money),isEn)):((up?"+":"−")+Math.abs(d.v)+unit(d.k));
+    return `<span class="cs-delta ${up?"up":"down"}">${esc(N[d.k])} ${esc(num)}</span>`;
+  }).join("")+`</span>`;
+}
 function choiceList(choices,primaryAt){
   return `<div class="cs-choices">`+choices.map((c,i)=>
-    `<button class="cs-choice ${i===primaryAt?"primary":""}${c.short?" short":""}" data-i="${i}"><span class="lbl">${esc(c.label)}${c.sub?`<span class="sub">${esc(c.sub)}</span>`:""}${c.short?`<span class="sub cs-short">${esc(P("مش معاك تكفي — ناقص "+CS.money(c.short,false)+" (هتعمل نسخة أصغر)","Short "+CS.money(c.short,true)+" — you would do a smaller version"))}</span>`:""}</span></button>`).join("")+`</div>`;
+    `<button class="cs-choice ${i===primaryAt?"primary":""}${c.short?" short":""}" data-i="${i}"><span class="lbl">`+
+      `<span class="cs-ctitle">${esc(c.label)}${c.risk?` <span class="cs-risk">${esc(P("مخاطرة","risk"))}</span>`:""}</span>`+
+      `${deltaChips(c)}`+
+      `${c.short?`<span class="sub cs-short">${esc(P("مش معاك تكفي — ناقص "+CS.money(c.short,false)+" (هتعمل نسخة أصغر)","Short "+CS.money(c.short,true)+" — you would do a smaller version"))}</span>`:""}`+
+    `</span></button>`).join("")+`</div>`;
 }
 
 let offerIdx=0, lastOffers=null;
