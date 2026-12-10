@@ -92,6 +92,18 @@
 @keyframes psRise{from{opacity:0;transform:translateY(14px)}}
 @keyframes psBar{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
 </style>
+<style>
+/* مسيرتي جوه الموقع: سكشن كامل الشاشة، واللعبة نفسها في إطار جوا، والرجوع للهب */
+#masirti{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:#F4EEE0}
+#masirti.hidden{display:none!important}
+#masirti .ms-bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 12px;
+  background:#0E1A14;color:#F4EEE0;border-bottom:2px solid #C8A24A}
+#masirti .ms-bar .ms-title{font-family:'Anton',Impact,sans-serif;font-size:17px;letter-spacing:.02em;color:#E8CE8E}
+#masirti .ms-bar .ms-note{font-size:11px;color:#9FB3A5;margin-inline-start:auto}
+#masirti .ms-bar .hm-back{background:transparent;border:1px solid rgba(232,206,142,.5);color:#E8CE8E;
+  border-radius:8px;padding:6px 10px;display:grid;place-items:center;cursor:pointer}
+#masirti iframe{flex:1 1 auto;width:100%;border:0;display:block;background:#F4EEE0}
+</style>
 </head>
 
 <body class="mode-home">
@@ -303,7 +315,7 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
         <span class="hx-tags"><i>أوفلاين</i><i>ريترو</i></span>
       </span>
     </button>
-    <a class="hx-card hx-masirti" href="career-sim/" onclick="playClickSound()" aria-label="مسيرتي - محاكي مسيرة لاعب كورة من الأكاديمية للاعتزال" style="--c:#e9c97a;--ac:227,178,60;--b1:#12402a;--b2:#061a11;--rad:16px">
+    <button type="button" class="hx-card hx-masirti" data-g="masirti" data-name="مسيرتي" onclick="playClickSound();msOpen()" aria-label="مسيرتي - محاكي مسيرة لاعب كورة من الأكاديمية للاعتزال" style="--c:#e9c97a;--ac:227,178,60;--b1:#12402a;--b2:#061a11;--rad:16px">
       <span class="hx-art" aria-hidden="true">
         <svg viewBox="0 0 84 60" width="80" height="58" fill="none" stroke="#EAF3E4" stroke-width="1.4">
           <rect x="4" y="6" width="76" height="48" rx="3" opacity=".55"/>
@@ -324,7 +336,7 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
         <span class="hx-desc">من أكاديمية وعندك 16 لآخر مسيرتك. قرارات كل فترة، أحداث، وكيل، عروض وتفاوض، ومنتخب.</span>
         <span class="hx-tags"><i>أوفلاين</i><i>قصة</i></span>
       </span>
-    </a>
+    </button>
   </div>
 
   <!-- ألعاب سريعة -->
@@ -2731,6 +2743,16 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
 <div class="footer">GAME • INVESTIGATION NIGHT</div>
 </div>
 
+<section id="masirti" class="hidden" aria-label="مسيرتي - محاكي مسيرة لاعب كورة">
+  <div class="ms-bar">
+    <button class="hm-back" onclick="playClickSound();show('hub')" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <b class="ms-title">مسيرتي</b>
+    <span class="ms-note">من الأكاديمية للاعتزال</span>
+  </div>
+  <iframe id="msFrame" title="مسيرتي — محاكي مسيرة لاعب كورة" loading="lazy" referrerpolicy="same-origin"></iframe>
+</section>
 <script src="js/rand.js?v=1"></script>
 <script src="js/core.js"></script>
 <script src="js/fame.js"></script>
@@ -2743,7 +2765,7 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
 <script src="js/career-data.js"></script>
 <script src="js/career.js"></script>
 <script src="js/hub.js"></script>
-<script src="js/theme-vm.js?v=14"></script>
+<script src="js/theme-vm.js?v=15"></script>
 <script src="js/xo.js"></script>
 <script src="js/ludo-engine.js?v=6"></script>
 <script src="js/ludo.js?v=6"></script>
@@ -2774,5 +2796,15 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
 <script src="js/ucl-engine.js?v=10"></script>
 <script src="js/ucl.js?v=20"></script>
 <script src="js/init.js"></script>
+<script>
+/* مسيرتي: بتفتح جوه الموقع، والإطار بيتحمّل أول مرة بس، والنسخة ?v= بتتغير مع كل نشر */
+var MS_V="127";
+function msOpen(){
+  var f=document.getElementById("msFrame");
+  if(f&&!f.getAttribute("src"))f.setAttribute("src","career-sim/?v="+MS_V);
+  show("masirti");
+}
+window.msOpen=msOpen;
+</script>
 </body>
 </html>
