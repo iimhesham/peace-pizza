@@ -102,14 +102,64 @@ function renderStart(){
     const bn=isEn?(CS.CO[b].latin||b):(CS.CO[b].name||b);
     return an.localeCompare(bn,isEn?"en":"ar");
   });
-  $("csNatChips").innerHTML=codes.map(id=>
-    `<button class="cs-chip ${sel.nat===id?"on":""}" data-nat="${id}">${isEn?(CS.CO[id].latin||id):(CS.CO[id].name||id)}</button>`).join("");
   const lgName=id=>isEn?((CS.leagueById?CS.leagueById(id):null)||{latin:CS.leagueTitle(id)}).latin:CS.leagueTitle(id);
+  /* الجنسية: بحث + تلات/خمس مجموعات قارات، كل بلد سطر واسم دوريه تحته */
+  const REGIONS=[
+    {id:"eu",ar:"أوروبا",en:"Europe",codes:["EN","ES","IT","DE","FR","NL","PT","BE","TR","GR","RU","UA","RO","HR","RS","PL","AT","CH","DK","SE","NO","SC","CZE"]},
+    {id:"am",ar:"الأمريكتان",en:"Americas",codes:["BR","AR","UY","CO","MX","US"]},
+    {id:"af",ar:"أفريقيا",en:"Africa",codes:["EG","MA","DZ","TN","LY","SD"]},
+    {id:"as",ar:"آسيا",en:"Asia",codes:["SA","AE","QA","KW","BH","OM","IQ","JO","LB","SY","JP","KR","CN"]},
+    {id:"oc",ar:"أوقيانوسيا",en:"Oceania",codes:["AU"]}
+  ];
+  const seen=new Set();
+  const flagOf=id=>{
+    const sp={EN:"\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",SC:"\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}",CZE:"\u{1F1E8}\u{1F1FF}"}[id];
+    if(sp)return sp;
+    if(!/^[A-Z]{2}$/.test(id))return "\u{1F3F3}";
+    return String.fromCodePoint(0x1F1E6+id.charCodeAt(0)-65,0x1F1E6+id.charCodeAt(1)-65);
+  };
+  const row=(id)=>{
+    seen.add(id);
+    const nm=isEn?(CS.CO[id].latin||id):(CS.CO[id].name||id);
+    const lg=lgName(CS.homeLeague?CS.homeLeague(id):"egy_premier");
+    return `<button class="cs-natrow ${sel.nat===id?"on":""}" data-nat="${id}" data-search="${(nm+" "+(CS.CO[id].latin||"")+" "+(CS.CO[id].name||"")).toLowerCase()}">`+
+      `<span class="cs-natflag">${esc(id)}</span>`+
+      `<span class="cs-natname">${esc(nm)}</span>`+
+      `<span class="cs-natleague">${esc(lg)}</span>`+
+    `</button>`;
+  };
+  let html="";
+  for(const r of REGIONS){
+    const rows=r.codes.filter(c=>CS.CO[c]).map(row).join("");
+    if(rows)html+=`<div class="cs-natregion" data-region="${r.id}">${esc(isEn?r.en:r.ar)}</div><div class="cs-natrows">${rows}</div>`;
+  }
+  const rest=codes.filter(c=>!seen.has(c));
+  if(rest.length)html+=`<div class="cs-natregion" data-region="other">${esc(isEn?"Other":"بلاد تانية")}</div><div class="cs-natrows">${rest.map(row).join("")}</div>`;
+  $("csNatList").innerHTML=html;
+  filterNat();
   $("csAcad").textContent=lgName(CS.homeLeague?CS.homeLeague(sel.nat):"egy_premier");
   const LANGEN={EN:"English",ES:"Spanish",IT:"Italian",DE:"German",FR:"French"};
   $("csDreamChips").innerHTML=["EN","ES","IT","DE","FR"].map(id=>
     `<button class="cs-chip ${sel.dream===id?"on":""}" data-dream="${id}">${isEn?LANGEN[id]:CS.CO[id].langName}</button>`).join("");
 }
+
+/* فلتر البحث في قايمة البلاد — بيخفي السطور مش بيعيد الرسم، عشان المؤشر يفضل في الخانة */
+function filterNat(){
+  const box=document.getElementById("csNatList");if(!box)return;
+  const inp=document.getElementById("csNatSearch");
+  const q=((inp&&inp.value)||"").trim().toLowerCase();
+  if(inp)inp.placeholder=CS_LANG.get()==="en"?"Search a country":"دوّر على بلد";
+  box.querySelectorAll(".cs-natrow").forEach(r=>{
+    const hit=!q||(r.dataset.search||"").indexOf(q)>=0;
+    r.style.display=hit?"":"none";
+  });
+  box.querySelectorAll(".cs-natregion").forEach(h=>{
+    const wrap=h.nextElementSibling;if(!wrap)return;
+    const any=Array.from(wrap.querySelectorAll(".cs-natrow")).some(r=>r.style.display!=="none");
+    h.style.display=any?"":"none";wrap.style.display=any?"":"none";
+  });
+}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="csNatSearch")filterNat();});
 
 function startGame(){
   const name=($("csName").value||"").trim()||"لاعب";
