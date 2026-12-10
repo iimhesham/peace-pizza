@@ -74,6 +74,8 @@ function t1(x){
 }
 const STAGE_EN={"دور المجموعات":"group stage","دور 16":"round of 16","ربع النهائي":"quarter-final","نصف النهائي":"semi-final","النهائي":"final"};
 function stageEn(t){return STAGE_EN[t]||CONT_STAGE_EN[t]||t;}
+/* اللابل الإنجليزي في نص جملة لازم يبدأ بحرف كبير زي باقي اللابلات */
+function stageEnCap(t){const q=stageEn(t);return q.charAt(0).toUpperCase()+q.slice(1);}
 function natLatin(code){return (CO[code]&&CO[code].latin)||((NATION[code]||{}).name)||code;}
 function dirEn(d){return d==="على الشمال"?"to the left":d==="على اليمين"?"to the right":"down the middle";}
 function clubName(leagueId,idx){const c=clubAt(leagueId,idx);return c?c[0]:"—";}
@@ -2492,10 +2494,13 @@ function ntTourDecision(s){
         ()=>"The doctor says the muscle is tight: it might hold for one match or tear. Say you cannot, and the coach will not argue."),
       opts:[
         {label:LB2(()=>"ألعب بإبرة",()=>"Take the injection and play"),boost:12,risk:.45,
+         fx:LB2(()=>"الفرصة +12 · لياقة -18 · خطر الإصابة +45%",()=>"edge +12 · fitness -18 · injury risk +45%"),
          log:LB2(()=>"لعبت "+st+" بإبرة. الجسم هيدفع التمن بعدين.",()=>"You played the quarter-final on an injection. The body will send the bill.")},
         {label:LB2(()=>"أرتاح الماتش",()=>"Sit this one out"),boost:-9,rest:true,
+         fx:LB2(()=>"الفرصة -9 · مفيش خطر إصابة · من غير كاب",()=>"edge -9 · no injury risk · no cap"),
          log:LB2(()=>"قعدت برة في "+st+"، والعضلة ارتاحت.",()=>"You sat out the quarter-final and the muscle rested.")},
         {label:LB2(()=>"أخبّيها عن المدرب",()=>"Hide it from the coach"),boost:7,risk:.6,rep:-1,
+         fx:LB2(()=>"الفرصة +7 · سمعة -1 · خطر الإصابة +60%",()=>"edge +7 · reputation -1 · injury risk +60%"),
          log:LB2(()=>"خبّيت الإصابة ولعبت "+st+". حد في النادي عرف.",()=>"You hid it and played the quarter-final. Someone at the club found out.")}]};
   }
   if(st==="النهائي"&&!t.askedF){
@@ -2505,10 +2510,13 @@ function ntTourDecision(s){
         ()=>"The coach has set the team up to play through others, and your agent says everyone knows this final is yours."),
       opts:[
         {label:LB2(()=>"أطلب الكورة كلها",()=>"Demand the ball"),boost:9,blame:true,
+         fx:LB2(()=>"الفرصة +9 · الخروج بيتحسب عليك",()=>"edge +9 · the exit is on you"),
          log:LB2(()=>"طلبت الكورة كلها في النهائي.",()=>"You demanded the ball in the final.")},
         {label:LB2(()=>"ألعب للفريق",()=>"Play for the team"),boost:2,trust:1,
+         fx:LB2(()=>"الفرصة +2 · ثقة المدرب +1",()=>"edge +2 · coach's trust +1"),
          log:LB2(()=>"لعبت للفريق في النهائي، والمدرب شاف ده.",()=>"You played for the team in the final, and the coach saw it.")},
         {label:LB2(()=>"أكون أول واحد في البينالتي",()=>"Take the first penalty"),boost:4,pen:true,
+         fx:LB2(()=>"الفرصة +4 · بينالتي أسهل",()=>"edge +4 · easier shootout"),
          log:LB2(()=>"قلت للمدرب هكون أول واحد في البينالتي.",()=>"You told the coach you would take the first penalty.")}]};
   }
   return null;
@@ -2517,7 +2525,7 @@ function ntTourNode(s){
   const t=s.ntTour;
   if(t.dec){
     return {kind:"nt",title:t.dec.title,sub:t.dec.text,lines:t.lines.slice(-4),
-      choices:t.dec.opts.map(o=>({label:o.label}))};
+      choices:t.dec.opts.map(o=>({label:o.label,sub:o.fx}))};
   }
   return {kind:"nt",title:t.title||t.compEd,sub:t.sub||"",lines:t.lines.slice(-5),
     choices:[{label:LB2(()=>"كمّل",()=>"Continue")}]};
@@ -2569,9 +2577,9 @@ function ntTourPlayRound(s){
       s.rep=clamp(s.rep-2,0,100);
       pushLog(s,LB2(()=>"خرجنا، والصحافة حطّت الخروج على طلبك الكورة.",()=>"You went out, and the press put the exit on your demand for the ball."),"bad");
     }
-    t.title=LB2(()=>t.compEd+" · "+st,()=>compEnRaw(t.comp)+" "+t.ed+" · "+stageEn(st));
-    t.sub=LB2(()=>"خرجنا من "+st+".",()=>"Out in the "+stageEn(st)+".");
-    pushLog(s,LB2(()=>t.compEd+": خرجنا من "+st+".",()=>compEnRaw(t.comp)+" "+t.ed+": out in the "+stageEn(st)+"."),"bad");
+    t.title=LB2(()=>t.compEd+" · "+st,()=>compEnRaw(t.comp)+" "+t.ed+" · "+stageEnCap(st));
+    t.sub=LB2(()=>"خرجنا من "+st+".",()=>"Out in the "+stageEnCap(st)+".");
+    pushLog(s,LB2(()=>t.compEd+": خرجنا من "+st+".",()=>compEnRaw(t.comp)+" "+t.ed+": out in the "+stageEnCap(st)+"."),"bad");
     return ntTourNode(s);
   }
   if(last){
@@ -2588,9 +2596,9 @@ function ntTourPlayRound(s){
   }
   t.i++;t.boost=0;
   const nxt=t.stages[t.i];
-  t.title=LB2(()=>t.compEd+" · "+st,()=>compEnRaw(t.comp)+" "+t.ed+" · "+stageEn(st));
-  t.sub=LB2(()=>"عدّينا "+st+". الدور الجاي: "+nxt,()=>"Through the "+stageEn(st)+". Next: "+stageEn(nxt));
-  pushLog(s,LB2(()=>t.compEd+": عدّينا "+st+".",()=>compEnRaw(t.comp)+" "+t.ed+": through the "+stageEn(st)+"."),"good");
+  t.title=LB2(()=>t.compEd+" · "+st,()=>compEnRaw(t.comp)+" "+t.ed+" · "+stageEnCap(st));
+  t.sub=LB2(()=>"عدّينا "+st+". الدور الجاي: "+nxt,()=>"Through the "+stageEnCap(st)+". Next: "+stageEnCap(nxt));
+  pushLog(s,LB2(()=>t.compEd+": عدّينا "+st+".",()=>compEnRaw(t.comp)+" "+t.ed+": through the "+stageEnCap(st)+"."),"good");
   return ntTourNode(s);
 }
 

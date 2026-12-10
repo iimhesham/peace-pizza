@@ -706,3 +706,81 @@ Measured after: no element crosses the 360px edge, the document does not scroll
 
 `audit_opts.js` is now part of the folder and part of `gate_files.js`, so the
 per-option check runs wherever the file gate runs instead of only in my sandbox.
+
+## The tournament sequence (v123)
+
+The knockouts used to be one roll inside the season report: `ntRun` walked the
+stages in a loop and the player read the outcome afterwards. The finals are now
+a sequence the player steps through.
+
+- **Group stage unchanged.** It already plays matchday by matchday through the
+  season and produces the group table. The sequence starts at the first
+  knockout round, which is round of 16 for AFCON and round of 32 for the World
+  Cup.
+- **One pop-up per round**, with the result written as `دور 16: مصر 3 – 1 كوت
+  ديفوار` — the round belongs on the line. Level scores go to extra time and
+  penalties; the shootout is decided by strength and the penalty choice, not a
+  coin.
+- **A decision before the quarter-final**: a tight muscle. Injection (boost, but
+  injury risk and energy go into the next season), sit it out (go in weaker, no
+  risk), or hide it from the coach (smaller boost, reputation loss when the club
+  finds out).
+- **A decision before the final**: whose ball it is. Demand it (boost, and the
+  press blames you if you lose), play for the team (small boost, coach's trust),
+  or take the first penalty (shootout edge).
+- **Winning** puts the trophy in the cabinet as a national-team trophy, adds
+  fame, reputation and morale, and caps are added for rounds actually played
+  (resting costs the cap).
+- **Not in the squad**: the tournament still happens, resolves in one line in the
+  report, and says they won it without you.
+
+### The World Cup field
+
+`NT_WORLD_POOL` adds 18 non-African sides. The order comes from the FIFA men's
+ranking published 18 November 2026 (top 20; source: the FIFA article of
+2026-11-18 and the Wikipedia ranking table). Morocco and Senegal are already in
+the CAF pool, so they are not duplicated. Strengths are the game's own scale in
+bands taken from those positions — 1-4 = 87, 5-8 = 83, 9-12 = 80, 13-16 = 77,
+17-20 = 75 — not FIFA points, because the CAF pool's internal scale is
+compressed (Morocco 78 at world #5) and mixing the two would have made the World
+Cup indistinguishable from the AFCON.
+
+### Difficulty, measured
+
+300 tournaments per line, best choice every time:
+
+| case | win rate |
+| --- | --- |
+| AFCON, strong player (rep 70) | 17% |
+| AFCON, strong player, random picks | 9% |
+| AFCON, weak player (rep 20) | 8% |
+| World Cup, rep 85 | 7% |
+
+The first version of the strength term under-weighted the player's own ability
+and produced 14% AFCON against 12% World Cup, which is no separation at all.
+Ability now carries half the gap between the sides.
+
+`test_tour.js` plays 40 tournaments to the end and asserts every round is played
+and every decision is asked; it is part of the folder and of the file gate.
+
+### Tournament choice cards show their cost (v124)
+
+The knockout decisions shipped without an effect line: three bare labels in a
+game where every other choice says what it costs and on which axis. That reads
+as unfinished, not as drama — and the cost was already real (fitness, injury
+risk, reputation, coach's trust), just invisible.
+
+Every option now carries an `fx` pair drawn at draw time like the rest of the
+game: injection is `edge +12 · fitness -18 · injury risk +45%`, resting is
+`edge -9 · no injury risk · no cap`, hiding it is `edge +7 · reputation -1 ·
+injury risk +60%`; before the final, demanding the ball is `edge +9 · the exit is
+on you`, playing for the team `edge +2 · coach's trust +1`, first penalty
+`edge +4 · easier shootout`.
+
+`edge` is the round-strength boost the option applies. It is named on the card
+rather than hidden because the whole point of the choice is that you are buying
+a better chance in this round with something that lasts longer than the round.
+
+Also fixed: English stage labels now start with a capital (`Round of 16`, not
+`round of 16`) in the result line, the round titles, the sub lines and the log,
+via `stageEnCap`. The Arabic labels were already correct.
