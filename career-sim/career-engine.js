@@ -472,7 +472,7 @@ function seedLog(s){
   pushLog(s,"مركزك "+pos+"، والأكل والمواصلات بس اللي بتاخدهم من الأكاديمية.","info");
   const fw=pick(FIRST_WORDS);
   pushLog(s,LB2(()=>"أول واحد قال عنك: «"+fw+"».",()=>"The first one to say it about you: «"+(FIRST_WORDS_EN[FIRST_WORDS.indexOf(fw)]||fw)+"»."),"good");
-  pushLog(s,"أهلك بيسألوا: الكورة دي هتوكل عيش؟","info");
+  pushLog(s,LB2(()=>"أهلك بيسألوا: الكورة دي هتوكل عيش؟",()=>"Your family keep asking: will football actually feed you?"),"info");
 }
 // الجنسية بتحكم البداية: ابن بلد بيبدأ في أكاديمية بلده، وأول انتقال برة
 // بييجي بعد ما يثبت نفسه في بلده — مش في سن 16
@@ -723,7 +723,7 @@ function resolveNego(s,i){
       s.contract.years=Math.max(1,s.contract.years||1);
       return node(s);
     }
-    pushLog(s,"النادي سحب التجديد بعد طلب وكيلك. عقدك هيخلص من غير تجديد.","bad");
+    pushLog(s,LB2(()=>"النادي سحب التجديد بعد طلب وكيلك. عقدك هيخلص من غير تجديد.",()=>"The club pulled the renewal after your agent's ask. Your contract runs out without a new one."),"bad");
     s.contract.years=0;
     openOffers(s,true);
     return node(s);
@@ -977,13 +977,13 @@ function freeAdvance(s,i){
   if(i===1){
     s.energy=clamp(s.energy-8,5,100);
     s.attrs.pos=clamp((s.attrs.pos||0)+.3,5,99);
-    pushLog(s,"اتمرنت لوحدك في جيم قريب من البيت.","choice");
+    pushLog(s,LB2(()=>"اتمرنت لوحدك في جيم قريب من البيت.",()=>"You trained alone in a gym near home."),"choice");
   }else{
     s.free.months++;
     s.money=Math.max(0,s.money-(0.03+(s.upkeep||0)));
     s.energy=clamp(s.energy-5,5,100);
     s.morale=clamp(s.morale-3,5,95);
-    pushLog(s,"شهر من غير نادي — المصاريف بتمشي ومفيش ماتشات.","bad");
+    pushLog(s,LB2(()=>"شهر من غير نادي — المصاريف بتمشي ومفيش ماتشات.",()=>"A month without a club — the bills keep coming and there are no matches."),"bad");
   }
   // عروض الأندية الصغيرة
   if(s.free.months>=1&&chance(.5+(s.rep/200))){
@@ -1032,7 +1032,7 @@ function postNow(s,id){
       const lost=s.sponsors.pop();
       pushLog(s,"البوست عمل أزمة — "+lost.name+" سحب السبونسرية.","bad");
     }else{
-      pushLog(s,"البوست عمل أزمة — ناس كتير هاجمتك والمدرب اتكلم معاك.","bad");
+      pushLog(s,LB2(()=>"البوست عمل أزمة — ناس كتير هاجمتك والمدرب اتكلم معاك.",()=>"The post caused a crisis — a lot of people attacked you and the coach called you in."),"bad");
     }
   }else{
     pushLog(s,p.log,"good");
@@ -1059,7 +1059,7 @@ function socialDo(s,id){
   applyEffects(s,a.e||{});
   if(a.e&&a.e.risky==="social"&&chance(.22)){
     s.fame=clamp(s.fame-RI(1,2),0,100);s.rep=clamp(s.rep-1,0,100);
-    pushLog(s,"البوست عمل كلام وحش عليك.","bad");
+    pushLog(s,LB2(()=>"البوست عمل كلام وحش عليك.",()=>"The post brought you a lot of abuse."),"bad");
   }else pushLog(s,a.log,"choice");
   return node(s);
 }
@@ -1075,7 +1075,7 @@ function marry(s){
   if(!s.partner||s.partner.married)return node(s);
   // سلة فرح ثابتة بالأسعار المحلية: بتتحول بسعر البلد، مش رقم دولاري × سعر صرف
   const cost=0.03;
-  if(s.money<cost){pushLog(s,"مش قادر تتجوز دلوقتي — الفلوس مش مكفية.","bad");return node(s);}
+  if(s.money<cost){pushLog(s,LB2(()=>"مش قادر تتجوز دلوقتي — الفلوس مش مكفية.",()=>"You cannot marry yet — the money is not there."),"bad");return node(s);}
   s.money-=cost;
   s.partner.married=true;s.partner.close=clamp(s.partner.close+15,0,100);
   s.morale=clamp(s.morale+10,0,100);
@@ -1099,7 +1099,7 @@ function haveKid(s){
   s.upkeep=(s.upkeep||0)+0.02;
   s.morale=clamp(s.morale+9,0,100);
   s.energy=clamp(s.energy-6,5,100);
-  pushLog(s,"خلفت طفل — البيت كبر والمصاريف زادت.","good");
+  pushLog(s,LB2(()=>"خلفت طفل — البيت كبر والمصاريف زادت.",()=>"You had a child — the house grew and so did the bills."),"good");
   return node(s);
 }
 
@@ -1150,7 +1150,7 @@ function choose(s,i){
       s.flags.changeAgent=false;
       const oldA=s.agent;
       s.agent=null;s.agentCooldown=2;
-      pushLog(s,"غيرت وكيلك. أول موسمين هتكون لوحدك في السوق — مفيش عروض كتير.","bad");
+      pushLog(s,LB2(()=>"غيرت وكيلك. أول موسمين هتكون لوحدك في السوق — مفيش عروض كتير.",()=>"You changed agent. For two seasons you are on your own in the market — offers will be thin."),"bad");
       s.flags.repickAgent=true;
       s.pending={kind:"agent",repick:true};
       return node(s);
@@ -1215,7 +1215,7 @@ function choose(s,i){
           "You said renew, "+years+" years. The club's base offer is "+money(renewWage(s),true)+" a year — your agent is waiting for instructions.")};
       return node(s);
     }else{
-      pushLog(s,"قررت مش تجدد. هتشوف السوق.","info");
+      pushLog(s,LB2(()=>"قررت مش تجدد. هتشوف السوق.",()=>"You decided not to renew. You will see the market."),"info");
       s.contract.years=0;
       openOffers(s,true);
       return node(s);
@@ -1282,10 +1282,10 @@ function pickShirt(s,i){
     s.shirt=n+1;
     s.morale=clamp(s.morale-4,0,100);
     s.trust=clamp((s.trust==null?50:s.trust)-3,0,100);
-    pushLog(s,"طلبت رقم "+n+" — اللاعب الكبير في الفريق رفض يسيبلك هو، ولقيت نفسك بـ"+(n+1)+".","bad");
+    pushLog(s,LB2(()=>"طلبت رقم "+n+" — اللاعب الكبير في الفريق رفض يسيبلك هو، ولقيت نفسك بـ"+(n+1)+".",()=>"You asked for number "+n+" — the senior player would not give it up, and you ended up with "+(n+1)+"."),"bad");
   }else{
     s.shirt=n;
-    pushLog(s,"لبست رقم "+n+".","info");
+    pushLog(s,LB2(()=>"لبست رقم "+n+".",()=>"You took the number "+n+" shirt."),"info");
     if(w.w>=1){s.fame=clamp(s.fame+1.5,0,100);s.morale=clamp(s.morale+3,0,100);}
   }
   startSeason(s);
@@ -1300,10 +1300,10 @@ function captainCheck(s){
   const sc=captainScore(s);
   if(!s.captain&&s.age>=23&&sc>=64&&chance(.4)){
     s.captain=true;s.morale=clamp(s.morale+6,0,100);
-    pushLog(s,"بقيت كابتن الفريق — الشريطة على دراعك.","good");
+    pushLog(s,LB2(()=>"بقيت كابتن الفريق — الشريطة على دراعك.",()=>"You are club captain — the armband is yours."),"good");
   }else if(s.captain&&sc<52&&chance(.55)){
     s.captain=false;s.morale=clamp(s.morale-9,0,100);s.rep=clamp(s.rep-1.5,0,100);
-    pushLog(s,"شالوا منك شريطة الكابتن.","bad");
+    pushLog(s,LB2(()=>"شالوا منك شريطة الكابتن.",()=>"They took the captaincy off you."),"bad");
   }
 }
 
@@ -1355,7 +1355,7 @@ function loanDest(s){
 }
 function resolveRequest(s,i){
   s.reqSeason=s.season;
-  if(i===3){pushLog(s,"فكرت تطلب انتقال، وقفلت الموضوع.","info");s.pending={kind:"period"};return node(s);}
+  if(i===3){pushLog(s,LB2(()=>"فكرت تطلب انتقال، وقفلت الموضوع.",()=>"You thought about asking for a move, then let it go."),"info");s.pending={kind:"period"};return node(s);}
   const trust=(s.trust==null?50:s.trust);
   const ovr=overall(s), st=clubStrength(s.club.league,s.club.idx);
   const important=clamp((trust/100)*.5+(ovr-st+10)/30*.3+(s.rep/100)*.2,0,.95);
@@ -1366,11 +1366,11 @@ function resolveRequest(s,i){
     const need=clamp((s.squadNeed||.5)*.6+(trust/100)*.4,0,1);
     if(need>.55&&chance(.7)){
       s.trust=clamp(trust-5,0,100);
-      pushLog(s,"طلبت إعارة — المدرب قال إنه محتاجك ومش هيسيبك تخرج.","bad");
+      pushLog(s,LB2(()=>"طلبت إعارة — المدرب قال إنه محتاجك ومش هيسيبك تخرج.",()=>"You asked for a loan — the coach said he needs you and will not let you leave."),"bad");
       s.pending={kind:"period"};return node(s);
     }
     const d=loanDest(s);
-    if(!d){s.trust=clamp(trust-3,0,100);pushLog(s,"مفيش نادي يوافق يستقبلك بإعارة في المستوى ده.","bad");s.pending={kind:"period"};return node(s);}
+    if(!d){s.trust=clamp(trust-3,0,100);pushLog(s,LB2(()=>"مفيش نادي يوافق يستقبلك بإعارة في المستوى ده.",()=>"No club at this level will take you on loan."),"bad");s.pending={kind:"period"};return node(s);}
     s.loan={from:{league:s.club.league,idx:s.club.idx},until:s.season+1};
     const fromName=clubName(s.club.league,s.club.idx);
     s.club={league:d.league,idx:d.idx};
@@ -1384,7 +1384,7 @@ function resolveRequest(s,i){
   if(isPublic){
     s.rep=clamp(s.rep-3,0,100);s.fame=clamp(s.fame+2,0,100);
     s.trust=clamp(trust-12,0,100);
-    pushLog(s,"طلبت الانتقال علنًا على التليفزيون — الإدارة اتضايقت والجمهور انقسم.","bad");
+    pushLog(s,LB2(()=>"طلبت الانتقال علنًا على التليفزيون — الإدارة اتضايقت والجمهور انقسم.",()=>"You asked for the move on live TV — the board were not pleased and the fans split."),"bad");
   }else{
     s.trust=clamp(trust-2,0,100);
     if(s.agent)s.agent.rel=clamp(s.agent.rel+3,0,100);
@@ -1392,10 +1392,10 @@ function resolveRequest(s,i){
 
   const acceptP=clamp(.5-important*.45+(yearsLeft<=1?.22:0)+(isPublic?.12:0),.06,.85);
   if(chance(acceptP)){
-    pushLog(s,"النادي وافق يسمحلك بالانتقال"+(isPublic?" بعد الطلب العلني":" — وكيلك رتّب الموضوع بهدوء")+".","good");
+    pushLog(s,LB2(()=>"النادي وافق يسمحلك بالانتقال"+(isPublic?" بعد الطلب العلني":" — وكيلك رتّب الموضوع بهدوء")+".",()=>"The club agreed to let you go"+(isPublic?" after the public request":" — your agent fixed it quietly")+"."),"good");
     if(pricey&&chance(.5)){
       s.askingPrice=Math.round(valueFor(st,ovr,s.age)*R(1.8,3.2)*100)/100;
-      pushLog(s,"حطّوا سعر "+money(s.askingPrice,false,null,true)+" — سعر محدش هيدفعه.","bad");
+      pushLog(s,LB2(()=>"حطّوا سعر "+money(s.askingPrice,false,null,true)+" — سعر محدش هيدفعه.",()=>"They set the price at "+money(s.askingPrice,true,null,true)+" — a number nobody will pay."),"bad");
     }
     openOffers(s,true);
     if(s.pending.kind==="offers")return node(s);
@@ -1403,7 +1403,7 @@ function resolveRequest(s,i){
   }
   s.trust=clamp(s.trust-(isPublic?8:4),0,100);
   s.morale=clamp(s.morale-6,0,100);
-  pushLog(s,"النادي رفض طلبك وقال إنك بتكمّل معاهم"+(isPublic?"، والمدرب سابك بره التشكيل بعدها":"")+".","bad");
+  pushLog(s,LB2(()=>"النادي رفض طلبك وقال إنك بتكمّل معاهم"+(isPublic?"، والمدرب سابك بره التشكيل بعدها":"")+".",()=>"The club turned you down and said you are staying"+(isPublic?", and the coach left you out of the squad after that":"")+"."),"bad");
   if(isPublic)s.minutesMod=(s.minutesMod||1)*.75;
   s.pending={kind:"period"};return node(s);
 }
@@ -1420,11 +1420,11 @@ function winterPick(s,i){
     openOffers(s,false);
     if(s.pending.kind==="offers")return node(s);
     s.minutesMod=(s.minutesMod||1)*.7;
-    pushLog(s,"فتحت باب يناير والصفقة وقعت — قعدت باقي الموسم على الدكة.","bad");
+    pushLog(s,LB2(()=>"فتحت باب يناير والصفقة وقعت — قعدت باقي الموسم على الدكة.",()=>"You opened the January door and the deal collapsed — you sat on the bench for the rest of the season."),"bad");
     return finishPeriod(s);
   }
   s.minutesMod=(s.minutesMod||1)*.82;
-  pushLog(s,"قفلت باب يناير — المدرب لعب باللي معاه.","info");
+  pushLog(s,LB2(()=>"قفلت باب يناير — المدرب لعب باللي معاه.",()=>"You shut the January door — the coach played with what he had."),"info");
   return finishPeriod(s);
 }
 
@@ -1509,30 +1509,35 @@ function decDeltaText(dd,st){
 }
 function applyDecision(s,opt){
   const d=(opt&&opt.d)||{};
-  if(d.m)s.minutesMod=clamp((s.minutesMod||1)*(1+d.m/100),.35,1.6);
-  if(d.t){
-    s.trust=clamp((s.trust==null?50:s.trust)+d.t*8,0,100);
-    s.contract.rel=clamp((s.contract.rel==null?50:s.contract.rel)+d.t*4,0,100);
+  // لو الخيار بيكلف أكتر من اللي في جيبه: مش بندفع اللي معاه وناخد الحاجة كاملة —
+  // بنعمل النسخة اللي فلوسه بتغطيها، وتأثيراتها بتصغر بنفس النسبة.
+  let scale=1,scaled=false;
+  if(d.$<0){
+    const cost=Math.abs(decMoney(s,d.$));
+    if(cost>s.money){scale=s.money/cost;scaled=true;}
   }
-  if(d.f)s.injuryRisk=clamp((s.injuryRisk||0)+d.f*.05,0,1);
-  if(d.r)s.rep=clamp(s.rep+d.r*2.2,0,100);
+  const k=v=>(v||0)*scale;
+  if(d.m)s.minutesMod=clamp((s.minutesMod||1)*(1+k(d.m)/100),.35,1.6);
+  if(d.t){
+    s.trust=clamp((s.trust==null?50:s.trust)+k(d.t)*8,0,100);
+    s.contract.rel=clamp((s.contract.rel==null?50:s.contract.rel)+k(d.t)*4,0,100);
+  }
+  if(d.f)s.injuryRisk=clamp((s.injuryRisk||0)+k(d.f)*.05,0,1);
+  if(d.r)s.rep=clamp(s.rep+k(d.r)*2.2,0,100);
   if(d.k){
-    s.valueMod=clamp((s.valueMod||1)*(1+d.k*.04),.7,1.5);
-    if(d.k>0)s.fame=clamp(s.fame+d.k*.8,0,100);
+    s.valueMod=clamp((s.valueMod||1)*(1+k(d.k)*.04),.7,1.5);
+    if(d.k>0)s.fame=clamp(s.fame+k(d.k)*.8,0,100);
   }
   if(d.$){
     const delta=decMoney(s,d.$);
-    if(delta<0&&s.money+delta<0){
-      // الفلوس مش مكفية: بنقولها في اللوج بدل ما نشيل كل اللي في الجيب في صمت
-      const had=s.money,paid=had;
+    if(scaled){
+      const had=s.money;
       s.money=0;
-      pushLog(s,LB2(()=>"الفلوس مكفتش: كان معاك "+money(had,false)+" ودفعتهم كلهم، والحساب بقى صفر.",
-        ()=>"You could not cover it: you had "+money(had,true)+", you paid all of it, and the balance is now zero."),"bad");
-    }else{
-      s.money=Math.max(0,s.money+delta);
-    }
+      pushLog(s,LB2(()=>"الفلوس مكفتش: كان معاك "+money(had,false)+" والطلب كان "+money(Math.abs(delta),false)+" — عملت النسخة اللي فلوسك غطتها، وأثرها أقل. الحساب بقى صفر.",
+        ()=>"You could not cover it: you had "+money(had,true)+" and it cost "+money(Math.abs(delta),true)+" — you did the version your money paid for, with less of an effect. The balance is now zero."),"bad");
+    }else s.money=Math.max(0,s.money+delta);
   }
-  if(d.h)s.morale=clamp(s.morale+d.h*5,5,95);
+  if(d.h)s.morale=clamp(s.morale+k(d.h)*5,5,95);
 }
 function decisionNode(s){
   const d=DECISIONS.find(x=>x.id===s.pending.decisionId)||DECISIONS[0];
@@ -1560,7 +1565,7 @@ function selfAct(s,id){
   if(a.e.risky==="social"&&chance(.22)){
     const hit=RI(1,2);
     s.fame=clamp(s.fame-hit*.8,0,100);s.rep=clamp(s.rep-hit*.6,0,100);
-    pushLog(s,"البوست عمل كلام وحش — ناس هاجمتك.","bad");
+    pushLog(s,LB2(()=>"البوست عمل كلام وحش — ناس هاجمتك.",()=>"The post brought abuse — people came at you."),"bad");
   }else pushLog(s,a.log,"choice");
   return node(s);
 }
@@ -1587,12 +1592,12 @@ function act(s,g,id){
   if(o.e.risky==="social"&&chance(.28)){
     const hit=RI(1,3);
     s.fame=clamp(s.fame-hit*1.2,0,100);s.rep=clamp(s.rep-hit,0,100);
-    pushLog(s,"محتواك عمل أزمة صغيرة — ناس كتير هاجمتك.","bad");
+    pushLog(s,LB2(()=>"محتواك عمل أزمة صغيرة — ناس كتير هاجمتك.",()=>"Your content caused a small crisis — a lot of people attacked you."),"bad");
   }else pushLog(s,o.log,"choice");
   return node(s);
 }
 function advance(s){
-  if(s.actionsLeft>0)pushLog(s,"مش استخدمت كل قراراتك في الفترة.","info");
+  if(s.actionsLeft>0)pushLog(s,LB2(()=>"مش استخدمت كل قراراتك في الفترة.",()=>"You did not use all your actions this period."),"info");
   const pool=EVENTS.filter(e=>!e.cond||e.cond(s));
   s.usedEvents=s.usedEvents||[];
   let cand=pool.filter(e=>!s.usedEvents.includes(e.id));
@@ -1721,16 +1726,16 @@ function endSeason(s){
   if(rf.n>=2){
     if(rf.rating>=7.15){
       minutes=clamp(minutes*1.06,.04,.99);
-      if(s.aiCoach!==1){s.aiCoach=1;pushLog(s,"المدرب شاف آخر مواسمك وقرر يبني الفريق عليك — دقايقك بتزيد.","good");}
+      if(s.aiCoach!==1){s.aiCoach=1;pushLog(s,LB2(()=>"المدرب شاف آخر مواسمك وقرر يبني الفريق عليك — دقايقك بتزيد.",()=>"The coach saw your last seasons and decided to build the team around you — your minutes are going up."),"good");}
     }else if(rf.rating<=6.05){
       minutes=clamp(minutes*.92,.04,.99);
-      if(s.aiCoach!==2){s.aiCoach=2;pushLog(s,"المدرب مش مقتنع بمستواك في التدريب، ودقايقك بتقل.","bad");}
+      if(s.aiCoach!==2){s.aiCoach=2;pushLog(s,LB2(()=>"المدرب مش مقتنع بمستواك في التدريب، ودقايقك بتقل.",()=>"The coach is not convinced by you in training, and your minutes are dropping."),"bad");}
     }else if(s.aiCoach){s.aiCoach=0;}
   }
   let markPen=0;
   if(s.rep>=60&&rf.n>=2&&rf.rating>=7.3){
     markPen=0.18;
-    if(!s.aiMark){s.aiMark=1;pushLog(s,"الخصوم بقوا يحطوا عليك رقابة مضاعفة بعد الموسم اللي فات.","bad");}
+    if(!s.aiMark){s.aiMark=1;pushLog(s,LB2(()=>"الخصوم بقوا يحطوا عليك رقابة مضاعفة بعد الموسم اللي فات.",()=>"Opponents are double-marking you after last season."),"bad");}
   }else if(s.rep<55&&s.aiMark){s.aiMark=0;}
   const rating=clamp(5.45+(ovr-50)*0.062+Math.max(-25,Math.min(gap,20))*0.02+R(-.35,.4)-markPen,3.5,9.9);
   let apps=Math.round(minutes*42);
@@ -1741,7 +1746,7 @@ function endSeason(s){
     apps-=out;
     s.injuryRisk=clamp((s.injuryRisk||0)-0.2,0,1);
     s.morale=clamp(s.morale-6,5,95);
-    pushLog(s,"إصابة في نص الموسم — غيبت "+cnt(out,"match")+" ونزلت من الحسابات.","bad");
+    pushLog(s,LB2(()=>"إصابة في نص الموسم — غيبت "+cnt(out,"match")+" ونزلت من الحسابات.",()=>"An injury mid-season — you missed "+cnt(out,"match")+" and dropped out of the reckoning."),"bad");
   }
   if(s.banNext){const full=s.banNext;const b=Math.min(apps,full);apps-=b;s.banNext=0;
     if(b<full){
@@ -1782,7 +1787,7 @@ function endSeason(s){
   s.fx=Math.round(fxOld*(1+R(.04,.13))*10)/10;
   let realCut=1;
   if(clubCountry(s.club.league)==="EG")realCut=clamp(50/s.fx,.55,1);
-  if(s.fx/fxOld>1.09)pushLog(s,"الجنيه نزل قدام الدولار ("+s.fx+" جنيه للدولار) — مرتبك قيمته الحقيقية قلّت.","bad");
+  if(s.fx/fxOld>1.09)pushLog(s,LB2(()=>"الجنيه نزل قدام الدولار ("+s.fx+" جنيه للدولار) — مرتبك قيمته الحقيقية قلّت.",()=>"The pound slid against the dollar ("+s.fx+" to the dollar) — your wage is worth less in real terms."),"bad");
   const wage=(s.contract.wage||.05)*realCut;
   s.money+=wage*.7; s.earned+=wage*.7;
   // مصاريف الحياة والصيانة
@@ -1860,14 +1865,14 @@ function endSeason(s){
       s.mental=clamp((s.mental||50)+(back?1.5:-1),0,100);
       s.morale=clamp(s.morale-14,5,95);
       s.injurySeasons=(s.injurySeasons||0)+1;
-      pushLog(s,"رباط صليبي — ٧ شهور غياب عن الملاعب و"+(back?"رجعت قريب من مستواك":"رجعت أقل من مستواك بمسافة"),"bad");
+      pushLog(s,LB2(()=>"رباط صليبي — ٧ شهور غياب عن الملاعب و"+(back?"رجعت قريب من مستواك":"رجعت أقل من مستواك بمسافة"),()=>"Cruciate — seven months out, and "+(back?"you came back close to your level":"you came back short of your level")),"bad");
     }else{
       const out=RI(2,6);
       s.attrs.pace=clamp((s.attrs.pace||50)-R(2,6),5,99);
       s.attrs.phys=clamp((s.attrs.phys||50)-R(1,4),5,99);
       s.morale=clamp(s.morale-10,5,95);
       s.injurySeasons=(s.injurySeasons||0)+1;
-      pushLog(s,"إصابة عضلية خطيرة في آخر الموسم — غيبت "+out+" أسابيع ونزلت سرعتك.","bad");
+      pushLog(s,LB2(()=>"إصابة عضلية خطيرة في آخر الموسم — غيبت "+out+" أسابيع ونزلت سرعتك.",()=>"A bad muscle injury at the end of the season — "+out+" weeks out and your pace dropped."),"bad");
     }
   }
   // الطاقة بتترجع

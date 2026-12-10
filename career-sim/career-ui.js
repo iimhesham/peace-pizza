@@ -268,7 +268,7 @@ const num=i=>`<span class="n">${i+1}</span>`;
 
 function choiceList(choices,primaryAt){
   return `<div class="cs-choices">`+choices.map((c,i)=>
-    `<button class="cs-choice ${i===primaryAt?"primary":""}${c.short?" short":""}" data-i="${i}"><span class="lbl">${esc(c.label)}${c.sub?`<span class="sub">${esc(c.sub)}</span>`:""}${c.short?`<span class="sub cs-short">${esc(P("مش معاك تكفي — ناقص "+CS.money(c.short,false),"You cannot cover this — short "+CS.money(c.short,true)))}</span>`:""}</span></button>`).join("")+`</div>`;
+    `<button class="cs-choice ${i===primaryAt?"primary":""}${c.short?" short":""}" data-i="${i}"><span class="lbl">${esc(c.label)}${c.sub?`<span class="sub">${esc(c.sub)}</span>`:""}${c.short?`<span class="sub cs-short">${esc(P("مش معاك تكفي — ناقص "+CS.money(c.short,false)+" (هتعمل نسخة أصغر)","Short "+CS.money(c.short,true)+" — you would do a smaller version"))}</span>`:""}</span></button>`).join("")+`</div>`;
 }
 
 let offerIdx=0, lastOffers=null;
