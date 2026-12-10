@@ -63,7 +63,7 @@ function renderHud(){
      <div class="cs-bar"><i>السمعة</i>${bar("b-rep",s.rep)}<b>${Math.round(s.rep)}</b></div>
      <div class="cs-bar"><i>الشهرة</i>${bar("b-fame",s.fame)}<b>${Math.round(s.fame)}</b></div>
      <div class="cs-bar"><i>السعادة</i>${bar("b-mor",s.morale)}<b>${Math.round(s.morale)}</b></div>
-     <div class="cs-bar"><i>الفلوس</i>${bar("b-cash",Math.min(100,s.money/25*100))}<b>${CS.money(s.money)}</b></div>
+     <div class="cs-bar"><i>الفلوس</i>${bar("b-cash",Math.min(100,100*Math.log10(1+s.money)/Math.log10(31)))}<b>${CS.money(s.money)}</b></div>
    </div>
    <div class="cs-meta">
      <span>${s.contract.years>0?("عقد: "+s.contract.years+" سنة"):"عقد: خلص"}</span>

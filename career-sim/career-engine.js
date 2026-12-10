@@ -113,6 +113,13 @@ const EVENTS=[
   {t:"أشرب معاهم",e:{morale:2,energy:-10,prof:-5,fame:.3},r:"الصحافة شافتك. صورة صغيرة، بس كلام كبير."},
   {t:"أمشي بدري",e:{prof:2,morale:-3},r:"مشيت وأنت حاسس إنك غريب عنهم."}]},
 
+{id:"agent_bust",title:"الوكيل بيسخن",cond:s=>!!s.agent&&s.agent.rel<42,
+ text:"وكيلك "+"قاعد يقولك إنه مش فاضي، وإن العروض اللي جاية مش محتاجة شغل. حاسس إنه مش شايفك.",
+ choices:[
+  {t:"أفصله وأجيب وكيل تاني",e:{flag:"fireAgent"},r:"قلتله خلصت. الراجل مشى وهو مش مقتنع، بس انت مرتاح."},
+  {t:"أقعد معاه وأحاول أفهم",e:{agentRel:8,morale:2},r:"قعدتوا ساعتين. وعدك إنه يشتغل أحسن، وانت صدقته."},
+  {t:"أسكت وأكمل",e:{agentRel:-6,morale:-4},r:"سكتت. العلاقة بقت باردة، وهو حاسس."}]},
+
 {id:"media",title:"تصريح للصحافة",cond:s=>s.fame>=12,text:"صحفي بيسألك عن المدرب: \"مش شايف إنه مش بيديك فرصتك؟\"",
  choices:[
   {t:"أدافع عن المدرب",e:{rel:.8,prof:1,mental:1},r:"كلامك اتنشر. المدرب بعتلك رسالة شكر."},
@@ -320,7 +327,9 @@ function node(s){
 }
 
 function agentNode(s){
-  return {kind:"agent",title:"اختار وكيلك",sub:"الوكيل هو اللي بيجيب العروض ويفاوض مكانك. اختيارك هنا هيحدد شكل مسيرتك كلها.",
+  const rep=!!(s.flags&&s.flags.repickAgent);
+  return {kind:"agent",title:rep?"وكيل جديد":"اختار وكيلك",
+    sub:rep?"فصلت وكيلك القديم. اختار بديل قبل ما الموسم يكمل — كل وكيل بيجيب عروض بشكل مختلف.":"الوكيل هو اللي بيجيب العروض ويفاوض مكانك. اختيارك هنا هيحدد شكل مسيرتك كلها.",
     agents:AGENTS.map(a=>({id:a.id,name:a.name,trait:a.trait,desc:a.desc})),
     choices:AGENTS.map((a,i)=>({label:a.name+" — "+a.trait}))};
 }
@@ -422,7 +431,7 @@ function legacyLabel(v){
 
 function retiredNode(s){
   const best=s.history.reduce((a,h)=>h.rating>a.rating?h:a,s.history[0]||{rating:0,club:"—",season:0});
-  const legacy=Math.round(s.rep*.5+s.fame*.3+s.trophies.length*4+s.earned*.4+s.edu*.1);
+  const legacy=Math.min(99,Math.round(s.rep*.5+s.fame*.3+s.trophies.length*4+s.earned*.4+s.edu*.1));
   const nt=s.nt||{stage:"none",caps:0,goals:0,comps:[]};
   return {kind:"retired",title:"اعتزلت",summary:{
     name:s.name,age:s.age,pos:POSITIONS[s.pos].name,
@@ -454,6 +463,7 @@ function choose(s,i){
     const a=AGENTS[i]||AGENTS[1];
     s.agent={id:a.id,name:a.name,trait:a.trait,greed:a.greed,dealRisk:a.dealRisk,rel:a.rel};
     pushLog(s,"اخترت "+a.name+" وكيل ليك ("+a.trait+").","good");
+    if(s.flags&&s.flags.repickAgent){s.flags.repickAgent=false;return finishPeriod(s);}
     startSeason(s);
     return node(s);
   }
@@ -469,7 +479,17 @@ function choose(s,i){
     const ev=EVENTS.find(e=>e.id===p.eventId);
     const c=ev&&ev.choices[i];
     if(c){applyEffects(s,c.e);pushLog(s,c.r,"choice");}
-    s.afterEvent=null;return finishPeriod(s);
+    s.afterEvent=null;
+    if(s.flags&&s.flags.fireAgent){
+      s.flags.fireAgent=false;
+      const old=s.agent;
+      s.agent=null;
+      pushLog(s,"فصلت "+((old&&old.name)||"وكيلك")+" — لازم تختار وكيل جديد.","bad");
+      s.flags.repickAgent=true;
+      s.pending={kind:"agent",repick:true};
+      return node(s);
+    }
+    return finishPeriod(s);
   }
   if(p.kind==="report"){
     afterReport(s);
@@ -872,7 +892,7 @@ function nationCheck(s){
 function openOffers(s,force){
   const ovr=overall(s);
   const offers=[];
-  const agent=s.agent||{offers:0,greed:1,dealRisk:.1,rel:50};
+  const agent=s.agent||{offers:-.6,greed:1,dealRisk:.15,rel:40};
   const lastR=(s.history[s.history.length-1]||{}).rating||6;
   const count=Math.round(clamp((s.rep-10)/12+(agent.offers||0)+(lastR>7?1:0),0,5));
   const pool=[];
@@ -948,6 +968,15 @@ function acceptOffer(s,o){
 
 /* ---------- خطوة بعد التقرير ---------- */
 function afterReport(s){
+  // الوكيل بيسيبك لو العلاقة وصلت لآخرها
+  if(s.agent&&s.agent.rel<15&&chance(.6)){
+    const nm=s.agent.name;
+    s.agent=null;
+    pushLog(s,nm+" سابك. قال إنه مش قادر يشتغل في الظروف دي.","bad");
+    s.flags.repickAgent=true;
+    s.pending={kind:"agent",repick:true};
+    return;
+  }
   if((s.age>=34&&chance(.35))||(s.age>=36&&chance(.6))||(s.age>=38&&chance(.9))){s.retired=true;s.pending={kind:"retired"};return;}
   const years=s.contract.years||0;
   if(years<=0){
