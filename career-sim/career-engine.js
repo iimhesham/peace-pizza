@@ -774,8 +774,11 @@ function resolveNego(s,i){
 
 function offersNode(s){
   const p=s.pending;
+  /* لو النادي رفض يجدد، مفيش خيار "أكمّل في ناديي" — القرار اتاخد فوق.
+     خيار الاستمرار في الحالة دي كان بيخلي الخروج الإجباري ينتهي بالبقاء. */
+  const stay=p.noStay?[]:[{label:"أفضّل أكمّل في ناديي"}];
   return {kind:"offers",title:"عروض الانتقالات",sub:p.note||"",offers:p.offers,
-    choices:p.offers.map((o,i)=>({label:"انتقل إلى "+o.club})).concat([{label:"أفضّل أكمّل في ناديي"}])};
+    choices:p.offers.map((o,i)=>({label:"انتقل إلى "+o.club})).concat(stay)};
 }
 
 function contractNode(s){
@@ -3204,7 +3207,7 @@ function openOffers(s,force){
     if(force){s.contract.years=1;}
     return;
   }
-  s.pending={kind:"offers",offers,note:"العروض اللي وصلت لوكيلك"};
+  s.pending={kind:"offers",offers,note:"العروض اللي وصلت لوكيلك",noStay:!!force};
 }
 const ST_BANDS=["نادي صغير","نادي متوسط","نادي قوي","نادي كبير","نادي عالمي"];
 function stLabel(st,leagueId,idx){

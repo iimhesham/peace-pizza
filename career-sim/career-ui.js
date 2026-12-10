@@ -140,9 +140,15 @@ function renderStart(){
   $("csNatList").innerHTML=html;
   filterNat();
   const ownSel=(CS.homeLeague?CS.homeLeague(sel.nat):null);
-  $("csAcad").textContent=ownSel?lgName(ownSel)
+  /* سطر الأكاديمية بيسمّي البلد كمان — عشان السطر والسطر المعلّم ما يختلفوش */
+  const natName=isEn?(CS.CO[sel.nat].latin||sel.nat):(CS.CO[sel.nat].name||sel.nat);
+  $("csAcad").textContent=ownSel?(natName+" · "+lgName(ownSel))
     :(isEn?"No academy in the data — pick another country":"من غير أكاديمية في الداتا — اختار بلد تاني");
-  const lst=$("csNatList");if(lst)lst.scrollTop=0;   // القايمة بتبدأ من أول سطر، مش من نصه
+  /* القايمة بتفتح على البلد المختار نفسه، مش على أول سطر */
+  const lst=$("csNatList");
+  if(lst){const on=lst.querySelector(".cs-natrow.on");
+    const hdr=on?on.parentNode.previousElementSibling:null;
+    lst.scrollTop=on?Math.max(0,((hdr&&hdr.classList.contains("cs-natregion")?hdr:on).offsetTop)-lst.offsetTop-4):0;}
   const LANGEN={EN:"English",ES:"Spanish",IT:"Italian",DE:"German",FR:"French"};
   $("csDreamChips").innerHTML=["EN","ES","IT","DE","FR"].map(id=>
     `<button class="cs-chip ${sel.dream===id?"on":""}" data-dream="${id}">${isEn?LANGEN[id]:CS.CO[id].langName}</button>`).join("");
@@ -178,7 +184,7 @@ function renderHead(){
   const cl=CS.clubLabel?CS.clubLabel(s):CS.clubName(s.club.league,s.club.idx);
   const se=CS.seasonPair(s);
   $("csBadge").style.display="none";
-  $("csTitle").textContent="مسيرتي";
+  $("csTitle").textContent=CS_T("brand");
   $("csSub").innerHTML=[esc(s.name),esc(CS.cnt(s.age,"year")),esc(CS.POSITIONS[s.pos].name),esc(cl),se].join(" · ");
 }
 
