@@ -628,7 +628,7 @@ function resolveNego(s,i){
     if(p.ctx==="offer"){
       pushLog(s,LB("الصفقة اتفشكلت: وكيلك طلب "+money(p.base*eff)+" والنادي سحب العرض.",
         "The deal collapsed: your agent asked for "+money(p.base*eff)+" and the club pulled the offer."),"bad");
-      if(p.rest&&p.rest.length){s.pending={kind:"offers",offers:p.rest,note:"فاضل العروض دي"};return node(s);}
+      if(p.rest&&p.rest.length){s.pending={kind:"offers",offers:p.rest,note:LB("فاضل العروض دي","The other offers are waiting")};return node(s);}
       s.pending={kind:"report",title:D("مفيش صفقة","No deal"),lines:[D("العرض اتسحب بعد طلب وكيلك المرتفع.","The offer was pulled after your agent asked high."),D("هتفضل في "+nm(s.club.league,s.club.idx)+" الموسم الجاي.","You stay at "+nm(s.club.league,s.club.idx)+" next season.")],choices:[{label:"كمّل"}]};
       s.lastReport=s.pending;
       s.contract.years=Math.max(1,s.contract.years||1);
@@ -1059,7 +1059,8 @@ function choose(s,i){
       s.flags.fireAgent=false;
       const old=s.agent;
       s.agent=null;
-      pushLog(s,"فصلت "+((old&&old.name)||"وكيلك")+" — لازم تختار وكيل جديد.","bad");
+      pushLog(s,LB("فصلت "+((old&&old.name)||"وكيلك")+" — لازم تختار وكيل جديد.",
+        "You sacked your agent — you need to pick a new one."),"bad");
       s.flags.repickAgent=true;
       s.pending={kind:"agent",repick:true};
       return node(s);
@@ -1749,9 +1750,9 @@ function endSeason(s){
   const lines=[];
   lines.push(LB("الفريق خلص "+ordinal(pos)+" في "+leagueName(s.club.league),
     "The team finished "+ordEn(pos)+" in the "+leagueNameEn(s.club.league)));
-  if(trophy.length)lines.push(D("بطولات: ","Trophies: ")+trophy.map(t1).join(D(" و "," and ")));
+  if(trophy.length)lines.push(D("بطولات: ","Trophies: ")+trophy.map(x=>compEn(x)).join(D(" و "," and ")));
   if(cont&&cont.line)lines.push(cont.line);
-  if(aw&&aw.length)lines.push(D("جوايز: ","Awards: ")+aw.map(a=>t1(a.t)).join(" · "));
+  if(aw&&aw.length)lines.push(D("جوايز: ","Awards: ")+aw.map(a=>compEn(a.t)).join(" · "));
   if(s.captain)lines.push("كنت كابتن الفريق");
   if(s.cards&&(s.cards.y||s.cards.r)&&!s.cardsShown)lines.push(D("إنذارات: ","Bookings: ")+s.cards.y+(s.cards.r?D(" · كارت أحمر"," · red card"):""));
   if(s.squadNeed>0.72&&minutes>0.6){lines.push("مركزك كان ناقص في الفريق، فكنت أساسي وده زوّد شهرتك");}
@@ -1900,7 +1901,7 @@ function ntRun(s,nstr){
 // أسماء البطولات والجوايز بالإنجليزي — مجموعات مقفولة، مش جُمل مولّدة
 const COMP_EN={"كأس أمم إفريقيا":"Africa Cup of Nations","كأس آسيا":"AFC Asian Cup","كأس الخليج":"Gulf Cup",
  "كأس العرب":"Arab Cup","كأس العالم":"World Cup","دوري أبطال أوروبا":"UEFA Champions League",
- "دوري أبطال إفريقيا":"CAF Champions League","دوري أبطال أفريقيا":"CAF Champions League","دوري أبطال آسيا":"AFC Champions League","الدوري الأوروبي":"Europa League","كأس إنجلترا":"FA Cup","كأس رئيس الإمارات":"UAE President's Cup","دوري أدنوك للمحترفين":"UAE Pro League","دوري نجوم قطر":"Qatar Stars League","دوري المؤتمر الأوروبي":"Conference League","كأس ليبرتادوريس":"Copa Libertadores","كأس سود أمريكانا":"Copa Sudamericana",
+ "دوري أبطال إفريقيا":"CAF Champions League","دوري أبطال أفريقيا":"CAF Champions League","دوري أبطال آسيا":"AFC Champions League","الدوري الأوروبي":"Europa League","كأس إنجلترا":"FA Cup","كأس رئيس الإمارات":"UAE President's Cup","دوري أدنوك للمحترفين":"UAE Pro League","دوري نجوم قطر":"Qatar Stars League","الكرة الذهبية":"Ballon d'Or","أفضل لاعب في العالم":"World Player of the Year","الحذاء الذهبي":"Golden Boot","أفضل لاعب في أمريكا الجنوبية":"South American Player of the Year","أفضل لاعب في آسيا":"Asian Player of the Year","أفضل لاعب في إفريقيا":"African Player of the Year","أفضل لاعب شاب":"Young Player of the Year","أفضل لاعب في الدوري":"League Player of the Season","دوري المؤتمر الأوروبي":"Conference League","كأس ليبرتادوريس":"Copa Libertadores","كأس سود أمريكانا":"Copa Sudamericana",
  "كوبا ليبرتادوريس":"Copa Libertadores","دوري أبطال الكونكاكاف":"CONCACAF Champions Cup",
  "الكرة الذهبية":"Ballon d'Or","أفضل لاعب في القارة":"Continental Player of the Year",
  "هداف الدوري":"League top scorer","أفضل لاعب في الدوري":"League Player of the Season",
