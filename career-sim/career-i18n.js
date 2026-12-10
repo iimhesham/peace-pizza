@@ -129,6 +129,51 @@ applyDir();
    TXMISS — ودي قايمة شغل الإنجليزي الحقيقي. */
 const TXEN={
 /*__EN_INJECT_START__*/
+"خلاف مع الوكيل":"A falling-out with your agent",
+"يمشي لوكيل تاني":"Move to another agent",
+"يغيب عن الامتحان ويلعب":"Miss the exam and play",
+"يمضي بنفسه ويقرا العقد":"Sign it himself and read the contract",
+"يدفع ويحافظ على العلاقة":"Pay and keep the relationship",
+"الثانوية العامة ضد التمرين":"Final exams against training",
+"ياخد دروس لغة \u0001 أيام في الأسبوع":"Take language lessons \u0001 days a week",
+"يسيب النادي ويرجع مصر بعد \u0001 شهور":"Leave the club and go home after \u0001 months",
+"يركز في الامتحان ويغيب عن المعسكر":"Focus on the exam and miss the camp",
+"يعتمد على المترجم ويشتغل على الكورة بس":"Rely on the translator and work on the football only",
+"الفريق خلص الخامس في الدوري المصري الممتاز":"The team finished 5th in the Egyptian Premier League",
+"الفريق خلص الرابع في الدوري المصري الممتاز":"The team finished 4th in the Egyptian Premier League",
+"أول واحد قال عنك: «جسمه صغير، بس شايف الملعب».":"The first one to say it: «Small body, but he sees the pitch».",
+"الفريق خلص الحادي عشر في الدوري المصري الممتاز":"The team finished 11th in the Egyptian Premier League",
+"سبونسور جديد: طيران الإمارات — $\u0001k في السنة.":"New sponsor: Emirates, $\u0001k a year.",
+"الفريق خلص التالت في الدوري الأرجنتيني الممتاز":"The team finished 3rd in the Argentinian Primera División",
+"الفريق خلص العاشر في الدوري الأرجنتيني الممتاز":"The team finished 10th in the Argentinian Primera División",
+"الدوري الأوروبي: خرجنا من دور الـ\u0001 على يد لانس":"Europa League: out in the round of \u0001 to Lens",
+"سنة \u0001 — عندك \u0001 سنة، وبتلعب في أكاديمية دكرنس.":"\u0001. You are \u0001 years old and playing for the Dekernes academy.",
+"كأس ليبرتادوريس: خرجنا من دور الـ\u0001 على يد كروزيرو":"Copa Libertadores: out in the round of \u0001 to Cruzeiro",
+"يحاول يعمل الاتنين (مذاكرة في الأتوبيس، نوم \u0001 ساعات)":"Try both: revision on the bus, \u0001 hours of sleep",
+"انتقلت من دكرنس إلى Al Masry · Egypt بـ$\u0001k في السنة.":"You moved from Dekernes to Al Masry · Egypt on $\u0001k a year.",
+"دوري أبطال أفريقيا: خرجنا من دور الـ\u0001 على يد الزمالك":"CAF Champions League: out in the round of \u0001 to Zamalek",
+"فتحت باب التفاوض من غير ما تستنى. الإدارة قبلت بزيادة.":"You opened talks before you had to, and the board accepted a raise.",
+"الفريق خلص الرابع في الدوري الهولندي الممتاز (إريديفيزي)":"The team finished 4th in the Dutch Eredivisie",
+"الفريق خلص الخامس في الدوري الهولندي الممتاز (إريديفيزي)":"The team finished 5th in the Dutch Eredivisie",
+"انتقلت من الزمالك إلى Raja CA · Morocco بـ$\u0001k في السنة.":"You moved from Zamalek to Raja CA · Morocco on $\u0001k a year.",
+"النادي سحب التجديد بعد طلب وكيلك. عقدك هيخلص من غير تجديد.":"The club pulled the renewal after your agent's ask. Your deal runs out unsigned.",
+"دوري كبير وقع عقد بث ضخم، والأندية بقت بتدفع أرقام مجنونة.":"A big league signed a huge broadcast deal, and clubs started paying crazy numbers.",
+"الفريق خلص الخامس في دوري المحترفين المصري (الدرجة الثانية أ)":"The team finished 5th in the Egyptian Professional League (Second Division A)",
+"دوري أبطال أفريقيا: خرجنا من ربع النهائي على يد اتحاد الجزائر":"CAF Champions League: out in the quarter-final to USM Alger",
+"دوري أبطال أفريقيا: خسرنا النهائي أمام الوداد · سجلت ⁨\u0001⁩ goals":"CAF Champions League: lost the final to Wydad · scored \u0001 goals",
+"دوري أبطال أفريقيا: خسرنا النهائي أمام الأهلي · سجلت ⁨\u0001⁩ goals":"CAF Champions League: lost the final to Al Ahly · scored \u0001 goals",
+"انتقلت من فينورد إلى Independiente · Argentina بـ$\u0001k في السنة.":"You moved from Feyenoord to Independiente · Argentina on $\u0001k a year.",
+"مستواك في الهولندية ضعيف — هتلعب أقل بـ\u0001 نقاط قدرة لحد ما تتعلمها":"Your Dutch is weak, so you play \u0001 points of ability short until you learn it.",
+"دوري أبطال أفريقيا: خرجنا من دور الـ\u0001 على يد الزمالك · سجلت ⁨\u0001⁩ goal":"CAF Champions League: out in the round of \u0001 to Zamalek · scored \u0001 goal",
+"رفضت بهدوء. الكبير ضحك وقالك \"عندك حق\"، ومدرس اللياقة سمعك وهو بيعدي.":"You refused calmly. The senior man laughed and said you were right, and the fitness coach heard it as he passed.",
+"دوري أبطال أفريقيا: خرجنا من دور الـ\u0001 على يد الزمالك · سجلت ⁨\u0001⁩ goals":"CAF Champions League: out in the round of \u0001 to Zamalek · scored \u0001 goals",
+"الجنيه نزل قدام الدولار (\u0001 جنيه للدولار) — مرتبك قيمته الحقيقية قلّت.":"The pound fell against the dollar (\u0001 to the dollar), so your wage is worth less in real terms.",
+"كأس ليبرتادوريس: خرجنا من ربع النهائي على يد بوكا جونيورز · سجلت ⁨\u0001⁩ goals":"Copa Libertadores: out in the quarter-final to Boca Juniors · scored \u0001 goals",
+"دوري أبطال أفريقيا: خرجنا من نص النهائي على يد النادي الأفريقي · سجلت ⁨\u0001⁩ goals":"CAF Champions League: out in the semi-final to Club Africain · scored \u0001 goals",
+"انتقلت من الرجاء إلى Feyenoord · Netherlands — وبدأت تتعلم الهولندية قبل السفر.":"You moved from Raja to Feyenoord · Netherlands, and started learning Dutch before you flew.",
+"المدرب بدّلك في نص المباراة وأنت أحسن واحد في الملعب. بعد الماتش دخلتوا في كلام.":"The coach took you off at half-time when you were the best player on the pitch. After the match it turned into words.",
+"دوري أبطال أفريقيا: خرجنا من ربع النهائي على يد مولودية الجزائر · سجلت ⁨\u0001⁩ goals":"CAF Champions League: out in the quarter-final to MC Alger · scored \u0001 goals",
+"دوري أبطال أفريقيا: خرجنا من دور الـ\u0001 على يد النجم الرياضي الساحلي · سجلت ⁨\u0001⁩ goal":"CAF Champions League: out in the round of \u0001 to Étoile du Sahel · scored \u0001 goal",
 "كأس الكونفدرالية الأفريقية":"CAF Confederation Cup",
 "بطل كأس الكونفدرالية الأفريقية! · سجلت ⁨\u0001⁩ goals":"CAF Confederation Cup winner! · scored \u0001 goals",
 "Trophies: كأس الكونفدرالية الأفريقية":"Trophies: CAF Confederation Cup",
@@ -775,6 +820,7 @@ const TXEN={
 
 
 
+
   "شارك في:":"Took part in:",
   "أسطورة":"Legend","نجم كبير":"Big star","لاعب محترم":"Respectable pro","مسيرة عادية":"Ordinary career","نسيوه بسرعة":"Forgotten fast",
   "اسمك هيتقال مع أساطير الكورة.":"Your name will be said with the legends of the game.",
@@ -814,7 +860,7 @@ const EFF_EN={"دقائق":"Minutes","ثقة المدرب":"the coach's trust","
  "فلوس":"Money","سعادة":"Happiness","سوق":"Market","انضباط":"Discipline","عقلية":"Mentality",
  "علاقتك بالنادي":"your standing at the club","علاقتك بالوكيل":"your relationship with your agent",
  "شهرة":"Fame","خطر إصابة":"injury risk","لغة":"Language","تعليم":"Education","بنية":"Strength",
- "قدرة":"Ability","خبرة":"Experience","احترافية":"Professionalism","سعر السوق":"market value",
+ "قدرة":"Ability","قيمة":"value","خبرة":"Experience","احترافية":"Professionalism","سعر السوق":"market value",
  "دقائق اللعب":"Minutes","ثقة الإدارة":"the board's trust","علاقتك بالجمهور":"your standing with the fans"};
 function txEff(str){
   const parts=String(str).split(" · ");

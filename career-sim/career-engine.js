@@ -444,15 +444,32 @@ function effectText(e){
 }
 
 
+
+/* أسماء قصيرة لمفاتيح تأثيرات القرار المتأخر (m,t,f,r,k,$,h) */
+const SHORT_LABEL={m:"دقائق",t:"ثقة المدرب",f:"خطر إصابة",r:"سمعة",k:"قيمة",$:"فلوس",h:"سعادة"};
+const SHORT_LABEL_EN={m:"minutes",t:"coach trust",f:"injury risk",r:"reputation",k:"value",$:"money",h:"morale"};
+function shortEffect(d){
+  const L=EN()?SHORT_LABEL_EN:SHORT_LABEL,out=[];
+  for(const k in L){
+    const v=d[k];
+    if(typeof v!=="number"||!v)continue;
+    out.push(L[k]+" "+(v>0?"↑":"↓"));
+  }
+  return out.join(" · ");
+}
 /* نص القرار المتأخر بيحتوي على البحث (مصادر وأرقام سنين) — السجل مش مكانه.
    بناخد أول جملة بس، وبس لو مفيش فيها مرجع ولا سنة ولا حروف لاتينية. */
 function cleanOutcome(t){
-  const raw=String(t||"").split(/(?<=\.)\s+/)[0].replace(/\[[^\]]*\]/g,"").trim();
-  if(!raw)return null;
-  if(/(^|\s)(19|20)\d\d/.test(raw))return null;
-  if(/[\u0660-\u0669]{4}/.test(raw))return null;          // سنة بأرقام عربية-هندية
-  if(/[A-Za-z]{2,}/.test(raw))return null;
-  return raw;
+  const parts=String(t||"").replace(/\[[^\]]*\]/g,"").split(/(?<=\.)\s+/);
+  for(const p of parts){
+    const s=p.trim();
+    if(!s)continue;
+    if(/(^|\s)(19|20)\d\d/.test(s))continue;      // سنة
+    if(/[\u0660-\u0669]{4}/.test(s))continue;      // سنة بأرقام عربية-هندية
+    if(/[A-Za-z]{2,}/.test(s))continue;             // اسم مصدر أو لغة تانية
+    return s;
+  }
+  return null;
 }
 function pushLog(s,t,kind){
   // مفيش سطر مكرر في نفس الموسم — بنبص على الموسم كله مش على آخر سطر بس
@@ -1671,9 +1688,9 @@ function endSeason(s){
       const half={};for(const k in (dd.d||{}))half[k]=dd.d[k]*.5;
       applyDecision(s,{d:half});
       // السجل بيحكي اللي حصل للاعب، مش البحث اللي ورا الميكانيكا
-      const outc=cleanOutcome(dd.text);
-      const body=outc?outc:effectText(dd.d||{});
-      pushLog(s,D("بعد سنتين من قرار «"+dd.title+"»: "+body,"Two years on from the «"+t1(dd.title)+"» decision: "+effectText(dd.d||{})),"info");
+      // سطر السجل: نتيجة اللاعب نفسها. o.out لو مكتوبة، وإلا تأثير القرار بالأرقام.
+      const body=dd.out?t1(dd.out):shortEffect(dd.d||{});
+      pushLog(s,D("بعد سنتين من قرار «"+dd.title+"»: "+body,"Two years on from the «"+t1(dd.title)+"» decision: "+body),"info");
     }
   }
 

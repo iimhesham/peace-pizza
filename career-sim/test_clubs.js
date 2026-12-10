@@ -10,7 +10,7 @@ let clubs=0,withStatus=0,noStatus=0,inBand=0,maxMove=0,moveViol=0,orderViol=0,pa
 const BANDS={title_contender:[66,102],european_contender:[56,88],mid_table:[40,66],
   newly_promoted:[27,47],relegation_battler:[22,40]};
 for(const lg of CS_LEAGUES){
-  const rows=lg.clubs.map((c,i)=>({i,name:c[0],status:c[5],raw:CS.clubRawStrength(lg.id,i),st:CS.clubStrength(lg.id,i)}));
+  const rows=lg.clubs.map((c,i)=>({i,name:c[0],status:c[5],raw:CS.clubRawStrength(lg.id,i),st:CS.clubStrength(lg.id,i)+7*(((lg.tier||1))-1)}));
   for(const r of rows){
     clubs++;
     const b=BANDS[r.status];
@@ -21,6 +21,7 @@ for(const lg of CS_LEAGUES){
     if(moved>maxMove)maxMove=moved;
     if(moved>2){moveViol++;console.log('MOVED TOO FAR',lg.id,r.name,r.status,r.raw,'->',r.st,'db points',moved);}
   }
+  // bands are measured on the league's own scale (tier penalty added back)
   // order inside a band: only clubs whose raw value already sat inside the band
   for(let a=0;a<rows.length;a++)for(let b2=a+1;b2<rows.length;b2++){
     const A=rows[a],B=rows[b2];
