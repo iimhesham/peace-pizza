@@ -1292,7 +1292,7 @@ function retiredNode(s){
       const nm=compEn(nat?k.replace(" (المنتخب)",""):k)+(nat?(uiEn()?" (national team)":" (المنتخب)"):"");
       const shown=ys.slice(0,3), rest=ys.length-shown.length;
       // علامة القطع بس — العدد الكامل بيتكتب في قايمة الشيت لو احتاج
-      return nm+(shown.length?" "+shown.join(uiEn()?", ":"، "):"")+(rest>0?"…":"");});
+      return nm+(shown.length?" "+shown.map(y=>LRI+y+PDI).join(uiEn()?", ":"، "):"")+(rest>0?"…":"");});
   })();
   // competitions he was part of, grouped per competition with its years, wins marked
   const compsLine=(function(){
@@ -1308,7 +1308,7 @@ function retiredNode(s){
     map.forEach((ys,c)=>{
       const won=ys.filter(y=>wonNt.some(t=>t.t===c&&String(t.season)===y));
       const shown=ys.slice(-3), rest=ys.length-shown.length;
-      out.push(compEn(c)+(shown.length?" "+(rest>0?"…":"")+shown.join(uiEn()?", ":"، "):"")+(won.length?(uiEn()?" (champions "+won.join(" and ")+")":" (بطل "+won.join(" و ")+")"):""));
+      out.push(compEn(c)+(shown.length?" "+(rest>0?"…":"")+shown.map(y=>LRI+y+PDI).join(uiEn()?", ":"، "):"")+(won.length?(uiEn()?" (champions "+LRI+won.join(" and ")+PDI+")":" (بطل "+LRI+won.join(" و ")+PDI+")"):""));
     });
     return out.slice(-3).join(" · ");
   })();
@@ -1362,7 +1362,7 @@ function retiredNode(s){
       const nm=compEn(nat?k.replace(" (المنتخب)",""):k)+(nat?(uiEn()?" (national team)":" (المنتخب)"):"");
       const shown=ys.slice(0,3), rest=ys.length-shown.length;
       // علامة القطع بس — العدد الكامل بيتكتب في قايمة الشيت لو احتاج
-      return nm+(shown.length?" "+shown.join(uiEn()?", ":"، "):"")+(rest>0?"…":"");});
+      return nm+(shown.length?" "+shown.map(y=>LRI+y+PDI).join(uiEn()?", ":"، "):"")+(rest>0?"…":"");});
     })(),
     ntTrophies:(s.trophies||[]).filter(t=>t.nat),
     fame:s.fame,rep:s.rep,room:(s.room==null?50:s.room),roomWord:roomWord(s),
@@ -1371,7 +1371,7 @@ function retiredNode(s){
     legacy,label:legacyLabel(legacy),chapters:legacyChapters(s),
     legend:(function(){
       const lg=s.legendEcho?LEGENDS.filter(e=>e.en===s.legendEcho)[0]:null;
-      const near=lg||(legacy>=78?legendFor(s,confOf(s.club&&s.club.league)):null);
+      const near=lg||(legacy>=78?legendFor(s):null);
       if(!near)return null;
       const shown="«"+near.en.replace(/ /g,"\u00A0")+"»";
       return LB2(()=>lg?("اسمك بقى بيتقال جنب "+shown+" — وده كلام الناس، مش رقم في الجدول."):("وصلت لحاجة تخلي الناس تجيب سيرتك جنب "+shown+"."),
@@ -1960,22 +1960,32 @@ const GROUP_LEGEND=(root.CS_CONTENT&&root.CS_CONTENT.legends)||{};
    كلام جمهور وصحافة، مش رقم منسوب لأسطورة. */
 const LEGENDS=(root.CS_LEGENDS)||[];
 const POS_TO_LEG={GK:["GK"],CB:["DEF"],FB:["DEF"],DM:["MID"],CM:["MID"],AM:["MID"],W:["FWD","MID"],ST:["FWD"]};
-function legendFor(s,conf){
+/* الاتحاد القاري بتاع جنسية اللاعب، مش بتاع الدوري اللي بيلعب فيه دلوقتي:
+   السطر بيقول "الأسطورة اللي قبلك"، فالمرجع هو اللي قبله في خط كرة بلده،
+   مش النادي اللي صادف إنه فيه الموسم ده. (وإلا نفس اللاعب ياخد أسطورة مختلفة
+   كل ما يغيّر دوري — وده اللي كان بيحصل.) */
+const NAT_CONF=(function(){const m={};for(const l of L){const cc=l.code||clubCountry(l.id);if(cc&&!m[cc])m[cc]=confOf(l.id);}return m;})();
+function legendFor(s){
   if(!LEGENDS.length)return null;
   const want=POS_TO_LEG[s.pos]||["MID"];
   const fits=e=>e.pos.some(p=>want.indexOf(p)>=0);
   const natEn=(CO[s.nat]&&CO[s.nat].latin)||null;
-  const same=LEGENDS.filter(e=>fits(e)&&natEn&&e.nat===natEn);
-  if(same.length)return pick(same);
-  const inConf=LEGENDS.filter(e=>fits(e)&&e.conf===conf);
-  if(inConf.length)return pick(inConf);
-  const anyConf=LEGENDS.filter(fits);
-  return anyConf.length?pick(anyConf):pick(LEGENDS);
+  const conf=NAT_CONF[s.nat]||confOf(s.club&&s.club.league);
+  const sameNat=LEGENDS.filter(e=>natEn&&e.nat===natEn);
+  const byNatPos=sameNat.filter(fits);
+  if(byNatPos.length)return pick(byNatPos);
+  if(sameNat.length)return pick(sameNat);
+  const byConfPos=LEGENDS.filter(e=>e.conf===conf&&fits(e));
+  if(byConfPos.length)return pick(byConfPos);
+  const byConf=LEGENDS.filter(e=>e.conf===conf);
+  if(byConf.length)return pick(byConf);
+  const byPos=LEGENDS.filter(fits);
+  return byPos.length?pick(byPos):pick(LEGENDS);
 }
 /* المقارنة بتحصل مرة واحدة في المسيرة، ولحظة كبيرة بس */
 function legendEcho(s,why){
   if(s.legendEcho)return null;
-  const lg=legendFor(s,confOf(s.club&&s.club.league));
+  const lg=legendFor(s);
   if(!lg)return null;
   s.legendEcho=lg.en;
   s.legendEchoAt=s.season;
@@ -3627,7 +3637,7 @@ function endSeason(s){
   }
 
   const h={season:s.season,age:s.age,club:(s.academy?"أكاديمية ":"")+clubFull(playedClub.league,playedClub.idx),
-    clubEn:(s.academy?"Academy ":"")+(clubNameEn(playedClub.league,playedClub.idx)||clubFull(playedClub.league,playedClub.idx)),
+    clubEn:(s.academy?"Academy ":"")+clubFullEn(playedClub.league,playedClub.idx),
     leagueId:playedClub.league,league:leagueTitle(playedClub.league),st:Math.round(st),
     apps,goals,assists,coachKey:coach.seed,rating:Math.round(rating*10)/10,pos,ovr:Math.round(ovr),wage:Math.round(wage*100)/100};
   s.history.push(h);

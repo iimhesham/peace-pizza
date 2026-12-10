@@ -51,11 +51,22 @@ for(const cc of Object.keys(CONF_LEAGUE)){
     checked++;
     if(!got){note('no legend for a player in this league',cc+' '+pos);continue;}
     fired++;
-    /* القارة بتتقدّم على المركز: لو القارة عندها أسطورة في المركز ده، لازم نختار منها.
-       لو ماعندهاش (CAF مفيهاش حارس في القايمة)، المقارنة تروح لأقرب مركز من قارة تانية. */
-    const confHas=LG.some(e=>e.conf===cc&&e.pos.some(p=>POSMAP[pos].indexOf(p)>=0));
-    if(confHas&&got.conf!==cc&&got.nat!=='Egypt')note('a legend from the same confederation and position was available but not used',cc+' '+pos+' '+got.en+' '+got.conf);
-    if(!got.pos.some(p=>POSMAP[pos].indexOf(p)>=0))note('legend position does not match the player',pos+' '+got.en+' '+JSON.stringify(got.pos));
+    /* القارة بتاعة جنسية اللاعب (مصري = CAF)، مش بتاعة الدوري اللي بيلعب فيه.
+       لو CAF عندها أسطورة في المركز ده، لازم نختار منها مهما كان الدوري. */
+    const natConf='CAF';
+    const confPosHas=LG.some(e=>e.conf===natConf&&e.pos.some(p=>POSMAP[pos].indexOf(p)>=0));
+    const confHas=LG.some(e=>e.conf===natConf);
+    const posOK=got.pos.some(p=>POSMAP[pos].indexOf(p)>=0);
+    if(confPosHas){
+      /* قارة اللاعب عندها أسطورة في نفس المركز: لازم هي وهي بنفس المركز */
+      if(got.conf!==natConf||!posOK)note('a same-confederation legend in the same position existed and was not used',cc+' '+pos+' '+got.en+' '+got.conf);
+    }else if(confHas){
+      /* القارة عندها أساطير بس مش في المركز ده: القارة بتقدّم، والمركز بيتنازل */
+      if(got.conf!==natConf)note('the player confederation had legends and one from outside was used',cc+' '+pos+' '+got.en+' '+got.conf);
+    }else if(!posOK){
+      note('no confederation match and the position does not match either',cc+' '+pos+' '+got.en);
+    }
+    if(!posOK&&confPosHas)note('legend position does not match the player',pos+' '+got.en+' '+JSON.stringify(got.pos));
     const line=(s.log||[])[(s.log||[]).length-1];
     const ar=line&&line.t&&line.t.__l?line.t.__l[0]:'';
     const en=line&&line.t&&line.t.__l?line.t.__l[1]:'';
@@ -69,6 +80,21 @@ for(const cc of Object.keys(CONF_LEAGUE)){
     if(again)note('the comparison fires twice in one career',pos);
     if((s.log||[]).length!==before+1)note('a second legend line was pushed',pos);
   }
+}
+/* نفس اللاعب في دوريين مختلفين: نفس القارة، مش أسطورة حسب النادي اللي هو فيه */
+{
+  const seen=new Set();
+  for(const lg of ['egy_premier','eng_premier','ita_seriea','bra_seriea','ksa_pro','usa_mls']){
+    for(let k=0;k<6;k++){
+      const s=CS.newGame({name:'محمد حسن',pos:'W',nat:'EG',dream:'EN'});
+      s.club={league:lg,idx:0};s.season=2032;s.age=24;
+      const g=CS.legendFor(s);
+      if(!g){note('no legend in a league',lg);continue;}
+      seen.add(g.conf);
+      if(g.conf!=='CAF'&&g.nat!=='Egypt')note('the legend follows the club league instead of the player nationality',lg+' -> '+g.en+' '+g.conf);
+    }
+  }
+  console.log('confederations used for one Egyptian winger across six leagues:',[...seen].join(','));
 }
 console.log('comparisons checked',checked,'| fired',fired);
 if(bad.length){bad.slice(0,10).forEach(b=>console.log('FAIL:',b));}
