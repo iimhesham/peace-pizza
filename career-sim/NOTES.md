@@ -886,3 +886,11 @@ Ties are broken in two steps, both deterministic and unchanged between seasons:
 2. Across leagues, where the file has nothing to separate them, `ELITE_TIE` in career-engine.js applies a fixed offset of 0 to +4 from recent record: European clubs and a short list of the other confederations' dominant sides (Al Ahly +4, Boca +3, River +3, Flamengo +2.5, Palmeiras +2, Al Hilal +2 and so on). **That list is our estimate, not audited data.**
 
 Continental knockout after both: `0.5 + edge/56` per tie, clamped 8-92%. 4000 brackets per confederation: UEFA strongest 24.6%, fourth 13.0%, top five clubs take 87% of editions; CAF strongest (Al Ahly, 81) 28.1%, fourth 12.5%; CONMEBOL 39.0% / 6.2%. Champion rate of the strongest club in each of the 58 leagues: 55-59%, median 57%.
+
+## v160 — الصعود والهبوط (promotion and relegation)
+
+- تسع دول في الداتا عندها درجة تانية: مصر، إنجلترا، إسبانيا، فرنسا، ألمانيا، إيطاليا، هولندا، البرتغال، تركيا. الخريطة (`DIV_MAP`) بتتولّد من ملف الأندية نفسه (code + tier)، مش مكتوبة بالإيد.
+- آخر ٣ أندية في الدرجة الأولى بيهبطوا، وأقوى ٣ أندية في الدرجة التانية بيصعدوا. الترتيب من قوة النادي في الداتا، والمركز في الجدول أصلاً محسوب من القوة، فمفيش تقدير جديد بيتدخّل.
+- النادي بيتنقل فعلاً بين الدوريين، فاللاعب اللي ناديه هبط بيكمّل في الدرجة التانية، وقواعد السلم شغالة هناك (غرامة الدرجة ٧ في `clubStrength`)، فالصعود تاني ممكن — اتشاف في سكان: هبوط ٢٠٢٧ وصعود ٢٠٢٨ مع نفس النادي.
+- سيف من غير خريطة أقسام (نادي مش موجود في الداتا) بيروح للدرجة الأولى لبلده في `setCur`، من غير خطأ ومن غير ريسِت.
+- أرقام الهبوط/الصعود دي محاكاة بتاعتنا (٢٠ كاريير، ٦ صعود و١٣ هبوط في ٦٠٠٠ خطوة لكل كاريير)، مش من مصدر خارجي.

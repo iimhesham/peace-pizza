@@ -93,6 +93,57 @@ function eliteTieBreak(leagueId,idx,base){
   try{const en=clubNameEn(leagueId,idx);if(en&&ELITE_TIE[en]!=null)v=ELITE_TIE[en];}catch(e){}
   ELITE_CACHE[k]=v;return v;
 }
+/* ---------- الصعود والهبوط ----------
+   تسع دول عندها درجة تانية في الداتا، والخريطة بتتولّد من الداتا نفسها.
+   آخر ٣ في الدرجة الأولى بيهبطوا وأقوى ٣ في الدرجة التانية بيصعدوا،
+   والنادي بيتنقل فعلاً بين الدوريين فاللاعب بيكمّل معاه. */
+const DIV_MAP=(function(){
+  const m={};
+  for(const lg of L){const c=lg.code||lg.id;m[c]=m[c]||{};m[c][lg.tier||1]=lg.id;}
+  const out={};
+  for(const c in m){if(m[c][1]&&m[c][2]){out[m[c][1]]=m[c][2];out[m[c][2]]=m[c][1];}}
+  return out;
+})();
+function siblingLeague(leagueId){return DIV_MAP[leagueId]||null;}
+function topFlightOf(cc){
+  for(const lg of L){if((lg.tier||1)===1&&(lg.code||lg.id)===cc)return lg.id;}
+  return null;
+}
+/* المركز في الجدول بيتحسب من القوة، فترتيب الأندية بالقوة هو ترتيب الجدول */
+function rankedIdx(leagueId,dir){
+  const lg=leagueById(leagueId);if(!lg)return [];
+  const a=lg.clubs.map((c,i)=>({i,st:clubStrength(leagueId,i)}));
+  a.sort((x,y)=>dir==="down"?(x.st-y.st):(y.st-x.st));
+  return a.map(o=>o.i);
+}
+function swapDivisions(playedClub,pos){
+  const tier=(leagueById(playedClub.league)||{}).tier||1;
+  const sib=siblingLeague(playedClub.league);
+  if(!sib)return null;
+  const top=tier===1?playedClub.league:sib;
+  const second=tier===1?sib:playedClub.league;
+  const tl=leagueById(top),sl=leagueById(second);
+  if(!tl||!sl)return null;
+  const playerDir=(tier===1&&pos>(tl.clubs.length-3))?"down":((tier===2&&pos<=3)?"up":null);
+  const n=Math.max(0,Math.min(3,tl.clubs.length-1,sl.clubs.length-1));
+  if(!n)return null;
+  const downIdx=rankedIdx(top,"down").slice(0,n);
+  const upIdx=rankedIdx(second,"up").slice(0,n);
+  if(playerDir==="down"&&downIdx.indexOf(playedClub.idx)<0)downIdx[n-1]=playedClub.idx;
+  if(playerDir==="up"&&upIdx.indexOf(playedClub.idx)<0)upIdx[n-1]=playedClub.idx;
+  /* بنبدّل النادي بالمكان، مش بنشيل ونضيف — فمؤشرات باقي الأندية ثابتة */
+  for(let k=0;k<n;k++){
+    const d=downIdx[k],u=upIdx[k];
+    if(d==null||u==null)continue;
+    const a=tl.clubs[d],b=sl.clubs[u];
+    tl.clubs[d]=b;sl.clubs[u]=a;
+  }
+  delete TABLE_CACHE[top];delete TABLE_CACHE[second];
+  let newIdx=playedClub.idx;
+  if(playerDir==="down"){const k=downIdx.indexOf(playedClub.idx);newIdx=upIdx[k];}
+  if(playerDir==="up"){const k=upIdx.indexOf(playedClub.idx);newIdx=downIdx[k];}
+  return {playerDir,newLeague:playerDir==="down"?second:(playerDir==="up"?top:playedClub.league),newIdx:newIdx==null?playedClub.idx:newIdx,top,second};
+}
 function clubStrength(leagueId,idx){
   const lg=leagueById(leagueId), c=clubAt(leagueId,idx);
   const raw=clubRawStrength(leagueId,idx);
@@ -485,6 +536,16 @@ function pppNow(c){
 let CUR_NOW="USD";
 function setCur(s){
   if(!s||!s.club)return;
+  /* سيف قديم من غير خريطة أقسام: يروح للدرجة الأولى، من غير خطأ ومن غير ريسِت */
+  try{
+    const lg=leagueById(s.club.league);
+    if(!lg){
+      const top=topFlightOf(s.nat)||topFlightOf("EG")||(L[0]&&L[0].id);
+      s.club={league:top,idx:0};s.clubLastPos=null;
+    }else if(!lg.clubs[s.club.idx]){
+      s.club.idx=0;s.clubLastPos=null;
+    }
+  }catch(e){}
   try{CO_NOW=clubCountry(s.club.league)||"EN";CUR_NOW=CUR_OF[CO_NOW]||"USD";}catch(e){CO_NOW="EN";CUR_NOW="USD";}
 }
 function curFor(s){return (s&&s.club&&CUR_OF[clubCountry(s.club.league)])||CUR_NOW||"USD";}
@@ -3320,10 +3381,34 @@ function endSeason(s){
     apps,goals,assists,coachKey:coach.seed,rating:Math.round(rating*10)/10,pos,ovr:Math.round(ovr),wage:Math.round(wage*100)/100};
   s.history.push(h);
   s.clubLastPos={league:playedClub.league,idx:playedClub.idx,pos};
+
   const rival=rivalUpdate(s,h);
   const storyLine=storyWatch(s,h);
 
   const lines=[...promiseLines];
+  /* الصعود والهبوط بعد ما المركز اتسجل */
+  {
+    const fromAr=clubName(playedClub.league,playedClub.idx);
+    const fromEn=clubNameEn(playedClub.league,playedClub.idx);
+    const sw=swapDivisions(playedClub,pos);
+    if(sw){
+      if(sw.playerDir){
+        const toName=leagueName(sw.newLeague);
+        const toEn=((leagueById(sw.newLeague)||{}).latin)||txEn(toName);
+        const down=sw.playerDir==="down";
+        s.club={league:sw.newLeague,idx:sw.newIdx};
+        s.clubLastPos=null;
+        lines.push(LB2(()=>down?("هبطت مع "+fromAr+" للدرجة التانية ("+toName+"). الموسم الجاي بتلعب في الدرجة التانية، والفرصة قدامك ترجع تاني.")
+          :("صعدت مع "+fromAr+" للدرجة الأولى ("+toName+"). الموسم الجاي بتلعب في دوري الأضواء."),
+          ()=>down?(fromEn+" were relegated to the second division ("+toEn+"). Next season is second-division football, with a route straight back up.")
+          :(fromEn+" were promoted to the top flight ("+toEn+"). Next season is top-flight football.")));
+        s.divLog=(s.divLog||[]).concat([{season:s.season,dir:sw.playerDir,club:fromAr,to:toName}]);
+      }else if(sw.newIdx!==s.club.idx||sw.newLeague!==s.club.league){
+        s.club={league:sw.newLeague,idx:sw.newIdx};
+      }
+    }
+  }
+
   if(storyLine)lines.push(storyLine);
   const ladder=ladderLine(s);if(ladder)lines.push(ladder);
   // كل اللي التصويت محتاجه من الموسم: الأرقام، الألقاب، البطولة القارية، الكروت
@@ -3342,8 +3427,10 @@ function endSeason(s){
     const marks=en=>gains.map(([k,v])=>(en?ATTR_EN[k]:ATTR_NAMES[k])+" +"+(Math.round(v*10)/10)).join(" · ");
     lines.push(LB2(()=>"نتيجة شغلك الإضافي: "+marks(false),()=>"Extra development work: "+marks(true)));
   }
-  lines.push(LB2(()=>"الفريق خلص "+ordinal(pos)+" في "+leagueName(s.club.league),()=>
-    "The team finished "+ordEn(pos)+" in "+leagueEnArt(s.club.league)));
+  const playedLeagueId=playedClub.league;
+  const playedLeagueAr=leagueName(playedLeagueId);
+  lines.push(LB2(()=>"الفريق خلص "+ordinal(pos)+" في "+playedLeagueAr,()=>
+    "The team finished "+ordEn(pos)+" in "+leagueEnArt(playedLeagueId)));
   if(trophy.length)lines.push(LB2(()=>"بطولات: "+trophy.join(" و"),()=>"Trophies: "+trophy.map(compEnRaw).join(" and ")));
   if(cont&&cont.line)lines.push(cont.line);
   if(aw&&aw.length)lines.push(LB2(()=>"جوايز: "+aw.map(a=>a.t).join(" · "),()=>"Awards: "+aw.map(a=>compEnRaw(a.t)).join(" · ")));
