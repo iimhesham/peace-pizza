@@ -422,7 +422,7 @@ function contractNode(s){
 }
 
 function legacyLabel(v){
-  if(v>=92)return {t:"أسطورة",d:"اسمك هيتقال جنب أحسن اللي لعبوا الكورة."};
+  if(v>=92)return {t:"أسطورة",d:"اسمك هيتقال مع أساطير الكورة."};
   if(v>=74)return {t:"نجم كبير",d:"الناس هتفضل تفتكرك وتتكلم عنك سنين."};
   if(v>=55)return {t:"لاعب محترم",d:"مسيرة كويسة، وناس ناديك افتكرتك."};
   if(v>=36)return {t:"مسيرة عادية",d:"لعبت وقبضت وخلصت. مش كل الناس بتفتكر."};
@@ -435,7 +435,7 @@ function retiredNode(s){
   const nt=s.nt||{stage:"none",caps:0,goals:0,comps:[]};
   return {kind:"retired",title:"اعتزلت",summary:{
     name:s.name,age:s.age,pos:POSITIONS[s.pos].name,
-    clubs:s.history.reduce((a,h)=>{if(a[a.length-1]!==h.club)a.push(h.club);return a;},[]),
+    clubs:s.history.reduce((a,h)=>{if(a.indexOf(h.club)<0)a.push(h.club);return a;},[]),
     seasons:s.history.length,
     bestRating:best.rating,bestSeason:best.season,bestClub:best.club,
     earned:s.earned,trophies:s.trophies,fame:s.fame,rep:s.rep,
