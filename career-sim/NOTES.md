@@ -322,3 +322,10 @@ Checkpoint numbers (200-career runs, seeds 21 and 8): home giant 74+ reached 27/
 - **Mixed-language rule**: if the map misses, the string renders as the Arabic name alone. No string may contain Arabic letters and Latin words together.
 - CAF was genuinely missing: "دوري أبطال أفريقيا" (and the "أفريقيا" spelling) now map to CAF Champions League, plus AFC Champions League, Copa Libertadores, CONCACAF.
 - **git**: the repo is /tmp/pp (origin https://github.com/iimhesham/peace-pizza.git). Work is committed locally: f2e162c (step 3-5 WIP) and a38fc5b (cups, v=48). **Push is blocked: this sandbox has no GitHub credentials** (`fatal: could not read Username for 'https://github.com'`, `gh auth status` = not logged in). A bundle of the commits is at /downloads/career-sim-wip.bundle (1.4 MB) so the work can be fetched from outside this sandbox.
+
+## Landing prep (06:24)
+- Branch rebased onto main (7d3ef2b), so main's snake.css Tajarib fix and the hub card are in the tree. Serving branch untouched.
+- Scratch removed from the branch: every .bak/.pre-* file, career-clubs.v2.js, gen_clubs_v2.js, all fontprobe/ft/snake-test/verify-swap html, style-tile.html, swap_plan.md, curve.js, dist100.js, ladder.js, txcover.js, and the test scripts. Only the page files ship, plus mark.svg (index.html's icon) and NOTES.md.
+- commits: ee504e3 (steps 3-5 + cup map), 2d28842 (screen fixes below)
+- Injury-screen fixes: "عقد {n}" instead of "{n} سنة عقد"; followers use Arabic units (ألف/مليون, 3-10 جمع و11+ مفرد); .cs-feed gets padding-top + a top fade; log badges show the season pair (2036/37) not the year.
+- Also fixed, not reported by the parent: duplicate "مش استخدمت كل قراراتك" within one season (pushLog now scans the whole season), and decision sources rendering as raw "[label](url)" markdown (stripMd in escHtml).
