@@ -1249,6 +1249,83 @@ function freeAdvance(s,i){
   return node(s);
 }
 
+/* Persistent off-pitch stories. Each chapter has a dated trigger and a bounded effect. */
+const STORY_PICKS={
+ media:[['calm','أهدي الكلام وأرد في الملعب','Cool it down and answer on the pitch','ضجة أقل وثقة أعلى','Less noise, more trust'],['own','أتحمل مسؤوليتي قدام الناس','Take responsibility in public','سمعة أحسن وضغط أعلى','Better reputation, more pressure'],['fire','أرد بقوة في الإعلام','Hit back in the press','شهرة أعلى وغرفة الملابس تتوتر','More fame, more dressing-room tension']],
+ mentor:[['study','أتعلم منه بعد التمرين','Learn from him after training','تمركز وهدوء أعلى، وحِمل بسيط','Better positioning and composure, some extra load'],['pair','أشتغل معاه جوه الفريق','Work with him in team sessions','علاقة أقوى من غير حمل إضافي','Closer relationship without extra load'],['pass','أفضل في شغلي مع الفريق','Stay with the team routine','من غير حمل ولا التزام إضافي','No extra load or commitment']],
+ room:[['talk','أواجه الكلام جوه الأوضة','Clear the air in the dressing room','ثقة زمايلك أعلى، والضجة تفضل جوه','More teammate trust, keep it private'],['protect','أسيب الكابتن يتكلم','Let the captain speak for us','هدوء أكتر من غير ما تاخد دور القيادة','Less noise without taking the lead'],['public','أحكي اللي حصل في الإعلام','Go public about what happened','صوتك يتسمع، بس الثقة تقل','Be heard, lose teammate trust']],
+ apprentice:[['guide','أدرّب الصغير بنفسي','Mentor the youngster myself','غرفة ملابس أقرب وحمل أكتر','Closer dressing room, extra load'],['help','أعرّفه بالمدرب المناسب','Put him in touch with a coach','مساندة من غير حِمل زيادة','Give him support without extra load'],['skip','أركز في آخر مواسمي','Focus on my own final seasons','وقت لنفسك، من غير دور مع الناشئ','Time for yourself, no role with the youngster']]
+};
+function stories(s){
+  if(!s.stories)s.stories={media:null,mentor:null,room:null,apprentice:null,pending:[],record:[],used:null};
+  return s.stories;
+}
+function storyQueue(s,id,why){
+  const x=stories(s);
+  if(x.pending.some(p=>p.id===id))return;
+  x.pending.push({id,why,season:s.season,club:{...s.club}});
+  if(x.pending.length>8)x.pending.shift();
+}
+function storyWatch(s,h){
+  const x=stories(s);
+  x.pending=x.pending.filter(p=>p.season>=s.season-1&&p.club.league===s.club.league&&p.club.idx===s.club.idx);
+  if(!x.mentor&&s.age<=20&&h.apps>=8&&s.trust>=42)storyQueue(s,'mentor','academy');
+  if(!x.apprentice&&s.age>=27&&h.apps>=18&&(s.room??50)>=54)storyQueue(s,'apprentice','senior');
+  if(s.fame>=24&&h.rating<6.6&&(x.media?.last??0)<s.season-1)storyQueue(s,'media','form');
+  if((s.room??50)<46&&(x.room?.last??0)<s.season-1)storyQueue(s,'room','trust');
+  if(x.media?.last===s.season-1&&h.rating>=7.0){
+    x.record.push({id:"media",detail:"response",season:s.season});
+    return LB2(()=>"الماتشات غيّرت حكاية الصحافة: الكلام بقى عن أدائك.",()=>"Your performances changed the press story. The talk is about your football now.");
+  }
+  if(x.mentor?.last===s.season-1&&x.mentor.club?.league===s.club.league&&x.mentor.club.idx===s.club.idx&&x.mentor.route==='study'&&h.apps>=15){
+    x.mentor.progress=(x.mentor.progress||0)+1;
+    x.record.push({id:'mentor',detail:'breakthrough',season:s.season});
+    return LB2(()=>"اللي اتعلمته من زميلك بدأ يبان: بقيت بتلعب بانتظام.",()=>"Your mentor's work is showing: you're playing regularly now.");
+  }
+  if(x.apprentice?.last===s.season-1&&x.apprentice.club?.league===s.club.league&&x.apprentice.club.idx===s.club.idx&&x.apprentice.route==='guide'){
+    x.apprentice.progress=(x.apprentice.progress||0)+1;
+    x.record.push({id:'apprentice',detail:'debut',season:s.season});
+    return LB2(()=>"الناشئ اللي ساعدته خد أول فرصة مع الفريق.",()=>"The youngster you helped got his first chance with the team.");
+  }
+  return null;
+}
+function storyPreview(s){
+  const x=stories(s);
+  const current=x.pending.find(p=>p.season>=s.season-1&&p.club.league===s.club.league&&p.club.idx===s.club.idx);
+  if(!current)return {chapter:null,record:x.record.slice(-5).reverse(),used:x.used===periodKey(s),room:s.room??50};
+  const titles={media:['كلام الصحافة','The press story'],mentor:['زميل أكبر يمد إيده','A senior teammate offers help'],room:['الأوضة مش على قلب واحد','The dressing room is split'],apprentice:['ناشئ عايز يتعلم منك','A youngster wants to learn from you']};
+  const desc={media:current.why==='post'?['بوستك قلب قضية. ترد بإيه قبل ما الكلام يكبر؟','Your post became a story. How do you respond before it grows?']:['الصحافة ماسكة في مستواك. ترد بإيه؟','The press is on your form. How do you respond?'],mentor:['كريم عاصم شايف إنك محتاج حد يشتغل معاك. عندك وقت تسمعه؟','Karim Assem thinks you need someone in your corner. Got time to learn from him?'],room:['الكابتن قالك فيه ناس مش راضية عن الجو. تبدأ منين؟','The captain says some teammates are unhappy. How do you start?'],apprentice:['آدم رضوان لسه طالع من الأكاديمية، وبيسألك يقف فين ويعمل إيه.','Adam Radwan just came up from the academy. He asks how to find his place in the team.']};
+  return {chapter:current, title:{__l:titles[current.id]},text:{__l:desc[current.id]},choices:STORY_PICKS[current.id].map(([id,ar,en,arSub,enSub])=>({id,label:{__l:[ar,en]},sub:{__l:[arSub,enSub]}})),locked:x.used===periodKey(s),record:x.record.slice(-5).reverse(),room:s.room??50};
+}
+function chooseStory(s,id){
+  const p=storyPreview(s),x=stories(s);
+  if(!p.chapter||p.locked||s.pending?.kind!=='period'||s.retired||!p.choices.some(c=>c.id===id))return false;
+  const kind=p.chapter.id;
+  const room=v=>{s.room=clamp((s.room??50)+v,0,100);};
+  if(kind==='media'){
+    if(id==='calm'){applyEffects(s,{fame:-1,trust:2});room(2);}
+    if(id==='own'){applyEffects(s,{rep:1.5,morale:-3});room(2);}
+    if(id==='fire'){applyEffects(s,{fame:3,trust:-3});room(-6);}
+  }else if(kind==='room'){
+    if(id==='talk'){room(10);applyEffects(s,{trust:2,morale:-2});}
+    if(id==='protect'){room(4);applyEffects(s,{morale:1});}
+    if(id==='public'){room(-8);applyEffects(s,{fame:2,trust:-2});}
+  }else if(kind==='mentor'){
+    if(id==='study'){applyEffects(s,{attrs:{pos:1.6,composure:2},energy:-4,trust:1});room(3);}
+    if(id==='pair'){applyEffects(s,{trust:2});room(4);}
+  }else if(kind==='apprentice'){
+    if(id==='guide'){applyEffects(s,{energy:-5,mental:1});room(7);}
+    if(id==='help')room(3);
+  }
+  x.used=periodKey(s);x[kind]={last:s.season,route:id,club:{...s.club}};
+  x.pending=x.pending.filter(r=>r!==p.chapter);
+  x.record.push({id:kind,detail:id,season:s.season});
+  if(x.record.length>24)x.record.shift();
+  pushLog(s,p.choices.find(c=>c.id===id).label,'choice');
+  if(kind!=="room"&&(s.room??50)<46&&(x.room?.last??0)<s.season)storyQueue(s,'room','trust');
+  return true;
+}
+
 /* ---------- السوشيال ميديا ---------- */
 function postNow(s,id){
   const p=POSTS.find(x=>x.id===id);
@@ -1260,6 +1337,8 @@ function postNow(s,id){
   if(e.money){s.money+=e.money;s.earned+=e.money;delete e.money;}
   applyEffects(s,e);
   if(chance(p.risk||0)){
+    const x=stories(s);
+    if((x.media?.last??0)<s.season)storyQueue(s,'media','post');
     const hit=RI(1,3);
     s.fame=clamp(s.fame-hit*.7,0,100);s.rep=clamp(s.rep-hit*.8,0,100);
     s.morale=clamp(s.morale-hit*2,5,95);
@@ -1803,6 +1882,8 @@ function resolveRequest(s,i){
   if(isPublic){
     s.rep=clamp(s.rep-3,0,100);s.fame=clamp(s.fame+2,0,100);
     s.trust=clamp(trust-12,0,100);
+    s.room=clamp((s.room??50)-7,0,100);
+    storyQueue(s,"room","trust");
     pushLog(s,LB2(()=>"طلبت الانتقال علنًا على التليفزيون — الإدارة اتضايقت والجمهور انقسم.",()=>"You asked for the move on live TV — the board were not pleased and the fans split."),"bad");
   }else{
     s.trust=clamp(trust-2,0,100);
@@ -2702,8 +2783,10 @@ function endSeason(s){
     apps,goals,assists,coachKey:coach.seed,rating:Math.round(rating*10)/10,pos,ovr:Math.round(ovr),wage:Math.round(wage*100)/100};
   s.history.push(h);
   const rival=rivalUpdate(s,h);
+  const storyLine=storyWatch(s,h);
 
   const lines=[...promiseLines];
+  if(storyLine)lines.push(storyLine);
   const ladder=ladderLine(s);if(ladder)lines.push(ladder);
   s.ballotSeason={season:s.season,ovr,apps,rating,league:h.leagueId,club:h.club,cont:cont&&{conf:cont.conf,tier:cont.tier,won:cont.won,apps:cont.apps,stage:cont.stage},leagueWon:trophy.includes(h.league),cupWon:trophy.some(x=>x===cupName(playedClub.league)),awards:aw.map(x=>x.t)};
   if(!s.ntTour){const ballot=closeBallot(s,null);if(ballot)lines.push(ballot);}
@@ -3672,6 +3755,7 @@ function afterReport(s){
 
 const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
+  storyPreview,chooseStory,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
