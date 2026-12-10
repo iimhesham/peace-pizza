@@ -319,6 +319,11 @@ function modalFor(n){
     return {html:`<h3>${esc(n.title)}</h3><p class="cs-say">${esc(n.sub||"")}</p><div class="cs-report">`+
       (n.lines||[]).map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`+choiceList(n.choices,0)};
   }
+  if(n.kind==="nt"){
+    return {html:`<h3>${esc(n.title)}</h3>`+(n.sub?`<p>${esc(n.sub)}</p>`:"")+
+      ((n.lines||[]).length?`<div class="cs-report">`+n.lines.map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`:"")+
+      choiceList(n.choices,0)};
+  }
   if(n.kind==="report"){
     const st=n.stats||{};
     return {html:`<h3>${esc(n.title)}</h3><div class="cs-report">`+
