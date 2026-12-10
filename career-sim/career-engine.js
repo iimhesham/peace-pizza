@@ -1820,8 +1820,17 @@ function periodNode(s){
   if(has("family")){whyAr.push("بقى عندك بيت");whyEn.push("you have a home now");}
   if(has("agent")){whyAr.push("وكيلك معاك");whyEn.push("your agent is in the picture");}
   if(has("media")){whyAr.push("اسمك كبر");whyEn.push("your name got big");}
-  const why=whyAr.length?LB2(()=>"الفترة دي مختلفة: "+whyAr.slice(0,2).join(" · ")+".",()=>"This period is different: "+whyEn.slice(0,2).join(" · ")+".")
-    :LB2(()=>"مفيش حاجة طارئة — الفترة دي روتين، والاختيار في إيدك.",()=>"Nothing is on fire — this period is routine, the choice is yours.");
+  /* الفترة الهادية برضه بتقول حاجة حقيقية عن حاله — سطر "مفيش حاجة"
+     هو اللي بيقراه "اللعبة واقفة". */
+  if(!whyAr.length){
+    if((s.trust==null?50:s.trust)<50){whyAr.push("المدرب لسه مش مقتنع بيك");whyEn.push("the coach is not convinced yet");}
+    if(s.energy>=65){whyAr.push("لياقتك كويسة — ده وقت الشغل على المهارة");whyEn.push("you are fresh, so this is skill-building time");}
+    else if(s.energy<50){whyAr.push("لياقتك مش في أحسن حال");whyEn.push("your fitness is not where it should be");}
+    if(s.age<=20){whyAr.push("لسه صغير والفرصة في التمرين");whyEn.push("you are still young, the chance is in training");}
+    if(s.fame<35){whyAr.push("اسمك لسه بتبنيه");whyEn.push("you are still building your name");}
+    if(!whyAr.length){whyAr.push("الفريق بيلعب كل أسبوع وكل ماتش فرصة");whyEn.push("the team plays every week and every match is a chance");}
+  }
+  const why=LB2(()=>"الفترة دي: "+whyAr.slice(0,2).join(" · ")+".",()=>"This period: "+whyEn.slice(0,2).join(" · ")+".");
   return {kind:"period",why,title:"فترة "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" — "+t,
     sub:"عندك "+s.actionsLeft+" قرارات في الفترة دي. اختار من المجموعات وكل قرار بيبان تأثيره على طول.",
     groups,actionsLeft:s.actionsLeft,
