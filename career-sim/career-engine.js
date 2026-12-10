@@ -1775,8 +1775,14 @@ function decisionNode(s){
     title:d.titleEn?{__l:[d.title,d.titleEn]}:d.title,
     sub:{__l:["قرار","Decision"]},
     text:d.textEn?{__l:[d.text,d.textEn]}:d.text,
-    choices:d.options.map(o=>{const cost=(o.d&&o.d.$<0)?Math.abs(decMoney(s,o.d.$)):0;const short=cost>s.money?(cost-s.money):0;
-      return {label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d,s),short};})};
+    choices:d.options.slice(0,4).map(o=>{const cost=(o.d&&o.d.$<0)?Math.abs(decMoney(s,o.d.$)):0;const short=cost>s.money?(cost-s.money):0;
+      const dd=o.d||{};
+      /* الأرقام الأول: كل خيار بيوري كسبه وخسارته بأرقام بإشارة، مش جملة.
+         الترتيب: فلوس، لياقة، شهرة، سعادة — وبعدهم دقايق وسمعة وانضباط لو موجودين. */
+      const deltas=["$","f","k","h","m","r","t"].filter(k=>dd[k]).map(k=>({k,v:dd[k],money:k==="$"?Math.round(decMoney(s,dd[k])):null}));
+      /* مخاطرة حقيقية: الخيار بيزود خطر الإصابة أو بيقلل اللياقة اللي بتحميك */
+      const risk=(dd.f||0)<0||dd.risky===true;
+      return {label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d,s),short,deltas,risk};})};
 }
 const SELF_PER_PERIOD=2;
 

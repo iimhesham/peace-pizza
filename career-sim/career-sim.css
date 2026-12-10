@@ -94,7 +94,8 @@ html[data-theme="dark"] body::before{opacity:.06;mix-blend-mode:screen}
 }
 
 /* الهيدر ما يزاحمش زر اللغة (أعلى اليمين) */
-.cs-head .cs-badge{margin-inline-start:100px}
+.cs-head .cs-badge{margin-inline-start:100px;max-width:calc(100% - 212px);white-space:normal;line-height:1.35}
+.cs-head .cs-back{margin-inline-end:100px}
 .cs-head .cs-title{margin-top:6px;padding-inline-start:100px}
 .cs-head .cs-sub{padding-inline-start:100px}
 html.cs-framed .cs-back{display:none}
@@ -510,6 +511,7 @@ html[data-cs] .cs-themebtn,html[data-cs] .cs-langbtn{border-color:var(--line);co
   --plate-bg:linear-gradient(var(--gold-lt),var(--gold)); --plate-ink:#241a06;
   --plate-edge:rgba(36,26,6,.35); --plate-rad:2px;
   --grain-op:.045;
+  --gain:#1F7A4D; --loss:#B23A32;
 }
 /* أ — ألبوم: ورق فاتح، برتقالي مداري، حدود حبر بظل صلب */
 html[data-cs="a"]{
@@ -527,6 +529,7 @@ html[data-cs="a"]{
   --card-shadow:4px 4px 0 rgba(27,26,23,.85);
   --plate-bg:#F26B21; --plate-ink:#1B1A17; --plate-edge:#1B1A17; --plate-rad:6px;
   --grain-op:.03;
+  --gain:#1E7A46; --loss:#C4392B;
 }
 /* ب — ليل الملاعب: كانفس قريب من الأسود، خطوط شعرية، أزرق للفعل، عنبري للتقييم بس */
 html[data-cs="b"]{
@@ -542,6 +545,7 @@ html[data-cs="b"]{
   --big-bg:#3D7BFF;--big-ink:#FFFFFF;--big-edge:#3D7BFF;
   --big-shadow:none;--card-shadow:none;--grain-op:.02;
   --plate-bg:#16202B; --plate-ink:#E9EFF7; --plate-edge:rgba(61,123,255,.55); --plate-rad:6px;
+  --gain:#3DD68C; --loss:#FF7A66;
 }
 /* ج — الجريدة: ورق كريمي، أحمر طباعة، مساطر شعرية، عمارة للعناوين الكبيرة بس */
 html[data-cs="c"]{
@@ -556,6 +560,7 @@ html[data-cs="c"]{
   --big-bg:#B2202A;--big-ink:#FBF7EE;--big-edge:#B2202A;
   --big-shadow:none;--card-shadow:none;--grain-op:.05;
   --plate-bg:#B2202A; --plate-ink:#FBF7EE; --plate-edge:#141310; --plate-rad:0px;
+  --gain:#1F6B3A; --loss:#A8121B;
 }
 
 /* ——— القواعد المشتركة اللي بتقرا التوكنز ——— */
@@ -598,7 +603,7 @@ html[data-cs="c"] .cs-ovr b{color:var(--ink)}
   min-height:40px;padding:8px 10px;background:var(--paper-deep);color:var(--ink);
   border:var(--bw) solid var(--line);border-radius:var(--rad-sm);-webkit-appearance:none;appearance:none}
 .cs-natsearch::placeholder{color:var(--mut)}
-.cs-natlist{max-height:236px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+.cs-natlist{max-height:318px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   border:1px solid var(--line-soft);border-radius:var(--rad-sm);padding:4px;background:var(--paper)}
 .cs-natregion{font-family:var(--cond);font-size:.58rem;font-weight:700;letter-spacing:.12em;
   text-transform:uppercase;color:var(--mut);padding:6px 4px 3px}
@@ -616,3 +621,14 @@ html[data-cs="c"] .cs-ovr b{color:var(--ink)}
 .cs-natname{grid-area:n;font-family:var(--dispAr);font-weight:700;font-size:.86rem;line-height:1.35}
 .cs-natleague{grid-area:l;font-family:var(--cond);font-size:.62rem;line-height:1.3;color:var(--mut)}
 .cs-natrow.on .cs-natleague{color:inherit;opacity:.82}
+
+/* ——— أرقام الخيار: كسب وخسارة بإشارة ولون ——— */
+.cs-ctitle{display:block;line-height:1.45}
+.cs-deltas{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}
+.cs-delta{font-family:var(--cond);font-size:.66rem;font-weight:700;letter-spacing:.02em;
+  padding:1px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.cs-delta.up{color:var(--gain)}
+.cs-delta.down{color:var(--loss)}
+.cs-choice.on .cs-delta,.cs-choice.primary .cs-delta{opacity:.95}
+.cs-risk{font-family:var(--cond);font-size:.56rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--loss);border:1px solid currentColor;border-radius:2px;padding:0 4px;vertical-align:1px}
