@@ -103,6 +103,28 @@ const line=CS.ballotLine(win);
 assert(line&&line.__l&&/الكرة الذهبية/.test(line.__l[0])&&/Ballon d'Or/.test(line.__l[1]),'the log line reads in both languages');
 console.log('block: rank',block.rank,'points',block.points,'| note:',block.note.en);
 
+/* ---------- ٦ب. أسماء المجال: مفيش اسم أول أو لقب مكرر ---------- */
+{
+  for(const seedName of ['أحمد','محمد','سامي','كريم','ياسر']){
+    const g=CS.newGame({name:seedName,pos:'W',nat:'EG'});
+    const field=CS.worldField(g);
+    const firsts={},lasts={},fulls={};
+    for(const c of field){
+      const en=(c.name&&c.name[1])||'';
+      const parts=en.split(' ');
+      const first=parts[0].toLowerCase(),last=parts.slice(1).join(' ').toLowerCase();
+      if(field.indexOf(c)<CS.BALLOT_SHORTLIST){
+        assert(!firsts[first],'duplicate first name in the ballot field: '+en);
+        assert(!lasts[last],'duplicate surname in the ballot field: '+en);
+      }
+      assert(!fulls[en],'duplicate full name in the ballot field: '+en);
+      // اللقب والاسم الأول: مفيش تكرار في أول ٣٠ مرشّح (المجال اللي التوب ٣ بيتسحب منه)
+      firsts[first]=1;lasts[last]=1;fulls[en]=1;
+    }
+  }
+  console.log('field names unique across '+CS.worldField(CS.newGame({name:'x',pos:'W',nat:'EG'})).length+' candidates');
+}
+
 /* ---------- ٧. المعدلات — ملاحظة، مش شرط ---------- */
 const rows=[];
 for(let i=0;i<60;i++){

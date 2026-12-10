@@ -2073,7 +2073,7 @@ const BALLOT_CRIT={ind:{ar:"الأداء الفردي",en:"individual performanc
   cls:{ar:"اللعب النظيف",en:"fair play"}};
 /* أسماء مولّدة، مش لاعبين حقيقيين — كل قارة باسمها عشان المجال يبان حقيقي */
 const BALLOT_POOL={
-  UEFA:{first:[["أنطوان","Antoine"],["كيليان","Killian"],["ناثان","Nathan"],["يوناس","Jonas"],["لوكاس","Lukas"],["ماركو","Marco"],["لورينزو","Lorenzo"],["مارتن","Martin"],["إيفان","Ivan"],["يان","Jan"],["ستيجن","Stijn"],["لوران","Laurent"],["فيليكس","Felix"],["توبياس","Tobias"],["سيمون","Simon"],["أوليفر","Oliver"],["ماتياس","Matthias"],["دومينيك","Dominik"],["رافاييل","Raphaël"],["إريك","Erik"],["نيكلاس","Niklas"],["أندرياس","Andreas"],["باسكال","Pascal"],["سفين","Sven"]],
+  UEFA:{first:[["أنطوان","Antoine"],["كيليان","Killian"],["ناثان","Nathan"],["يوناس","Jonas"],["لوكاس","Lukas"],["ماركو","Marco"],["لورينزو","Lorenzo"],["مارتن","Martin"],["إيفان","Ivan"],["يان","Jan"],["ستيجن","Stijn"],["لوران","Laurent"],["فيليكس","Felix"],["توبياس","Tobias"],["سيمون","Simon"],["أوليفر","Oliver"],["ماتياس","Matthias"],["دومينيك","Dominik"],["رافاييل","Raphaël"],["إريك","Erik"],["نيكلاس","Niklas"],["أندرياس","Andreas"],["باسكال","Pascal"],["سفين","Sven"],["Adrien","Adrien"],["Adrian","Adrian"],["Albert","Albert"],["Alessio","Alessio"],["Alex","Alex"],["Alexandre","Alexandre"],["Alvaro","Alvaro"],["Ander","Ander"],["Andrei","Andrei"],["Angelo","Angelo"],["Antonio","Antonio"],["Arne","Arne"],["Arturo","Arturo"],["Aurelien","Aurelien"],["Bart","Bart"],["Bastian","Bastian"],["Benoit","Benoit"],["Bernard","Bernard"],["Bram","Bram"],["Bruno","Bruno"],["Carlo","Carlo"],["Cedric","Cedric"],["Christian","Christian"],["Claudio","Claudio"],["Damien","Damien"],["Daniel","Daniel"],["Dario","Dario"],["David","David"],["Davide","Davide"],["Dennis","Dennis"],["Diego","Diego"],["Eduard","Eduard"],["Elias","Elias"],["Emil","Emil"],["Emmanuel","Emmanuel"],["Enzo","Enzo"],["Fabian","Fabian"],["Fabio","Fabio"],["Federico","Federico"],["Filip","Filip"],["Florian","Florian"],["Francesco","Francesco"],["Franck","Franck"],["Gabriel","Gabriel"],["Gaetan","Gaetan"],["Georg","Georg"],["Gianluca","Gianluca"],["Gilles","Gilles"],["Gregor","Gregor"],["Guillaume","Guillaume"],["Gustav","Gustav"],["Hans","Hans"],["Harald","Harald"],["Henrik","Henrik"],["Hugo","Hugo"],["Ignacio","Ignacio"],["Igor","Igor"],["Ilias","Ilias"],["Iñigo","Iñigo"],["Jacques","Jacques"],["Jakob","Jakob"],["Janne","Janne"],["Jasper","Jasper"],["Javier","Javier"],["Jerome","Jerome"],["Joachim","Joachim"],["Joel","Joel"],["Johan","Johan"],["Jorge","Jorge"],["Josef","Josef"],["Julian","Julian"],["Jurgen","Jurgen"],["Kai","Kai"],["Karim","Karim"],["Kasper","Kasper"],["Kevin","Kevin"],["Klaus","Klaus"],["Kristian","Kristian"],["Lars","Lars"],["Leon","Leon"],["Leonard","Leonard"],["Liam","Liam"],["Lionel","Lionel"],["Loic","Loic"],["Louis","Louis"],["Luca","Luca"],["Lucien","Lucien"],["Luis","Luis"],["Mads","Mads"],["Malik","Malik"],["Manuel","Manuel"],["Marcel","Marcel"],["Marius","Marius"],["Mario","Mario"],["Mateo","Mateo"],["Mathieu","Mathieu"],["Matteo","Matteo"],["Maurice","Maurice"],["Max","Max"],["Maxime","Maxime"],["Michele","Michele"],["Miguel","Miguel"],["Mikael","Mikael"],["Milan","Milan"],["Moritz","Moritz"],["Nabil","Nabil"],["Nicolas","Nicolas"],["Niels","Niels"],["Nikola","Nikola"],["Noah","Noah"],["Nuno","Nuno"],["Oleg","Oleg"],["Oscar","Oscar"],["Otto","Otto"],["Pablo","Pablo"],["Patrik","Patrik"],["Paul","Paul"],["Pedro","Pedro"],["Peter","Peter"],["Philippe","Philippe"],["Pierre","Pierre"],["Rafael","Rafael"],["Ramon","Ramon"],["Raul","Raul"],["Remi","Remi"],["Riccardo","Riccardo"],["Richard","Richard"],["Robert","Robert"],["Robin","Robin"],["Rodrigo","Rodrigo"],["Roger","Roger"],["Roland","Roland"],["Roman","Roman"],["Ruben","Ruben"],["Rui","Rui"],["Ruud","Ruud"],["Sami","Sami"],["Sander","Sander"],["Sandro","Sandro"],["Sebastian","Sebastian"],["Sergio","Sergio"],["Simone","Simone"],["Stefan","Stefan"],["Stefano","Stefano"],["Thibaut","Thibaut"],["Thomas","Thomas"],["Tiago","Tiago"],["Tim","Tim"],["Timo","Timo"],["Tom","Tom"],["Tommaso","Tommaso"],["Toni","Toni"],["Ugo","Ugo"],["Valentin","Valentin"],["Vasco","Vasco"],["Victor","Victor"],["Vincent","Vincent"],["Viktor","Viktor"],["Walter","Walter"],["Wesley","Wesley"],["William","William"],["Xavier","Xavier"],["Yannick","Yannick"],["Yves","Yves"],["Zoran","Zoran"]],
     last:[["دوبريه","Dubreuil"],["ريمي","Rémy"],["لوروا","Leroy"],["برانت","Brandt"],["فايغرت","Weigert"],["بيليني","Bellini"],["سانتيرو","Santiero"],["كوفاتش","Kovač"],["دراغيتش","Dragić"],["فان دير بيرغ","van der Berg"],["هولتسمان","Holtsman"],["فيرمير","Vermeire"],["غارنر","Garner"],["ديلاني","Delaney"],["هالستين","Halstein"],["سورينسن","Sørensen"],["ليندغرين","Lindgren"],["ماركيزي","Marchetti"],["فونتين","Fontaine"],["رينالدي","Rinaldi"],["بيرغمان","Bergmann"],["كازانوفا","Casanova"],["أوربان","Urban"],["شتايغر","Steiger"],["فالميرا","Valmiera"],["توماسي","Tommasi"],["هيرمان","Hermann"],["دوبوا","Dubois"],["لومباردي","Lombardi"],["فيشر","Vischer"],["أندرسن","Andersen"],["بريغز","Briggs"],["كولينز","Collins"],["مورو","Moreau"],["روزيتي","Rossetti"],["شتولتس","Stolz"],["فيرنر","Werner"],["بولسن","Poulsen"],["غريمالدي","Grimaldi"],["دي كاسترو","de Castro"]]},
   CONMEBOL:{first:[["رافاييل","Rafael"],["ليوناردو","Leonardo"],["ماتيوس","Matheus"],["غابرييل","Gabriel"],["إميليانو","Emiliano"],["نيكولاس","Nicolás"],["توماس","Tomás"],["خوليان","Julián"],["لوكاس","Lucas"],["رودريغو","Rodrigo"],["سانتياغو","Santiago"],["دييغو","Diego"],["فاكوندو","Facundo"],["برونو","Bruno"],["تياغو","Thiago"],["أندريس","Andrés"],["إيغناسيو","Ignacio"],["مارتين","Martín"],["فابريسيو","Fabricio"],["غوستافو","Gustavo"],["رينان","Renan"],["إيدر","Eder"],["خواكين","Joaquín"],["لوتشيانو","Luciano"]],
     last:[["سوزا","Souza"],["باريتو","Barreto"],["أندرادي","Andrade"],["ناسيمنتو","Nascimento"],["كورديرو","Cordero"],["بالديري","Baldieri"],["ريفيرو","Rivero"],["ميدينا","Medina"],["موريل","Morel"],["فيريرا","Ferreira"],["بينتو","Pinto"],["أورتيغا","Ortega"],["ألفاريز","Álvarez"],["دياز","Díaz"],["روخاس","Rojas"],["سيلفا","Silva"],["أراوخو","Araújo"],["غوميز","Gómez"],["بينيا","Peña"],["كابريرا","Cabrera"],["أكوستا","Acosta"],["بينيتيز","Benítez"],["مونتييرو","Monteiro"],["تافاريس","Tavares"],["زاباتا","Zapata"],["كوينتيرو","Quintero"],["أغيري","Agüero"],["باستوس","Bastos"],["فارغاس","Vargas"],["سيرانو","Serrano"],["ماكادو","Machado"],["ريوس","Ríos"],["باريوس","Barrios"],["لينس","Lins"],["أوليفيرا","Oliveira"],["سامباولي","Sampaoli"],["دي ليون","de León"],["بينيديتي","Benedetti"],["سولانو","Solano"],["كارفالو","Carvalho"]]},
@@ -2125,12 +2125,15 @@ function worldField(s){
       const c=arr[j];
       used[c.league+":"+c.idx]=1;
       // اسم مركّب مش مكرر جوه نفس القارة
-      let ni=k,key="",pick=null;
-      do{const f=firsts[ni%firsts.length],l=lasts[Math.floor(ni/firsts.length)%lasts.length];key=f[1]+" "+l[1];
-        const surname=l[1].toLowerCase(),first=f[1].toLowerCase();
-        if(!usedName[key]&&!usedName["#"+surname]&&!usedName["!"+first]){
-          usedName[key]=1;usedName["#"+surname]=1;usedName["!"+first]=1;pick=[f[0]+" "+l[0],key];break;}ni++;}while(ni<k+2000);
-      if(!pick){const f=firsts[k%firsts.length],l=lasts[(k*7+3)%lasts.length];pick=[f[0]+" "+l[0],f[1]+" "+l[1]];}
+      /* الاسم الأول واللقب بيتحركوا بقفزتين مختلفتين، فالاتنين بيتغيروا بسرعة
+         عبر المرشّحين: مفيش اسم أول أو لقب مكرر في أول ٣٠، والاسم الكامل مش مكرر خالص. */
+      let pick=null;
+      for(let t=0;t<lasts.length*2;t++){
+        const f=firsts[(k+3+t)%firsts.length],l=lasts[(k*11+5+t*3)%lasts.length];
+        const key=f[1]+" "+l[1];
+        if(!usedName[key]){usedName[key]=1;pick=[f[0]+" "+l[0],key];break;}
+      }
+      if(!pick){const f=firsts[k%firsts.length],l=lasts[(k*11+5)%lasts.length];pick=[f[0]+" "+l[0],f[1]+" "+l[1]];}
       c.nm=pick;
       out.push({id:c.league+":"+c.idx,league:c.league,idx:c.idx,st:c.st,conf,pos:["ST","W","AM","CM","DM","CB","FB","GK"][Math.floor(simHash(seed+"p"+c.league+c.idx)*8)],
         name:c.nm||[firsts[0][0]+" "+lasts[0][0],firsts[0][1]+" "+lasts[0][1]],
@@ -2284,8 +2287,43 @@ function worldBallot(s,f,international){
   // القائمة المختصرة: أعلى ٣٠ بالمعايير. مفيش شرط نسبة للدخول
   const ranked=all.slice().sort((a,b)=>b.cr.total-a.cr.total);
   const inList=ranked.slice(0,BALLOT_SHORTLIST).some(x=>x.c.id==="you");
+  /* القايمة المختصرة: مفيش اسم أول مكرر جواها. تلات "ماتياس" في التوب ٣
+     بيخلّي الجايزة تبان مولّدة، والاسم الأول هو أول حاجة اللاعب بيقراها. */
+  const short=ranked.slice(0,BALLOT_SHORTLIST);
+  {
+    const usedFirst={},usedSur={};
+    for(const x of short){
+      if(x.c.id==="you")continue;
+      const nmEn=(x.c.name&&x.c.name[1])||"";const sur=nmEn.split(" ").slice(1).join(" ").toLowerCase();
+      if(!sur)continue;
+      if(!usedSur[sur]){usedSur[sur]=1;continue;}
+      const lasts=(BALLOT_POOL[x.c.conf]||BALLOT_POOL.UEFA).last;
+      const rep=lasts[Math.floor(simHash(season+"|"+x.c.id+"|s")*lasts.length)];
+      if(rep){usedSur[rep[1].toLowerCase()]=1;x.c.name=[(x.c.name[0].split(" ")[0])+" "+rep[0],(nmEn.split(" ")[0])+" "+rep[1]];}
+    }
+    for(const x of short){
+      if(x.c.id==="you")continue;
+      const nmEn=(x.c.name&&x.c.name[1])||"";
+      const parts=nmEn.split(" ");
+      const first=parts[0]||"";
+      if(!first)continue;
+      if(!usedFirst[first.toLowerCase()]){usedFirst[first.toLowerCase()]=1;continue;}
+      // اسم أول جديد من نفس قارة اللاعب، ولقبه بيفضل زي ما هو
+      const pool=(BALLOT_POOL[x.c.conf]||BALLOT_POOL.UEFA).first;
+      let rep=null;
+      for(let k=0;k<pool.length;k++){
+        const cand=pool[(Math.floor(simHash(season+"|"+x.c.id+"|"+k)*pool.length)+k)%pool.length];
+        if(!usedFirst[cand[1].toLowerCase()]){rep=cand;break;}
+      }
+      if(!rep){rep=pool[Math.floor(simHash(season+"|"+x.c.id+"|f")*pool.length)];}
+      if(rep){
+        usedFirst[rep[1].toLowerCase()]=1;
+        x.c.name=[rep[0]+" "+parts.slice(1).join(" "),rep[1]+" "+parts.slice(1).join(" ")];
+      }
+    }
+  }
   // التصويت بيتم على القائمة المختصرة دايمًا — الفايز لازم يبقى معروف حتى لو مش فيها
-  const board=runBallot(ranked.slice(0,BALLOT_SHORTLIST),season,seed);
+  const board=runBallot(short,season,seed);
   const youRow=board.find(x=>x.c.id==="you")||null;
   const winner=board[0]||null;
   const parts=ballotCriteria(you,ref);
