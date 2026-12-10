@@ -2063,16 +2063,16 @@ const BALLOT_CRIT={ind:{ar:"الأداء الفردي",en:"individual performanc
   cls:{ar:"اللعب النظيف",en:"fair play"}};
 /* أسماء مولّدة، مش لاعبين حقيقيين — كل قارة باسمها عشان المجال يبان حقيقي */
 const BALLOT_POOL={
-  UEFA:{first:[["أنطوان","Antoine"],["كيليان","Killian"],["ناثان","Nathan"],["يوناس","Jonas"],["لوكاس","Lukas"],["ماركو","Marco"],["لورينزو","Lorenzo"],["مارتن","Martin"],["إيفان","Ivan"],["يان","Jan"],["ستيجن","Stijn"],["لوران","Laurent"]],
-    last:[["دوبريه","Dubreuil"],["ريمي","Rémy"],["لوروا","Leroy"],["برانت","Brandt"],["فايغرت","Weigert"],["بيليني","Bellini"],["سانتيرو","Santiero"],["كوفاتش","Kovač"],["دراغيتش","Dragić"],["فان دير بيرغ","van der Berg"],["هولتسمان","Holtsman"],["فيرمير","Vermeire"]]},
-  CONMEBOL:{first:[["رافاييل","Rafael"],["ليوناردو","Leonardo"],["ماتيوس","Matheus"],["غابرييل","Gabriel"],["إميليانو","Emiliano"],["نيكولاس","Nicolás"],["توماس","Tomás"],["خوليان","Julián"],["لوكاس","Lucas"],["رودريغو","Rodrigo"],["سانتياغو","Santiago"],["دييغو","Diego"]],
-    last:[["سوزا","Souza"],["باريتو","Barreto"],["أندرادي","Andrade"],["ناسيمنتو","Nascimento"],["كورديرو","Cordero"],["بالديري","Baldieri"],["ريفيرو","Rivero"],["ميدينا","Medina"],["موريل","Morel"],["فيريرا","Ferreira"],["بينتو","Pinto"],["أورتيغا","Ortega"]]},
-  CAF:{first:[["تشوكو","Chuko"],["إيميكا","Emeka"],["سامويل","Samuel"],["يوسف","Youssef"],["أمين","Amine"],["كريم","Karim"],["مصطفى","Mostafa"],["مامادو","Mamadou"],["إبراهيما","Ibrahima"],["أوسمان","Ousmane"],["توندي","Tunde"],["دانيال","Daniel"]],
-    last:[["أوبي","Obi"],["نوانكا","Nwanka"],["أديتويو","Adetuyo"],["بن رحال","Ben Rahal"],["الشرقاوي","Charkaoui"],["حجاج","Haggag"],["الشامي","El Shami"],["ديالو","Diallo"],["كوني","Koné"],["أوكوي","Okoye"],["تراوري","Traoré"],["مينسا","Mensah"]]},
-  AFC:{first:[["كايتو","Kaito"],["ريوتا","Ryota"],["سونغ","Sung"],["هيرو","Hiro"],["علي","Ali"],["سالم","Salem"],["راشد","Rashed"],["تشانغ","Chang"]],
-    last:[["ناكامورا","Nakamura"],["سايتو","Saito"],["كيم","Kim"],["تاناكا","Tanaka"],["الحربي","Al Harbi"],["المنصوري","Al Mansouri"],["الجابر","Al Jaber"],["لي","Lee"]]},
-  CONCACAF:{first:[["تايلر","Tyler"],["ماركوس","Marcus"],["إميليو","Emilio"],["أندريس","Andrés"],["نواه","Noah"],["ديلان","Dylan"],["لويس","Luis"],["خافيير","Javier"]],
-    last:[["بروكس","Brooks"],["رايلي","Riley"],["كارديناس","Cárdenas"],["فيلاسكو","Velasco"],["برونر","Brunner"],["هيريرا","Herrera"],["مونرو","Monroe"],["كاستيو","Castillo"]]}
+  UEFA:{first:[["أنطوان","Antoine"],["كيليان","Killian"],["ناثان","Nathan"],["يوناس","Jonas"],["لوكاس","Lukas"],["ماركو","Marco"],["لورينزو","Lorenzo"],["مارتن","Martin"],["إيفان","Ivan"],["يان","Jan"],["ستيجن","Stijn"],["لوران","Laurent"],["فيليكس","Felix"],["توبياس","Tobias"],["سيمون","Simon"],["أوليفر","Oliver"],["ماتياس","Matthias"],["دومينيك","Dominik"],["رافاييل","Raphaël"],["إريك","Erik"],["نيكلاس","Niklas"],["أندرياس","Andreas"],["باسكال","Pascal"],["سفين","Sven"]],
+    last:[["دوبريه","Dubreuil"],["ريمي","Rémy"],["لوروا","Leroy"],["برانت","Brandt"],["فايغرت","Weigert"],["بيليني","Bellini"],["سانتيرو","Santiero"],["كوفاتش","Kovač"],["دراغيتش","Dragić"],["فان دير بيرغ","van der Berg"],["هولتسمان","Holtsman"],["فيرمير","Vermeire"],["غارنر","Garner"],["ديلاني","Delaney"],["هالستين","Halstein"],["سورينسن","Sørensen"],["ليندغرين","Lindgren"],["ماركيزي","Marchetti"],["فونتين","Fontaine"],["رينالدي","Rinaldi"],["بيرغمان","Bergmann"],["كازانوفا","Casanova"],["أوربان","Urban"],["شتايغر","Steiger"],["فالميرا","Valmiera"],["توماسي","Tommasi"],["هيرمان","Hermann"],["دوبوا","Dubois"],["لومباردي","Lombardi"],["فيشر","Vischer"],["أندرسن","Andersen"],["بريغز","Briggs"],["كولينز","Collins"],["مورو","Moreau"],["روزيتي","Rossetti"],["شتولتس","Stolz"],["فيرنر","Werner"],["بولسن","Poulsen"],["غريمالدي","Grimaldi"],["دي كاسترو","de Castro"]]},
+  CONMEBOL:{first:[["رافاييل","Rafael"],["ليوناردو","Leonardo"],["ماتيوس","Matheus"],["غابرييل","Gabriel"],["إميليانو","Emiliano"],["نيكولاس","Nicolás"],["توماس","Tomás"],["خوليان","Julián"],["لوكاس","Lucas"],["رودريغو","Rodrigo"],["سانتياغو","Santiago"],["دييغو","Diego"],["فاكوندو","Facundo"],["برونو","Bruno"],["تياغو","Thiago"],["أندريس","Andrés"],["إيغناسيو","Ignacio"],["مارتين","Martín"],["فابريسيو","Fabricio"],["غوستافو","Gustavo"],["رينان","Renan"],["إيدر","Eder"],["خواكين","Joaquín"],["لوتشيانو","Luciano"]],
+    last:[["سوزا","Souza"],["باريتو","Barreto"],["أندرادي","Andrade"],["ناسيمنتو","Nascimento"],["كورديرو","Cordero"],["بالديري","Baldieri"],["ريفيرو","Rivero"],["ميدينا","Medina"],["موريل","Morel"],["فيريرا","Ferreira"],["بينتو","Pinto"],["أورتيغا","Ortega"],["ألفاريز","Álvarez"],["دياز","Díaz"],["روخاس","Rojas"],["سيلفا","Silva"],["أراوخو","Araújo"],["غوميز","Gómez"],["بينيا","Peña"],["كابريرا","Cabrera"],["أكوستا","Acosta"],["بينيتيز","Benítez"],["مونتييرو","Monteiro"],["تافاريس","Tavares"],["زاباتا","Zapata"],["كوينتيرو","Quintero"],["أغيري","Agüero"],["باستوس","Bastos"],["فارغاس","Vargas"],["سيرانو","Serrano"],["ماكادو","Machado"],["ريوس","Ríos"],["باريوس","Barrios"],["لينس","Lins"],["أوليفيرا","Oliveira"],["سامباولي","Sampaoli"],["دي ليون","de León"],["بينيديتي","Benedetti"],["سولانو","Solano"],["كارفالو","Carvalho"]]},
+  CAF:{first:[["تشوكو","Chuko"],["إيميكا","Emeka"],["سامويل","Samuel"],["يوسف","Youssef"],["أمين","Amine"],["كريم","Karim"],["مصطفى","Mostafa"],["مامادو","Mamadou"],["إبراهيما","Ibrahima"],["أوسمان","Ousmane"],["توندي","Tunde"],["دانيال","Daniel"],["ساديو","Sadio"],["أشرف","Achraf"],["بلال","Bilal"],["ياسين","Yassine"],["سفيان","Sofiane"],["إيمانويل","Emmanuel"],["كوابينا","Kwabena"],["سيbou","Sibou"],["عبدو","Abdo"],["هشام","Hicham"],["نور الدين","Nour"],["فيكتور","Victor"]],
+    last:[["أوبي","Obi"],["نوانكا","Nwanka"],["أديتويو","Adetuyo"],["بن رحال","Ben Rahal"],["الشرقاوي","Charkaoui"],["حجاج","Haggag"],["الشامي","El Shami"],["ديالو","Diallo"],["كوني","Koné"],["أوكوي","Okoye"],["تراوري","Traoré"],["مينسا","Mensah"],["أوسي","Osei"],["بوعلام","Boulam"],["العامري","El Amri"],["زروقي","Zerouki"],["صالح","Saleh"],["منصور","Mansour"],["أديبايو","Adebayo"],["إيكي","Eke"],["بامبا","Bamba"],["سيسي","Cissé"],["كامارا","Camara"],["إيتو","Eto'o"],["مالونغا","Malonga"],["نكوسي","Nkosi"],["أولونغو","Olongo"],["بوكو","Boko"],["الطيب","El Tayeb"],["قاسم","Kassem"],["بوعزة","Bouazza"],["حداد","Haddad"],["جابر","Jaber"],["منساه","Mensah"],["دياتا","Diatta"],["سواري","Soaré"],["أغبو","Agbo"],["تشيديرا","Chidera"],["كابوي","Kaboye"],["أوغونلي","Ogunleye"]]},
+  AFC:{first:[["كايتو","Kaito"],["ريوتا","Ryota"],["سونغ","Sung"],["هيرو","Hiro"],["علي","Ali"],["سالم","Salem"],["راشد","Rashed"],["تشانغ","Chang"],["هيون","Hyun"],["مينج","Ming"],["جين","Jin"],["تاكومي","Takumi"],["يويتشي","Yuichi"],["عبدالله","Abdullah"],["خالد","Khaled"],["فهد","Fahd"],["نواف","Nawaf"],["سعيد","Saeed"],["أرjun","Arjun"],["راهول","Rahul"],["وي","Wei"],["هان","Han"],["جاي","Jae"],["دينغ","Deng"]],
+    last:[["ناكامورا","Nakamura"],["سايتو","Saito"],["كيم","Kim"],["تاناكا","Tanaka"],["الحربي","Al Harbi"],["المنصوري","Al Mansouri"],["الجابر","Al Jaber"],["لي","Lee"],["كوباياشي","Kobayashi"],["وatanabe","Watanabe"],["بارك","Park"],["تشوي","Choi"],["العتيبي","Al Otaibi"],["الدوسري","Al Dosari"],["الشمري","Al Shammari"],["ياسين","Yasin"],["إبراهيم","Ibrahim"],["كوان","Kwan"],["هوانغ","Hwang"],["سونغ","Song"],["باتيل","Patel"],["شارما","Sharma"],["وانغ","Wang"],["تشين","Chen"],["تشاو","Zhao"],["لين","Lin"],["هو","Hu"],["أو","Oh"],["سيو","Seo"],["جونغ","Jung"],["المطيري","Al Mutairi"],["الزهراني","Al Zahrani"],["بين","Bin"],["هاشم","Hashim"],["كمال","Kamal"],["رضا","Reda"],["أوغلو","Oglu"],["يلماز","Yilmaz"],["ديمير","Demir"],["كان","Kaan"]]},
+  CONCACAF:{first:[["تايلر","Tyler"],["ماركوس","Marcus"],["إميليو","Emilio"],["أندريس","Andrés"],["نواه","Noah"],["ديلان","Dylan"],["لويس","Luis"],["خافيير","Javier"],["أوستن","Austin"],["براندون","Brandon"],["كول","Cole"],["غرانت","Grant"],["ريكاردو","Ricardo"],["هيرب","Herb"],["أوسكار","Óscar"],["راؤول","Raúl"],["ميغيل","Miguel"],["خوسيه","José"],["كارلوس","Carlos"],["دواين","Dwain"],["جوردان","Jordan"],["إيثان","Ethan"],["ماسون","Mason"],["رايان","Ryan"]],
+    last:[["بروكس","Brooks"],["رايلي","Riley"],["كارديناس","Cárdenas"],["فيلاسكو","Velasco"],["برونر","Brunner"],["هيريرا","Herrera"],["مونرو","Monroe"],["كاستيو","Castillo"],["بينيت","Bennett"],["هيرنانديز","Hernández"],["موراليس","Morales"],["غارسيا","García"],["راميريز","Ramírez"],["توريس","Torres"],["فلوريس","Flores"],["أغيلار","Aguilar"],["ميندوزا","Mendoza"],["كروز","Cruz"],["أورتيغا","Ortega"],["ساندوفال","Sandoval"],["بيكر","Baker"],["فوستر","Foster"],["هيوز","Hughes"],["وودز","Woods"],["باركر","Parker"],["كولمان","Coleman"],["ريد","Reid"],["غراهام","Graham"],["سبنسر","Spencer"],["لوبيز","López"],["سانشيز","Sánchez"],["روخاس","Rojas"],["ميدينا","Medina"],["غوزمان","Guzmán"],["بيلو","Bello"],["أكوستا","Acosta"],["كابرال","Cabral"],["دياز","Díaz"],["مونتييغرو","Monteagudo"],["أرياس","Arias"]]}
 };
 const BALLOT_FIELD={UEFA:70,CONMEBOL:18,CAF:12,AFC:12,CONCACAF:8};
 /* نجوم الموسم في بطولة منتخبات؟ نفس تقويم بطولات المنتخب في اللعبة */
@@ -2083,6 +2083,8 @@ function ballotFinalsYear(season){
 /* المجال العالمي: ٩٢ نجم من أقوى أندية الداتا في كل قارة، بيتولّد مرة واحدة للمسيرة */
 function worldField(s){
   if(s.worldField&&s.worldField.length)return s.worldField;
+  // اسم مركّب مش مكرر في المجال كله: مفيش اتنين بنفس اللقب في نفس السنة
+  const GLOBAL_USED_NAME={};
   const seed=String(s.nat||"EG")+"|"+String(s.name||"")+"|"+String(s.pos||"CM");
   s.worldSeed=seed;
   const byConf={};
@@ -2101,7 +2103,7 @@ function worldField(s){
     const names=BALLOT_POOL[conf]||BALLOT_POOL.UEFA;
     const firsts=names.first.slice().sort((a,b)=>simHash(seed+conf+"f"+a[1])-simHash(seed+conf+"f"+b[1]));
     const lasts=names.last.slice().sort((a,b)=>simHash(seed+conf+"l"+a[1])-simHash(seed+conf+"l"+b[1]));
-    const used={},usedName={};
+    const used={},usedName=GLOBAL_USED_NAME;
     // نص المجال من أعلى الأندية (أندية الصف الأول)، والباقي من باقي القائمة
     const fromElite=Math.ceil(BALLOT_FIELD[conf]*.55);
     const topN=Math.max(fromElite+4,Math.round(pool.length*.12));
@@ -2113,9 +2115,12 @@ function worldField(s){
       const c=arr[j];
       used[c.league+":"+c.idx]=1;
       // اسم مركّب مش مكرر جوه نفس القارة
-      let ni=k,key="";
+      let ni=k,key="",pick=null;
       do{const f=firsts[ni%firsts.length],l=lasts[Math.floor(ni/firsts.length)%lasts.length];key=f[1]+" "+l[1];
-        if(!usedName[key]){usedName[key]=1;c.nm=[f[0]+" "+l[0],key];break;}ni++;}while(ni<k+400);
+        const surname=l[1].toLowerCase();
+        if(!usedName[key]&&!usedName["#"+surname]){usedName[key]=1;usedName["#"+surname]=1;pick=[f[0]+" "+l[0],key];break;}ni++;}while(ni<k+2000);
+      if(!pick){const f=firsts[k%firsts.length],l=lasts[(k*7+3)%lasts.length];pick=[f[0]+" "+l[0],f[1]+" "+l[1]];}
+      c.nm=pick;
       out.push({id:c.league+":"+c.idx,league:c.league,idx:c.idx,st:c.st,conf,pos:["ST","W","AM","CM","DM","CB","FB","GK"][Math.floor(simHash(seed+"p"+c.league+c.idx)*8)],
         name:c.nm||[firsts[0][0]+" "+lasts[0][0],firsts[0][1]+" "+lasts[0][1]],
         base:Math.round((elite?clamp(86+(c.st-88)*.30+simHash(seed+"b"+c.league+c.idx)*7,82,97)
@@ -2159,13 +2164,29 @@ function worldCandidateSeason(s,c,season){
   return {id:c.id,name:c.name,pos:c.pos,league:c.league,idx:c.idx,conf:c.conf,club:[clubName(c.league,c.idx),clubNameEn(c.league,c.idx)],
     apps,goals,assists,rating,leagueWon,cupWon,cont,tour,cards:{y,r:red},prof:red?45:70,awards:aw};
 }
+/* قوة الدوري كمتوسط قوة أنديته — عشان الأداء الفردي ما يتقاراش بين دوري ومنغوليا */
+const LEAGUE_LEVEL_CACHE={};
+function leagueLevel(leagueId){
+  if(LEAGUE_LEVEL_CACHE[leagueId]!=null)return LEAGUE_LEVEL_CACHE[leagueId];
+  const lg=L.find(x=>x.id===leagueId);
+  let v=.4;
+  if(lg&&lg.clubs&&lg.clubs.length){
+    let sum=0;for(let i=0;i<lg.clubs.length;i++)sum+=clubStrength(lg.id,i);
+    v=clamp((sum/lg.clubs.length-32)/56,0,1);
+  }
+  LEAGUE_LEVEL_CACHE[leagueId]=v;
+  return v;
+}
 /* المعايير التلاتة، كل واحد من ١٠٠، والمجموع موزون زي ما الجايزة بتتقرا:
    الأداء الفردي الأول، وبعده الفريق وبطولاته، وبعدهم السلوك */
 function ballotCriteria(c){
   const apps=Math.max(1,c.apps||0),expect=BALLOT_EXPECT[c.pos]||.2;
   const per=(c.goals||0)+.6*(c.assists||0),rate=per/apps;
   const dec=Math.min(12,(c.awards||[]).reduce((n,k)=>n+({"هداف الدوري":2.5,"أفضل لاعب في الدوري":3,"أفضل لاعب في أوروبا":3,"أفضل لاعب في القارة":2.5,"أحسن لاعب شاب في الدوري":1}[k]||0),0));
-  const ind=clamp(clamp((c.rating-6.2)/2.4,0,1)*56+clamp(rate/Math.max(expect,.05),0,1.35)/1.35*32+dec,0,100);
+  // رقم في دوري قوي غير رقم في دوري ضعيف: الأداء الفردي بيتوزن بقوة الدوري
+  const lvl=leagueLevel(c.league);
+  const rawInd=clamp((c.rating-6.2)/2.4,0,1)*56+clamp(rate/Math.max(expect,.05),0,1.35)/1.35*32+dec;
+  const ind=clamp(rawInd*clamp(.62+.42*lvl,.62,1.04),0,100);
   const el=BIG5.includes(clubCountry(c.league))?1:(c.conf==="UEFA"?.72:c.conf==="CONMEBOL"?.82:.55);
   let team=0;
   if(c.leagueWon)team+=22*el;
@@ -2215,14 +2236,14 @@ function runBallot(entries,season,seed){
       // مولّد أرقام سريع لكل مصوّت: بذرة واحدة من الموسم، وبعدها أرقام متتابعة
       let st=(Math.floor(simHash(seed+"|"+season+"|"+conf+"#"+v)*4294967296)>>>0)||1;
       const rnd=()=>{st=(Math.imul(st,1664525)+1013904223)>>>0;return st/4294967296;};
-      const wi=.40+(rnd()-.5)*.40,wt=.34+(rnd()-.5)*.34,wc=.12+(rnd()-.5)*.16;
+      const wi=.42+(rnd()-.5)*.56,wt=.33+(rnd()-.5)*.52,wc=.12+(rnd()-.5)*.20;
       const sum=wi+wt+wc;
       // كل مصوّت متابع دوري معيّن — ده اللي بيخلي اللجنة متفقش على واحد
       const fav=BALLOT_LEAGUES[Math.floor(rnd()*BALLOT_LEAGUES.length)];
       const scores=new Array(base);
       for(let i=0;i<base;i++){
         const e=entries[i];
-        scores[i]={i,sc:(wi*e.cr.ind+wt*e.cr.team+wc*e.cr.cls)/sum+(e.c.conf===conf?4:0)+(e.c.league===fav?6:0)+(rnd()-.5)*28};
+        scores[i]={i,sc:(wi*e.cr.ind+wt*e.cr.team+wc*e.cr.cls)/sum+(e.c.conf===conf?4:0)+(e.c.league===fav?6:0)+(rnd()-.5)*36};
       }
       scores.sort((a,b)=>b.sc-a.sc||entries[b.i].cr.ind-entries[a.i].cr.ind||entries[b.i].cr.team-entries[a.i].cr.team);
       for(let k=0;k<BALLOT_POINTS.length&&k<scores.length;k++){
