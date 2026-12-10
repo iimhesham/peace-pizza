@@ -1548,7 +1548,7 @@ const decisions=[
     "labelEn": "Take the loan and play",
     "d": {
      "m": 120.0,
-     "t": 1.0,
+     "t": -1.0,
      "f": 0.0,
      "r": 0.0,
      "k": 1.0,
@@ -1582,7 +1582,7 @@ const decisions=[
     ],
     "d": {
      "m": 120.0,
-     "t": 1.0,
+     "t": -1.0,
      "f": 0.0,
      "r": 0.0,
      "k": 0.0,
