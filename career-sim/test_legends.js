@@ -60,9 +60,13 @@ for(const cc of Object.keys(CONF_LEAGUE)){
     if(confPosHas){
       /* قارة اللاعب عندها أسطورة في نفس المركز: لازم هي وهي بنفس المركز */
       if(got.conf!==natConf||!posOK)note('a same-confederation legend in the same position existed and was not used',cc+' '+pos+' '+got.en+' '+got.conf);
+    }else if(LG.some(e=>e.pos.some(p=>POSMAP[pos].indexOf(p)>=0))){
+      /* القارة عندها أساطير بس مش في المركز ده: المركز أهم، فبيدور في أي قارة
+         على نفس المركز — حارس مش بيتقارن بمهاجم لمجرد إنهم من قارة واحدة. */
+      if(!posOK)note('a same-position legend existed and the pick does not play the position',cc+' '+pos+' '+got.en+' '+got.conf);
     }else if(confHas){
-      /* القارة عندها أساطير بس مش في المركز ده: القارة بتقدّم، والمركز بيتنازل */
-      if(got.conf!==natConf)note('the player confederation had legends and one from outside was used',cc+' '+pos+' '+got.en+' '+got.conf);
+      /* مفيش أي أسطورة في المركز ده: القارة هي اللي بتقدّم */
+      if(got.conf!==natConf)note('no same-position legend anywhere and one from outside the confederation was used',cc+' '+pos+' '+got.en+' '+got.conf);
     }else if(!posOK){
       note('no confederation match and the position does not match either',cc+' '+pos+' '+got.en);
     }
@@ -79,6 +83,16 @@ for(const cc of Object.keys(CONF_LEAGUE)){
     const again=CS.legendEcho(s,'test');
     if(again)note('the comparison fires twice in one career',pos);
     if((s.log||[]).length!==before+1)note('a second legend line was pushed',pos);
+  }
+}
+/* حارس مصري: لازم يطلع حارس، مهما كانت قارته فيها أساطير هجوم بس */
+{
+  for(const lg of ['egy_premier','eng_premier','bra_seriea']){
+    const s=CS.newGame({name:'محمد حسن',pos:'GK',nat:'EG',dream:'EN'});
+    s.club={league:lg,idx:0};s.season=2032;s.age=24;
+    const g=CS.legendFor(s);
+    if(!g)note('no legend for a goalkeeper',lg);
+    else if(g.pos.indexOf('GK')<0)note('a goalkeeper was compared to a legend who is not a goalkeeper',lg+' '+g.en+' '+JSON.stringify(g.pos));
   }
 }
 /* نفس اللاعب في دوريين مختلفين: نفس القارة، مش أسطورة حسب النادي اللي هو فيه */

@@ -6,6 +6,8 @@
 (function(root){
 const L=(typeof CS_LEAGUES!=="undefined")?CS_LEAGUES:(root.CS_LEAGUES||[]);
 const CO=(typeof CS_COUNTRIES!=="undefined")?CS_COUNTRIES:(root.CS_COUNTRIES||{});
+/* اللي اللعبة اتعلمته منه: الموديل في career-learning.js وبيتغذّى من القرارات نفسها */
+const LEARN=(typeof CS_LEARN!=="undefined"&&CS_LEARN)?CS_LEARN:(root.CS_LEARN||{read:()=>({v:{},n:0}),notes:()=>[],pair:()=>null,onDecision:()=>{},onTraining:()=>{},onEvent:()=>{}});
 
 const POSITIONS={
  GK:{en:"Goalkeeper",name:"حارس",attrs:{reflex:.30,handle:.25,pos:.20,pass:.10,phys:.10,pace:.05}},
@@ -1543,6 +1545,7 @@ function chooseStory(s,id){
     if(id==='guide'){applyEffects(s,{energy:-5,mental:1});room(7);}
     if(id==='help')room(3);
   }
+  LEARN.onEvent(s,kind,id);
   x.used=periodKey(s);x[kind]={last:s.season,route:id,club:{...s.club}};
   x.pending=x.pending.filter(r=>r!==p.chapter);
   x.record.push({id:kind,detail:id,season:s.season});
@@ -1557,6 +1560,7 @@ function postNow(s,id){
   const p=POSTS.find(x=>x.id===id);
   if(!p)return node(s);
   s.postedThisSeason=true;
+  LEARN.onEvent(s,"post","post");
   const e=Object.assign({},p.e||{});
   const fol=e.followers||0;delete e.followers;
   s.followers=Math.max(0,(s.followers||0)+Math.round(fol*(1+s.fame/120)));
@@ -1818,7 +1822,7 @@ function choose(s,i){
     const d=DECISIONS.find(x=>x.id===p.decisionId);
     const o=d&&d.options[i];
     if(o){
-      applyDecision(s,o);
+      applyDecision(s,o,d);
       s.usedDecisions=s.usedDecisions||[];s.usedDecisions.push(d.id);
       // قرار بيت واحد كل موسمين على الأقل — البيت مش سلسلة كروت
       if(FAMILY_NEEDS.indexOf(d.trig&&d.trig.need)>=0){s.familyCooldown=s.season+2;s.firedFamily=s.firedFamily||[];s.firedFamily.push(d.id);}
@@ -1975,12 +1979,15 @@ function legendFor(s){
   const byNatPos=sameNat.filter(fits);
   if(byNatPos.length)return pick(byNatPos);
   if(sameNat.length)return pick(sameNat);
-  const byConfPos=LEGENDS.filter(e=>e.conf===conf&&fits(e));
+  /* المركز أهم من القارة: حارس بيتقارن بحارس. القارة بتحسم بين نفس المركز،
+     ومش بتخلّي حارس يتقارن بمهاجم لمجرد إنهم من نفس القارة. */
+  const byPos=LEGENDS.filter(fits);
+  const byConfPos=byPos.filter(e=>e.conf===conf);
   if(byConfPos.length)return pick(byConfPos);
+  if(byPos.length)return pick(byPos);
   const byConf=LEGENDS.filter(e=>e.conf===conf);
   if(byConf.length)return pick(byConf);
-  const byPos=LEGENDS.filter(fits);
-  return byPos.length?pick(byPos):pick(LEGENDS);
+  return pick(LEGENDS);
 }
 /* المقارنة بتحصل مرة واحدة في المسيرة، ولحظة كبيرة بس */
 function legendEcho(s,why){
@@ -2170,6 +2177,7 @@ function loanDest(s){
 }
 function resolveRequest(s,i){
   s.reqSeason=s.season;
+  LEARN.onEvent(s,"request",i===3?"stay":"move");
   if(i===3){pushLog(s,LB2(()=>"فكرت تطلب انتقال، وقفلت الموضوع.",()=>"You thought about asking for a move, then let it go."),"info");s.pending={kind:"period"};return node(s);}
   const trust=(s.trust==null?50:s.trust);
   const ovr=overall(s), st=clubStrength(s.club.league,s.club.idx);
@@ -2834,8 +2842,9 @@ function decDeltaText(dd,st){
   };
   return LB(build(false),build(true));
 }
-function applyDecision(s,opt){
+function applyDecision(s,opt,dec){
   const d=(opt&&opt.d)||{};
+  LEARN.onDecision(s,dec,opt);
   // لو الخيار بيكلف أكتر من اللي في جيبه: مش بندفع اللي معاه وناخد الحاجة كاملة —
   // بنعمل النسخة اللي فلوسه بتغطيها، وتأثيراتها بتصغر بنفس النسبة.
   let scale=1,scaled=false;
@@ -3111,6 +3120,7 @@ function act(s,g,id){
   s.chipUse.push({k:periodKey(s),id:ck});
   if(s.chipUse.length>24)s.chipUse.shift();
   applyEffects(s,eff);
+  LEARN.onTraining(s,g,id,eff);
   if(eff.injury)s.injuryRisk=clamp((s.injuryRisk||0)+eff.injury,0,1);
   if(g==="rehab"&&eff.injury<0)rehabScars(s);
   if(eff.risky==="social"&&chance(.28)){
@@ -3260,7 +3270,8 @@ function maybeMoment(s){
     comp:chance(.7)?"الدوري":"الكأس",
     score:RI(0,2),
     derby:dby?dby.ar:null,derbyEn:dby?dby.en:null,
-    venue:venue.ar,venueEn:venue.en,venueReal:venue.real,home:home
+    venue:venue.ar,venueEn:venue.en,venueReal:venue.real,home:home,
+    oppRead:LEARN.read(s).opp,oppN:LEARN.read(s).n
   }};
   return true;
 }
@@ -3277,15 +3288,25 @@ function momentRead(s,type,i){
     defence:[mix([['pos',.66],['tackle',.34]]),mix([['tackle',.6],['accel',.4]]),mix([['pos',.48],['composure',.52]])],
     keeper:[mix([['reflex',.58],['handle',.42]]),mix([['pos',.54],['accel',.46]]),mix([['composure',.49],['reflex',.51]])]};
   const skill=(score[type]||score.attack)[i]??50;
-  return clamp(.5+(skill-54)*.009+(s.energy-65)*.0025+(s.mental-50)*.002+(personality(s).traits.includes('clutch')?.055:0),.16,.89);
+  /* لو الخصم حاطط راجل عليك، نفس المهارة بتطلع فرصة أقل شوية */
+  const oppMark=LEARN.read(s).opp*.025;
+  return clamp(.5+(skill-54)*.009+(s.energy-65)*.0025+(s.mental-50)*.002+(personality(s).traits.includes('clutch')?.055:0)+oppMark,.16,.89);
 }
 function momentNode(s){
   const m=s.pending.moment||{}, type=m.type||momentType(s), scene=MOMENT_SCENES[type];
+  /* الخصم بيدخل الماتش وهو عارف حاجة عنك — السطر ده في نفس شاشة الماتش */
+  const txt=scene.text.slice();
+  if((m.oppN||0)>=3&&Math.abs(m.oppRead||0)>=.12){
+    const op=LEARN.pair((m.oppRead||0)>0?'oppHigh':'oppLow');
+    if(op){txt[0]=txt[0]+' '+op[0];txt[1]=txt[1]+' '+op[1];}
+  }
   const ar=m.opp||'',en=m.oppEn||ar, cl=clubName(s.club.league,s.club.idx), clEn=clubNameEn(s.club.league,s.club.idx);
-  return {kind:'moment',title:{__l:scene.title},sub:LB2(()=>cl+' ضد '+ar,()=>clEn+' v '+en),text:{__l:scene.text},choices:scene.opts.map(([ar,en,as,es])=>({label:{__l:[ar,en]},sub:{__l:[as,es]}}))};
+  return {kind:'moment',title:{__l:scene.title},sub:LB2(()=>cl+' ضد '+ar,()=>clEn+' v '+en),text:{__l:txt},choices:scene.opts.map(([ar,en,as,es])=>({label:{__l:[ar,en]},sub:{__l:[as,es]}}))};
 }
 function resolveMoment(s,i){
   const m=s.pending.moment||{}, type=m.type||momentType(s), ix=i>=0&&i<3?i:0;
+  /* اللي بيختاره في اللحظة الكبيرة جزء من صورته: الخيار التاني مخاطرة، والتالت هدوء */
+  LEARN.onEvent(s,"moment",ix===1?"risky":(ix===2?"safe":"straight"));
   // Keep the opportunity draw separate from execution, so skills change the same situation.
   const opposition=R(-.06,.06), pressure=R(-.025,.025);
   const hit=chance(clamp(momentRead(s,type,ix)+opposition+pressure,.1,.94));
@@ -3373,6 +3394,9 @@ function endSeason(s){
   if(s.age>=19){
     const trust=s.trust??50;
     s.trust=clamp(trust+coach.fit*2.6+(ps.traits.includes("leader")?.6:0)+(tacticsPreview(s).role==="press"&&s.energy>=60?1.4:0),0,100);
+    /* المدرب بيتعامل معاك على اللي شافه منك في القرارات، مش على الكلام */
+    const lrCoach=LEARN.read(s);
+    if(lrCoach.n>=3)s.trust=clamp(s.trust+lrCoach.coach*1.6,0,100);
     s.coachLow=(s.trust<30?(s.coachLow||0)+1:0);
     if(s.coachLow>=2)minutes*=.72;
   }
@@ -3729,6 +3753,16 @@ function endSeason(s){
   lines.push(LB2(()=>dParts.map(x=>x.__l?x.__l[0]:x).join(" · "),()=>dParts.map(x=>x.__l?x.__l[1]:x).join(" · ")));
   pushLog(s,LB2(()=>"— موسم "+seasonPair(s)+" · "+clubLabel(s)+" —",()=>"— "+seasonPair(s)+" season · "+clubLabel(s)+" —"),"season");
   ticker(s);
+  /* اللي اللعبة اتعلمته منه — بيتقال في تقرير الموسم نفسه، بلغتين */
+  if(LEARN.read(s).n>=3){
+    const readLines=[];
+    for(const lk of LEARN.notes(s)){
+      const lp=LEARN.pair(lk);
+      if(lp)readLines.push(LB2(()=>lp[0],()=>lp[1]));
+    }
+    /* فوق الجدول مش تحته: فوتر الشيت اللاصق بيغطي آخر سطر */
+    if(readLines.length)lines.splice(Math.min(1,lines.length),0,...readLines);
+  }
   lines.forEach(l=>pushLog(s,l,"report"));
   s.lastReport={kind:"report",title:LB2(()=>"نهاية موسم "+seasonPair(s),()=>"End of the "+seasonPair(s)+" season"),
     lines,stats:h,ntTable:s.ntTableThis||null,ballot:s.ballotBlock||null,choices:[{label:"كمّل"}]};
@@ -4535,7 +4569,12 @@ function ladderLine(s){
 function openOffers(s,force){
   const ovr=overall(s);
   const offers=[];
-  const agent=s.agent||{offers:-.6,greed:1,dealRisk:.15,rel:40};
+  const agentBase=s.agent||{offers:-.6,greed:1,dealRisk:.15,rel:40};
+  /* الوكيل بيتصرف على اللي اتعلمه عنك: لاعب بيجري ورا الفلوس = وكيل بيطلب أكتر وبيحرق صفقات */
+  const lrAgent=LEARN.read(s);
+  const agent=Object.assign({},agentBase,{
+    greed:clamp((agentBase.greed||1)*(1+lrAgent.agent*.22),.7,1.7),
+    dealRisk:clamp((agentBase.dealRisk==null?.15:agentBase.dealRisk)+lrAgent.agent*.10,0,.55)});
   const lastH=(s.history[s.history.length-1]||{});
   const lastR=lastH.rating||6;
   const lvl=playerLevel(s,ovr);
