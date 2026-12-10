@@ -95,6 +95,12 @@ html[data-theme="dark"] body::before{opacity:.06;mix-blend-mode:screen}
   grid-column:1/-1;justify-self:start;
 }
 
+/* الهيدر ما يزاحمش زر اللغة (أعلى اليمين) */
+.cs-head .cs-badge{margin-inline-start:56px}
+.cs-head .cs-title{margin-top:6px;padding-inline-start:56px}
+.cs-head .cs-sub{padding-inline-start:56px}
+html.cs-framed .cs-back{display:none}
+
 /* ===== كارت اللاعب: ستيكر بانيني ===== */
 .cs-game{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:5px}
 .cs-hud{flex:0 0 auto;display:flex;flex-direction:column;gap:5px}
