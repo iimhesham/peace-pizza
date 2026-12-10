@@ -72,8 +72,27 @@ function run(lang,careers){
   return {done,hits};
 }
 
+/* مسار العيلة ما بيظهرش في كل مسيرة — بنشغله بالقصد وبنقرا سطوره */
+function familyProbe(lang){
+  ctx.CS_LANG.set(lang);
+  const other=lang==="en"?AR:/[A-Za-z]{4,}/;
+  const pick=o=>{if(o==null)return o;if(typeof o==='object'&&o.__l)return o.__l[lang==="en"?1:0];
+    return lang==="en"?ctx.CS_T(String(o)):String(o);};
+  const s=CS.newGame({name:lang==="en"?"Mohamed Hassan":"محمد حسن",pos:"ST",nat:"EG"});
+  s.age=24;s.season=2034;
+  try{if(CS.meetPartner)CS.meetPartner(s);}catch(e){}
+  try{if(CS.marry)CS.marry(s);}catch(e){}
+  try{if(CS.haveKid)CS.haveKid(s);}catch(e){}
+  try{if(CS.familyTime)CS.familyTime(s);}catch(e){}
+  const out=[];
+  for(const l of (s.log||[])){const q=String(pick(l&&l.t));if(other.test(q))out.push(q);}
+  return out;
+}
+
 let ok=true;
 const en=run("en",8);
+for(const q of familyProbe("en")){ok=false;console.log("   family line still in Arabic:",q);}
+for(const q of familyProbe("ar")){ok=false;console.log("   family line still in Latin:",q);}
 console.log("EN careers",en.done,"| surfaces still in Arabic",en.hits.size);
 if(en.hits.size){
   ok=false;

@@ -205,6 +205,8 @@ function bar(label,val){
   return `<div class="cs-bar${low}"><i>${label}</i><u><span style="width:${w}%"></span></u><b>${Math.round(val)}</b></div>`;
 }
 function renderHud(){
+  /* عملة الشريط هي عملة نادي اللاعب الحالي — من غير كده الشريط بيفضل على عملة قديمة */
+  if(state&&state.club&&CS.setCur)CS.setCur(state);
   const s=state;
   const ovr=Math.round(CS.overall(s));
   const nt=s.nt||{stage:"none",caps:0};
@@ -247,7 +249,7 @@ function renderHud(){
         agentTxt,
         nt.stage!=="none"?CS_T("hud.nt",{name:natNm,caps:nt.caps}):"",
         (s.followers||0)>0?CS_T("hud.followers",{n:fmtNum(s.followers)}):"",
-        s.partner&&ok(s.partner.name)?(s.partner.married?CS_T("hud.married",{name:s.partner.name}):CS_T("hud.partner",{name:s.partner.name})):"",
+        s.partner&&ok(s.partner.name)?(s.partner.married?CS_T("hud.married",{name:partnerName(s)}):CS_T("hud.partner",{name:partnerName(s)})):"",
         (s.kids||[]).length?CS.cnt(s.kids.length,"kid"):"",
         s.after&&ok(s.after.role)?CS_T("hud.after",{role:s.after.role}):""
       ].map(ok).filter(Boolean).map(esc).join(" · ");
@@ -372,7 +374,13 @@ function marketHtml(s){
   const pText={open:P("مستني التقييم", "Pending review"),kept:P("النادي وفّى", "Kept"),broken:P("النادي ما وفّاش", "Broken"),unavailable:P("عدم جاهزية", "Unavailable"),closed:P("اتقفل مع نهاية العلاقة", "Closed after leaving")};
   const club=x=>P(CS.clubName(x.league,x.idx),CS.clubNameEn(x.league,x.idx));
   const rows=(xs,fmt)=>xs.length?`<div class="cs-report">${xs.map(x=>`<div>${fmt(x)}</div>`).join("")}</div>`:`<p>${esc(P("لسه مفيش حاجة هنا.", "Nothing here yet."))}</p>`;
-  return `<h3>${esc(P("السوق والوعود", "Market and promises"))}</h3><p><b>${esc(P("أخبار الوكيل", "Agent's market notes"))}</b></p>${rows(m.rumours,r=>`${esc(club(r))} · ${esc(rText[r.status])}`)}<p><b>${esc(P("وعود الأندية", "Club promises"))}</b></p>${rows(m.promises,p=>`${esc(club(p))} · ${esc(pText[p.status])} · ${esc(P(CS.cnt(p.target,"match"),p.target+" matches"))}${p.status==="open"?"":` (${p.apps}/${p.target})`}`)}`;
+  /* فاصل واحد بس بين الأجزاء اللي فيها كلام — من غير "·" سايبة في الآخر.
+     الأجزاء ممكن تكون أزواج لغة، فالضم بيحصل في كل لغة لوحدها. */
+  const joinRow=(parts)=>{
+    const side=(k)=>parts.map(x=>(x&&typeof x==="object"&&x.__l)?x.__l[k]:x).filter(x=>x!=null&&String(x).trim());
+    return P(side(0).join(" · "),side(1).join(" · "));
+  };
+  return `<h3>${esc(P("السوق والوعود", "Market and promises"))}</h3><p><b>${esc(P("أخبار الوكيل", "Agent's market notes"))}</b></p>${rows(m.rumours,r=>esc(joinRow([club(r),rText[r.status]||P("متابعة","Watching")])))}<p><b>${esc(P("وعود الأندية", "Club promises"))}</b></p>${rows(m.promises,p=>{const b=joinRow([club(p),pText[p.status]||P("مفتوح","Open"),P(CS.cnt(p.target,"match"),p.target+" matches")]);const prog=p.status==="open"?"":` (${p.apps}/${p.target})`;return esc(P(b.__l[0]+prog,b.__l[1]+prog));})}`;
 }
 function showStories(){
   const st=CS.storyPreview(state);
@@ -570,25 +578,38 @@ function modalFor(n){
       <div class="cs-retire">
         <div class="big">${esc(r.name)}</div>
         <div class="cs-line">${CS.cnt(r.age,"year")} · ${esc(CS_LANG.get()==="en"?(r.posEn||r.pos):r.pos)} · ${CS.cnt(r.seasons,"season")}</div>
-        <div class="cs-legacy"><b>${r.legacy}</b><span>${esc(P("تقييم المسيرة","Career rating"))}</span></div>
-        ${r.label?`<div class="cs-llabel"><b>${esc(P(r.label.t,r.label.tEn||r.label.t))}</b><span>${esc(P(r.label.d,r.label.dEn||r.label.d))}</span></div>`:""}
+        <div class="cs-legacy"><b>${r.legacy}</b><span>${esc(P("تقييم المسيرة","Career rating"))}${r.label?" · "+esc(P(r.label.t,r.label.tEn||r.label.t)):""}</span></div>
         <div class="cs-report">
           <div>${esc(P("الأندية:","Clubs:"))} ${esc(CS_LANG.get()==="en"?(r.clubsLineEn||r.clubsLine):r.clubsLine)}</div>
           <div>${esc(P("أحسن موسم:","Best season:"))} ${esc(CS_LANG.get()==="en"?(r.bestClubEn||r.bestClub):r.bestClub)} ${r.bestSeason} — ${esc(P("تقييم","rating"))} ${Number(r.bestRating).toFixed(1)}</div>
-          <div>${esc(P("البطولات:","Trophies:"))} ${r.trophies.length?esc(r.trophies.join(" · ")):esc(P("مفيش","none"))}</div>
-          <div>${esc(P("الجوايز الفردية:","Individual awards:"))} ${(r.awards&&r.awards.length)?esc(r.awards.join(" · ")):esc(P("مفيش","none"))}</div>
+          <div>${esc(P("البطولات:","Trophies:"))} ${r.trophies.length?esc(P(listLine(r.trophies,4,false,"بطولة","trophies"),listLine(r.trophies,4,true,"","trophies"))):esc(P("مفيش","none"))}</div>
+          <div>${esc(P("الجوايز الفردية:","Individual awards:"))} ${(r.awards&&r.awards.length)?esc(P(listLine(r.awards,3,false,"جايزة","awards"),listLine(r.awards,3,true,"","awards"))):esc(P("مفيش","none"))}</div>
           ${(r.ntStage&&r.ntStage!=="none")?`<div>${esc(P("المنتخب:","National team:"))} ${esc(CS_LANG.get()==="en"?(r.ntNameEn||r.ntName):r.ntName)} — ${CS.cnt(r.caps,"match")}${r.comps?" · "+esc(P("شارك في:","Competed in:"))+" "+esc(r.comps):""}</div>`:""}
           <div>${esc(P("المسيرة:","Career:"))} ${CS.cnt(r.totalApps||0,"match")} · ${CS.cnt(r.totalGoals||0,"goal")} · ${CS.cnt(r.totalAssists||0,"assist")}</div>
           <div>${esc(P("كسبت","You earned"))} ${CS.money(r.earned)} · ${esc(P("السمعة","Reputation"))} ${Math.round(r.rep)} · ${esc(P("الشهرة","Fame"))} ${Math.round(r.fame)}</div>
-          <div>${esc(P("غرفة الملابس في الآخر: "+r.roomWord+" ("+Math.round(r.room||50)+")","The dressing room at the end: "+r.roomWord+" ("+Math.round(r.room||50)+")"))}</div>
-          ${(r.records&&r.records.length)?`<div class="cs-records">${r.records.map(x=>`<div><i>${esc(x[0])}</i> ${esc(x[1])}</div>`).join("")}</div>`:""}
+          ${(r.records&&r.records.length)?`<div class="cs-records">${r.records.slice(0,2).map(x=>`<div><i>${esc(x[0])}</i> ${esc(x[1])}</div>`).join("")}</div>`:""}
         </div>
-        ${(r.chapters||[]).length?`<div class="cs-report cs-legacy-chapters">${r.chapters.map(c=>`<div><b>${esc(c.title)}</b> · ${esc(c.line)}</div>`).join("")}</div>`:""}
+        ${(r.chapters||[]).length?`<div class="cs-report cs-legacy-chapters">${r.chapters.slice(0,2).map(c=>`<div><b>${esc(c.title)}</b> · ${esc(c.line)}</div>`).join("")}</div>`:""}
         ${r.after?`<div class="cs-after"><b>${esc(P("بعد الاعتزال:","After football:"))} ${esc(P(r.after.role,r.after.roleEn||r.after.role))}</b><p>${esc(P(r.after.ep,r.after.epEn||r.after.ep))}</p></div>`:""}
         ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:12px">${esc(P("مسيرة جديدة","New career"))}</button>`:choiceList([{label:"كمّل"}],0)}
       </div>`};
   }
   return {html:`<h3>...</h3>`};
+}
+
+/* اسم الشريك بلغة الصفحة — الأسماء المولَّدة ليها نسخة لاتينية */
+function partnerName(s){
+  if(!s||!s.partner)return "";
+  return (typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en")?(s.partner.nameEn||s.partner.name):s.partner.name;
+}
+
+/* قايمة مقصوصة: أول N وبعدهم العدد — الشيت ما يطولش مع مسيرة طويلة */
+function listLine(items,n,en,arUnit,enUnit){
+  const shown=(items||[]).slice(0,n).join(" · ");
+  const rest=(items||[]).length-n;
+  if(rest<=0)return shown;
+  // وحدة واضحة بعد العدد، عشان "+2" ما تتقريش سنين زيادة بدل جوايز زيادة
+  return shown+(en?" +"+rest+" more "+enUnit:" و"+rest+" "+arUnit+" غيرها");
 }
 
 /* ---------- اعملها بنفسك ---------- */
@@ -707,14 +728,14 @@ function lifeModal(){
   const plans=Object.entries(CS.LIFE_PLAN).map(([id,p])=>`<button class="cs-choice${id===plan.id?" primary":""}" data-life-plan="${id}" ${plan.locked||id===plan.id||p.cost>s.money?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(P(p.ar,p.en))}</span><span class="sub">${esc(P(...p.hint))}${p.cost?" · "+esc(CS.money(p.cost))+" / "+esc(P("الفترة","period")):""}</span></span></button>`).join("");
   const rows=[];
   if(!s.partner)rows.push({id:"meet",label:P("ابدأ علاقة","Start a relationship"),sub:s.age<19?P("لازم تكون ١٩ سنة","You have to be 19"):P("ممكن تلاقي حد — بتبدأ علاقة","You might meet someone — it starts a relationship")});
-  if(s.partner&&!s.partner.married)rows.push({id:"marry",label:P("اتجوز "+s.partner.name,"Marry "+s.partner.name),sub:P("فرح بيكلّف فلوس · سعادة كبيرة","A wedding costs money · big happiness")});
+  if(s.partner&&!s.partner.married)rows.push({id:"marry",label:P("اتجوز "+s.partner.name,"Marry "+(s.partner.nameEn||s.partner.name)),sub:P("فرح بيكلّف فلوس · سعادة كبيرة","A wedding costs money · big happiness")});
   if(s.partner&&s.partner.married&&(s.kids||[]).length<3)rows.push({id:"kid",label:P("خلف عيل","Have a child"),sub:P("سعادة تزيد · مصاريف تزيد","More happiness · more costs")});
   if(s.partner)rows.push({id:"family",label:P("اقعد مع العيلة","Spend the day with family"),sub:P("البيت يرجع قريب · طاقة تنقص","Closer at home · less fitness")});
   rows.push({id:"friends",label:P("اخرج مع صحابك","Go out with your friends"),sub:P("سعادة تزيد · طاقة تنقص","More happiness · less fitness")});
   rows.push({id:"charity",label:P("اتبرع لجمعية","Donate to a charity"),sub:P("سمعة تزيد · فلوس تنقص","More reputation · less money")});
   rows.push({id:"party",label:P("حفلة في بيتك","Party at your place"),sub:P("شهرة وسعادة · انضباط ينقص","Fame and happiness · less discipline")});
   const html=`<h3>${esc(P("حياتك","Your life"))}</h3>
-    <p class="cs-hint">${s.partner?esc(P(s.partner.married?"متجوز ":"مرتبط بـ",s.partner.married?"Married to ":"With "))+esc(s.partner.name):esc(P("من غير شريك","Single"))} · ${esc(kc===1?P("عيل واحد","1 kid"):(kc===2?P("عيلين","2 kids"):P(kc+" عيل",kc+" kids")))}</p>`+
+    <p class="cs-hint">${s.partner?esc(P(s.partner.married?"متجوز ":"مرتبط بـ",s.partner.married?"Married to ":"With "))+esc(P(s.partner.name,s.partner.nameEn||s.partner.name)):esc(P("من غير شريك","Single"))} · ${esc(kc===1?P("عيل واحد","1 kid"):(kc===2?P("عيلين","2 kids"):P(kc+" عيل",kc+" kids")))}</p>`+
     `<p><b>${esc(P("التزام مستمر","Standing commitment"))}</b> · ${esc(P("بيفضل لحد ما تغيّره","Continues until you change it"))}</p><div class="cs-choices">${plans}</div>`+
     `<p class="cs-sheet-section"><b>${esc(P("حاجات تعملها دلوقتي","Things to do now"))}</b></p><div class="cs-choices">`+rows.map(r=>
       `<button class="cs-choice" data-life="${r.id}"><span class="lbl">${esc(r.label)}<span class="sub">${esc(r.sub)}</span></span></button>`).join("")+
