@@ -512,22 +512,11 @@ function lgTableHtml(tb){
 }
 /* الجدول بيتفتح جوه الشاشة نفسها — مش بوب-أب ومش منطقة سكرول تانية */
 function lgTableInline(){
-  const host=$("csLgTableHost");
-  if(!host)return;
-  if(host.dataset.open==="1"){host.innerHTML="";host.dataset.open="0";return;}
-  const tb=CS.leagueTableRows(state);
-  const isEn=CS_LANG.get()==="en";
-  const rows=(tb&&tb.rows||[]).map(r=>
-    `<div class="r${r.you?" you":""}"><span class="p">${r.rank}</span>`+
-    `<span class="t">${esc(isEn?r.nameEn:r.name)} <i>${r.gf}:${r.ga}</i></span>`+
-    `<span>${r.p}</span><span>${r.w}</span><span>${r.d}</span><span>${r.l}</span><span class="pts">${r.pts}</span></div>`).join("");
-  host.dataset.open="1";
-  host.innerHTML=`<div class="cs-ntt">
-      <div class="hd"><span class="p">#</span><span class="t">${esc(P("الفريق","Team"))}</span><span>${esc(P("ل","P"))}</span><span>${esc(P("ف","W"))}</span><span>${esc(P("ت","D"))}</span><span>${esc(P("خ","L"))}</span><span class="pts">${esc(P("ن","Pts"))}</span></div>
-      ${rows}
-    </div>
-    <div class="cs-hint">${esc(P("محاكاة: نفس عدد المباريات لكل فريق، وثلاث نقاط للفوز ونقطة للتعادل. الأرقام الصغيرة بعد اسم الفريق: الأهداف له:عليه.","Simulated: every club has played the same number of games, three points for a win and one for a draw. The small numbers after a club are its goals for:against."))}</div>`;
-  try{host.scrollIntoView({block:"start"});}catch(e){}
+  /* الجدول ورقة كاملة بتسكرول لوحدها: عشرين صف مش بيتحطوا جوه بانل القرارات */
+  openModal(lgTableHtml(CS.leagueTableRows(state)),box=>{
+    const back=box.querySelector("[data-back]");
+    if(back)back.onclick=()=>{closeModal();const b=$("csLgTableBtn");if(b)b.focus({preventScroll:true});};
+  });
 }
 function ntTableHtml(tb){
   const isEn=CS_LANG.get()==="en";
