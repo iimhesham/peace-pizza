@@ -1747,10 +1747,21 @@ function applyDecision(s,opt){
   // مكانته في غرفة الملابس: رقم مخفي بيتحرك مع كل قرار، ومحدش بيشوفه غير وقت التصويت على الكابتن وعند الاعتزال
   s.room=clamp((s.room==null?50:s.room)+k(d.t||0)*2+k(d.r||0)*1.2,0,100);
 }
-function retireState(s){
+function retireState(s,reason){
   // آخر المسيرة: البيت بيتفضّى من كائن الشريك، والحالة بتفضل مسجلة
   if(s.partner)s.partner=null;
   s.retired=true;
+  /* الاعتزال بيقول سببه في السجل — السن، ولا آخر عقد خلص ومحدش جدد.
+     من غير السطر ده الاعتزال بيبان قرار عشوائي. */
+  const cl=s.club?clubName(s.club.league,s.club.idx):"";
+  const clEn=s.club?(clubNameEn(s.club.league,s.club.idx)||clubName(s.club.league,s.club.idx)):"";
+  if(reason==="contract"){
+    pushLog(s,LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+". آخر عقد في "+cl+" خلص ومحدش جدد، والسوق كان قافل في وشي.",()=>
+      "I retired at "+s.age+". My last deal at "+clEn+" ran out, nobody renewed, and the market was shut."),"info");
+  }else{
+    pushLog(s,LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+". السنّ خلّص المسيرة، وآخر مواسم كانت في "+cl+".",()=>
+      "I retired at "+s.age+". Age ended the career, and the last seasons were at "+clEn+"."),"info");
+  }
   return s;
 }
 function decisionNode(s){
@@ -3208,11 +3219,11 @@ function afterReport(s){
   }
   /* الاعتزال بعد ٣٥: قبل كده المسيرة بتخلص عند القمة، واللاعب لازم يعيش النزول.
      الترتيب: النادي الكبير بيسيبك الأول، والسوق بينزلك، وبعدها الاعتزال. */
-  if((s.age>=35&&chance(.35))||(s.age>=37&&chance(.6))||(s.age>=39&&chance(.9))){retireState(s);s.pending={kind:"retired"};return;}
+  if((s.age>=35&&chance(.35))||(s.age>=37&&chance(.6))||(s.age>=39&&chance(.9))){retireState(s,"age");s.pending={kind:"retired"};return;}
   const years=s.contract.years||0;
   if(years<=0){
     // عقد خلص
-    if((s.age>=36&&chance(.4))||(s.age>=38&&chance(.7))){retireState(s);s.pending={kind:"retired"};return;}
+    if((s.age>=36&&chance(.4))||(s.age>=38&&chance(.7))){retireState(s,"contract");s.pending={kind:"retired"};return;}
     /* من ٣٢ النادي مش بيجدد أوتوماتيك: كل سنة بتقل فرصة التجديد،
        ولو النادي قال لأ، اللاعب بينزل السوق وهو أكبر من إنه يطلع تاني. */
     const keepP=s.age<32?1:(s.age<=33?.3:(s.age<=34?.12:.03));
@@ -3232,7 +3243,7 @@ function afterReport(s){
     openOffers(s,false);
     if(s.pending.kind==="offers")return;
   }
-  if((s.age>=35&&chance(.45))||(s.age>=37&&chance(.8))){retireState(s);s.pending={kind:"retired"};return;}
+  if((s.age>=35&&chance(.45))||(s.age>=37&&chance(.8))){retireState(s,"age");s.pending={kind:"retired"};return;}
   startSeason(s);
 }
 

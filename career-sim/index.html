@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Reem+Kufi:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="career-sim.css?v=135">
+<link rel="stylesheet" href="career-sim.css?v=136">
 </head>
 <body>
 <div class="app cs-app">
@@ -43,7 +43,10 @@
 
       <div class="cs-field">
         <span class="cs-label" data-i18n="start.nat" data-ar="جنسيتك" data-en="Your nationality">جنسيتك</span>
-        <div id="csNatChips" class="cs-chips cs-chips-scroll"></div>
+        <div class="cs-natwrap">
+          <input id="csNatSearch" class="cs-natsearch" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="start.natSearch" data-ar-ph="دوّر على بلد" data-en-ph="Search a country">
+          <div id="csNatList" class="cs-natlist"></div>
+        </div>
       </div>
 
       <div class="cs-field">
@@ -81,12 +84,12 @@
 
 </div>
 
-<script src="career-clubs.js?v=135"></script>
-<script src="career-content.js?v=135"></script>
-<script src="career-decisions.js?v=135"></script>
-<script src="career-engine.js?v=135"></script>
-<script src="career-i18n.js?v=135"></script>
-<script src="career-ui.js?v=135"></script>
+<script src="career-clubs.js?v=136"></script>
+<script src="career-content.js?v=136"></script>
+<script src="career-decisions.js?v=136"></script>
+<script src="career-engine.js?v=136"></script>
+<script src="career-i18n.js?v=136"></script>
+<script src="career-ui.js?v=136"></script>
 <script>if(window.parent!==window){document.documentElement.classList.add("cs-framed");}</script>
 </body>
 </html>
