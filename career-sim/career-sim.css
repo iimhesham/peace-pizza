@@ -456,3 +456,7 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-num span{font-family:var(--cond);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .cs-short{color:var(--stamp);font-size:.72rem;line-height:1.5;margin:2px 0 0}
 .cs-say{font-size:.8rem;line-height:1.65;color:var(--ink);margin:8px 0 2px}
+/* تحت ١٥٪: الشريط والرقم بيحمرّوا */
+.cs-bar.low u span{background:var(--stamp)}
+.cs-bar.low b{color:var(--stamp)}
+.cs-bar.low i{color:var(--stamp)}

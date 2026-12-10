@@ -122,7 +122,9 @@ function renderHead(){
 /* ---------- البارات + سطر المعلومات ---------- */
 function bar(label,val){
   const w=Math.max(3,Math.min(100,Math.round(val)));
-  return `<div class="cs-bar"><i>${label}</i><u><span style="width:${w}%"></span></u><b>${Math.round(val)}</b></div>`;
+  // تحت ١٥٪ الحالة بتحمرّ — الرقم لوحده مش بيلفت النظر
+  const low=Math.round(val)<15?" low":"";
+  return `<div class="cs-bar${low}"><i>${label}</i><u><span style="width:${w}%"></span></u><b>${Math.round(val)}</b></div>`;
 }
 function renderHud(){
   const s=state;
@@ -365,6 +367,7 @@ function modalFor(n){
           ${(r.ntStage&&r.ntStage!=="none")?`<div>${esc("المنتخب:")} ${esc(CS_LANG.get()==="en"?(r.ntNameEn||r.ntName):r.ntName)} — ${CS.cnt(r.caps,"match")}${r.comps?" · "+esc("شارك في:")+" "+esc(r.comps):""}</div>`:""}
           <div>${esc("المسيرة:")} ${CS.cnt(r.totalApps||0,"match")} · ${CS.cnt(r.totalGoals||0,"goal")} · ${CS.cnt(r.totalAssists||0,"assist")}</div>
           <div>${esc("كسبت")} ${CS.money(r.earned)} · ${esc("السمعة")} ${Math.round(r.rep)} · ${esc("الشهرة")} ${Math.round(r.fame)}</div>
+          <div>${esc(P("غرفة الملابس في الآخر: "+r.roomWord+" ("+Math.round(r.room||50)+")","The dressing room at the end: "+r.roomWord+" ("+Math.round(r.room||50)+")"))}</div>
           ${(r.records&&r.records.length)?`<div class="cs-records">${r.records.map(x=>`<div><i>${esc(x[0])}</i> ${esc(x[1])}</div>`).join("")}</div>`:""}
         </div>
         ${r.after?`<div class="cs-after"><b>${esc("بعد الاعتزال:")} ${esc(r.after.role)}</b><p>${esc(r.after.ep)}</p></div>`:""}

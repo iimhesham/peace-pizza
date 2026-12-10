@@ -926,7 +926,7 @@ function retiredNode(s){
       return nm+(ys.length?" "+ys.join(uiEn()?", ":"، "):"");});
     })(),
     ntTrophies:(s.trophies||[]).filter(t=>t.nat),
-    fame:s.fame,rep:s.rep,
+    fame:s.fame,rep:s.rep,room:(s.room==null?50:s.room),roomWord:roomWord(s),
     caps:nt.caps,ntStage:nt.stage,ntName:(NATION[s.nat]||NATION.EG).name,ntNameEn:(CO[s.nat]&&CO[s.nat].latin)||(NATION[s.nat]||NATION.EG).name,
     comps:compsLine,
     legacy,label:legacyLabel(legacy),
@@ -1392,10 +1392,12 @@ function captainCheck(s){
   const sc=captainScore(s);
   if(!s.captain&&s.age>=23&&sc>=64&&chance(.4)){
     s.captain=true;s.morale=clamp(s.morale+6,0,100);
-    pushLog(s,LB2(()=>"بقيت كابتن الفريق — الشريطة على دراعك.",()=>"You are club captain — the armband is yours."),"good");
+    pushLog(s,LB2(()=>"بقيت كابتن الفريق — الشريطة على دراعك. غرفة الملابس صوتتلك: "+roomWord(s)+".",
+      ()=>"You are club captain — the armband is yours. The dressing room voted for you: "+roomWord(s)+"."),"good");
   }else if(s.captain&&sc<52&&chance(.55)){
     s.captain=false;s.morale=clamp(s.morale-9,0,100);s.rep=clamp(s.rep-1.5,0,100);
-    pushLog(s,LB2(()=>"شالوا منك شريطة الكابتن.",()=>"They took the captaincy off you."),"bad");
+    pushLog(s,LB2(()=>"شالوا منك شريطة الكابتن. غرفة الملابس كانت "+roomWord(s)+".",
+      ()=>"They took the captaincy off you. The dressing room was "+roomWord(s)+"."),"bad");
   }
 }
 
@@ -1429,6 +1431,11 @@ function requestNode(s){
        sub:LB2(()=>"النادي هيوافق بس لو مش محتاجك",()=>"The club only agrees if they do not need you")},
       {label:LB2(()=>"بلاش، أكمّل هنا",()=>"No, I stay here"),
        sub:LB2(()=>"مفيش مخاطرة",()=>"No risk")}]};
+}
+function roomWord(s){
+  const v=s.room==null?50:s.room;
+  if(uiEn())return v>=70?"behind you":(v>=45?"split":(v>=25?"against you":"gone"));
+  return v>=70?"معاك":(v>=45?"منقسمة":(v>=25?"ضدك":"ضاعت"));
 }
 function loanTermsNode(s){
   const t=s.pending.terms, w=s.contract.wage||0.05;
@@ -1690,6 +1697,8 @@ function applyDecision(s,opt){
     }else s.money=Math.max(0,s.money+delta);
   }
   if(d.h)s.morale=clamp(s.morale+k(d.h)*5,5,95);
+  // مكانته في غرفة الملابس: رقم مخفي بيتحرك مع كل قرار، ومحدش بيشوفه غير وقت التصويت على الكابتن وعند الاعتزال
+  s.room=clamp((s.room==null?50:s.room)+k(d.t||0)*2+k(d.r||0)*1.2,0,100);
 }
 function decisionNode(s){
   const d=DECISIONS.find(x=>x.id===s.pending.decisionId)||DECISIONS[0];
