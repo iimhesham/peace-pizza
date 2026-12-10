@@ -351,6 +351,8 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
 .cs-warn{font-size:.62rem;color:var(--stamp);font-weight:700;margin-top:4px}
 /* الرقم والوحدة ما يتفصلوش على سطرين — لا في العربي ولا في الإنجليزي */
 .cs-terms dd.nowrap{white-space:nowrap}
+/* سطر البونص: كل مبلغ ووحدته ما يتفصلوش على سطرين */
+.cs-terms-line .nw{white-space:nowrap}
 
 /* تقرير الموسم */
 .cs-report{font-size:.72rem;line-height:1.6;padding:0 14px}

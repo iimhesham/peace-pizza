@@ -581,7 +581,7 @@ function modalFor(n){
           ${o.sign?`<div><dt>${esc("بونص توقيع")}</dt><dd>${CS.money(o.sign,undefined,o.cur)}</dd></div>`:""}
           <div><dt>${esc("شرط جزائي")}</dt><dd>${o.release?CS.money(o.release,undefined,o.cur):esc("مفيش")}</dd></div>
         </dl>
-        ${extras.length?`<div class="cs-terms-line">${esc(extras.join(" · "))}</div>`:""}
+        ${extras.length?`<div class="cs-terms-line">${extras.map(e=>`<span class="nw">${esc(e)}</span>`).join(" · ")}</div>`:""}
         ${o.note?`<div class="cs-warn">${esc(o.note)}</div>`:""}
       </div>`+
       `<div class="cs-choices">`+
