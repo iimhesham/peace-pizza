@@ -37,6 +37,24 @@ const differs=c1!==c3;
 const rowsOk=['train','sleep','disc'].every(id=>{
   b.pending={kind:'period'};const n=CS.node(b);const g=n.groups.find(x=>x.id===id);
   return g&&g.opts.length>=2;});
+/* (ب٢) الصفوف الشرطية بتتسحب برضه: الأساسي ثابت، والباقي بيتغير بين الفترات */
+function condIds(s){s.pending={kind:'period'};const n=CS.node(s);
+  const out={};n.groups.forEach(g=>{if(['market','family','agent','rehab','media'].indexOf(g.id)>=0)out[g.id]=g.opts.map(o=>o.id);});
+  return out;}
+const cA=condIds(b);
+const b3=fresh();Object.assign(b3,b,{period:(b.period||1)+1,usedGroups:{}});
+const cB=condIds(b3);
+const condBase={market:['mk1','mk2'],family:['fm1','fm2'],agent:['ag1','ag2'],rehab:['rh1','rh2'],media:['md1','md2']};
+let condOk=true, condVaries=false;
+for(const g in cA){
+  const baseIds=condBase[g]||[];
+  const kept=baseIds.every(id=>cA[g].indexOf(id)>=0&&cB[g].indexOf(id)>=0);
+  if(!kept)condOk=false;
+  if((cA[g]||[]).join()!==(cB[g]||[]).join())condVaries=true;
+}
+console.log('conditional rows keep their base chips:',condOk,'| conditional rows differ between periods:',condVaries);
+if(!condOk)console.log('FAIL a conditional row lost its base chips');
+if(!condVaries)console.log('FAIL conditional rows draw the same chips every period');
 /* (ج) جزاء التكرار: نفس الشريحة في فترتين ورا بعض بتأثير أصغر */
 const t1=fresh();t1.energy=60;t1.usedGroups={};t1.actionsLeft=3;t1.pending={kind:'period'};
 const e1=t1.energy;CS.act(t1,'train','t3');const drop1=e1-t1.energy;
@@ -49,6 +67,6 @@ if(!same)console.log('FAIL the draw is not stable inside a period');
 if(!differs)console.log('FAIL two periods in a row draw the same chips');
 if(!rowsOk)console.log('FAIL a base row lost its always-available chips');
 if(!penalty)console.log('FAIL repeating the same chip costs the same');
-const ok2=ok&&same&&differs&&rowsOk&&penalty;
+const ok2=ok&&same&&differs&&rowsOk&&penalty&&condOk&&condVaries;
 console.log(ok2?'PASS the period board follows the state and the draw is seeded':'FAIL');
 process.exit(ok2?0:1);
