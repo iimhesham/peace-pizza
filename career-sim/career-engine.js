@@ -47,10 +47,22 @@ function clubAt(leagueId,idx){const lg=leagueById(leagueId);return lg?lg.clubs[i
 /* كل نادي بيتقيد بنطاق حالته: صاعد مش أعلى من مقاتل الهبوط، والنطاقات بتتقاطع بالأساس */
 const STATUS_BAND={title_contender:[66,102],european_contender:[56,88],mid_table:[40,66],
   newly_promoted:[27,47],relegation_battler:[22,40]};
+/* الداتا المحققة فيها تسع درجات صحيحة (٢-١٠) بس. المحرك بيفردها على ٢٧-١٠٢،
+   فالمسافات بين الدرجات من عندنا والترتيب هو الداتا.
+   الأندية اللي بتاخد نفس الدرجة في نفس الدوري بيفصلها ترتيبها في الداتا
+   (ترتيب آخر موسم) بخطوة صغيرة — مش جدول أسماء. */
+/* كام نادي قبله في نفس الدوري بنفس الدرجة بالظبط؟ (ترتيب الداتا) */
+function sameStrengthBefore(leagueId,idx){
+  const c=clubAt(leagueId,idx);if(!c)return 0;
+  let same=0;
+  for(let i=0;i<c[2]-1;i++){const o=clubAt(leagueId,i);if(o&&o[4]===c[4])same++;}
+  return same;
+}
 function clubRawStrength(leagueId,idx){
   const lg=leagueById(leagueId),c=clubAt(leagueId,idx);
   if(!lg||!c)return 40;
-  return (c[4]!=null)?c[4]:Math.round((lg.base-(c[2]-1)*lg.step)*10)/10;
+  const base=(c[4]!=null)?c[4]:Math.round((lg.base-(c[2]-1)*lg.step)*10)/10;
+  return base;
 }
 /* معايرة المحرك: كل درجة تحت الممتاز بتخسر 7 نقاط، لأن نادي الدرجة التانية مش بنفس
    قوة مقاتل الهبوط في الممتاز. ده تعديل في المحرك مش في الداتا، وكل أندية الدوري
@@ -65,11 +77,16 @@ const ELITE_TIE={
   "Liverpool":2,"Paris Saint-Germain":1.8,"Arsenal":1.4,"Inter":1.2,"Internazionale":1.2,
   "AC Milan":1,"Juventus":.9,"Bayer Leverkusen":.8,"Borussia Dortmund":.7,"Napoli":.6,
   "Atletico Madrid":.5,"Atlético Madrid":.5,"Chelsea":.4,"Manchester United":.3,
-  "Ajax":.3,"Benfica":.2,"Porto":.15,"Sporting CP":.1,"Sporting Lisbon":.1
+  "Ajax":.3,"Benfica":.2,"Porto":.15,"Sporting CP":.1,"Sporting Lisbon":.1,
+  /* تعادلات عبر الدوريات مش عبر نفس الدوري: الداتا مش بتفصلها، فبنفصلها بتقدير من عندنا */
+  "Al Ahly":4,"Zamalek":1.5,"Wydad AC":2.5,"Esperance de Tunis":2,"Esperance":2,
+  "Mamelodi Sundowns":1.8,"Boca Juniors":3,"River Plate":3,"Flamengo":2.5,"Palmeiras":2,
+  "Al Hilal":2,"Al Nassr":1.5,"Urawa Red Diamonds":1.5,"Persepolis":1,
+  "Club America":2,"Monterrey":1.5,"Tigres UANL":1.2
 };
 const ELITE_CACHE={};
 function eliteTieBreak(leagueId,idx,base){
-  if(base<86)return 0;   // الأندية الكبيرة اللي بتتعادل على القمة
+  if(base<20)return 0;   // الجدول بيخص الأندية الكبيرة بس، ومفيش نادي تحت ٢٠
   const k=leagueId+":"+idx;
   if(ELITE_CACHE[k]!=null)return ELITE_CACHE[k];
   let v=0;
@@ -82,7 +99,15 @@ function clubStrength(leagueId,idx){
   const b=c&&STATUS_BAND[c[5]];
   const base=b?clamp(raw,b[0],b[1]):raw;
   const tier=(lg&&lg.tier)||1;
-  const core=Math.max(TIER_FLOOR,base-TIER_PENALTY*(tier-1));
+  let core=Math.max(TIER_FLOOR,base-TIER_PENALTY*(tier-1));
+  /* فصل الأندية اللي بنفس الدرجة جوّه الدوري ما ينزّلش النادي تحت أرضية شريحته */
+  /* الفصل بالترتيب بيخص الأندية اللي واقفة على سقف شريحتها — هناك بس التعادل بيأثر
+     على الجدول والقرعة. اللي تحت السقف سايبه زي الداتا. */
+  const hiBand=b?b[1]:null;
+  const sep=(c&&c[4]!=null&&hiBand!=null&&base>=hiBand)?Math.min(3,sameStrengthBefore(leagueId,idx)*0.6):0;
+  /* أرضية الشريحة اتطبقت قبل خصم الدرجة، فما نعيدهاش هنا —
+     إعادتها كانت بترفع أندية الدرجة التانية ٧ نقاط فوق مكانها. */
+  core=Math.max(TIER_FLOOR,core-sep);
   return Math.round((core+eliteTieBreak(leagueId,idx,core))*10)/10;
 }
 let LFORCE=null; // لما بنبني سطر بلغتين، كل نص بيتبني بلغته هو

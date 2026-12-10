@@ -875,3 +875,14 @@ Before v157 a top European club won the Champions League about once in 70 season
 CAF is flatter than the others because six CAF clubs share the database's next band at 76.5 while the seventh is 66: the same tie the UEFA top had, not yet broken for non-European clubs.
 
 Ballon d'Or sample after v157, 500 careers, 9860 seasons, 3019 at a big-five club, 124 seasons at 92+ OVR: 1st 6, 2nd 3, 3rd 8, 4th-10th 58, 11th-26th 40, not nominated 3. Win rate 4.8%, top-three 13.7%. The highest club strength ever offered to a 92+ player is 106, and 28 of the 124 seasons were played at a club of 102 or more. All figures on this page are outputs of this simulator, labelled as such; no real-world rate is claimed except where a source is named.
+
+## What the audited strength scale actually contains (v158)
+The audited file gives every club an integer strength from 2 to 10. That is the whole scale: 1003 clubs, nine distinct values, no fractions, no rank field. The ordering is the data.
+
+The engine works on 27 to 102. The expansion is ours: database 2 becomes 27, 3 becomes 33, 4 becomes 40, 5 becomes 47, 6 becomes 56, 7 becomes 66, 9 becomes 88, 10 becomes 102. That is roughly seven engine points per database level at the bottom and sixteen at the top. **The ordering is the audited data; the distances are our expansion.** Everything downstream that reads a strength (the ladder, the continental bracket, the ballot's league weighting) treats those distances as real, and it should be read with that in mind.
+
+Ties are broken in two steps, both deterministic and unchanged between seasons:
+1. Inside a league, clubs that share a database strength separate by their audited finishing order (their position in the file), 1.2 points per place. This is data.
+2. Across leagues, where the file has nothing to separate them, `ELITE_TIE` in career-engine.js applies a fixed offset of 0 to +4 from recent record: European clubs and a short list of the other confederations' dominant sides (Al Ahly +4, Boca +3, River +3, Flamengo +2.5, Palmeiras +2, Al Hilal +2 and so on). **That list is our estimate, not audited data.**
+
+Continental knockout after both: `0.5 + edge/56` per tie, clamped 8-92%. 4000 brackets per confederation: UEFA strongest 24.6%, fourth 13.0%, top five clubs take 87% of editions; CAF strongest (Al Ahly, 81) 28.1%, fourth 12.5%; CONMEBOL 39.0% / 6.2%. Champion rate of the strongest club in each of the 58 leagues: 55-59%, median 57%.
