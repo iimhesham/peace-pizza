@@ -36,7 +36,7 @@ body.mode-snake #toast{background:#EAF0FB!important;color:#0a1324!important}
 .sn-back:active,.sn-gear:active{background:var(--sn-p3);transform:scale(.94)}
 .sn-gear.is-off{visibility:hidden}
 .sn-title{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;line-height:1.1}
-.sn-title b{font-family:'Tajarib Bold','Tajawal',sans-serif;font-weight:700;font-size:clamp(23px,7.4vw,30px);line-height:1.15;color:var(--sn-cream);white-space:nowrap}
+.sn-title b{font-family:'Tajawal','IBM Plex Sans Arabic',sans-serif;font-weight:900;font-size:clamp(23px,7.4vw,30px);line-height:1.15;color:var(--sn-cream);white-space:nowrap}
 .sn-title span{margin-top:3px;font-size:13px;color:var(--sn-gold);font-weight:700}
 
 /* ---------- الإعدادات ---------- */
@@ -214,7 +214,7 @@ body.mode-snake #toast{background:#EAF0FB!important;color:#0a1324!important}
 .sn-wbanner{display:flex;flex-direction:column;align-items:center;gap:2px;padding:20px 22px;max-width:290px;text-align:center;border-radius:22px;background:linear-gradient(160deg,#1c3566,#0a1324);border:1.5px solid var(--sn-gold);color:var(--sn-cream);box-shadow:0 12px 40px rgba(0,0,0,.6);animation:snPop .4s}
 .sn-wbanner i{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:rgba(240,194,90,.18);color:var(--sn-gold);margin-bottom:6px}
 .sn-wbanner small{font-size:12px;color:var(--sn-gold);font-weight:800}
-.sn-wbanner b{font:700 28px/1.25 'Tajarib Bold','Tajawal',sans-serif}
+.sn-wbanner b{font:700 26px/1.3 'Tajawal','IBM Plex Sans Arabic',sans-serif;white-space:normal;overflow-wrap:anywhere}
 .sn-wbanner em{font-style:normal;font-size:15px;color:var(--sn-gold)}
 .sn-wbanner p{margin:6px 0 0;font-size:13px;color:#c3d0ea;line-height:1.4}
 .sn-confetti{position:absolute;inset:0;pointer-events:none}
@@ -375,7 +375,7 @@ body.mode-snake #toast{background:#EAF0FB!important;color:#0a1324!important}
 .hx-wide.hx-snake:active .hx-art svg{transform:scale(1.06) rotate(2deg)}
 .hx-snake .hx-body{position:relative;gap:2px;padding:10px 16px 10px 12px;background:none!important;justify-content:center;border:0}
 .hx-snake .hx-en{color:#F7D57C;opacity:.9;letter-spacing:.24em;font-size:9px;text-align:right}
-.hx-snake .hx-ar{font-family:'Tajarib Bold','Tajawal',sans-serif;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:0;
+.hx-snake .hx-ar{font-family:'Tajawal','IBM Plex Sans Arabic',sans-serif;font-size:26px;line-height:1.2;font-weight:900;letter-spacing:0;
   background:linear-gradient(180deg,#fff3c4,#F7D57C 55%,#d8a43c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#F7D57C;
   filter:drop-shadow(0 2px 0 rgba(0,0,0,.55))}
 .hx-snake .hx-desc{color:#c3c7d6;font-size:11.5px;line-height:1.45;-webkit-line-clamp:1;line-clamp:1}
@@ -388,7 +388,7 @@ body.mode-snake #toast{background:#EAF0FB!important;color:#0a1324!important}
 }
 .dx .hm-fc-snake{background:linear-gradient(160deg,#1d3a70,#0a1324);border:1px solid rgba(111,150,235,.6);color:#EAF0FB}
 .dx .hm-fc-snake .hm-fc-tag{color:#8fb4ff;opacity:1;direction:rtl;letter-spacing:0}
-.dx .hm-fc-snake .hm-fc-cap b{color:#F7D57C;font-family:'Tajarib Bold','Tajawal',sans-serif;letter-spacing:0;font-size:15px}
+.dx .hm-fc-snake .hm-fc-cap b{color:#F7D57C;font-family:'Tajawal','IBM Plex Sans Arabic',sans-serif;letter-spacing:0;font-size:15px}
 .dx .hm-fc-snake .hm-fc-cap small{color:#9bb5ea;font-size:8.5px;letter-spacing:.12em}
 
 /* ---------- نافذة الأونلاين ---------- */
@@ -405,7 +405,7 @@ html #olRoot[data-g="snake"]{
 #olRoot[data-g="snake"] .olsn-res{margin-top:14px}
 
 /* ---------- لوبي الأونلاين ---------- */
-#olRoot[data-g="snake"] .ol-ttl{font-family:'Tajarib Bold','Tajawal',sans-serif;font-weight:700;color:#EAF0FB;font-size:24px}
+#olRoot[data-g="snake"] .ol-ttl{font-family:'Tajawal','IBM Plex Sans Arabic',sans-serif;font-weight:900;color:#EAF0FB;font-size:24px}
 .olsn-row{display:flex;align-items:center}
 .olsn-row .sn-dot{display:inline-block;vertical-align:middle;width:20px;height:20px;margin-inline-end:10px;box-shadow:inset 0 0 0 3px var(--pd),inset 0 0 0 6px var(--pl)}
 .olsn-row.empty{opacity:.45}
