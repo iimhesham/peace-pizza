@@ -85,7 +85,12 @@ assert(CS.scoutRead(star,92).issues.includes('minutes'));
 assert(!CS.nationalRead(star,{apps:3,rating:8.9}).selected);
 star.energy=33;
 assert(CS.nationalRead(star).issues.includes('fitness'));
-const outOfContract=player();outOfContract.contract.years=0;outOfContract.pending={kind:'free'};outOfContract.free={months:5};
+// بدون نادي: اللاعب الكبير بيقفل المسيرة بعد ٦ شهور، والشاب بيدور على نادي مش بيعتزل
+const outOfContract=player();outOfContract.contract.years=0;outOfContract.pending={kind:'free'};outOfContract.free={months:5};outOfContract.age=31;
 CS.choose(outOfContract,0);
 assert.equal(CS.node(outOfContract).kind,'retired');
-console.log('PASS elite scouting requires two seasons; selection checks actual participation and fitness; ballot excludes bench medals; no-club failure ends visibly');
+const youngFree=player();youngFree.contract.years=0;youngFree.pending={kind:'free'};youngFree.free={months:5};youngFree.age=19;
+CS.choose(youngFree,0);
+assert.notEqual(CS.node(youngFree).kind,'retired');
+assert(CS.node(youngFree).kind==='free'||CS.node(youngFree).kind==='offers');
+console.log('PASS elite scouting requires two seasons; selection checks actual participation and fitness; ballot excludes bench medals; a young free agent is not retired at 19 and an older one ends visibly');
