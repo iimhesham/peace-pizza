@@ -81,7 +81,7 @@ T("che-2008-ru","Chelsea","CHE",2008,"2007–08","#034694","#ffffff","Avram Gran
 T("mun-2009-ru","Manchester United","MUN",2009,"2008–09","#da291c","#fbe122","Alex Ferguson","0–2 FC Barcelona",[
  ["van der Sar","GK","",90,1],["O'Shea","RB","",80,1],["Ferdinand","CB","",89,1],["Vidić","CB","",91,1],
  ["Evra","LB","",87,1],["Park","RM","",83,1],["Carrick","CM","",85,1],["Anderson","CM","",82,1],
- ["Giggs","LM","",86,1],["Ronaldo","ST","RW",94,1],["Rooney","ST","CM",91,1],
+ ["Giggs","LM","",86,1],["Ronaldo","ST","RW",94,1],["Rooney","ST","",91,1],
  ["Tévez","ST","",87,0],["Berbatov","ST","",85,0],["Scholes","CM","",86,0],["Nani","RW","",82,0]]);
 
 /* ===================== 2010 ===================== */
