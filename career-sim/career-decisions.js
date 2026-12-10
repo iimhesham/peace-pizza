@@ -1547,13 +1547,10 @@ const decisions=[
     "label": "أقبل الإعارة وألعب",
     "labelEn": "Take the loan and play",
     "d": {
-     "m": 120.0,
-     "t": -1.0,
-     "f": 0.0,
-     "r": 0.0,
-     "k": 1.0,
-     "$": 0.0,
-     "h": -1.0
+     "m": 120,
+     "t": -1,
+     "k": 1,
+     "h": 1
     },
     "delayed": "الدقائق هي العملة الحقيقية في السن ده. معظم اللي نجحوا في أوروبا من مصر عدّوا على إعارة.",
     "why": "عمر مرموش قعد في فولفسبورج من ٢٠١٧ واتعار لشتوتجارت وزانكت باولي، ورجع بعدها لاعب أساسي — والحكاية على لسان النادي نفسه. [فولفسبورج](https://www.vfl-wolfsburg.de/en/newsdetails/news-detail/detail/news/we-still-have-big-aims) و[مان سيتي — مسيرته من وادي دجلة](https://www.mancity.com/features/omar/)"
@@ -1562,13 +1559,11 @@ const decisions=[
     "label": "أرفض وأقعد في نادي الأم",
     "labelEn": "Refuse and stay at the parent club",
     "d": {
-     "m": -60.0,
-     "t": -1.0,
-     "f": 0.0,
-     "r": 0.0,
-     "k": -1.0,
-     "$": 0.0,
-     "h": -1.0
+     "m": -60,
+     "t": 1,
+     "f": 2,
+     "k": -1,
+     "h": -1
     },
     "delayed": "سنة كاملة من غير مباريات في السن ده بتبقى خسارة مش بتتعوّض.",
     "why": ""
@@ -1581,13 +1576,9 @@ const decisions=[
      "He did well on loan, his new club bought him cheap, and the parent club regretted it."
     ],
     "d": {
-     "m": 120.0,
-     "t": -1.0,
-     "f": 0.0,
-     "r": 0.0,
-     "k": 0.0,
-     "$": 0.0,
-     "h": -1.0
+     "m": 120,
+     "t": -1,
+     "h": 2
     },
     "delayed": "لو نجح، ممكن يبقى رخيص جداً لناديه الجديد — وده اللي حصل مع مصطفى محمد: إعارة لجالاتة سراي مع بند شراء ٦ ملايين يورو، وبعدها نانت اشتراه بنفس البند. [FilGoal — تفاصيل الاتفاق](https://www.filgoal.com/articles/438490) و[بيان جالاتة سراي](https://www.galatasaray.org/haber/gs-sportif-a-s/mostafa-mohamed-ahmed-abdalla-nin-football-club-de-nantes-e-transferi-hakkinda/53429)",
     "why": ""
