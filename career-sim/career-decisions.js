@@ -3440,10 +3440,13 @@ const decisions=[
   "n": 54,
   "sec": "life",
   "title": "السوشيال ميديا",
-  "text": "اللاعب عنده حساب كبير. في ليلة، حد نشر محادثات قديمة له، والكلام بقى قضية رأي عام. النادي بيتابع، والاتحاد كمان.",
+  "titleEn": "Social media",
+  "text": "عندك حساب كبير. في ليلة، حد نشر محادثات قديمة لك، والكلام بقى قضية رأي عام. النادي بيتابع، والاتحاد كمان.",
+  "textEn": "You have a big account. Overnight someone posts old conversations of yours, and it becomes a public case. The club is watching, and so is the federation.",
   "options": [
    {
-    "label": "يمسح الحساب ويعتذر",
+    "label": "أمسح الحساب وأعتذر",
+    "labelEn": "Delete the account and apologise",
     "d": {
      "$": -2.0,
      "h": -1.0,
@@ -3457,7 +3460,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يكمل عادي ويقول \"دي حاجة شخصية\"",
+    "label": "أكمّل وأقول دي حاجة شخصية",
+    "labelEn": "Carry on: it is personal",
     "d": {
      "$": 0.0,
      "h": 0.0,
@@ -3471,7 +3475,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يوكل محامي ويشتكي على اللي نشر",
+    "label": "أوكّل محامي وأشتكي",
+    "labelEn": "Get a lawyer and sue",
     "d": {
      "$": -5.0,
      "h": -1.0,
@@ -3500,10 +3505,13 @@ const decisions=[
   "n": 55,
   "sec": "life",
   "title": "الدراسة مع الكورة",
-  "text": "اللاعب في أول موسم احترافي. أهله عايزينه يكمّل جامعة. التمرين الصبح، والمحاضرات بالليل، والماتشات في النص.",
+  "titleEn": "Studying alongside football",
+  "text": "إنت في أول موسم احترافي. أهلك عايزينك تكمّل جامعة. التمرين الصبح، والمحاضرات بالليل، والماتشات في النص.",
+  "textEn": "You are in your first pro season. Your family want you to finish university. Training in the morning, lectures at night, matches in between.",
   "options": [
    {
-    "label": "يكمّل دراسته",
+    "label": "أكمّل دراستي",
+    "labelEn": "Stay in education",
     "out": ["الشهادة في إيده، والكورة بقت أسهل بعدها.", "The certificate is in his hand, and football got easier after it."],
     "d": {
      "$": -5.0,
@@ -3518,7 +3526,8 @@ const decisions=[
     "why": "أبو تريكة اتخرج من كلية الآداب قسم التاريخ جامعة القاهرة، وده جزء من صورته العامة في مصر. [BBC عربي](https://www.bbc.com/arabic/sports-38665688)"
    },
    {
-    "label": "يسيب الدراسة ويركز في الكورة",
+    "label": "أسيب الدراسة وأركز في الكورة",
+    "labelEn": "Drop school, focus on football",
     "d": {
      "$": 0.0,
      "h": 0.0,
@@ -3532,7 +3541,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يكمّل دراساته أونلاين/بعد الاعتزال",
+    "label": "أكمّل أونلاين وبعد الاعتزال",
+    "labelEn": "Study online, finish after retirement",
     "out": ["خلّص دراسته بالليل، والنهار للكورة.", "He finished his studies at night and kept the days for football."],
     "d": {
      "$": 0.0,
@@ -3561,11 +3571,14 @@ const decisions=[
   "id": "d56",
   "n": 56,
   "sec": "life",
-  "title": "الفلوس والسمعة الاجتماعية: يبني في بلده؟",
-  "text": "اللاعب نجح. قريته/حيه بيبصّ له. عايز يبني حاجة: مسجد، وحدة إسعاف، مدرسة، أو ملعب.",
+  "title": "تبني في بلدك؟",
+  "titleEn": "Do you build back home?",
+  "text": "إنت نجحت. قريتك أو حيك بيبصّ لك. عايز تبني حاجة: مسجد، وحدة إسعاف، مدرسة، أو ملعب.",
+  "textEn": "You made it. Your village or neighbourhood looks to you. You want to build something: a mosque, an ambulance unit, a school, a pitch.",
   "options": [
    {
-    "label": "يبني مشروع خيري في بلده",
+    "label": "أبني مشروع خيري في بلدي",
+    "labelEn": "Build something for my town",
     "d": {
      "$": -15.0,
      "h": 3.0,
@@ -3579,7 +3592,8 @@ const decisions=[
     "why": "محمد صلاح تبرع بمبلغ كبير لبناء معهد أزهري ووحدة إسعاف في نجريج (١٩ مليون جنيه حسب عمدة القرية)، ووحدات إسعاف وتانك أكسجين في بسيون. [الوطن — ١٩ مليون](https://www.elwatannews.com/news/details/4887626) و[الوطن — الأكسجين](https://www.elwatannews.com/news/details/5198539) و[اليوم السابع](https://www."
    },
    {
-    "label": "يبني بيت لعيلته بس",
+    "label": "أبني بيت لعيلتي بس",
+    "labelEn": "Just build my family a house",
     "d": {
      "$": -10.0,
      "h": 2.0,
@@ -3593,7 +3607,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "ميبنيش حاجة، يستثمر في نفسه",
+    "label": "أستثمر في نفسي",
+    "labelEn": "Invest in myself",
     "d": {
      "$": 5.0,
      "h": 0.0,
@@ -3622,10 +3637,13 @@ const decisions=[
   "n": 57,
   "sec": "life",
   "title": "القمار",
-  "text": "اللاعب بقى بيلعب كوتشينة/أونلاين مع صحابه. الخسائر بقت كبيرة. حد عرض عليه \"قرض سريع\".",
+  "titleEn": "Gambling",
+  "text": "بقيت بتلعب كوتشينة أو أونلاين مع صحابك. الخسائر بقت كبيرة. حد عرض عليك \"قرض سريع\".",
+  "textEn": "You have been playing cards or betting online with your friends. The losses are big now. Someone offers you a quick loan.",
   "options": [
    {
-    "label": "يوقف ويحكي لحد يثق فيه",
+    "label": "أوقف وأحكي لحد أثق فيه",
+    "labelEn": "Stop and tell someone I trust",
     "d": {
      "$": -20.0,
      "h": 1.0,
@@ -3639,7 +3657,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يكمّل عشان \"يرجّع اللي خسره\"",
+    "label": "أكمّل لأرجّع اللي خسرته",
+    "labelEn": "Keep going to win it back",
     "d": {
      "$": -100.0,
      "h": -3.0,
@@ -3653,7 +3672,8 @@ const decisions=[
     "why": "قصص الإفلاس في الكورة بتحكي نفس النمط: قمار + وكلاء + طلاق. [الجزيرة — ٧ قصص إفلاس](https://www.aljazeera.net/sport/2026/10/9/%d8%ab%d8%b1%d9%88%d8%a7%d8%aa-%d9%84%d8%a7%d8%b9%d8%a8%d9%8a-%d9%83%d8%b1%d8%a9-%d8%a7%d9%84%d9%82%d8%af%d9%85-%d9%82%d8%b6%d8%a7%d9%8a%d8%a7-%d9%85%d8%ad%d8%a7%d9%83%d9%85)"
    },
    {
-    "label": "يطلب مساعدة النادي (برنامج دعم)",
+    "label": "أطلب مساعدة النادي",
+    "labelEn": "Ask the club for help",
     "d": {
      "$": -10.0,
      "h": 1.0,
@@ -3682,10 +3702,13 @@ const decisions=[
   "n": 58,
   "sec": "life",
   "title": "الطلاق",
-  "text": "الجواز مش ماشي. مراته عايزة تنفصل، ومحاميها بيطالب بنص اللي اتبنى بعد الجواز.",
+  "titleEn": "Divorce",
+  "text": "الجواز مش ماشي. مراتك عايزة تنفصل، ومحاميها بيطالب بنص اللي اتبنى بعد الجواز.",
+  "textEn": "The marriage is not working. Your wife wants out, and her lawyer is asking for half of what was built after the wedding.",
   "options": [
    {
-    "label": "يتفاوض على تسوية",
+    "label": "أتفاوض على تسوية",
+    "labelEn": "Negotiate a settlement",
     "d": {
      "$": -30.0,
      "h": -1.0,
@@ -3699,7 +3722,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "محكمة",
+    "label": "أروح المحكمة",
+    "labelEn": "Go to court",
     "d": {
      "$": -50.0,
      "h": -2.0,
@@ -3713,7 +3737,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يسيب كل حاجة ويبدأ من جديد",
+    "label": "أسيب كل حاجة وأبدأ من جديد",
+    "labelEn": "Leave it all and start again",
     "d": {
      "$": -70.0,
      "h": -1.0,
@@ -3742,10 +3767,13 @@ const decisions=[
   "n": 59,
   "sec": "life",
   "title": "عيلتك معاك في الخليج ولا في مصر؟",
-  "text": "اللاعب محترف في الخليج. مراته مش متأقلمة، وعياله في مدارس مختلفة، وأمه عايزة ترجع مصر. النادي بيوفر سكن ومدارس، بس البيت مش مستقر.",
+  "titleEn": "Your family: with you in the Gulf, or back home?",
+  "text": "إنت محترف في الخليج. مراتك مش متأقلمة، وعيالك في مدارس مختلفة، وأمك عايزة ترجع مصر. النادي بيوفر سكن ومدارس، بس البيت مش مستقر.",
+  "textEn": "You are playing in the Gulf. Your wife has not settled, your children are in different schools, and your mother wants to go back to Egypt. The club provides housing and schools, but the home is not steady.",
   "options": [
    {
-    "label": "تيجي العيلة كلها",
+    "label": "أجيب العيلة كلها",
+    "labelEn": "Bring the whole family",
     "out": ["البيت استقر، والمستوى طلع.", "The home settled, and his level went up."],
     "d": {
      "$": -15.0,
@@ -3760,7 +3788,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "تسيب العيلة في مصر ويبعت فلوس",
+    "label": "أسيبهم في مصر وأبعت فلوس",
+    "labelEn": "Leave them in Egypt, send money",
     "out": ["قعد لوحده، والمستوى نزل من غير ما حد يعرف السبب.", "He sat alone, and his level dropped without anyone knowing why."],
     "d": {
      "$": -10.0,
@@ -3775,7 +3804,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "مراته تيجي وهو يبعت للعيال في مصر",
+    "label": "مراتي تيجي والعيال في مصر",
+    "labelEn": "Wife comes, kids stay in Egypt",
     "d": {
      "$": -8.0,
      "h": 0.0,
@@ -3803,11 +3833,14 @@ const decisions=[
   "id": "d60",
   "n": 60,
   "sec": "life",
-  "title": "التخطيط للمستقبل: تأمين ولا لا؟",
-  "text": "اللاعب عنده ٢٦ سنة وبدأ يحس إن المسيرة قصيرة. محاسب عارض عليه خطة: تأمين على الإصابة، واستثمار طويل المدى، وصندوق طوارئ.",
+  "title": "التخطيط للمستقبل",
+  "titleEn": "Planning for the future",
+  "text": "عندك ٢٦ سنة وبدأت تحس إن المسيرة قصيرة. محاسب عارض عليك خطة: تأمين على الإصابة، واستثمار طويل المدى، وصندوق طوارئ.",
+  "textEn": "You are 26 and starting to feel how short a career is. An accountant offers a plan: injury insurance, a long-term investment, and an emergency fund.",
   "options": [
    {
-    "label": "يعمل خطة كاملة",
+    "label": "أعمل خطة كاملة",
+    "labelEn": "Put the full plan in place",
     "out": ["الفلوس اتحفظت، والإصابة مجتش فجأة عليه.", "The money was put away, and the injury didn't catch him out."],
     "d": {
      "$": -12.0,
@@ -3822,7 +3855,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يستنى لما يكبر",
+    "label": "أستنى لما أكبر",
+    "labelEn": "Wait until I am older",
     "out": ["السن عدّى، والفلوس مشيت أسرع منه.", "The years passed, and the money went faster than he did."],
     "d": {
      "$": 12.0,
@@ -3837,7 +3871,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يخلي وكيله يدير كل حاجة",
+    "label": "أسيب وكيلي يدير كل حاجة",
+    "labelEn": "Let my agent run all of it",
     "d": {
      "$": -5.0,
      "h": 1.0,
@@ -3866,10 +3901,13 @@ const decisions=[
   "n": 61,
   "sec": "life",
   "title": "بعد الاعتزال: تدريب ولا إدارة ولا شغل بره الكورة؟",
-  "text": "اللاعب لسه بيلعب، بس عنده ٣٣ سنة وبيعرف إن النهاية قريبة. عنده فرصة يبدأ دراسة تدريب، أو يستثمر في شركة، أو يشتغل في الإدارة.",
+  "titleEn": "After football: coaching, a boardroom, or something else?",
+  "text": "لسه بتلعب، بس عندك ٣٣ سنة وعارف إن النهاية قريبة. عندك فرصة تبدأ دراسة تدريب، أو تستثمر في شركة، أو تشتغل في الإدارة.",
+  "textEn": "You are still playing, but you are 33 and you know the end is close. You have a chance to start coaching study, put money into a company, or move into the boardroom.",
   "options": [
    {
-    "label": "يبدأ رخصة التدريب من الآن",
+    "label": "أبدأ رخصة التدريب من دلوقتي",
+    "labelEn": "Start the coaching badge now",
     "out": ["بقى عنده شغل بعد الكورة قبل ما يعتزل.", "He had work after football before he ever retired."],
     "d": {
      "$": -5.0,
@@ -3884,7 +3922,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يستثمر في شركة/مطعم",
+    "label": "أستثمر في شركة",
+    "labelEn": "Put money into a business",
     "d": {
      "$": -15.0,
      "h": 1.0,
@@ -3898,7 +3937,8 @@ const decisions=[
     "why": ""
    },
    {
-    "label": "يشتغل في الإدارة/الإعلام",
+    "label": "أشتغل في الإدارة أو الإعلام",
+    "labelEn": "Go into the boardroom or the media",
     "d": {
      "$": 5.0,
      "h": 1.0,
