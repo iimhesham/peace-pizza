@@ -640,6 +640,8 @@ function nextLangTarget(s){
 
 /* ---------- شاشات ---------- */
 function node(s){
+  if(s&&s.club)setCur(s);
+  if(s.pending&&s.pending.kind==="loanterms")return loanTermsNode(s);
   setCur(s);
   if(s.retired)return retiredNode(s);
   const p=s.pending||{};
@@ -1199,6 +1201,7 @@ function choose(s,i){
   if(p.kind==="shirt")return pickShirt(s,i);
   if(p.kind==="winter")return winterPick(s,i);
   if(p.kind==="req")return resolveRequest(s,i);
+  if(p.kind==="loanterms")return loanChoose(s,i);
   if(p.kind==="decision"){
     const d=DECISIONS.find(x=>x.id===p.decisionId);
     const o=d&&d.options[i];
@@ -1427,6 +1430,60 @@ function requestNode(s){
       {label:LB2(()=>"بلاش، أكمّل هنا",()=>"No, I stay here"),
        sub:LB2(()=>"مفيش مخاطرة",()=>"No risk")}]};
 }
+function loanTermsNode(s){
+  const t=s.pending.terms, w=s.contract.wage||0.05;
+  const clubNm=uiEn()?clubNameEn(t.dest.league,t.dest.idx):clubName(t.dest.league,t.dest.idx);
+  const lines=[
+    LB2(()=>"رسوم الإعارة: "+money(t.fee,false),()=>"Loan fee: "+money(t.fee,true)),
+    LB2(()=>"النادي المستعير بيدفع "+Math.round(t.wageShare*100)+"٪ من مرتبك ("+money(w*t.wageShare,false)+" في السنة) والباقي عليك.",
+      ()=>"The loan club pays "+Math.round(t.wageShare*100)+"% of your wage ("+money(w*t.wageShare,true)+" a year); the rest is on you."),
+    LB2(()=>"ضمان مشاركة: "+Math.round(t.guarantee*100)+"٪ من الدقائق — أقل من كده الإعارة بتتحسب فشل.",
+      ()=>"Playing-time guarantee: "+Math.round(t.guarantee*100)+"% of the minutes — below that the loan counts as a failure."),
+    LB2(()=>t.recall?("حق الاستدعاء في يناير: ناديك يقدر يرجّعك في نص الموسم."):("مفيش حق استدعاء: هتفضل هناك لآخر الموسم."),
+      ()=>t.recall?("January recall clause: your parent club can take you back mid-season."):("No recall clause: you stay there until the end of the season.")),
+    LB2(()=>t.optionType==="obligation"?("حق الشراء إلزامي بـ"+money(t.optionPrice,false)+" — لو لعبت كويس هتتباع بيهم."):("حق الشراء اختياري بـ"+money(t.optionPrice,false)+" — النادي يقرر."),
+      ()=>t.optionType==="obligation"?("Obligation to buy at "+money(t.optionPrice,true)+" — play well and you are sold for that."):("Option to buy at "+money(t.optionPrice,true)+" — the club decides."))
+  ];
+  return {kind:"loanterms",title:LB2(()=>"شروط الإعارة لـ"+clubNm,()=>"Loan terms to "+clubNm),
+    sub:LB2(()=>"اقراها قبل ما توقّع",()=>"Read them before you sign"),
+    lines,
+    choices:[
+      {label:LB2(()=>"وقّع على الشروط دي",()=>"Sign these terms"),
+       sub:LB2(()=>"هتلعب · بيرجعوك آخر الموسم",()=>"You play · you return at the season's end")},
+      {label:LB2(()=>"فاصل على حصة المرتب",()=>"Haggle the wage share"),
+       sub:LB2(()=>"ممكن يرفضوا ويسحبوا العرض",()=>"They might refuse and pull the offer")},
+      {label:LB2(()=>"ارفض الإعارة",()=>"Refuse the loan"),
+       sub:LB2(()=>"تفضل هنا وتفقد فرصة اللعب",()=>"You stay and lose the games")}
+    ]};
+}
+function loanChoose(s,i){
+  const t=(s.pending||{}).terms;
+  if(!t)return node(s);
+  if(i===2){
+    pushLog(s,LB2(()=>"رفضت الإعارة — فضلت في ناديك.",()=>"You turned the loan down and stayed."),"info");
+    s.pending={kind:"period"};return node(s);
+  }
+  let share=t.wageShare;
+  if(i===1){
+    if(chance(.45)){share=Math.min(1,share+0.3);
+      pushLog(s,LB2(()=>"النادي المستعير وافق يزود حصته لـ"+Math.round(share*100)+"٪.",()=>"The loan club agreed to cover "+Math.round(share*100)+"%."),"good");
+    }else{
+      pushLog(s,LB2(()=>"رفضوا يزودوا حصتهم وسحبوا العرض — الإعارة اتلغت.",()=>"They refused to raise their share and pulled the offer — the loan is off."),"bad");
+      s.pending={kind:"period"};return node(s);
+    }
+  }
+  const fromName=clubName(s.club.league,s.club.idx);
+  s.loan={from:{league:s.club.league,idx:s.club.idx},until:s.season+1,
+    fee:t.fee,wageShare:share,guarantee:t.guarantee,recall:t.recall,
+    optionType:t.optionType,optionPrice:t.optionPrice,minutesShare:0,season:s.season};
+  s.money=Math.round((s.money+t.fee)*1000)/1000;
+  s.club={league:t.dest.league,idx:t.dest.idx};
+  s.squadNeed=R(.45,.95);
+  pushLog(s,LB2(()=>"خرجت إعارة من "+fromName+" لـ"+clubName(t.dest.league,t.dest.idx)+" برسوم "+money(t.fee,false)+" وضمان "+Math.round(t.guarantee*100)+"٪ دقايق.",
+    ()=>"Loaned from "+nm(s.loan.from.league,s.loan.from.idx)+" to "+nm(t.dest.league,t.dest.idx)+" for a "+money(t.fee,true)+" fee with a "+Math.round(t.guarantee*100)+"% minutes guarantee."),"good");
+  s.morale=clamp(s.morale+6,0,100);
+  s.pending={kind:"period"};return node(s);
+}
 function loanDest(s){
   const ovr=overall(s);
   const pool=[];
@@ -1460,13 +1517,19 @@ function resolveRequest(s,i){
     }
     const d=loanDest(s);
     if(!d){s.trust=clamp(trust-3,0,100);pushLog(s,LB2(()=>"مفيش نادي يوافق يستقبلك بإعارة في المستوى ده.",()=>"No club at this level will take you on loan."),"bad");s.pending={kind:"period"};return node(s);}
-    s.loan={from:{league:s.club.league,idx:s.club.idx},until:s.season+1};
-    const fromName=clubName(s.club.league,s.club.idx);
-    s.club={league:d.league,idx:d.idx};
-    s.squadNeed=R(.45,.95);
-    pushLog(s,LB2(()=>"خرجت إعارة من "+fromName+" لـ"+clubName(d.league,d.idx)+" — هتلعب، وترجع آخر الموسم.",()=>"Loan out from "+nm(s.loan.from.league,s.loan.from.idx)+" to "+nm(d.league,d.idx)+". You play, and you come back at the end of the season."),"good");
-    s.morale=clamp(s.morale+6,0,100);
-    s.pending={kind:"period"};return node(s);
+    const wage=s.contract.wage||0.05;
+    const fee=Math.round(wage*.15*1000)/1000;
+    const terms={
+      dest:d,
+      fee,
+      wageShare:pick([0.5,0.7,1]),
+      guarantee:pick([0.4,0.55,0.7]),
+      recall:chance(.55),
+      optionType:chance(.5)?"option":"obligation",
+      optionPrice:Math.round(valueFor(st,ovr,s.age)*.85*100)/100
+    };
+    s.pending={kind:"loanterms",terms};
+    return node(s);
   }
 
   const isPublic=(i===1);
@@ -1703,6 +1766,34 @@ function advance(s){
   }
   return finishPeriod(s);
 }
+  // رجوع من الإعارة: نجحت ولا فشلت، وبيرجع يقاتل على مكانه
+function loanReturn(s){
+  if(s.loan&&s.loan.until<=s.season){
+    const L0=s.loan, back=L0.from;
+    const share=(L0._min!=null?L0._min:L0.minutesShare)||0;
+    const ok=share>=(L0.guarantee||0.5);
+    s.club={league:back.league,idx:back.idx};
+    s.loan=null;
+    if(ok){
+      s.rep=clamp(s.rep+2.5,0,100);
+      s.trust=clamp((s.trust==null?50:s.trust)+6,0,100);
+      s.squadNeed=clamp(R(.55,.85),0,1);
+      pushLog(s,LB2(()=>"رجعت من الإعارة لـ"+nm(back.league,back.idx)+" وإعارة ناجحة: لعبت "+Math.round(share*100)+"٪ من الدقائق وضمانك كان "+Math.round((L0.guarantee||0)*100)+"٪. المدرب شاف الأرقام وبيديك فرصة من أول يوم.",
+        ()=>"Back at "+nm(back.league,back.idx)+" with a successful loan: you played "+Math.round(share*100)+"% of the minutes against a "+Math.round((L0.guarantee||0)*100)+"% guarantee. The coach saw the numbers and gives you a chance from day one."),"good");
+    }else{
+      s.trust=clamp((s.trust==null?50:s.trust)-8,0,100);
+      s.squadNeed=clamp(R(.15,.45),0,1);
+      pushLog(s,LB2(()=>"رجعت من الإعارة لـ"+nm(back.league,back.idx)+" وإعارة فاشلة: "+Math.round(share*100)+"٪ دقائق بس وضمانك كان "+Math.round((L0.guarantee||0)*100)+"٪. هتبدأ الموسم بتقاتل على مكانك في التشكيل.",
+        ()=>"Back at "+nm(back.league,back.idx)+" with a failed loan: only "+Math.round(share*100)+"% of the minutes against a "+Math.round((L0.guarantee||0)*100)+"% guarantee. You start the season fighting for your place."),"bad");
+    }
+    if(L0.optionType==="obligation"&&ok&&L0.optionPrice>0){
+      pushLog(s,LB2(()=>"الشرط الإلزامي اتفعّل — النادي اللي كان مستعيرك بيشتريك بـ"+money(L0.optionPrice,false)+".",
+        ()=>"The obligation triggered — the loan club buys you for "+money(L0.optionPrice,true)+"."),"info");
+    }
+  }
+  return false;
+}
+
 function finishPeriod(s){
   if(s.period===1){
     s.period=2;s.actionsLeft=3;s.usedGroups={};s.selfLeft=SELF_PER_PERIOD;
@@ -1803,6 +1894,7 @@ function endSeason(s){
   // فرص المشاركة: نادي قوي + انت أقل منه = دكة
   const gap=perf-st;
   let minutes=clamp(.45+gap/60+s.squadNeed*.25,.08,.99);
+  if(s.loan)s.loan._min=minutes;
   // ثقة المدرب وقرارات اللاعب بتحكم الدقائق
   minutes=clamp(minutes*(s.minutesMod||1)*(.86+((s.trust==null?50:s.trust)/100)*.28),.04,.99);
   if(s.minutesMod&&s.minutesMod!==1)s.minutesMod=1+(s.minutesMod-1)*.5;
@@ -1985,14 +2077,7 @@ function endSeason(s){
 
   if(trophy.length&&s.contract.trophyB){const tb=s.contract.trophyB*trophy.length;s.money+=tb;s.earned+=tb;}
 
-  // رجوع من الإعارة
-  if(s.loan&&s.loan.until<=s.season){
-    const back=s.loan.from;
-    pushLog(s,LB2(()=>"رجعت من الإعارة لـ"+nm(back.league,back.idx)+".",()=>"You are back from the loan at "+nm(back.league,back.idx)+"."),"info");
-    s.club={league:back.league,idx:back.idx};
-    s.loan=null;
-    s.squadNeed=R(.2,.9);
-  }
+  loanReturn(s);
 
   // التخرج من الأكاديمية
   if(s.academy&&(s.age>=18||apps>=6)){
@@ -2701,7 +2786,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,setCur,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,

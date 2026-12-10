@@ -300,6 +300,10 @@ function modalFor(n){
   if(n.kind==="nego")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices,1)};
   if(n.kind==="contract")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.sub||"")} ${esc(n.text||"")}</p>`+choiceList(n.choices,1)};
   if(n.kind==="aftercareer")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices,0)};
+  if(n.kind==="loanterms"){
+    return {html:`<h3>${esc(n.title)}</h3><p class="cs-say">${esc(n.sub||"")}</p><div class="cs-report">`+
+      (n.lines||[]).map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`+choiceList(n.choices,0)};
+  }
   if(n.kind==="report"){
     const st=n.stats||{};
     return {html:`<h3>${esc(n.title)}</h3><div class="cs-report">`+
