@@ -7,12 +7,26 @@ const L=CS.leagues();
 const names=new Set();
 L.forEach(l=>l.clubs.forEach(c=>names.add(c[0])));
 let checked=0,bad=[];
+/* المفتاح لازم يكون "الدوري|النادي": الاسم لوحده بيخلط نادي بأهلي تاني أو ليفربول تاني */
+const inLeague=(lg,nm)=>{const l=L.find(x=>x.id===lg);return !!l&&l.clubs.some(c=>c[0]===nm);};
 for(const k of Object.keys(CS_STADIUMS)){
   const v=CS_STADIUMS[k];
-  if(!names.has(k))bad.push('stadium key not a club in the data: '+k);
+  const bar=k.indexOf('|');
+  if(bar<0){bad.push('stadium key is not qualified with a league: '+k);continue;}
+  const lg=k.slice(0,bar), nm=k.slice(bar+1);
+  if(!inLeague(lg,nm))bad.push('stadium key not a club in that league: '+k);
   if(!v.ar||!v.en)bad.push('stadium entry missing a name: '+k);
+  if(/\[|Capacity/.test(v.ar+v.en))bad.push('stadium name has a leftover marker: '+k+' '+v.ar);
   checked++;
 }
+/* نفس اسم النادي في دوريين لازم يوصل لملعبين مختلفين، مش لملعب واحد */
+{const byName={};L.forEach(l=>l.clubs.forEach(c=>{(byName[c[0]]=byName[c[0]]||[]).push(l.id)}));
+ const shared=Object.keys(byName).filter(n=>byName[n].length>1&&Object.keys(CS_STADIUMS).some(k=>k.endsWith('|'+n)));
+ for(const n of shared){
+   const got=byName[n].map(lg=>{const i=(L.find(x=>x.id===lg).clubs||[]).findIndex(c=>c[0]===n);const st=CS.stadiumOf(lg,i);return st.real?st.en:null;}).filter(Boolean);
+   if(got.length>1&&new Set(got).size!==got.length)bad.push('a shared club name resolves to one ground in every league: '+n+' '+got.join(' / '));
+ }
+ if(shared.length)console.log('shared club names with a sourced ground:',shared.length);}
 for(const d of CS_DERBIES){
   const same=L.some(l=>l.clubs.some(c=>c[0]===d.a)&&l.clubs.some(c=>c[0]===d.b));
   if(!same)bad.push('derby can never be played in our data: '+d.ar);

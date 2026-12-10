@@ -3178,7 +3178,8 @@ const STADIUMS=(typeof CS_STADIUMS!=="undefined")?CS_STADIUMS:(root.CS_STADIUMS|
 const DERBIES=(typeof CS_DERBIES!=="undefined")?CS_DERBIES:(root.CS_DERBIES||[]);
 function stadiumOf(leagueId,idx){
   const nm=clubName(leagueId,idx), en=clubNameEn(leagueId,idx);
-  const hit=STADIUMS[nm];
+  /* المفتاح بالدوري الأول: نفس اسم النادي موجود في دوريات تانية بملعب تاني */
+  const hit=STADIUMS[leagueId+"|"+nm]||STADIUMS[nm];
   if(hit)return {ar:hit.ar,en:hit.en,real:true};
   return {ar:"ملعب "+nm,en:(en||nm)+"'s ground",real:false};
 }
