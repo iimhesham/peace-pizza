@@ -1370,6 +1370,8 @@ function decDeltaText(dd){
   ["m","t","f","r","k","$","h"].forEach(k=>{
     const v=dd&&dd[k];
     if(!v)return;
+    // الفلوس في القرارات بالآلاف: نقولها بالوحدة بدل رقم سايح جنب أرقام نقاط
+    if(k==="$"){out.push(DEC_LABELS[k]+" "+(v>0?"+":"-")+"$"+Math.abs(v)+"k");return;}
     const unit=(k==="m")?"%":"";
     out.push(DEC_LABELS[k]+" "+(v>0?"+":"-")+Math.abs(v)+unit);
   });
@@ -1819,7 +1821,18 @@ function nationCheck(s){
     return null;
   }
   if(nt.stage==="youth"){
-    if(s.age<=21&&s.rep<seniorTh){
+    // الشباب بيقف عند 21 — بعد كده مفيش كاب واحد على منتخب الشباب
+    if(s.age>21){
+      if(s.rep>=seniorTh*.85&&chance(.85)){
+        nt.stage="senior";nt.caps+=RI(1,3);
+        s.fame=clamp(s.fame+3.5,0,100);
+        pushLog(s,D("أول استدعاء للمنتخب الأول بتاع "+n.name+".","First senior call-up for "+natLatin(s.nat)+"."),"good");
+        return D("أول مباراة مع المنتخب الأول — "+n.name,"First senior cap · "+natLatin(s.nat));
+      }
+      nt.stage="waiting";
+      return null;
+    }
+    if(s.rep<seniorTh){
       nt.caps+=RI(2,6);
       return D("منتخب الشباب — ","Youth team · ")+cnt(nt.caps,"match");
     }
@@ -1831,6 +1844,15 @@ function nationCheck(s){
     }
     nt.caps+=RI(1,4);
     return D("منتخب الشباب — ","Youth team · ")+cnt(nt.caps,"match");
+  }
+  if(nt.stage==="waiting"){
+    if(s.rep>=seniorTh*.85&&chance(.85)){
+      nt.stage="senior";nt.caps+=RI(1,3);
+      s.fame=clamp(s.fame+3.5,0,100);
+      pushLog(s,D("أول استدعاء للمنتخب الأول بتاع "+n.name+".","First senior call-up for "+natLatin(s.nat)+"."),"good");
+      return D("أول مباراة مع المنتخب الأول — "+n.name,"First senior cap · "+natLatin(s.nat));
+    }
+    return null;
   }
 
   // 2) المنتخب الأول
