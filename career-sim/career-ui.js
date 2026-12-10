@@ -558,7 +558,7 @@ function modalFor(n){
   if(n.kind==="winter")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices,1)};
   if(n.kind==="req")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices)};
   if(n.kind==="moment")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices,1)};
-  if(n.kind==="nego")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices,1)};
+  if(n.kind==="nego")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}${n.note?"<br>"+esc(n.note):""}${n.fee?"<br><span class=\"sub\">"+esc(n.fee)+"</span>":""}</p>`+choiceList(n.choices,1)};
   if(n.kind==="contract")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.sub||"")} ${esc(n.text||"")}</p>`+choiceList(n.choices,1)};
   if(n.kind==="aftercareer")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices,0)};
   if(n.kind==="loanterms"){

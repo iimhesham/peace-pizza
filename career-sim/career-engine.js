@@ -1107,23 +1107,89 @@ function eventNode(s){
 
 function reportNode(s){return s.lastReport;}
 
+/* التفاوض مش شاشة واحدة: الشكل بيتحدد من الموقف —
+   نادي تاني بينافس، أو نادي مش قادر يدفع، أو اختيار بين مرتب ومقدم. */
+/* شكل التفاوض بيتحدد من الموقف: نادي تاني بيزاحم، نادي مش قادر يدفع،
+   نادي عارض عليك اختيار بين مرتب ومقدم، أو تفاوض عادي. */
+function negoShape(s,p){
+  if(!p||p.ctx!=="offer")return "money";
+  const band=budgetOfOffer(p.offer);
+  if(band<=1)return "poor";
+  const rest=p.rest||[];
+  const best=rest.slice().sort((a,b)=>(b.strength||0)-(a.strength||0))[0];
+  if(best&&Math.abs((best.strength||0)-(p.offer.strength||0))<=4&&budgetOfOffer(best)>=2)return "war";
+  return (s.season%2===0)?"bonus":"money";
+}
 function negoNode(s){
   const p=s.pending;
-  return {kind:"nego",title:"التفاوض على العقد",sub:p.ctx==="offer"?D("عرض من ","Offer from ")+(EN()&&p.offer.clubEn?p.offer.clubEn:p.offer.club):D("تجديد مع ","Renewal at ")+nm(s.club.league,s.club.idx),
-    text:p.text,choices:[
-      {label:"متواضع — ما تخسرش الصفقة",sub:"طلب أقل من العرض، الصفقة مضمونة تقريبًا"},
-      {label:"متوسط — طلب معقول",sub:"زيادة معقولة، واحتمال إن النادي يرفض"},
-      {label:"طموح — أعلى رقم",sub:"أعلى مرتب ممكن، وممكن الصفقة تتفشكل"}]};
+  const shape=negoShape(s,p);
+  p.negoShape=shape;
+  const oc=(p.offer&&p.offer.cur)||CUR_NOW;
+  const fee=p.offer&&s.agent?agentCommission(p.offer.wage,p.offer.years||3):null;
+  const lines={
+   money:[["متواضع — ما تخسرش الصفقة","Modest — keep the deal",
+           "طلب أقل من العرض، الصفقة مضمونة تقريبًا","Ask under the offer, the deal is almost certain"],
+          ["متوسط — طلب معقول","Middle — a fair ask",
+           "زيادة معقولة، واحتمال إن النادي يرفض","A reasonable raise, with a real chance they say no"],
+          ["طموح — أعلى رقم","Ambitious — the top number",
+           "أعلى مرتب ممكن، وممكن الصفقة تتفشكل","The highest wage on the table, and the deal may collapse"]],
+   bonus:[["مرتب أعلى ومقدم أقل","Higher wage, smaller fee",
+           "فلوس شهرية أكتر، ومقدم أصغر دلوقتي","More monthly money, a smaller signing fee now"],
+          ["مقدم كبير ومرتب أقل","Big fee, lower wage",
+           "فلوس في إيدك النهارده، ومرتب أقل بعدين","Cash in hand today, a smaller wage later"],
+          ["بند تحرير أرخص","Cheaper release clause",
+           "بتسهّل خروجك بعدين بدل ما تاخد رقم أكبر","An easier exit later instead of a bigger number"]],
+   poor:[["أقبل أقل مقابل دور مضمون","Take less for a guaranteed role",
+           "النادي هيوعدك بدقايق مكتوبة","The club puts your minutes in writing"],
+          ["أطلب بند تحرير بدل الفلوس","Ask for a release clause instead",
+           "تخرج بأقل تكلفة لو العرض الكبير جه","You leave cheaply if the big offer comes"],
+          ["أرفض وأدور على غيرهم","Turn it down and look elsewhere",
+           "ممكن يبقى مفيش عرض تاني الموسم ده","There may be no other offer this season"]],
+   war:[["أستخدم العرض التاني كورقة","Use the second offer as leverage",
+         "بتضغط عليهم، وممكن التاني يمشي","It puts pressure on them, and the other may walk"],
+        ["أقفل بسرعة معاهم","Close quickly with them",
+         "بتضمن الصفقة بأقل من أقصى رقم","You secure the deal, short of the top number"],
+        ["أخلي التاني يزوّد","Let the second club raise",
+         "بتسمع رقم التاني، وممكن تخسر الأول","You hear the other number, and may lose the first"]]
+  }[shape]||[];
+  const intro=(shape==="bonus")?"النادي عارض عليك اختيار: مرتب أعلى ومقدم أقل، أو مقدم كبير ومرتب أقل."
+    :(shape==="poor")?"النادي عايزك بجد، بس ميزانيته مش سامحة بالرقم اللي انت عايزه."
+    :(shape==="war")?"فيه نادي تاني على نفس المستوى مستني ردك، والاتنين عارفين ببعض."
+    :"";
+  const introEn=(shape==="bonus")?"The club is offering you a choice: a higher wage with a smaller signing fee, or a big signing fee with a lower wage."
+    :(shape==="poor")?"The club genuinely wants you, but its budget will not stretch to the number you have in mind."
+    :(shape==="war")?"There is another club at the same level waiting on your answer, and both know about each other."
+    :"";
+  const feeLine=fee?LB2(()=>"نصيب وكيلك من الصفقة "+money(fee,false,oc)+".",()=>"Your agent's cut is "+money(fee,true,oc)+"."):"";
+  return {kind:"nego",title:LB2(()=>"التفاوض على العقد",()=>"Negotiating the contract"),
+    sub:p.ctx==="offer"?D("عرض من ","Offer from ")+(EN()&&p.offer.clubEn?p.offer.clubEn:p.offer.club):D("تجديد مع ","Renewal at ")+nm(s.club.league,s.club.idx),
+    text:p.text,
+    note:intro?LB2(()=>intro,()=>introEn):"",
+    fee:feeLine,
+    shape,
+    choices:lines.map(([ar,en,sa,se])=>({label:LB2(()=>ar,()=>en),sub:LB2(()=>sa,()=>se)}))};
 }
-function budgetOfOffer(o){return o&&o.budget?o.budget:3;}
+/* ميزانية النادي من قوته المحسوبة، مش من رقم مخزّن: النادي الصغير مش قادر يدفع */
+function budgetFor(st){st=+st||0;return st>=80?3:st>=60?2:1;}
+function budgetOfOffer(o){return budgetFor(o&&o.strength);}
 function resolveNego(s,i){
   const oc=(s.pending&&s.pending.offer&&s.pending.offer.cur)||CUR_NOW;
   const p=s.pending, a=s.agent||{greed:1,rel:50};
-  const ask=[0.95,1.2,1.55][i]||1.2;
-  const band=p.ctx==="offer"?budgetOfOffer(p.offer):((clubAt(s.club.league,s.club.idx)||[0,0,0,3])[3]||3);
+  const shape=p.negoShape||"money";
+  /* كل شكل تفاوض بيحوّل الاختيار لثلاث حاجات: الطلب، ونسبة المقدم، وبند التحرير */
+  const SHAPES={
+    money:{ask:[0.95,1.2,1.55],bonus:[1,1,1],rel:[1,1,1]},
+    bonus:{ask:[1.25,0.95,1.05],bonus:[0.4,2.2,1],rel:[1,1,0.6]},
+    poor:{ask:[0.9,0.95,1.4],bonus:[1,1,1],rel:[1,0.55,1]},
+    war:{ask:[1.35,1.0,1.15],bonus:[1,1,1],rel:[1,1,1]}
+  };
+  const SH=SHAPES[shape]||SHAPES.money;
+  const ask=SH.ask[i]||1.2;
+  const band=p.ctx==="offer"?budgetOfOffer(p.offer):budgetFor(clubStrength(s.club.league,s.club.idx));
   const eff=ask*(1+(a.greed-1)*0.9);            // الوكيل المادي بيرفع الطلب
   const tol=0.8+band*0.11;                       // تحمّل النادي حسب ميزانيته
-  const promise=!!p.promiseAsk&&promiseAvailable(s);
+  /* «أقبل أقل مقابل دور مضمون» هو الوعد المكتوب، و«أستخدم العرض التاني» بيحرّك النادي التاني */
+  const promise=(shape==="poor"&&i===0)?promiseAvailable(s):(!!p.promiseAsk&&promiseAvailable(s));
   const ch=clamp(0.95-(eff-tol)*1.1+s.rep/350+(a.rel-50)/300-(promise?.07:0),0.05,0.95);
   const roll=Math.random();
   let wage, msg, kind="good";
@@ -1156,11 +1222,23 @@ function resolveNego(s,i){
     openOffers(s,true);
     return node(s);
   }
+  if(shape==="war"&&i===2&&roll<ch&&p.rest&&p.rest.length){
+    const rv=p.rest.slice().sort((a,b)=>(b.strength||0)-(a.strength||0))[0];
+    const rw=(rv.wage||p.base)*1.08;
+    pushLog(s,LB2(()=>"النادي التاني زوّد عرضه: "+money(rw,false,rv.cur||oc)+" في السنة، ووقّعت معاه.",()=>
+      "The other club raised its offer to "+money(rw,true,rv.cur||oc)+" a year, and you signed with them."),"good");
+    for(const q of p.rest||[])if(q!==rv)markMarket(s,q.leagueId,q.idx,"closed");
+    markMarket(s,p.offer.leagueId,p.offer.idx,"closed");
+    acceptOffer(s,Object.assign({},rv,{wage:rw,bonus:(rv.bonus||rw*.1)}));
+    return node(s);
+  }
   if(p.ctx==="offer"){
     const o=p.offer;
     pushLog(s,msg,kind);
     for(const q of p.rest||[])markMarket(s,q.leagueId,q.idx,"closed");
-    acceptOffer(s,Object.assign({},o,{wage:wage,bonus:wage*.1,promised:promise&&roll<ch}));
+    const relMul=SH.rel[i]||1;
+    acceptOffer(s,Object.assign({},o,{wage:wage,bonus:wage*.1*(SH.bonus[i]||1),
+      release:(o.release||0)*relMul,promised:promise&&roll<ch}));
     if(promise&&roll>=ch)pushLog(s,LB2(()=>"النادي وافق على العقد بس ما وعدكش بدقايق.",()=>"The club agreed to the contract but didn't promise minutes."),"info");
     return node(s);
   }
@@ -1458,7 +1536,7 @@ function freeAdvance(s,i){
       const target=Math.min(max,Math.max(min,current-6));
       pool.sort((a,b)=>Math.abs(a.st-target)-Math.abs(b.st-target));
       const c=pick(pool.filter(x=>Math.abs(x.st-target)<=Math.abs(pool[0].st-target)+1));
-      const band=(clubAt(c.league,c.idx)||[0,0,0,2])[3]||2;
+      const band=budgetFor(c.st);
       const w=Math.max(0.02,wageFor(c.st,overall(s),s.age,c.league)*.55);
       s.pending={kind:"offers",offers:[{
         club:clubName(c.league,c.idx),clubEn:clubNameEn(c.league,c.idx),clubFull:clubFull(c.league,c.idx),budget:band,
@@ -4789,7 +4867,7 @@ function openOffers(s,force){
       continue;
     }
     const w=wageFor(c.st,ovr,s.age,c.league)*(agent.greed||1);
-    const band=(clubAt(c.league,c.idx)||[0,0,0,3])[3]||3;
+    const band=budgetFor(c.st);
     offers.push({
       club:clubName(c.league,c.idx),clubEn:clubNameEn(c.league,c.idx),clubFull:clubFull(c.league,c.idx),budget:band,
       league:leagueTitle(c.league),leagueId:c.league,idx:c.idx,cur:CUR_OF[clubCountry(c.league)]||CUR_NOW,
