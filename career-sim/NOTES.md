@@ -600,3 +600,30 @@ then the family (p119-p121).
   personal sponsor claiming a share of your next contract.
 - **Family (p119-p121)** — a first child born mid-season, a father in hospital in
   another country, and a brother's wedding that everyone expects you to pay for.
+
+## Decision expansion, pack 6 (v118) — the count is now enough
+
+Twelve more, 121 -> 133. Final pack.
+
+- **The body (p122-p125)** — two months of rehab alone in the club gym, a second
+  surgical opinion the club will not like, painkillers before every session, and
+  a private coach who sells half a step of pace.
+- **Abroad, off the pitch (p126-p127)** — a sponsor dinner where the glass comes
+  to you, and a dressing-room party the city will hear about.
+- **The street you came from (p128-p131)** — a kid at the gate every morning, the
+  boot-shop man who gave you shoes for free, a 2am photo request before a 9am
+  session, and the neighbourhood asking for a pitch.
+- **People (p132-p133)** — the federation selling you to a sponsor four days
+  before a qualifier, and a teammate collecting for his brother's operation.
+
+**Why 133 is the stopping point.** Open pool by age, with an Egypt club and a
+senior national team: age 16-17 -> 22 decisions, 20 -> 71, 25 -> 96, 28 -> 97,
+34 -> 96, 37 -> 25. A 20-season save draws roughly 3-4 decisions a season, so
+about 70 draws, spread across bands whose smallest pools are the two ends. At
+133 there is no band where a long save can exhaust the no-repeat pool, and the
+two ends (a 16-year-old's first year, a 37-year-old's last) each have more
+decisions than those years can draw. Adding more would thicken the middle,
+where the pool is already deep.
+
+Dominance audit over all 133: `d23` remains the single dominant decision and the
+deliberate one.
