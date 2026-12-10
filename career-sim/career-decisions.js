@@ -13,8 +13,10 @@ const decisions=[
   "id": "d1",
   "n": 1,
   "sec": "academy",
-  "title": "العيلة عايزاه يبطل كورة",
-  "text": "اللاعب عنده ١٦ سنة، بيروح التمرين ساعتين ونص كل يوم، وأبوه بيحسبها له: \"الاحتمال إنك توصل حاجة قليل، وأنا مش قادر أصرف عليك أكتر من كده\". أمه عايزة يشوف شهادة. الأكاديمية بتديله أكل ومواصلات بس، مفيش فلوس.",
+  "title": "العيلة عايزاك تبطّل كورة",
+  "titleEn": "Your family want you to quit football",
+  "text": "عندك ١٦ سنة، بتروح التمرين ساعتين ونص كل يوم، وأبوك بيحسبها لك: \"الاحتمال إنك توصل حاجة قليل، وأنا مش قادر أصرف عليك أكتر من كده\". أمك عايزة تشوف شهادة. الأكاديمية بتديك أكل ومواصلات بس، مفيش فلوس.",
+  "textEn": "You are 16. Two and a half hours of training a day, and your father does the maths out loud: the odds of making it are small and he cannot keep paying. Your mother wants a school certificate. The academy gives food and transport, no money.",
   "options": [
    {
     "label": "أكمّل كورة وأسيب العيلة تقلق",
@@ -48,8 +50,8 @@ const decisions=[
     "why": "مفيش مصدر واحد يثبت حالة بعينها، لكن النسبة (٤٪) والضغط الاقتصادي في مصر هو السبب اللي بيخلي القرار ده شائع."
    },
    {
-    "label": "أكمّل سنة واحدة وبعدها أقرر",
-    "labelEn": "Give it one year, then decide",
+    "label": "أدّيني سنة وبعدها أقرر",
+    "labelEn": "Give me a year, then I decide",
     "d": {
      "m": 0.0,
      "t": 0.0,
@@ -78,7 +80,9 @@ const decisions=[
   "n": 2,
   "sec": "academy",
   "title": "الثانوية العامة ضد التمرين",
-  "text": "امتحانات آخر السنة في نفس شهر المعسكر والحسم. المدرب قاله: \"اللي يغيب أسبوع مش هيلعب\". البيت قاله: \"الامتحان مش بيتكرر\".",
+  "titleEn": "School finals against the camp",
+  "text": "امتحانات آخر السنة في نفس شهر المعسكر والحسم. المدرب قالك: \"اللي يغيب أسبوع مش هيلعب\". البيت قالك: \"الامتحان مش بيتكرر\".",
+  "textEn": "End-of-year exams fall in the same month as the decisive camp. The coach said: \"miss a week and you don't play\". Home said: \"the exam doesn't come twice\".",
   "options": [
    {
     "label": "أركّز في الامتحان وأغيب عن المعسكر",
@@ -140,8 +144,10 @@ const decisions=[
   "id": "d3",
   "n": 3,
   "sec": "academy",
-  "title": "أول عقد احتراف: عرض من نادي صغير، ولا يقعد في الأهلي",
-  "text": "عنده ١٧ سنة. نادي في الدوري الممتاز (مش من الكبار) عارض عليه عقد ٣ سنين بـ\"مقدم\" كبير بالنسبة لعيلته، ومكان أساسي. الأهلي عارض عقد صغير، بس هو نادي البطولات والكاميرا.",
+  "title": "أول عقد احتراف: عرض من نادي صغير، ولا تقعد في الأهلي",
+  "titleEn": "First pro contract: the small club, or stay at Ahly",
+  "text": "عندك ١٧ سنة. نادي في الدوري الممتاز (مش من الكبار) عارض عليك عقد ٣ سنين بـ\"مقدم\" كبير بالنسبة لعيلتك، ومكان أساسي. الأهلي عارض عقد صغير، بس هو نادي البطولات والكاميرا.",
+  "textEn": "You are 17. A top-flight club (not one of the giants) has offered you a three-year deal with a big signing-on fee for your family, and a starting place. Ahly have offered a small contract, but they are the club of trophies and cameras.",
   "options": [
    {
     "label": "أمضي للنادي الصغير: فلوس ودقايق",
@@ -205,8 +211,10 @@ const decisions=[
   "id": "d4",
   "n": 4,
   "sec": "academy",
-  "title": "المدرب مش مقتنع بيه",
-  "text": "المدرب بيدخّله آخر ٥ دقايق، ومرة سابه على الدكة في ماتش الناشئين. قاله قدام الكل: \"إنت لسه مش جاهز\". اللاعب حاسس إنه بيدفع تمن إنه مش \"من لاعيبة المدرب\".",
+  "title": "المدرب مش مقتنع بيك",
+  "titleEn": "The coach is not convinced by you",
+  "text": "المدرب بيدخّلك آخر ٥ دقايق، ومرة سابك على الدكة في ماتش الناشئين. قالك قدام الكل: \"إنت لسه مش جاهز\". حاسس إنك بتدفع تمن إنك مش \"من لاعيبة المدرب\".",
+  "textEn": "The coach brings you on for the last five minutes, and once left you on the bench in a youth match. He said it in front of everyone: \"you're not ready yet\". You feel you are paying the price for not being the coach's kind of player.",
   "options": [
    {
     "label": "أستنى بصبر وأشتغل في الصامت",
@@ -271,8 +279,10 @@ const decisions=[
   "id": "d5",
   "n": 5,
   "sec": "academy",
-  "title": "وكيل بيقول له: \"أنا هطلعك أوروبا دلوقتي\"",
-  "text": "وكيل عارض عليه \"عقد مع نادي أوروبي\" وهو ١٦ سنة. العقد فيه فلوس قليلة، ووعد بمكان في فريق تحت ١٩ بره. النادي المصري بيرفض يفوّت اللاعب.",
+  "title": "وكيل بيقول لك: أنا هطلعك أوروبا دلوقتي",
+  "titleEn": "An agent says: I will get you to Europe now",
+  "text": "وكيل عارض عليك \"عقد مع نادي أوروبي\" وإنت عندك ١٦ سنة. العقد فيه فلوس قليلة، ووعد بمكان في فريق تحت ١٩ بره. النادي المصري بيرفض يفوّتك.",
+  "textEn": "An agent has offered you a contract with a European club at 16. The deal has little money, and a promise of a place in an under-19 side abroad. Your Egyptian club refuses to let you go.",
   "options": [
    {
     "label": "أمضي وأستنى لما أكمّل ١٨",
@@ -335,8 +345,10 @@ const decisions=[
   "id": "d6",
   "n": 6,
   "sec": "academy",
-  "title": "المدرب بيغيّر مركزه",
-  "text": "اللاعب جناح. المدرب شايفه ظهير: \"إحنا محتاجين حد يرجع ويدافع، وإنت سريع\". اللاعب خايف: الظهير أرقامه أقل، وقيمته في السوق أقل، وممكن يتنسى.",
+  "title": "المدرب بيغيّر مركزك",
+  "titleEn": "The coach is changing your position",
+  "text": "إنت جناح. المدرب شايفك ظهير: \"إحنا محتاجين حد يرجع ويدافع، وإنت سريع\". خايف: الظهير أرقامه أقل، وقيمته في السوق أقل، وممكن يتنسى.",
+  "textEn": "You are a winger. The coach sees a full-back: \"we need someone who gets back and defends, and you're quick\". You are scared: full-backs post smaller numbers, are worth less in the market, and can be forgotten.",
   "options": [
    {
     "label": "أوافق وألعب في المركز الجديد",
@@ -400,7 +412,9 @@ const decisions=[
   "n": 7,
   "sec": "egypt",
   "title": "المستحقات مش بتوصل",
-  "text": "اللاعب أساسي في نادي كبير. الشهر الثالث على التوالي الراتب متأخر، والنادي بيقول \"الأسبوع الجاي\". زميله في الفريق بدأ يتكلم في التليفزيون. هو محتاج الفلوس فعلاً: جواز، إيجار، عيلته.",
+  "titleEn": "Your wages are not arriving",
+  "text": "إنت أساسي في نادي كبير. الشهر الثالث على التوالي الراتب متأخر، والنادي بيقول \"الأسبوع الجاي\". زميلك في الفريق بدأ يتكلم في التليفزيون. إنت محتاج الفلوس فعلاً: جواز، إيجار، عيلتك.",
+  "textEn": "You are a starter at a big club. Third month running the wages are late, and the club says \"next week\". A teammate has started talking on TV. You need the money for real: a wedding, rent, your family.",
   "options": [
    {
     "label": "أستنى وأشتغل في الصامت",
@@ -479,7 +493,9 @@ const decisions=[
   "n": 8,
   "sec": "egypt",
   "title": "عرض خليجي بفلوس 4 أضعاف",
-  "text": "اللاعب ٢٤ سنة، أساسي، ومحطوط في قائمة المنتخب. نادي في الخليج عارض عليه ٣ أضعاف-٤ أضعاف راتبه، وعقد ٣ سنين. وكيله بيقول \"الفرصة دي مش هتتكرر\". المدرب بيقول \"هنا هتكبر\".",
+  "titleEn": "A Gulf offer at four times the money",
+  "text": "عندك ٢٤ سنة، أساسي، ومحطوط في قائمة المنتخب. نادي في الخليج عارض عليك ٣ أضعاف-٤ أضعاف راتبك، وعقد ٣ سنين. وكيلك بيقول \"الفرصة دي مش هتتكرر\". المدرب بيقول \"هنا هتكبر\".",
+  "textEn": "You are 24, a starter, and in the national squad. A Gulf club has offered three to four times your wage on a three-year deal. Your agent says \"this chance won't come twice\". The coach says \"you'll grow here\".",
   "options": [
    {
     "label": "آخد العرض الخليجي",
@@ -542,8 +558,10 @@ const decisions=[
   "id": "d9",
   "n": 9,
   "sec": "egypt",
-  "title": "إنذار النادي: \"جدّد النهارده أو اتجمد\"",
-  "text": "اللاعب داخل آخر سنة في عقده. الإدارة عارضة تجديد بأقل من اللي طلبه، ومدير الكرة قاله بالحرف: \"مش هتمضي، مش هتلعب\". جمهور النادي بدأ يهاجمه على السوشيال ميديا.",
+  "title": "إنذار النادي: جدّد النهارده أو اتجمّد",
+  "titleEn": "The club's warning: sign today or be frozen out",
+  "text": "إنت داخل آخر سنة في عقدك. الإدارة عارضة تجديد بأقل من اللي طلبته، ومدير الكرة قالك بالحرف: \"مش هتمضي، مش هتلعب\". جمهور النادي بدأ يهاجمك على السوشيال ميديا.",
+  "textEn": "You are in the last year of your contract. The board have offered a renewal below what you asked for, and the sporting director said it to your face: \"You won't sign, you won't play.\" The club's fans have started on you on social media.",
   "options": [
    {
     "label": "أمضي على عرض النادي",
@@ -606,8 +624,10 @@ const decisions=[
   "id": "d10",
   "n": 10,
   "sec": "egypt",
-  "title": "أول قمة في مسيرته",
-  "text": "اللاعب ١٩ سنة. المدرب بيقول له إنه هيلعب أساسي في القمة. أول مرة يحس إن الماتش مش ماتش. الشارع كله بيسأله، وأخوه الصغير بيصوره.",
+  "title": "أول قمة في مسيرتك",
+  "titleEn": "Your first derby",
+  "text": "عندك ١٩ سنة. المدرب بيقول لك إنك هتلعب أساسي في القمة. أول مرة تحس إن الماتش مش ماتش. الشارع كله بيسألك، وأخوك الصغير بيصورك.",
+  "textEn": "You are 19. The coach tells you that you start the derby. For the first time the match doesn't feel like a match. The whole street asks you about it, and your little brother films you.",
   "options": [
    {
     "label": "ألعب طبيعي وآخد المخاطرة",
@@ -671,7 +691,9 @@ const decisions=[
   "n": 11,
   "sec": "egypt",
   "title": "نقد إعلامي بعد غلطة",
-  "text": "اللاعب غلط غلطة جابت هدف. برنامج كورة اتكلم عنه ٢٠ دقيقة، والكومنتات فيها كلام عن أهله. بكرة في التمرين.",
+  "titleEn": "The media after your mistake",
+  "text": "غلطت غلطة جابت هدف. برنامج كورة اتكلم عنك ٢٠ دقيقة، والكومنتات فيها كلام عن أهلك. بكرة في التمرين.",
+  "textEn": "You made the mistake that cost a goal. A football show spent 20 minutes on it, and the comments went after your family. Tomorrow there is training.",
   "options": [
    {
     "label": "أسكت وأشتغل",
@@ -734,8 +756,10 @@ const decisions=[
   "id": "d12",
   "n": 12,
   "sec": "egypt",
-  "title": "الجمهور قلب عليه",
-  "text": "اللاعب بقى \"بطل خسارة\" عند الجمهور. كل ماتش بيصفقوا لزميله ويسقفوا له هو. مراته بتقرا الكومنتات.",
+  "title": "الجمهور قلب عليك",
+  "titleEn": "The fans have turned on you",
+  "text": "بقيت \"بطل خسارة\" عند الجمهور. كل ماتش بيصفقوا لزميلك ويسقفوا لك إنت. مراتك بتقرا الكومنتات.",
+  "textEn": "You became the crowd's scapegoat. Every match they clap your teammate and whistle at you. Your wife reads the comments.",
   "options": [
    {
     "label": "أكمّل وأكسبهم بالأداء",
@@ -797,8 +821,10 @@ const decisions=[
   "id": "d13",
   "n": 13,
   "sec": "egypt",
-  "title": "رمضان: يصوم ويتمرن، ولا يفطر في يوم الماتش؟",
-  "text": "الشهر الكريم جاي في نص الموسم. التمرين الساعة ٥ عصراً، والماتشات الساعة ٨ مساءً. اللاعب متدين وبيصوم، وخايف من الأداء. المدرب الأجنبي بيسأله: \"إنت هتصوم؟\"",
+  "title": "رمضان: تصوم وتتمرن، ولا تفطر في يوم الماتش؟",
+  "titleEn": "Ramadan: fast and train, or break it on match days?",
+  "text": "الشهر الكريم جاي في نص الموسم. التمرين الساعة ٥ عصراً، والماتشات الساعة ٨ مساءً. إنت متدين وبتصوم، وخايف من الأداء. المدرب الأجنبي بيسألك: \"إنت هتصوم؟\"",
+  "textEn": "Ramadan falls mid-season. Training is at five in the afternoon and matches at eight at night. You are religious and you fast, and you are scared about your performance. The foreign coach asks you: \"are you going to fast?\"",
   "options": [
    {
     "label": "أصوم كل يوم وأتمرن",
@@ -862,7 +888,9 @@ const decisions=[
   "n": 14,
   "sec": "egypt",
   "title": "الرباط الصليبي: عملية دلوقتي ولا تأجيل؟",
-  "text": "الركبة فرقعت في ماتش. الدكتور قال \"صليبي، ومحتاج عملية\". اللاعب في أفضل موسم في حياته، وفيه عرض خارجي على الطريق. وكيله بيقول \"استنى، خد حقن وهتلعب\".",
+  "titleEn": "The cruciate: surgery now, or later?",
+  "text": "الركبة فرقعت في ماتش. الدكتور قال \"صليبي، ومحتاج عملية\". إنت في أفضل موسم في حياتك، وفيه عرض خارجي على الطريق. وكيلك بيقول \"استنى، خد حقن وهتلعب\".",
+  "textEn": "The knee went in a match. The doctor said \"cruciate, it needs surgery\". You are in the best season of your life, and a move abroad is on the way. Your agent says \"wait, take injections and play\".",
   "options": [
    {
     "label": "أعمل العملية فوراً",
@@ -927,8 +955,10 @@ const decisions=[
   "id": "d15",
   "n": 15,
   "sec": "egypt",
-  "title": "زميله اتصاب، والمكان فضي",
-  "text": "المهاجم الأساسي اتصاب ٦ ماتشات. المدرب بيقول للاعب: \"إنت رقم واحد دلوقتي\". الفرصة اللي كان بيحلم بيها جت بسبب حزن حد تاني.",
+  "title": "زميلك اتصاب، والمكان فضي",
+  "titleEn": "Your teammate is injured and the spot is open",
+  "text": "المهاجم الأساسي اتصاب ٦ ماتشات. المدرب بيقول لك: \"إنت رقم واحد دلوقتي\". الفرصة اللي كنت بتحلم بيها جت بسبب حزن حد تاني.",
+  "textEn": "The first-choice striker is out for six matches. The coach tells you: \"you're number one now\". The chance you dreamed of came from someone else's grief.",
   "options": [
    {
     "label": "آخد الفرصة وأشتغل عليها",
@@ -990,8 +1020,10 @@ const decisions=[
   "id": "d16",
   "n": 16,
   "sec": "egypt",
-  "title": "النادي رافض يسيبه يحترف",
-  "text": "عرض أوروبي حقيقي وصل. الإدارة قالت \"مش هيمشي دلوقتي، إحنا في نص الموسم\". اللاعب حاسس إنه بيتسجن في المكان اللي طلّعه.",
+  "title": "النادي رافض يسيبك تحترف",
+  "titleEn": "The club will not let you go pro",
+  "text": "عرض أوروبي حقيقي وصل. الإدارة قالت \"مش هيمشي دلوقتي، إحنا في نص الموسم\". حاسس إنك بيتسجن في المكان اللي طلّعك.",
+  "textEn": "A real European offer came in. The board said \"you're not leaving now, we're mid-season\". You feel locked in the place that made you.",
   "options": [
    {
     "label": "أقعد وأحترم قرار النادي",
@@ -1053,8 +1085,10 @@ const decisions=[
   "id": "d17",
   "n": 17,
   "sec": "egypt",
-  "title": "يلعب مصاب: حقنة ولا راحة؟",
-  "text": "كاحل بيوجع. الدكتور بيقول \"التهاب، محتاج ٣ أسابيع راحة\". المدرب بيقول \"عندنا ماتش مهم الأسبوع الجاي\". النادي عارض عليه حقنة كورتيزون عشان يلعب.",
+  "title": "تلعب مصاب: حقنة ولا راحة؟",
+  "titleEn": "Play injured: injection or rest?",
+  "text": "كاحلك بيوجع. الدكتور بيقول \"التهاب، محتاج ٣ أسابيع راحة\". المدرب بيقول \"عندنا ماتش مهم الأسبوع الجاي\". النادي عارض عليك حقنة كورتيزون عشان تلعب.",
+  "textEn": "Your ankle hurts. The doctor says inflammation and 3 weeks off. The coach says there is a big game next week. The club offers a cortisone injection so you can play.",
   "options": [
    {
     "label": "آخد الحقنة وألعب",
@@ -1119,7 +1153,9 @@ const decisions=[
   "n": 18,
   "sec": "egypt",
   "title": "العقوبة: غرامة وإيقاف",
-  "text": "اللاعب اتخانق مع المدرب بعد ماتش، أو عمل حاجة على السوشيال. الإدارة قررت: غرامة كبيرة + استبعاد من التدريبات.",
+  "titleEn": "The punishment: a fine and a ban",
+  "text": "اتخانقت مع المدرب بعد ماتش، أو عملت حاجة على السوشيال. الإدارة قررت: غرامة كبيرة + استبعاد من التدريبات.",
+  "textEn": "You rowed with the coach after a match, or did something on social media. The board decided: a big fine plus training away from the group.",
   "options": [
    {
     "label": "أعتذر وأتقبل العقوبة",
@@ -1182,7 +1218,9 @@ const decisions=[
   "n": 19,
   "sec": "egypt",
   "title": "عرض الانتقال للغريم",
-  "text": "اللاعب بقى حر. النادي الغريم (الأهلي لو هو زملكاوي أو العكس) عارض عليه ضعف الراتب. جمهور ناديه الأصلي بيقول \"خاين\" قبل ما يوقّع.",
+  "titleEn": "The rival's offer",
+  "text": "بقيت حر. النادي الغريم (الأهلي لو إنت زملكاوي أو العكس) عارض عليك ضعف الراتب. جمهور ناديك الأصلي بيقول \"خاين\" قبل ما توقّع.",
+  "textEn": "You are free. The rival club (Zamalek if you're Ahly, and the other way round) have offered double the wage. Your own fans are calling you a traitor before you have signed.",
   "options": [
    {
     "label": "أمضي للغريم",

@@ -1391,17 +1391,21 @@ const DEC_LABELS={m:"دقائق",t:"ثقة المدرب",f:"لياقة",r:"سم�
 const DEC_LABELS_EN={m:"minutes",t:"coach's trust",f:"fitness",r:"reputation",k:"market","$":"money",h:"happiness"};
 function decDeltaText(dd){
   // كل لابل بيتترجم لوحده: السطر كله مش مفتاح قاموس (ده اللي كان بيسرّب عربي في الإنجليزي)
-  const L=EN()?DEC_LABELS_EN:DEC_LABELS;
-  const out=[];
-  ["m","t","f","r","k","$","h"].forEach(k=>{
-    const v=dd&&dd[k];
-    if(!v)return;
-    // الفلوس في القرارات بالآلاف: نقولها بالوحدة بدل رقم سايح جنب أرقام نقاط
-    if(k==="$"){out.push(L[k]+" "+(v>0?"+":"-")+"$"+Math.abs(v)+"k");return;}
-    const unit=(k==="m")?"%":"";
-    out.push(L[k]+" "+(v>0?"+":"-")+Math.abs(v)+unit);
-  });
-  return out.join(" · ");
+  // والفلوس بتتحسب بلغة الفرع نفسه، عشان العربي ما يشوفش "$250k"
+  const build=en=>{
+    const L=en?DEC_LABELS_EN:DEC_LABELS;
+    const out=[];
+    ["m","t","f","r","k","$","h"].forEach(k=>{
+      const v=dd&&dd[k];
+      if(!v)return;
+      // الفلوس في القرارات بالآلاف: نقولها بالوحدة بدل رقم سايح جنب أرقام نقاط
+      if(k==="$"){out.push(L[k]+" "+(v>0?"+":"-")+money(Math.abs(v)/1000,en));return;}
+      const unit=(k==="m")?"%":"";
+      out.push(L[k]+" "+(v>0?"+":"-")+Math.abs(v)+unit);
+    });
+    return out.join(" · ");
+  };
+  return LB(build(false),build(true));
 }
 function applyDecision(s,opt){
   const d=(opt&&opt.d)||{};
@@ -1421,7 +1425,10 @@ function applyDecision(s,opt){
 }
 function decisionNode(s){
   const d=DECISIONS.find(x=>x.id===s.pending.decisionId)||DECISIONS[0];
-  return {kind:"decision",title:d.title,sub:"قرار",text:d.text,
+  return {kind:"decision",
+    title:d.titleEn?{__l:[d.title,d.titleEn]}:d.title,
+    sub:{__l:["قرار","Decision"]},
+    text:d.textEn?{__l:[d.text,d.textEn]}:d.text,
     choices:d.options.map(o=>({label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d)}))};
 }
 const SELF_PER_PERIOD=2;
