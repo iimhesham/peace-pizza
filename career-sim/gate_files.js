@@ -2,8 +2,10 @@
    A one-time delete is not a policy; this is. Run it next to the club gate. */
 const fs=require('fs'),path=require('path');
 const DIR=process.argv[2]||'/tmp/pp/career-sim';
+/* career-sources.js is the provenance record for the data files: it is not loaded by the page
+   (the game never needs it at runtime) but it belongs here, next to the data it backs. */
 const PAGE=['index.html','career-sim.css','career-clubs.js','career-stadiums.js','career-legends.js','career-content.js','career-decisions.js','career-learning.js',
-  'career-engine.js','career-ui.js','career-i18n.js','mark.svg','NOTES.md'];
+  'career-engine.js','career-ui.js','career-i18n.js','career-sources.js','mark.svg','NOTES.md'];
 const GATES=/^(test_[a-z0-9_]+\.js|check_plurals\.js|audit_opts\.js|gate_files\.js)$/;
 const okDir=f=>f==='build';
 const files=fs.readdirSync(DIR).filter(f=>{
