@@ -1003,16 +1003,33 @@ function listLine(items,n,en,arUnit,enUnit){
 /* الزر المقفول لازم يبان مقفول: الملف الستايل بيتحكم فيه حد تاني، فالحالة بتيجي inline */
 const DIS="opacity:.42;filter:grayscale(.55)";
 function dis(on){return on?DIS:"";}
+/* ---------- بيت واحد لأعمالك الشخصية: أربع تابات، نفس الشيت ----------
+   اعملها بنفسك / بوست / اشتري / حياتي كانوا أربع شيتات منفصلة، واللاعب لازم يرجع
+   للفترة عشان يروح من واحد للتاني. التابات بتخليهم بيت واحد، وكل تاب بيحتفظ بمحتواه. */
+const PERSONAL_TABS=[["self",["اعملها بنفسك","Do it yourself"]],["post",["بوست","Post"]],["buy",["اشتري","Buy"]],["life",["حياتي","Life"]]];
+/* على شاشة قصيرة قوايم التابات بتتقسم عمودين: الشيت لازم يخلص من غير سكرول */
+function compactGrid(){return window.innerHeight<=720?"display:grid;grid-template-columns:1fr 1fr;gap:4px":"";}
+function personalTabs(active){
+  return `<div style="display:flex;gap:4px;margin:0 0 7px">`+PERSONAL_TABS.map(([id,l])=>
+    `<button class="cs-selfbtn" data-ptab="${id}" style="flex:1 1 0;min-width:0;${id===active?"border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;font-weight:800":""}">${esc(P(l[0],l[1]))}</button>`).join("")+`</div>`;
+}
+function bindPersonalTabs(box,active){
+  box.querySelectorAll("[data-ptab]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.ptab;if(id===active)return;
+    if(id==="self")selfModal();else if(id==="post")postModal();else if(id==="buy")buyModal();else lifeModal();
+  });
+}
 function selfModal(){
   const s=state;
   const left=(s.selfLeft==null?CS.SELF_PER_PERIOD:s.selfLeft);
   const dis=left<=0||s.energy<15;
-  const html=`<h3>${esc(P("اعملها بنفسك","Do it yourself"))}</h3>
+  const html=`<h3>${esc(P("اعملها بنفسك","Do it yourself"))}</h3>`+personalTabs("self")+`
     <p class="cs-hint">${esc(left>0?P("الطاقة تسمح بـ "+left+" كمان في الفترة دي","Your body can take "+left+" more this period"):(s.energy<15?P("جسمك خلص — ارتاح الأول","You are empty — rest first"):P("خلصت حاجزك في الفترة دي","You are done for this period")))}</p>`+
-    `<div class="cs-choices">`+CS.SELF.map(a=>
+    `<div class="cs-choices" style="${compactGrid()}">`+CS.SELF.map(a=>
       `<button class="cs-choice" data-self="${a.id}" ${dis?"disabled":""} style="${dis?DIS:""}"><span class="lbl">${esc(a.label)}<span class="sub">${esc(a.cost)}</span></span></button>`).join("")+`</div>`+
     `<button class="cs-big" id="csSelfClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`;
   openModal(html,box=>{
+    bindPersonalTabs(box,"self");
     box.querySelectorAll("[data-self]").forEach(el=>el.onclick=()=>{
       CS.selfAct(state,el.dataset.self);save();renderHud();renderFeed();selfModal();
     });
@@ -1024,13 +1041,14 @@ function selfModal(){
 function postModal(){
   const s=state;
   const done=!!s.postedThisSeason;
-  const html=`<h3>${esc(P("السوشيال ميديا","Social media"))}</h3>
+  const html=`<h3>${esc(P("السوشيال ميديا","Social media"))}</h3>`+personalTabs("post")+`
     <p class="cs-hint">${(s.followers||0)>0?CS_T("post.followers",{n:fmtNum(s.followers)}):CS_T("post.unknown")} · `+
     `${esc(done?P("نزلت بوست الموسم ده خلاص","You posted this season already"):P("عندك بوست واحد كل موسم","One post per season"))}</p>`+
-    `<div class="cs-choices">`+CS.POSTS.map(p=>
+    `<div class="cs-choices" style="${compactGrid()}">`+CS.POSTS.map(p=>
       `<button class="cs-choice" data-post="${p.id}" ${done?"disabled":""} style="${done?DIS:""}"><span class="lbl">${esc(p.label)}<span class="sub">${esc(p.desc||"")}</span></span></button>`).join("")+
     `</div><button class="cs-big" id="csSocClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`;
   openModal(html,box=>{
+    bindPersonalTabs(box,"post");
     box.querySelectorAll("[data-post]").forEach(el=>el.onclick=()=>{
       CS.postNow(state,el.dataset.post);save();renderHud();renderFeed();postModal();
     });
@@ -1040,14 +1058,15 @@ function postModal(){
 /* ---------- الفلوس ---------- */
 function buyModal(){
   const s=state;
-  const html=`<h3>${esc(P("اشتري حاجة","Buy something"))}</h3>
+  const html=`<h3>${esc(P("اشتري حاجة","Buy something"))}</h3>`+personalTabs("buy")+`
     <p class="cs-hint">${esc(s.upkeep?P("في الجيب "+CS.money(s.money,false)+" · مصاريف سنوية "+CS.money(s.upkeep,false),"In the pocket "+CS.money(s.money,true)+" · yearly costs "+CS.money(s.upkeep,true)):P("في الجيب "+CS.money(s.money,false),"In the pocket "+CS.money(s.money,true)))}</p>`+
-    `<div class="cs-choices">`+CS.PURCHASES.map(it=>{
+    `<div class="cs-choices" style="${compactGrid()}">`+CS.PURCHASES.map(it=>{
       const own=(s.items||[]).some(x=>x.id===it.id);
       const price=CS.priceOf(s,it), keep=CS.keepOf(s,it);
       return `<button class="cs-choice" data-buy="${it.id}" ${(own||s.money<price)?"disabled":""} style="${(own||s.money<price)?DIS:""}"><span class="lbl">${esc(it.label)}${own?esc(P(" · اشتريتها"," · bought")):""}<span class="sub">${CS.money(price)}${keep?esc(P(" · مصاريف "+CS.money(keep,false)+" في السنة"," · costs "+CS.money(keep,true)+" a year")):""} · ${esc(it.desc||"")}</span></span></button>`;
     }).join("")+`</div><button class="cs-big" id="csBuyClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`;
   openModal(html,box=>{
+    bindPersonalTabs(box,"buy");
     box.querySelectorAll("[data-buy]").forEach(el=>el.onclick=()=>{
       const hid=el.dataset.buy;
       if(CS.haggleTierOf(hid)){haggleModal(hid);return;}
@@ -1124,13 +1143,14 @@ function lifeModal(){
   rows.push({id:"friends",label:P("اخرج مع صحابك","Go out with your friends"),sub:P("سعادة تزيد · طاقة تنقص","More happiness · less fitness")});
   rows.push({id:"charity",label:P("اتبرع لجمعية","Donate to a charity"),blocked:s.money<0.1?P("محتاج "+CS.money(0.1,false),"Needs "+CS.money(0.1,true)):null,sub:P("سمعة تزيد · فلوس تنقص","More reputation · less money")});
   rows.push({id:"party",label:P("حفلة في بيتك","Party at your place"),sub:P("شهرة وسعادة · انضباط ينقص","Fame and happiness · less discipline")});
-  const html=`<h3>${esc(P("حياتك","Your life"))}</h3>
+  const html=`<h3>${esc(P("حياتك","Your life"))}</h3>`+personalTabs("life")+`
     <p class="cs-hint">${s.partner?esc(P(s.partner.married?"متجوز ":"مرتبط بـ",s.partner.married?"Married to ":"With "))+esc(P(s.partner.name,s.partner.nameEn||s.partner.name)):esc(P("من غير شريك","Single"))} · ${esc(kc===1?P("عيل واحد","1 kid"):(kc===2?P("عيلين","2 kids"):P(kc+" عيل",kc+" kids")))}</p>`+
-    `<p><b>${esc(P("التزام مستمر","Standing commitment"))}</b> · ${esc(P("بيفضل لحد ما تغيّره","Continues until you change it"))}</p><div class="cs-choices">${plans}</div>`+
-    `<p class="cs-sheet-section"><b>${esc(P("حاجات تعملها دلوقتي","Things to do now"))}</b></p><div class="cs-choices">`+rows.map(r=>
+    `<p><b>${esc(P("التزام مستمر","Standing commitment"))}</b> · ${esc(P("بيفضل لحد ما تغيّره","Continues until you change it"))}</p><div class="cs-choices" style="${compactGrid()}">${plans}</div>`+
+    `<p class="cs-sheet-section"><b>${esc(P("حاجات تعملها دلوقتي","Things to do now"))}</b></p><div class="cs-choices" style="${compactGrid()}">`+rows.map(r=>
       `<button class="cs-choice" data-life="${r.id}"${r.blocked?" disabled aria-disabled=\"true\"":""}><span class="lbl">${esc(r.label)}<span class="sub">${esc(r.blocked||r.sub)}</span></span></button>`).join("")+
     `</div><div class="cs-sheet-footer"><button class="cs-big" id="csLifeClose">${esc(P("خلصت","Done"))}</button></div>`;
   openModal(html,box=>{
+    bindPersonalTabs(box,"life");
     box.querySelectorAll("[data-life-plan]").forEach(el=>el.onclick=()=>{if(CS.setLifePlan(state,el.dataset.lifePlan)){save();lifeModal();}});
     box.querySelectorAll("[data-life]").forEach(el=>el.onclick=()=>{
       const id=el.dataset.life;
