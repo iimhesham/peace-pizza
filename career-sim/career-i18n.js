@@ -130,6 +130,19 @@ applyDir();
    الواحد بيغطي كل الأرقام. أي جملة لسه مش مترجمة بتترجع عربي وبتتسجل في
    TXMISS — ودي قايمة شغل الإنجليزي الحقيقي. */
 const TXEN={
+"الرقم بيقول حاجة عنك قبل ما تلعب":"The number says something about you before you play",
+"الرقم اللي بيطلب منك الكورة في كل هجمة":"The number that wants the ball every attack",
+"الأهداف مش اختيار — ده شغلك":"Goals are not a choice — that is the job",
+"جناح كلاسيكي — مساحة وضغط أقل":"A classic winger — space and less pressure",
+"الطرف التاني — عرضيات أكتر وشغل بره الصندوق":"The other flank — more crosses, work outside the box",
+"وسط الملعب — بيربط النص بالهجوم":"Midfield — links the middle to the attack",
+"الوسط المدافع — أول واحد بيتحاسب":"Holding midfield — the first one blamed",
+"قلب الدفاع — كل كورة في الهوا مسؤوليتك":"Centre-back — every ball in the air is yours",
+"الحارس — عالم تاني خالص":"Goalkeeper — a world of its own",
+"رقم احتياطي — مفيش تاريخ وراه ولا ضغط عليه":"A squad number — no history, no pressure",
+"رقم الشاب الجديد — بيغيّره أول ما يثبت نفسه":"The young player's number — changed once he proves it",
+"قرار مستني منك":"A decision is waiting for you",
+"التقرير ده بعد كل موسم: المباريات والأهداف والأسيست والتقييم. اللي بيلعب أكتر بيتطور أسرع، واللي بيقعد على الدكة بيقف مكانه.":"This is your season report: matches, goals, assists, rating. Whoever plays more develops faster, and whoever sits still stands still.",
 /*__EN_INJECT_START__*/
 "خلاف مع الوكيل":"A falling-out with your agent",
 "يمشي لوكيل تاني":"Move to another agent",

@@ -205,8 +205,13 @@ function stageEn(t){return STAGE_EN[t]||CONT_STAGE_EN[t]||t;}
 function stageEnCap(t){const q=stageEn(t);return q.charAt(0).toUpperCase()+q.slice(1);}
 function natLatin(code){return (CO[code]&&CO[code].latin)||((NATION[code]||{}).name)||code;}
 function dirEn(d){return d==="على الشمال"?"to the left":d==="على اليمين"?"to the right":"down the middle";}
-function clubName(leagueId,idx){const c=clubAt(leagueId,idx);return c?c[0]:"—";}
-function clubNameEn(leagueId,idx){const c=clubAt(leagueId,idx);return c?c[1]:"—";}
+/* اسم العرض: نادي «منتخب السويس بتروجت» نادي واحد باسم مدموج (الدوري ٢٠ نادي
+   والاسم ده واحد منهم). بينكتب بين قوسين عشان ما يتقريش كفريقين على سطر واحد
+   في جدول الدوري. الداتا نفسها ما اتلمستش. */
+const CLUB_SHOW={"منتخب السويس بتروجت":["منتخب السويس (بتروجت)","Montakhab El Suez (Petrojet)"]};
+function clubAliases(leagueId,idx){const c=clubAt(leagueId,idx);if(!c)return [];const d=CLUB_SHOW[c[0]];return d?[c[0],d[0]]:[c[0]];}
+function clubName(leagueId,idx){const c=clubAt(leagueId,idx);if(!c)return "—";const d=CLUB_SHOW[c[0]];return d?d[0]:c[0];}
+function clubNameEn(leagueId,idx){const c=clubAt(leagueId,idx);if(!c)return "—";const d=CLUB_SHOW[c[0]];return d?d[1]:c[1];}
 function nm(leagueId,idx){return EN()?clubNameEn(leagueId,idx):clubName(leagueId,idx);}
 function clubFull(leagueId,idx){
   const cc=clubCountry(leagueId);
@@ -235,6 +240,7 @@ function leagueTitle(leagueId){
 function leagueName(leagueId){const lg=leagueById(leagueId);return lg?lg.name:"—";}
 const SPONSOR_EN={"بيبسي مصر":"Pepsi Egypt","اتصالات":"Etisalat","فودافون":"Vodafone","نايكي":"Nike",
   "أديداس":"Adidas","لوكس":"Lux","جهينة":"Juhayna","أوراسكوم":"Orascom","طيران الإمارات":"Emirates","بنك مصر":"Banque Misr"};
+const LANG_AR={};for(const k in CO){const c=CO[k];if(c&&c.lang&&c.langName)LANG_AR[c.lang]=c.langName;}
 const LANG_EN={fr:"French",en:"English",es:"Spanish",it:"Italian",de:"German",pt:"Portuguese",
   nl:"Dutch",tr:"Turkish",ar:"Arabic",ru:"Russian",el:"Greek",pl:"Polish",sv:"Swedish",da:"Danish",
   no:"Norwegian",cs:"Czech",hr:"Croatian",sr:"Serbian",ro:"Romanian",hu:"Hungarian",bg:"Bulgarian",
@@ -885,7 +891,7 @@ function seedLog(s){
   }
   const fw=pick(FIRST_WORDS);
   pushLog(s,LB2(()=>"أول واحد قال عنك: «"+fw+"».",()=>"The first one to say it about you: «"+(FIRST_WORDS_EN[FIRST_WORDS.indexOf(fw)]||fw)+"»."),"good");
-  pushLog(s,LB2(()=>"أهلك بيسألوا: الكورة دي هتوكل عيش؟",()=>"Your family keep asking: will football actually feed you?"),"info");
+  pushLog(s,LB2(()=>"أهلك بيسألوا: الكورة دي هتوكل عيش؟",()=>"Your family keeps asking: will football actually feed you?"),"info");
 }
 // الجنسية بتحكم البداية: ابن بلد بيبدأ في أكاديمية بلده، وأول انتقال برة
 // بييجي بعد ما يثبت نفسه في بلده — مش في سن 16
@@ -2208,15 +2214,22 @@ const SPONSOR_NAMES=(root.CS_CONTENT&&root.CS_CONTENT.sponsorNames)||["بران�
 
 /* ---------- رقم القميص ---------- */
 const SHIRT_OPTIONS=[10,9,7,11,8,6,4,1,17,23];
-function shirtWeight(n){
-  if(n===10)return {t:"رقم صانع الألعاب — الجمهور بيطلب منه كل حاجة",w:1};
-  if(n===9)return {t:"رقم المهاجم — الأهداف مش اختيار",w:1};
-  if(n===7)return {t:"رقم الجناح الكلاسيكي — مساحة وضغط أقل",w:.6};
-  if(n===1)return {t:"رقم الحارس — عالم تاني خالص",w:.4};
-  return {t:"رقم عادي، مش هيزعل حد ولا هيفرح حد",w:0};
-}
+/* كل رقم له معنى في الكورة، مش سطر واحد متكرر عشر مرات */
+const SHIRT_TEXT={
+  10:{t:"الرقم اللي بيطلب منك الكورة في كل هجمة",en:"The number that wants the ball every attack",w:1},
+  9:{t:"الأهداف مش اختيار — ده شغلك",en:"Goals are not a choice — that is the job",w:1},
+  7:{t:"جناح كلاسيكي — مساحة وضغط أقل",en:"A classic winger — space and less pressure",w:.6},
+  11:{t:"الطرف التاني — عرضيات أكتر وشغل بره الصندوق",en:"The other flank — more crosses, work outside the box",w:.5},
+  8:{t:"وسط الملعب — بيربط النص بالهجوم",en:"Midfield — links the middle to the attack",w:.6},
+  6:{t:"الوسط المدافع — أول واحد بيتحاسب",en:"Holding midfield — the first one blamed",w:.4},
+  4:{t:"قلب الدفاع — كل كورة في الهوا مسؤوليتك",en:"Centre-back — every ball in the air is yours",w:.4},
+  1:{t:"الحارس — عالم تاني خالص",en:"Goalkeeper — a world of its own",w:.4},
+  17:{t:"رقم احتياطي — مفيش تاريخ وراه ولا ضغط عليه",en:"A squad number — no history, no pressure",w:.2},
+  23:{t:"رقم الشاب الجديد — بيغيّره أول ما يثبت نفسه",en:"The young player's number — changed once he proves it",w:.2}
+};
+function shirtWeight(n){return SHIRT_TEXT[n]||{t:"رقم احتياطي",en:"A squad number",w:.2};}
 function shirtNode(s){
-  return {kind:"shirt",title:"رقم قميصك",sub:"الأرقام مش أرقام",
+  return {kind:"shirt",title:"رقم قميصك",sub:"الرقم بيقول حاجة عنك قبل ما تلعب",
     text:"اختار رقمك قبل الموسم الأول. لو حد كبير في الفريق لابس نفس الرقم، مش مضمون إنه يسيبلك هو.",
     choices:SHIRT_OPTIONS.map(n=>({label:"رقم "+n,sub:shirtWeight(n).t}))};
 }
@@ -2598,8 +2611,11 @@ function leagueTableProgress(s){
   const p=(s&&s.period)||1;
   return p<=1?.46:.78;
 }
-function leagueTableRows(s){
+function leagueTableRows(s,forSeason){
   if(!s||!s.club)return null;
+  /* الجدول اللي بيتفتح من تقرير الموسم لازم يتحاسب على الموسم اللي اتلعب،
+     مش على موسم لسه ما بدأش — عشان المركز يبقى نفس الرقم في الشاشتين. */
+  const atSeason=(forSeason==null)?s.season:forSeason;
   const leagueId=s.club.league, lg=leagueById(leagueId);
   if(!lg||!lg.clubs||!lg.clubs.length)return null;
   const n=lg.clubs.length;
@@ -2610,7 +2626,7 @@ function leagueTableRows(s){
   const others=[];
   for(let i=0;i<n;i++)if(i!==me)others.push(i);
   others.sort((a,b)=>(clubStrength(leagueId,b)-clubStrength(leagueId,a))||(a-b));
-  let pos=(s.lgTableSeason===s.season&&s.lgTablePos&&s.lgTableLeague===leagueId)?s.lgTablePos:null;
+  let pos=(s.lgTableSeason===atSeason&&s.lgTablePos&&s.lgTableLeague===leagueId)?s.lgTablePos:null;
   if(!pos){
     const st=clubStrength(leagueId,me);
     const boost=clamp((overall(s)-st)*.55,-9,7);
@@ -2680,7 +2696,9 @@ function leagueTableRows(s){
   const out=rows.map((r,i)=>({idx:r.idx,rank:r.rank,
     name:clubName(leagueId,r.idx),nameEn:clubNameEn(leagueId,r.idx),you:r.idx===me,
     p:played,w:r.w,d:r.d,l:played-r.w-r.d,gf:gf[i],ga:ga[i],pts:3*r.w+r.d}));
-  out.sort((a,b)=>b.pts-a.pts||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf||a.rank-b.rank);
+  /* مفيش sort تاني هنا: الترتيب اتبنى فوق بالنقاط (كل صف أقل من اللي قبله)،
+     وفريقك محطوط في مركزه. الـsort بالنقاط كان بيعيد ترتيب فريقك حسب فروق
+     عشوائية، فالشاشة كانت تقول ١٠ والتقرير يقول ١٦ لنفس الموسم. */
   out.forEach((r,i)=>{r.rank=i+1;});
   return {leagueId,league:leagueName(leagueId),leagueEn:(leagueById(leagueId)||{}).latin||leagueName(leagueId),
     played,rows:out,pos:(out.find(r=>r.you)||{}).rank||pos,season:s.season};
@@ -3003,7 +3021,7 @@ function decOpen(s,d){
   /* v197: كارت بيتكلم عن مصر بالاسم (الأهلي، رمضان) ماينفعش يطلع لغير المصري،
      وكارت الديربي ماينفعش يطلع لنادي مش طرف فيه */
   if(t.nat&&t.nat.indexOf(s.nat)<0)return false;
-  if(t.clubs&&t.clubs.indexOf(clubName(s.club.league,s.club.idx))<0)return false;
+  if(t.clubs&&!clubAliases(s.club.league,s.club.idx).some(n=>t.clubs.indexOf(n)>=0))return false;
   // العيلة: البوابة بتقرا الحالة نفسها، ومفيش قرارين بيت ورا بعض
   if(!familyGate(s,t.need))return false;
   if(FAMILY_NEEDS.indexOf(t.need)>=0&&(s.familyCooldown||0)>s.season)return false;
@@ -3121,8 +3139,8 @@ const GUIDE={
     ()=>"A period runs on decisions from the groups below: one per group, and each one moves something in your season. Anything you skip, the season plays without you."),
   decision:LB2(()=>"كل قرار هنا ليه أثر فوري، وأحيانًا أثر بيتأخر موسمين. اللي بتختاره النهارده بيرجع لك بعدين.",
     ()=>"Every decision here has an immediate effect, and sometimes one that lands two seasons later. What you pick today comes back for you."),
-  report:LB2(()=>"التقرير ده بعد كل موسم: الدقايق والأهداف والتقييم. اللي بيلعب أكتر بيتطور أسرع، واللي بيقعد على الدكة بيقف مكانه.",
-    ()=>"This is your season report: minutes, goals, rating. Whoever plays more develops faster, and whoever sits still stands still."),
+  report:LB2(()=>"التقرير ده بعد كل موسم: المباريات والأهداف والأسيست والتقييم. اللي بيلعب أكتر بيتطور أسرع، واللي بيقعد على الدكة بيقف مكانه.",
+    ()=>"This is your season report: matches, goals, assists, rating. Whoever plays more develops faster, and whoever sits still stands still."),
   nego:LB2(()=>"النادي عنده سقف. الطلب الأعلى ممكن يقبله، وممكن يسحب العرض خالص — والوكيل هو اللي بيحدد الرقم اللي بتطلبه.",
     ()=>"A club has a ceiling. A higher ask may land, or the offer may be pulled — and your agent is the one who sets the number you ask for."),
   offers:LB2(()=>"العرض اللي بتختاره بيحدد مرتبك ودقايقك. النادي الأكبر بيدفع أكتر وبيلعبك أقل في الأول.",
@@ -3876,7 +3894,10 @@ function endSeason(s){
   s.money+=wage*.7; s.earned+=wage*.7;
   // مصاريف الحياة والصيانة
   const living=0.04+(s.upkeep||0)+s.kids.length*0.02;
+  const moneyBefore=s.money;
   s.money=Math.max(0,s.money-living);
+  if(moneyBefore>0.02&&s.money<0.02)pushLog(s,LB2(()=>"مصاريف الحياة كلت مرتبك: كان معاك "+money(moneyBefore,false)+" والمصاريف "+money(living,false)+" — الرصيد بقى صفر.",
+    ()=>"Living costs ate your wage: you had "+money(moneyBefore,true)+" and the bills were "+money(living,true)+" — the balance is zero."),"bad");
   if(s.money<=0.01){
     pushLog(s,LB2(()=>"فلوسك خلصت — لازم تقلل المصاريف.",()=>"Your money is gone. You have to cut the spending."),"bad");
     // المصاريف اللي بتسحب كل موسم بتاكل الجيب: أول حاجة بتتباع أغلى حاجة بتصرف
@@ -5220,7 +5241,7 @@ function afterReport(s){
       openOffers(s,true);
       if(s.pending.kind==="offers"||s.pending.kind==="free")return;
     }
-    s.pending={kind:"contract",note:LB2(()=>clubName(s.club.league,s.club.idx)+" عايزة تجدد عقدك",()=>nm(s.club.league,s.club.idx)+" want to renew your deal")};
+    s.pending={kind:"contract",note:LB2(()=>clubName(s.club.league,s.club.idx)+" عايزة تجدد",()=>nm(s.club.league,s.club.idx)+" want to renew")};
     return;
   }
   // فرصة انتقال لو الأداء عالي
@@ -5233,7 +5254,7 @@ function afterReport(s){
 }
 
 const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
-  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
+  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,worldField,worldCandidateSeason,ballotCriteria,runBallot,ballotLine,ballotBlock,BALLOT_JURY,BALLOT_VOTERS,BALLOT_SHORTLIST,BALLOT_FIELD,BALLOT_POOL,

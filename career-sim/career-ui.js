@@ -191,7 +191,8 @@ function startGame(){
 /* ---------- الهيدر ---------- */
 function renderHead(){
   const s=state;
-  const cl=CS.clubLabel?CS.clubLabel(s):CS.clubName(s.club.league,s.club.idx);
+  const enH=CS_LANG.get()==="en";
+  const cl=enH?(CS.clubNameEn?CS.clubNameEn(s.club.league,s.club.idx):s.club.league):(CS.clubLabel?CS.clubLabel(s):CS.clubName(s.club.league,s.club.idx));
   const se=CS.seasonPair(s);
   $("csBadge").style.display="none";
   $("csTitle").textContent=CS_T("brand");
@@ -244,7 +245,9 @@ function renderHud(){
       /* أي خانة ناقصة في الحفظ القديم بتتشال من السطر بدل ما تطبع undefined */
       const ok=v=>{const t=typeof v==="string"?v.trim():(v==null?"":String(v));
         return (!t||/undefined|null|NaN/i.test(t))?"":t;};
-      const agentTxt=s.agent?(ok(s.agent.name)?ok(s.agent.name)+" "+Math.round(Number(s.agent.rel)||0)+"%":CS_T("hud.noAgent")):CS_T("hud.noAgent");
+      const enHud=CS_LANG.get()==="en";
+      const aName=s.agent?(enHud?(ok(s.agent.nameEn)||ok(s.agent.name)):ok(s.agent.name)):"";
+      const agentTxt=s.agent?(aName?aName+" "+Math.round(Number(s.agent.rel)||0)+"%":CS_T("hud.noAgent")):CS_T("hud.noAgent");
       return [
         s.contract&&s.contract.years>0?CS_T("hud.years",{n:CS.cnt(s.contract.years,"year")}):(((s.contract&&s.contract.wage)||0)>0.05?CS_T("hud.expiring"):CS_T("hud.noContract")),
         CS.money((s.contract&&s.contract.wage)||0),
@@ -279,8 +282,8 @@ function renderProfile(){
   const keys=Object.keys(CS.ATTR_NAMES).sort((a,b)=>(w[b]||0)-(w[a]||0));
   const attrs=keys.map(k=>`<div class="cs-attr"><span>${esc(P(CS.ATTR_NAMES[k],(CS.ATTR_EN||{})[k]||CS.ATTR_NAMES[k]))}</span><u><span style="width:${Math.round(s.attrs[k])}%"></span></u><b>${k==="weakFoot"?`${Math.min(5,1+Math.floor(s.attrs[k]/20))} ★`:Math.round(s.attrs[k])}</b></div>`).join("");
   const langs=Object.keys(s.langs).filter(k=>s.langs[k]>0).map(k=>{
-    const pair={ar:["العربية","Arabic"],en:["الإنجليزية","English"],es:["الإسبانية","Spanish"],it:["الإيطالية","Italian"],de:["الألمانية","German"],fr:["الفرنسية","French"]}[k]||[k,k];
-    return `<span>${esc(P(pair[0],pair[1]))} ${Math.round(s.langs[k])}%</span>`;}).join("");
+    const ar=(CS.LANG_AR&&CS.LANG_AR[k])||k,en=(CS.langEn?CS.langEn(k):k);
+    return `<span>${esc(P(ar,en))} ${Math.round(s.langs[k])}%</span>`;}).join("");
   const hist=(s.history||[]).slice(-8).reverse().map(h=>
     `<tr><td>${h.season}</td><td>${esc(P(h.club,h.clubEn||h.club))}</td><td>${h.apps}</td><td>${h.goals}</td><td>${h.rating}</td></tr>`).join("");
   $("csProfileBody").innerHTML=`
@@ -515,9 +518,14 @@ function sendFeedback(){
   setTimeout(()=>{if(!settled){
     st.textContent=P("ماعرفناش نتأكد إنها وصلت. جرّب تاني، ولو نفس الحكاية اتكررت ابعت لمحمد على طول.","We could not confirm it arrived. Try again, and if it happens twice send it to Mohamed directly.");}},12000);
 }
+/* أزرار الاختيار ٣٤ بكسل كانت أصغر من إصبع. بتكبر لـ٤٤ من غير ما النص يتغيّر */
+function touchFix(box){
+  try{box.querySelectorAll(".cs-choice").forEach(b=>{b.style.minHeight="44px";});}catch(e){}
+}
 function openModal(html,bind){
   const box=$("csModalBox");
   box.innerHTML=html;
+  touchFix(box);
   if(bind)bind(box);
   $("csModal").classList.add("open");
   box.scrollTop=0;
@@ -566,15 +574,20 @@ function lgTableHtml(tb){
       <div class="hd"><span class="p">#</span><span class="t">${esc(P("الفريق","Team"))}</span><span>${esc(P("ل","P"))}</span><span>${esc(P("ف","W"))}</span><span>${esc(P("ت","D"))}</span><span>${esc(P("خ","L"))}</span><span class="pts">${esc(P("ن","Pts"))}</span></div>
       ${rows}
     </div>
+    <div class="cs-hint">${esc(P("ل = لعب · ف = فوز · ت = تعادل · خ = خسارة · ن = نقاط","P = played · W = won · D = drawn · L = lost · Pts = points"))}</div>
     <div class="cs-hint">${esc(P("محاكاة: نفس عدد المباريات لكل فريق، والنقاط ٣ فوز + تعادل. الأرقام الصغيرة بعد اسم الفريق: الأهداف له:عليه.","Simulated: every club has played the same number of games, and points are 3 for a win plus 1 for a draw. The small numbers after a club are its goals for:against."))}</div>
     <div class="cs-choices"><button class="cs-choice" data-back="1"><span class="lbl">${esc(P("رجوع","Back"))}</span></button></div>`;
 }
 /* الجدول بيتفتح جوه الشاشة نفسها — مش بوب-أب ومش منطقة سكرول تانية */
-function lgTableInline(){
-  /* الجدول ورقة كاملة بتسكرول لوحدها: عشرين صف مش بيتحطوا جوه بانل القرارات */
-  openModal(lgTableHtml(CS.leagueTableRows(state)),box=>{
+function lgTableInline(onBack,forSeason){
+  /* الجدول ورقة كاملة بتسكرول لوحدها: عشرين صف مش بيتحطوا جوه بانل القرارات.
+     اللي يفتحه من تقرير الموسم بيرجع للتقرير بحالته، مش لشاشة فاضية. */
+  openModal(lgTableHtml(CS.leagueTableRows(state,forSeason)),box=>{
     const back=box.querySelector("[data-back]");
-    if(back)back.onclick=()=>{closeModal();const b=$("csLgTableBtn");if(b)b.focus({preventScroll:true});};
+    if(back)back.onclick=()=>{
+      if(typeof onBack==="function"){onBack();return;}
+      closeModal();const b=$("csLgTableBtn");if(b)b.focus({preventScroll:true});
+    };
   });
 }
 function ntTableHtml(tb){
@@ -690,7 +703,7 @@ function modalFor(n){
 function modalForCard(n){
   if(n.kind==="agent"){
     return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.sub)}</p>`+
-      n.agents.map((a,i)=>`<div class="cs-agent" data-i="${i}"><b>${esc(a.name)}</b><i>${esc(a.trait)}</i><p>${esc(a.desc)}</p><span class="cs-pick">${esc(P("اختار","Choose"))}</span></div>`).join("")};
+      n.agents.map((a,i)=>`<div class="cs-agent" data-i="${i}" role="button" tabindex="0"><b>${esc(a.name)}</b><i>${esc(a.trait)}</i><p>${esc(a.desc)}</p><span class="cs-pick">${esc(P("اختار","Choose"))}</span></div>`).join("")};
   }
   if(n.kind==="event")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices)};
   if(n.kind==="decision")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices)};
@@ -736,10 +749,11 @@ function modalForCard(n){
     if(sig!==lastOffersSig){lastOffersSig=sig;offerIdx=0;}
     if(offerIdx>=N)offerIdx=0;
     const o=n.offers[offerIdx];
+    /* الشيڤرون ٣٠×٢٦ بصريًا، وهدف اللمس ٤٨×٤٤ بمساحة شفافة حواليهم */
     const pager=N>1?`<div class="cs-pager">
-        <button data-pg="-1" aria-label="previous">‹</button>
+        <button data-pg="-1" aria-label="${esc(P("السابق","Previous"))}" style="position:relative">‹<span aria-hidden="true" style="position:absolute;inset:-12px"></span></button>
         <span><b>${offerIdx+1}</b> / ${N}</span>
-        <button data-pg="1" aria-label="next">›</button>
+        <button data-pg="1" aria-label="${esc(P("التالي","Next"))}" style="position:relative">›<span aria-hidden="true" style="position:absolute;inset:-12px"></span></button>
       </div>`:"";
     const extras=[];
     if(o.goalB)extras.push(esc("بونص هدف")+" "+CS.money(o.goalB,undefined,o.cur));
@@ -791,7 +805,7 @@ function modalForCard(n){
           <button class="cs-choice" id="csShare" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("شارك مسيرتك","Share your career"))}</span><span class="sub">${esc(P("بينسخ ملخص ولينك اللعبة","Copies a summary and the game link"))}</span></span></button>
         </div>
         <p class="sub" id="csCareerState"></p>
-        ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:12px">${esc(P("مسيرة جديدة","New career"))}</button>`:choiceList([{label:"كمّل"}],0)}
+        ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:18px;background:var(--paper-deep);color:var(--ink);border:1px solid var(--line)">${esc(P("مسيرة جديدة","New career"))}</button>`:choiceList([{label:"كمّل"}],0)}
       </div>`};
   }
   return {html:`<h3>...</h3>`};
@@ -927,18 +941,18 @@ function lifeModal(){
   const plan=CS.lifePreview(s);
   const plans=Object.entries(CS.LIFE_PLAN).map(([id,p])=>`<button class="cs-choice${id===plan.id?" primary":""}" data-life-plan="${id}" ${plan.locked||id===plan.id||p.cost>s.money?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(P(p.ar,p.en))}</span><span class="sub">${esc(P(...p.hint))}${p.cost?" · "+esc(CS.money(p.cost))+" / "+esc(P("الفترة","period")):""}</span></span></button>`).join("");
   const rows=[];
-  if(!s.partner)rows.push({id:"meet",label:P("ابدأ علاقة","Start a relationship"),sub:s.age<19?P("لازم تكون ١٩ سنة","You have to be 19"):P("ممكن تلاقي حد — بتبدأ علاقة","You might meet someone — it starts a relationship")});
+  if(!s.partner)rows.push({id:"meet",label:P("ابدأ علاقة","Start a relationship"),blocked:s.age<19?P("لازم تكون ١٩ سنة","You have to be 19"):null,sub:P("ممكن تلاقي حد — بتبدأ علاقة","You might meet someone — it starts a relationship")});
   if(s.partner&&!s.partner.married)rows.push({id:"marry",label:P("اتجوز "+s.partner.name,"Marry "+(s.partner.nameEn||s.partner.name)),sub:P("فرح بيكلّف فلوس · سعادة كبيرة","A wedding costs money · big happiness")});
   if(s.partner&&s.partner.married&&(s.kids||[]).length<3)rows.push({id:"kid",label:P("خلف عيل","Have a child"),sub:P("سعادة تزيد · مصاريف تزيد","More happiness · more costs")});
   if(s.partner)rows.push({id:"family",label:P("اقعد مع العيلة","Spend the day with family"),sub:P("البيت يرجع قريب · طاقة تنقص","Closer at home · less fitness")});
   rows.push({id:"friends",label:P("اخرج مع صحابك","Go out with your friends"),sub:P("سعادة تزيد · طاقة تنقص","More happiness · less fitness")});
-  rows.push({id:"charity",label:P("اتبرع لجمعية","Donate to a charity"),sub:P("سمعة تزيد · فلوس تنقص","More reputation · less money")});
+  rows.push({id:"charity",label:P("اتبرع لجمعية","Donate to a charity"),blocked:s.money<0.1?P("محتاج "+CS.money(0.1,false),"Needs "+CS.money(0.1,true)):null,sub:P("سمعة تزيد · فلوس تنقص","More reputation · less money")});
   rows.push({id:"party",label:P("حفلة في بيتك","Party at your place"),sub:P("شهرة وسعادة · انضباط ينقص","Fame and happiness · less discipline")});
   const html=`<h3>${esc(P("حياتك","Your life"))}</h3>
     <p class="cs-hint">${s.partner?esc(P(s.partner.married?"متجوز ":"مرتبط بـ",s.partner.married?"Married to ":"With "))+esc(P(s.partner.name,s.partner.nameEn||s.partner.name)):esc(P("من غير شريك","Single"))} · ${esc(kc===1?P("عيل واحد","1 kid"):(kc===2?P("عيلين","2 kids"):P(kc+" عيل",kc+" kids")))}</p>`+
     `<p><b>${esc(P("التزام مستمر","Standing commitment"))}</b> · ${esc(P("بيفضل لحد ما تغيّره","Continues until you change it"))}</p><div class="cs-choices">${plans}</div>`+
     `<p class="cs-sheet-section"><b>${esc(P("حاجات تعملها دلوقتي","Things to do now"))}</b></p><div class="cs-choices">`+rows.map(r=>
-      `<button class="cs-choice" data-life="${r.id}"><span class="lbl">${esc(r.label)}<span class="sub">${esc(r.sub)}</span></span></button>`).join("")+
+      `<button class="cs-choice" data-life="${r.id}"${r.blocked?" disabled aria-disabled=\"true\"":""}><span class="lbl">${esc(r.label)}<span class="sub">${esc(r.blocked||r.sub)}</span></span></button>`).join("")+
     `</div><div class="cs-sheet-footer"><button class="cs-big" id="csLifeClose">${esc(P("خلصت","Done"))}</button></div>`;
   openModal(html,box=>{
     box.querySelectorAll("[data-life-plan]").forEach(el=>el.onclick=()=>{if(CS.setLifePlan(state,el.dataset.lifePlan)){save();lifeModal();}});
@@ -990,7 +1004,7 @@ function render(){
     closeModal();
     renderPeriod(n);
   }else{
-    $("csAction").innerHTML=`<div class="cs-dec-head">${esc("قرار مستني منك في البوب-أب")}</div>`;
+    $("csAction").innerHTML=`<div class="cs-dec-head">${esc("قرار مستني منك")}</div>`;
     setBig(n,true);
     const m=modalFor(n);
     openModal(m.html,box=>{
@@ -1008,7 +1022,11 @@ function render(){
       const promise=box.querySelector("#csPromiseAsk");
       if(promise)promise.onchange=()=>{if(CS.setPromiseAsk(state,promise.checked))save();};
       const lgb=box.querySelector("[data-lg]");
-      if(lgb)lgb.onclick=()=>{closeModal();render();setTimeout(()=>lgTableInline(),60);};
+      if(lgb)lgb.onclick=()=>{
+        /* من التقرير: الجدول على موسم التقرير نفسه، والرجوع يرجّع التقرير */
+        const rep=n.kind==="report";
+        lgTableInline(rep?()=>render():null,rep?state.season-1:null);
+      };
       const ntb=box.querySelector("[data-nt]");
       if(ntb)ntb.onclick=()=>{
         const n2=CS.node(state);
@@ -1018,7 +1036,18 @@ function render(){
         });
       };
       const nb=box.querySelector("#csNewCareer");
-      if(nb)nb.onclick=()=>{state=null;localStorage.removeItem(KEY);renderStart();};
+      if(nb)nb.onclick=()=>{
+        /* مسيرة جديدة بتمسح اللي بيلعبه — خطوة تأكيد، مش ضغطة واحدة */
+        openModal(`<h3>${esc(P("مسيرة جديدة","New career"))}</h3>
+          <p>${esc(P("دي هتبدأ مسيرة من الأول، والمسيرة اللي بتلعبها دلوقتي هتتشال خلاص. مفيش رجوع.","This starts a career from scratch and deletes the one you are playing. There is no undo."))}</p>
+          <div class="cs-choices">
+            <button class="cs-choice" id="csNewCancel"><span class="lbl">${esc(P("رجوع للمسيرة","Back to the career"))}</span></button>
+            <button class="cs-choice" id="csNewYes" style="color:var(--stamp);border-color:var(--stamp)"><span class="lbl">${esc(P("امسح وابدأ جديدة","Delete and start new"))}</span></button>
+          </div>`,b2=>{
+            b2.querySelector("#csNewCancel").onclick=()=>render();
+            b2.querySelector("#csNewYes").onclick=()=>{state=null;try{localStorage.removeItem(KEY);}catch(e){}renderStart();};
+          });
+      };
       const sv=box.querySelector("#csSaveCareer");
       if(sv)sv.onclick=()=>saveCareerResult();
       const bd=box.querySelector("#csBoard");
