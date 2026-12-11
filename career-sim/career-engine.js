@@ -1112,6 +1112,25 @@ function reportNode(s){return s.lastReport;}
    نادي تاني بينافس، أو نادي مش قادر يدفع، أو اختيار بين مرتب ومقدم. */
 /* شكل التفاوض بيتحدد من الموقف: نادي تاني بيزاحم، نادي مش قادر يدفع،
    نادي عارض عليك اختيار بين مرتب ومقدم، أو تفاوض عادي. */
+/* أرقام كل شكل: الطلب، ونسبة المقدم، وبند التحرير */
+const NEGO_SHAPES={
+  money:{ask:[0.95,1.2,1.55],bonus:[1,1,1],rel:[1,1,1]},
+  bonus:{ask:[1.25,0.95,1.05],bonus:[0.4,2.2,1],rel:[1,1,0.6]},
+  poor:{ask:[0.9,0.95,1.4],bonus:[1,1,1],rel:[1,0.55,1]},
+  war:{ask:[1.35,1.0,1.15],bonus:[1,1,1],rel:[1,1,1]}
+};
+/* فرصة قبول النادي لاختيار معين — نفس الحساب اللي بيحسم التفاوض،
+   فالكارت يقدر يقول أي خيار أرجح بدل ما يخمّن. */
+function negoChance(s,p,i,shape){
+  const SH=NEGO_SHAPES[shape]||NEGO_SHAPES.money;
+  const a=s.agent||{greed:1,rel:50};
+  const ask=SH.ask[i]||1.2;
+  const band=p.ctx==="offer"?budgetOfOffer(p.offer):budgetFor(clubStrength(s.club.league,s.club.idx));
+  const eff=ask*(1+(a.greed-1)*0.9);
+  const tol=0.8+band*0.11;
+  const promise=(shape==="poor"&&i===0)?promiseAvailable(s):(!!p.promiseAsk&&promiseAvailable(s));
+  return clamp(0.95-(eff-tol)*1.1+s.rep/350+(a.rel-50)/300-(promise?.07:0),0.05,0.95);
+}
 function negoShape(s,p){
   if(!p||p.ctx!=="offer")return "money";
   const band=budgetOfOffer(p.offer);
@@ -1162,10 +1181,22 @@ function negoNode(s){
     :(shape==="war")?"There is another club at the same level waiting on your answer, and both know about each other."
     :"";
   const feeLine=fee?LB2(()=>"نصيب وكيلك من الصفقة "+money(fee,false,oc)+".",()=>"Your agent's cut is "+money(fee,true,oc)+"."):"";
-  return {kind:"nego",title:LB2(()=>"التفاوض على العقد",()=>"Negotiating the contract"),
+  /* أي اختيار أرجح؟ من نفس حساب الفرصة، مش من رقم ثابت. لو الفرق بينهم
+     أقل من ٨ نقاط مفيش خيار أرجح، والكارت مابيبرزش حاجة. */
+  const odds=[0,1,2].map(i=>negoChance(s,p,i,shape));
+  const best=odds.indexOf(Math.max(...odds));
+  const spread=Math.max(...odds)-Math.min(...odds);
+  const rec=(spread>=0.08)?best:null;
+  const why=rec==null?"":(rec===0
+    ?LB2(()=>"الحساب بيقول الطلب الأقل هو الأرجح هنا — النادي مش هيدفع أكتر من كده.",()=>"The maths says the smallest ask is the likeliest here — the club will not go higher.")
+    :(rec===1
+      ?LB2(()=>"الطلب المتوسط هو الأرجح هنا — مش عالي لدرجة إنهم يسيبوك.",()=>"The middle ask is the likeliest here — high enough to matter, not enough to lose them.")
+      :LB2(()=>"النادي قادر يدفع ووكيلك في ضهرك — الطلب الكبير هو الأرجح هنا.",()=>"The club can pay and your agent is behind you — the big ask is the likeliest here.")));
+  const noteLine=intro?LB2(()=>intro+(why?(" "+why.__l[0]):""),()=>introEn+(why?(" "+why.__l[1]):"")):why;
+  return {kind:"nego",best:rec,title:LB2(()=>"التفاوض على العقد",()=>"Negotiating the contract"),
     sub:p.ctx==="offer"?D("عرض من ","Offer from ")+(EN()&&p.offer.clubEn?p.offer.clubEn:p.offer.club):D("تجديد مع ","Renewal at ")+nm(s.club.league,s.club.idx),
     text:p.text,
-    note:intro?LB2(()=>intro,()=>introEn):"",
+    note:noteLine,
     fee:feeLine,
     shape,
     choices:lines.map(([ar,en,sa,se])=>({label:LB2(()=>ar,()=>en),sub:LB2(()=>sa,()=>se)}))};
@@ -1177,21 +1208,14 @@ function resolveNego(s,i){
   const oc=(s.pending&&s.pending.offer&&s.pending.offer.cur)||CUR_NOW;
   const p=s.pending, a=s.agent||{greed:1,rel:50};
   const shape=p.negoShape||"money";
-  /* كل شكل تفاوض بيحوّل الاختيار لثلاث حاجات: الطلب، ونسبة المقدم، وبند التحرير */
-  const SHAPES={
-    money:{ask:[0.95,1.2,1.55],bonus:[1,1,1],rel:[1,1,1]},
-    bonus:{ask:[1.25,0.95,1.05],bonus:[0.4,2.2,1],rel:[1,1,0.6]},
-    poor:{ask:[0.9,0.95,1.4],bonus:[1,1,1],rel:[1,0.55,1]},
-    war:{ask:[1.35,1.0,1.15],bonus:[1,1,1],rel:[1,1,1]}
-  };
-  const SH=SHAPES[shape]||SHAPES.money;
+  const SH=NEGO_SHAPES[shape]||NEGO_SHAPES.money;
   const ask=SH.ask[i]||1.2;
   const band=p.ctx==="offer"?budgetOfOffer(p.offer):budgetFor(clubStrength(s.club.league,s.club.idx));
   const eff=ask*(1+(a.greed-1)*0.9);            // الوكيل المادي بيرفع الطلب
   const tol=0.8+band*0.11;                       // تحمّل النادي حسب ميزانيته
   /* «أقبل أقل مقابل دور مضمون» هو الوعد المكتوب، و«أستخدم العرض التاني» بيحرّك النادي التاني */
   const promise=(shape==="poor"&&i===0)?promiseAvailable(s):(!!p.promiseAsk&&promiseAvailable(s));
-  const ch=clamp(0.95-(eff-tol)*1.1+s.rep/350+(a.rel-50)/300-(promise?.07:0),0.05,0.95);
+  const ch=negoChance(s,p,i,shape);
   const roll=Math.random();
   let wage, msg, kind="good";
   if(roll<ch){

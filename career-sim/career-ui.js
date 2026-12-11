@@ -556,20 +556,20 @@ function modalFor(n){
   if(n.kind==="decision")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices)};
   if(n.kind==="decideRetire")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices)};
   if(n.kind==="shirt")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices)};
-  if(n.kind==="winter")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices,1)};
+  if(n.kind==="winter")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices,n.best)};
   if(n.kind==="req")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices)};
-  if(n.kind==="moment")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices,1)};
-  if(n.kind==="nego")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}${n.note?"<br>"+esc(n.note):""}${n.fee?"<br><span class=\"sub\">"+esc(n.fee)+"</span>":""}</p>`+choiceList(n.choices,1)};
-  if(n.kind==="contract")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.sub||"")} ${esc(n.text||"")}</p>`+choiceList(n.choices,1)};
-  if(n.kind==="aftercareer")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices,0)};
+  if(n.kind==="moment")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices,n.best)};
+  if(n.kind==="nego")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}${n.note?"<br>"+esc(n.note):""}${n.fee?"<br><span class=\"sub\">"+esc(n.fee)+"</span>":""}</p>`+choiceList(n.choices,n.best)};
+  if(n.kind==="contract")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.sub||"")} ${esc(n.text||"")}</p>`+choiceList(n.choices,n.best)};
+  if(n.kind==="aftercareer")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices,n.best)};
   if(n.kind==="loanterms"){
     return {html:`<h3>${esc(n.title)}</h3><p class="cs-say">${esc(n.sub||"")}</p><div class="cs-report">`+
-      (n.lines||[]).map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`+choiceList(n.choices,0)};
+      (n.lines||[]).map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`+choiceList(n.choices,n.best)};
   }
   if(n.kind==="nt"){
     return {html:`<h3>${esc(n.title)}</h3>`+(n.sub?`<p>${esc(n.sub)}</p>`:"")+
       ((n.lines||[]).length?`<div class="cs-report">`+n.lines.map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`:"")+
-      choiceList(n.choices,0)};
+      choiceList(n.choices,n.best)};
   }
   if(n.kind==="report"){
     const st=n.stats||{};
