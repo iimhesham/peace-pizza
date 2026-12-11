@@ -1946,7 +1946,7 @@ function choose(s,i){
   if(p.kind==="req")return resolveRequest(s,i);
   if(p.kind==="loanterms")return loanChoose(s,i);
   if(p.kind==="decision"){
-    const d=DECISIONS.find(x=>x.id===p.decisionId);
+    const d=DECISIONS_LIST().find(x=>x.id===p.decisionId);
     const o=d&&d.options[i];
     if(o){
       applyDecision(s,o,d);
@@ -2904,7 +2904,9 @@ function closeBallot(s,t){
 }
 
 /* ---------- القرارات الواقعية (٦١ موقف من ورقة البحث) ---------- */
-const DECISIONS=(root.CS_DECISIONS)||[];
+/* قايمة القرارات بتتقرا وقت الاستخدام مش وقت التحميل: الملف الثقيل (٦٦ كيلو
+   مضغوط) بيتحمّل بعد أول رسم، فمفيش سبب يوقف أول شاشة عشانه. */
+function DECISIONS_LIST(){return (root.CS_DECISIONS)||[];}
 const GULF_CODES=["SA","AE","QA","KW","BH","OM"];
 function inGulf(s){return GULF_CODES.indexOf(clubCountry(s.club.league))>=0;}
 function inEurope(s){return confOf(s.club.league)==="UEFA";}
@@ -2950,7 +2952,7 @@ function decOpen(s,d){
   return true;
 }
 function pickDecision(s){
-  const pool=DECISIONS.filter(d=>decOpen(s,d));
+  const pool=DECISIONS_LIST().filter(d=>decOpen(s,d));
   if(!pool.length)return null;
   const ok=pool.filter(d=>chance((d.trig&&d.trig.chance)||1));
   if(!ok.length)return null;
@@ -3154,7 +3156,7 @@ function resolveRetire(s,i){
   return node(s);
 }
 function decisionNode(s){
-  const d=DECISIONS.find(x=>x.id===s.pending.decisionId);
+  const d=DECISIONS_LIST().find(x=>x.id===s.pending.decisionId);
   /* البوابة بتتراجع وقت العرض كمان، مش وقت الطابور بس:
      لو حالته اتغيرت والشرط مابقاش ينطبق، الكارت بيتشال في السكوت
      والمسيرة بتكمل — بدل ما يسألوه عن جواز وهو مش متجوز. */
@@ -5162,7 +5164,7 @@ const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebas
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,worldField,worldCandidateSeason,ballotCriteria,runBallot,ballotLine,ballotBlock,BALLOT_JURY,BALLOT_VOTERS,BALLOT_SHORTLIST,BALLOT_FIELD,BALLOT_POOL,
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
-  DECISIONS,decisionNode,decDeltaText,pickDecision,applyDecision,inGulf,inEurope,GULF_CODES,clubCountryOf:clubCountry,wcField,ntTourField,ntTourOpponent,NT_WC_SLOTS,NT_WC_POOL,NT_WC_HOSTS,NT_CAF_POOL,
+  DECISIONS:DECISIONS_LIST(),decisionNode,decDeltaText,pickDecision,applyDecision,inGulf,inEurope,GULF_CODES,clubCountryOf:clubCountry,wcField,ntTourField,ntTourOpponent,NT_WC_SLOTS,NT_WC_POOL,NT_WC_HOSTS,NT_CAF_POOL,
   SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
   decOpen,MOMENT_SCENES,momentScene,momentScenes,requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance,
   CUR_OF,CUR_NAME,FX,clubCountry,curFor,ntExitStage};

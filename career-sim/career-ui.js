@@ -538,7 +538,7 @@ function choiceList(choices,primaryAt){
     `<button class="cs-choice ${i===primaryAt?"primary":""}${c.short?" short":""}" data-i="${i}"><span class="lbl">`+
       `<span class="cs-ctitle">${esc(c.label)}${c.risk?` <span class="cs-risk">${esc(P("مخاطرة","risk"))}</span>`:""}</span>`+
       `${deltaChips(c)}`+
-      `${c.short?`<span class="sub cs-short">${esc(P("مش معاك تكفي — ناقص "+CS.money(c.short,false)+" (هتعمل نسخة أصغر)","Short "+CS.money(c.short,true)+" — you would do a smaller version"))}</span>`:""}`+
+      `${c.short?`<span class="sub cs-short">${esc(P("فلوسك مش مكفية — ناقص "+CS.money(c.short,false)+" (هتعمل نسخة أصغر)","Short "+CS.money(c.short,true)+" — you would do a smaller version"))}</span>`:""}`+
     `</span></button>`).join("")+`</div>`;
 }
 
