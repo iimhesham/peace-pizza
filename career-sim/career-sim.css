@@ -445,6 +445,8 @@ html.cs-en .cs-selfbtn{font-size:.54rem;letter-spacing:.03em}
   padding:0 8px;cursor:pointer;text-transform:uppercase;box-shadow:var(--card-shadow)}
 .cs-langbtn::after,.cs-themebtn::after{content:"";position:absolute;inset:-2px}
 .cs-langbtn:hover{background:var(--paper)}
+/* زرار «رأيك» كان فوق زرار اللغة بالظبط (نفس right:6px) فمكانش بيتضغط على الموبايل */
+#csFbBtn{right:98px;min-width:46px;padding:0 6px;font-size:11px;letter-spacing:.04em}
 /* زرار الثيم جنب زرار اللغة — بيفتح قايمة الأربعة */
 .cs-themebtn{position:absolute;top:8px;right:52px;z-index:7;
   width:40px;height:40px;display:grid;place-items:center;
