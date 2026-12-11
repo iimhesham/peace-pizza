@@ -1099,43 +1099,70 @@ function variantTone(v){
   return t;
 }
 /* نص النتيجة الوحشة: بيقول المحور اللي اتدفع تمنه، مش جملة عامة. */
-const BAD_AXIS={
-  m:["قلّت دقايقك والفرصة اللي كان القرار مفتوح عشانها عدّت.","Your minutes dropped and the chance the decision was meant to buy went by."],
-  t:["المدرب قفل الباب عليك، والثقة اللي كانت بتتبني بقت بتتخصم.","The coach shut the door, and the trust that was building started coming off."],
-  f:["جسمك دفع التمن، واللياقة اللي وعدت بيها ما وصلتش.","Your body paid the bill, and the sharpness you counted on never came."],
-  r:["سمعتك اتهزّت، والكلام عنك بقى غير اللي كنت عايزه.","Your name took the hit, and the way people talk about you changed."],
-  k:["قيمتك في السوق نزلت، والعروض بقت أقل من اللي كنت متوقع.","Your market value fell, and the offers came in under what you expected."],
-  $:["الفلوس اللي حسبتها ما وصلتش، والحساب طلع غير اللي قعدت تحسبه.","The money you counted on did not arrive, and the sum came out different."],
-  h:["الضغط كلّفك راحتك، والقرار فضل قاعد في دماغك.","The pressure cost you your peace, and the decision stayed in your head."]
-};
+
 const GOOD_AXIS={
-  m:["الدقايق اللي كان القرار مفتوح عشانها وصلت، والمكان في الفريق ثبت.","The minutes the decision was meant to buy arrived, and your place settled."],
-  t:["المدرب بقى واثق فيك أكتر، والقرار بان إنه كان صح.","The coach trusts you more, and the call looks right."],
-  f:["جسمك مسك، واللياقة اللي وعدت بيها جت في وقتها.","Your body held, and the sharpness you counted on came when it mattered."],
-  r:["سمعتك طلعت أحسن من اللي كنت متوقع.","Your name came out better than you expected."],
-  k:["قيمتك في السوق زادت، والعروض بقت أعلى.","Your market value rose, and the offers got bigger."],
-  $:["الفلوس اللي حسبتها وصلت، والحساب طلع في صالحك.","The money you counted on arrived, and the sum came out in your favour."],
-  h:["القرار ريّح دماغك، والضغط اللي كنت خايف منه ما جاش.","The decision settled your head, and the pressure you feared never came."]
+  m:[["الدقايق اللي كان القرار مفتوح عشانها وصلت، والمكان في الفريق ثبت.","The minutes the decision was meant to buy arrived, and your place settled."],
+     ["المدرب حطّك في القايمة كل أسبوع، والدقايق بقت أرقام مش وعود.","The coach put you on the sheet every week, and the minutes became numbers, not promises."],
+     ["الفرصة اللي كنت مستنيها جت في التوقيت الصح، وإنت كنت جاهز لها.","The chance came at the right time, and you were ready for it."]],
+  t:[["المدرب بقى واثق فيك أكتر، والقرار بان إنه كان صح.","The coach trusts you more, and the call looks right."],
+     ["الجهاز بقى يحسبك من الأساسيين، والكلام في التمرين اتغير.","The staff count you as a starter now, and the way they talk in training changed."],
+     ["اللي كان شايفك بعيد بقى بيسأل عليك، والثقة رجعت من الباب اللي دخلت منه.","Whoever had written you off is asking about you again, and the trust came back through the same door."]],
+  f:[["جسمك مسك، واللياقة اللي وعدت بيها جت في وقتها.","Your body held, and the sharpness you counted on came when it mattered."],
+     ["التحمل رجع، وبقيت بتخلص الماتش بنفس السرعة اللي بدأت بيها.","The stamina came back, and you finish matches at the pace you started them."],
+     ["مفيش إصابة جديدة، والنادي لاحظ الفرق في التمرين.","No new injury, and the club noticed the difference in training."]],
+  r:[["سمعتك طلعت أحسن من اللي كنت متوقع.","Your name came out better than you expected."],
+     ["الكلام عنك بقى عن الشغل مش عن المشاكل.","People talk about your work now, not your problems."],
+     ["الصحافة بقت تذكرك في سياق تاني خالص.","The press mention you in a completely different context now."]],
+  k:[["قيمتك في السوق زادت، والعروض بقت أعلى.","Your market value rose, and the offers got bigger."],
+     ["الوكلاء بيسألوا عنك، والرقم اللي بيتقال في الغرفة بقى أكبر.","Agents are asking about you, and the number in the room got bigger."],
+     ["الناس اللي كانت بتفاصلك على القرش بقت بتدفع.","The people who haggled over every penny are paying now."]],
+  $:[["الفلوس اللي حسبتها وصلت، والحساب طلع في صالحك.","The money you counted on arrived, and the sum came out in your favour."],
+     ["الحساب اتحل من غير خصومات، والرقم اللي في إيدك هو اللي اتفقتم عليه.","The account settled with no deductions, and the number in your hand is the one you agreed."],
+     ["اللي كان معلّق على النادي خلص، ودخل في ميزانيتك.","What the club owed cleared, and it went into your budget."]],
+  h:[["القرار ريّح دماغك، والضغط اللي كنت خايف منه ما جاش.","The decision settled your head, and the pressure you feared never came."],
+     ["نمّت مرتاح، والكورة رجعت حاجة بتعملها وإنت مبسوط.","You slept easy, and football went back to being something you do happily."],
+     ["اللي كان شاغلك فضل ورا، والموسم مشي أهدى مما كنت متوقع.","What was weighing on you stayed behind, and the season went calmer than you expected."]]
+};
+const BAD_AXIS={
+  m:[["قلّت دقايقك والفرصة اللي كان القرار مفتوح عشانها عدّت.","Your minutes dropped and the chance the decision was meant to buy went by."],
+     ["قعدت على الدكة أكتر ما لعبت، والموسم مشي من غير أرقام.","You sat more than you played, and the season went by without numbers."],
+     ["اللي كان بيتحسبلك بقى بيتحسب على غيرك.","What used to be credited to you is being credited to someone else."]],
+  t:[["المدرب قفل الباب عليك، والثقة اللي كانت بتتبني بقت بتتخصم.","The coach shut the door, and the trust that was building started coming off."],
+     ["الجهاز بقى يشوفك مشكلة، والكلام في التمرين بقى أقل.","The staff see you as a problem now, and the talking in training got quieter."],
+     ["بقيت آخر واحد بيسألوه، واللي كان بيديك فرصة بقى بيطنّش.","You are the last one they ask now, and whoever used to give you a chance looks past you."]],
+  f:[["جسمك دفع التمن، واللياقة اللي وعدت بيها ما وصلتش.","Your body paid the bill, and the sharpness you counted on never came."],
+     ["الإصابة رجعت في نفس المكان، والطبيب بقى بيقول كلام تاني.","The injury came back in the same place, and the doctor is saying something different."],
+     ["بقيت بتخلص الماتش وإنت مش قادر تجري زي الأول.","You finish matches unable to run the way you used to."]],
+  r:[["سمعتك اتهزّت، والكلام عنك بقى غير اللي كنت عايزه.","Your name took the hit, and the way people talk about you changed."],
+     ["اللي كان بيدافع عنك بقى بيسكت، واللي كان بيهاجمك بقى أعلى صوت.","Whoever defended you went quiet, and whoever attacked you got louder."],
+     ["بقى فيه سؤال عنك في كل مؤتمر، ومش السؤال اللي تحبه.","There is a question about you at every press conference, and it is not the one you like."]],
+  k:[["قيمتك في السوق نزلت، والعروض بقت أقل من اللي كنت متوقع.","Your market value fell, and the offers came in under what you expected."],
+     ["الرقم اللي بيتقال في الغرفة بقى أقل، والوكلاء بقوا بيسألوا بالعافية.","The number in the room dropped, and the agents ask reluctantly now."],
+     ["اللي كان بيفاصلك بقى بيقول لك خد اللي ييجي.","Whoever used to negotiate with you now says take whatever comes."]],
+  $:[["الفلوس اللي حسبتها ما وصلتش، والحساب طلع غير اللي قعدت تحسبه.","The money you counted on did not arrive, and the sum came out different."],
+     ["خصموا اللي كانوا وعدوا بيه، والرقم اللي في إيدك مش هو اللي اتفقتم عليه.","They took off what they promised, and the number in your hand is not the one you agreed."],
+     ["المستحقات فضلت معلّقة، والمصاريف مشيت من جيبك.","What the club owed stayed hanging, and the bills came out of your pocket."]],
+  h:[["الضغط كلّفك راحتك، والقرار فضل قاعد في دماغك.","The pressure cost you your peace, and the decision stayed in your head."],
+     ["بقيت بتفكر في القرار وإنت في التمرين، وده بان على شغلك.","You think about the decision during training, and it shows in your work."],
+     ["اللي كان المفروض يريّحك بقى حاجة بتتعبك كل يوم.","What was meant to settle you became something that tires you every day."]]
 };
 /* النص المكتوب في الداتا بيوصف نهاية واحدة بس (ساعات حلوة وساعات وحشة).
    بنقرا كلماته ونحطّه على الجهة اللي بيوصفها، والجهة التانية بتاخد سطر من محورها. */
 const NEG_WORDS=/(إيقاف|فشل|فشلت|خسر|خسارة|ندم|ضيّع|ضاع|اتظلم|باظ|اتأذ|إصابة|ما وصلش|ما جاش|مش ه|بطل|ساب|بقت أقل|بقت تساوي أقل|بيسيبوا بدري)/;
-function axisLine(tbl,dd,neg){
+/* السطر بيتغير مع كل مرة: المحور + رقم الموسم + الكارت، فمفيش جملة بترجع بنفس شكلها،
+   والقرار الواحد بياخد كلام مختلف في كل مسيرة. */
+function axisLine(tbl,dd,neg,s,seed){
   const d=dd.d||{};
-  let best=null,bv=neg?0:0;
+  let best=null,bv=0;
   for(const k in tbl){const v=+d[k]||0;if(neg?(v<bv):(v>bv)){bv=v;best=k;}}
-  return tbl[best]||tbl.h;
+  const pool=tbl[best]||tbl.h;
+  const n=(Math.abs(Math.round((seed||0)+(s&&s.season||0)*7+(dd.title?dd.title.length:0)))+ (neg?1:0))%pool.length;
+  return pool[n];
 }
-function badOutFor(dd){
-  const d=dd.d||{};
-  let worst=null,wv=0;
-  for(const k in BAD_AXIS){const v=+d[k]||0;if(v<wv){wv=v;worst=k;}}
-  const line=BAD_AXIS[worst]||BAD_AXIS.h;
-  return line;
+function badOutFor(dd,s){
+  return axisLine(BAD_AXIS,dd,true,s,dd.seed||0);
 }
-/* لو القرار مالوش variants مكتوبة، بنبني نسختين من نفس تأثيره: وحدة لينة ووحدة قاسية.
-   النتيجة اللي بتظهر بتتحسم بحالة اللاعب في pickVariant، مش بترتيب ثابت. */
-function delayedVariants(dd){
+function delayedVariants(s,dd){
   if(dd.variants&&dd.variants.length)return dd.variants;
   const d=dd.d||{};
   const good={},bad={};
@@ -1145,12 +1172,16 @@ function delayedVariants(dd){
     bad[k]=v>0?Math.round(v*0.6*100)/100:Math.round(v*1.6*100)/100;
   }
   const written=dd.out?(Array.isArray(dd.out)?dd.out:null):null;
-  const writtenAr=written?written[0]:dd.delayed;
+  const writtenAr=written?written[0]:(dd.delayed||"").trim()||null;
   const writtenEn=written?written[1]:null;
   const neg=writtenAr?NEG_WORDS.test(writtenAr):false;
-  const g=axisLine(GOOD_AXIS,dd,false), b=axisLine(BAD_AXIS,dd,true);
-  const goodOut=neg?[g[0],g[1]]:[writtenAr||g[0],writtenEn||g[1]];
-  const badOut =neg?[writtenAr||b[0],writtenEn||b[1]]:[b[0],b[1]];
+  const seed=(dd.seed||0);
+  const g=axisLine(GOOD_AXIS,dd,false,s,seed), b=axisLine(BAD_AXIS,dd,true,s,seed);
+  /* لو الكارت مالوش نص مكتوب، السطر بيتقال باسم الكارت عشان مايتكررش في كارت تاني */
+  const tagAr=dd.title?" («"+dd.title+"»)":"", tagEn=dd.titleEn?" ("+dd.titleEn+")":"";
+  const pGood=[g[0]+tagAr,g[1]+tagEn], pBad=[b[0]+tagAr,b[1]+tagEn];
+  const goodOut=neg?pGood:[(writtenAr||pGood[0]),(writtenEn||pGood[1])];
+  const badOut =neg?[(writtenAr||pBad[0]),(writtenEn||pBad[1])]:pBad;
   return [
     {w:5,d:good,out:goodOut,tone:1},
     {w:5,d:bad,out:badOut,tone:-1}
@@ -2356,7 +2387,7 @@ function choose(s,i){
       pushLog(s,LB2(()=>"قرار: "+d.title+".",()=>"Decision: "+txEn(d.titleEn||d.title)+"."),"choice");
       if(o.delayed){
         s.delayed=s.delayed||[];
-        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title,titleEn:d.titleEn,out:o.out,variants:o.variants});
+        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title,titleEn:d.titleEn,out:o.out,variants:o.variants,seed:(s.season||0)+(i||0)});
       }
     }
     return finishPeriod(s);
@@ -4530,7 +4561,7 @@ function endSeason(s){
     s.delayed=s.delayed.filter(x=>x.at>s.season);
     for(const dd of due){
       let dv=null;
-      const vs=delayedVariants(dd);
+      const vs=delayedVariants(s,dd);
       if(vs&&vs.length){dv=pickVariant(s,vs);}
       const eff=(dv&&dv.d)||dd.d||{};
       const half={};for(const k in eff)half[k]=eff[k]*.5;
