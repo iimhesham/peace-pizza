@@ -96,8 +96,8 @@ html[data-theme="dark"] body::before{opacity:.06;mix-blend-mode:screen}
 
 /* الهيدر ما يزاحمش زر اللغة (أعلى اليمين) */
 .cs-head .cs-badge{margin-inline-start:150px;max-width:calc(100% - 262px);white-space:normal;line-height:1.35}
-.cs-head .cs-title{margin-top:6px;padding-inline-start:150px}
-.cs-head .cs-sub{padding-inline-start:150px;padding-inline-end:100px}
+.cs-head .cs-title{margin-top:26px;padding-inline-start:0}
+.cs-head .cs-sub{padding-inline-start:0;padding-inline-end:0}
 /* الإنجليزي في هيدر عربي: العنوان اللاتيني يتكتب من الشمال بعيد عن الزراير */
 html[lang="en"] .cs-head .cs-title{direction:ltr;text-align:start;justify-self:start;margin-inline-end:auto;margin-right:150px;max-width:calc(100% - 158px)}
 html[lang="en"] .cs-head .cs-back{justify-self:start}
