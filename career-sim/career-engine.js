@@ -1187,11 +1187,14 @@ function negoNode(s){
   const best=odds.indexOf(Math.max(...odds));
   const spread=Math.max(...odds)-Math.min(...odds);
   const rec=(spread>=0.08)?best:null;
-  const why=rec==null?"":(rec===0
-    ?LB2(()=>"الحساب بيقول الطلب الأقل هو الأرجح هنا — النادي مش هيدفع أكتر من كده.",()=>"The maths says the smallest ask is the likeliest here — the club will not go higher.")
-    :(rec===1
-      ?LB2(()=>"الطلب المتوسط هو الأرجح هنا — مش عالي لدرجة إنهم يسيبوك.",()=>"The middle ask is the likeliest here — high enough to matter, not enough to lose them.")
-      :LB2(()=>"النادي قادر يدفع ووكيلك في ضهرك — الطلب الكبير هو الأرجح هنا.",()=>"The club can pay and your agent is behind you — the big ask is the likeliest here.")));
+  /* السبب بيوصف الطلب نفسه، مش مكانه في القايمة: الخيار اللي في النص في شكل
+     «مرتب مقابل مقدم» بيبقى أقل طلب، فالكلام عن «الطلب المتوسط» كان غلط. */
+  const askMul=rec==null?1:((NEGO_SHAPES[shape]||NEGO_SHAPES.money).ask[rec]||1.2);
+  const why=rec==null?"":(askMul<1
+    ?LB2(()=>"الأرجح هنا الخيار اللي طلبه أقل من العرض — الصفقة شبه مضمونة.",()=>"The likeliest here is the choice that asks under the offer — the deal is nearly safe.")
+    :(askMul<=1.15
+      ?LB2(()=>"الأرجح هنا الخيار القريب من العرض — مش بيطمع لدرجة إنهم يسيبوك.",()=>"The likeliest here is the choice close to the offer — not greedy enough to lose them.")
+      :LB2(()=>"الأرجح هنا الخيار اللي طلبه أعلى — النادي قادر يدفع ووكيلك في ضهرك.",()=>"The likeliest here is the higher ask — the club can pay and your agent is behind you.")));
   const noteLine=intro?LB2(()=>intro+(why?(" "+why.__l[0]):""),()=>introEn+(why?(" "+why.__l[1]):"")):why;
   return {kind:"nego",best:rec,title:LB2(()=>"التفاوض على العقد",()=>"Negotiating the contract"),
     sub:p.ctx==="offer"?D("عرض من ","Offer from ")+(EN()&&p.offer.clubEn?p.offer.clubEn:p.offer.club):D("تجديد مع ","Renewal at ")+nm(s.club.league,s.club.idx),
