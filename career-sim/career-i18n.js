@@ -635,7 +635,7 @@ const TXEN={
 "خروج مع الصحاب":"Out with friends",
 "سعادة تزيد \u0001 · عقلية تزيد \u0001":"Happiness +\u0001 · mentality +\u0001",
 "أقعد أرتاح":"Stay in and rest",
-"مش استخدمت كل قراراتك في الفترة.":"You didn't use all your decisions this period.",
+"ما استخدمتش كل قراراتك في الفترة.":"You didn't use all your decisions this period.",
 "يلعب مصاب: حقنة ولا راحة؟":"Playing injured: injection or rest?",
 "كاحل بيوجع. الدكتور بيقول \"التهاب، محتاج \u0001 أسابيع راحة\". المدرب بيقول \"عندنا ماتش مهم الأسبوع الجاي\". النادي عارض عليه حقنة كورتيزون عشان يلعب.":"Your ankle hurts. The doctor says inflammation and \u0001 weeks off. The coach says there is a big game next week. The club offers a cortisone injection so you can play.",
 "ياخد الحقنة ويلعب":"Take the injection and play",

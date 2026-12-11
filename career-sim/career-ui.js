@@ -350,9 +350,10 @@ function honoursModal(){
       <table class="cs-hist"><thead><tr><th>${esc(P("الموسم","Season"))}</th><th>${esc(P("البطولة","Honour"))}</th><th>${esc(P("مع","With"))}</th></tr></thead><tbody>${body}</tbody></table>`;
   };
   const empty=`<div class="cs-line" style="margin-top:10px">${esc(P("لسه مفيش حاجة في الخزنة. أول بطولة أو جايزة تاخدها هتتسجل هنا باسمها وموسمها والنادي اللي كنت فيه.","Nothing in the cabinet yet. Your first trophy or award lands here, with its season and the club you were at."))}</div>`;
-  const head=h.total?`<p>${esc(P("كل اللي كسبته في المسيرة، الأحدث الأول.","Everything you have won, newest first."))}</p>`:"";
+  const any=(h.club||[]).length+(h.nat||[]).length+(h.awards||[]).length>0;
+  const head=any?`<p>${esc(P("كل اللي كسبته في المسيرة، الأحدث الأول.","Everything you have won, newest first."))}</p>`:"";
   openModal(`<h3>${esc(P("خزنة البطولات والجوايز","Honours"))}</h3><div style="max-height:calc(100vh - 210px);overflow-y:auto;-webkit-overflow-scrolling:touch">${head}
-    ${h.total?sec(P("بطولات الأندية","Club trophies"),h.club,"trophy")+sec(P("بطولات المنتخب","National trophies"),h.nat,"trophy")+sec(P("الجوايز الفردية","Individual awards"),h.awards,"award"):empty}</div>
+    ${any?sec(P("بطولات الأندية","Club trophies"),h.club,"trophy")+sec(P("بطولات المنتخب","National trophies"),h.nat,"trophy")+sec(P("الجوايز الفردية","Individual awards"),h.awards,"award"):empty}</div>
     <div class="cs-sheet-footer"><button class="cs-big" id="csHonBack">${esc(P("رجوع لملفك","Back to your file"))}</button></div>`,box=>{
     const b=box.querySelector("#csHonBack");
     if(b)b.onclick=()=>closeModal();
@@ -419,8 +420,8 @@ function focusLabel(id){
 function developmentModal(){
   const p=CS.developmentPreview(state);
   const trainerCosts=P(CS.money(p.cost,false),CS.money(p.cost,true));
-  const rows=Object.entries(CS.DEV_FOCUS).map(([id,f])=>`<button class="cs-choice${id===p.focus?" primary":""}" data-focus="${id}" aria-pressed="${id===p.focus}" ${p.locked||p.changed||id===p.focus?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(focusLabel(id))}</span><span class="sub">${esc(P(f.arHint,f.enHint))}</span></span></button>`).join("");
-  const help=p.changed?P("اختيارك اتسجل. تقدر تغيّره الفترة الجاية.","Focus set. You can change it next period."):P("اختار خطة للفترة. هتفضل مكملة لحد ما تغيّرها.","Set a focus for this period. It stays until you change it.");
+  const rows=Object.entries(CS.DEV_FOCUS).map(([id,f])=>`<button class="cs-choice${id===p.focus?" primary":""}" data-focus="${id}" aria-pressed="${id===p.focus}" ${p.locked||p.changed||id===p.focus?"disabled":""} style="${p.locked||p.changed?DIS:""}><span class="lbl"><span class="cs-ctitle">${esc(focusLabel(id))}</span><span class="sub">${esc(P(f.arHint,f.enHint))}</span></span></button>`).join("");
+  const help=p.locked?P("خطة الفترة دي مقفولة — اختيارك اتسجل، وتقدر تغيّره أول الفترة الجاية.","Your focus is locked for this period — it is set, and you can change it at the start of the next one."):(p.changed?P("اختيارك اتسجل. تقدر تغيّره الفترة الجاية.","Focus set. You can change it next period."):P("اختار خطة للفترة. هتفضل مكملة لحد ما تغيّرها.","Set a focus for this period. It stays until you change it."));
   const coach=CS.managerRead(state);
   const trainer=P("مدرب خاص", "Personal trainer");
   const active=P("شغّال", "On");
@@ -970,6 +971,9 @@ function listLine(items,n,en,arUnit,enUnit){
 }
 
 /* ---------- اعملها بنفسك ---------- */
+/* الزر المقفول لازم يبان مقفول: الملف الستايل بيتحكم فيه حد تاني، فالحالة بتيجي inline */
+const DIS="opacity:.42;filter:grayscale(.55)";
+function dis(on){return on?DIS:"";}
 function selfModal(){
   const s=state;
   const left=(s.selfLeft==null?CS.SELF_PER_PERIOD:s.selfLeft);
@@ -977,7 +981,7 @@ function selfModal(){
   const html=`<h3>${esc(P("اعملها بنفسك","Do it yourself"))}</h3>
     <p class="cs-hint">${esc(left>0?P("الطاقة تسمح بـ "+left+" كمان في الفترة دي","Your body can take "+left+" more this period"):(s.energy<15?P("جسمك خلص — ارتاح الأول","You are empty — rest first"):P("خلصت حاجزك في الفترة دي","You are done for this period")))}</p>`+
     `<div class="cs-choices">`+CS.SELF.map(a=>
-      `<button class="cs-choice" data-self="${a.id}" ${dis?"disabled":""}><span class="lbl">${esc(a.label)}<span class="sub">${esc(a.cost)}</span></span></button>`).join("")+`</div>`+
+      `<button class="cs-choice" data-self="${a.id}" ${dis?"disabled":""} style="${dis?DIS:""}"><span class="lbl">${esc(a.label)}<span class="sub">${esc(a.cost)}</span></span></button>`).join("")+`</div>`+
     `<button class="cs-big" id="csSelfClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`;
   openModal(html,box=>{
     box.querySelectorAll("[data-self]").forEach(el=>el.onclick=()=>{
@@ -995,7 +999,7 @@ function postModal(){
     <p class="cs-hint">${(s.followers||0)>0?CS_T("post.followers",{n:fmtNum(s.followers)}):CS_T("post.unknown")} · `+
     `${esc(done?P("نزلت بوست الموسم ده خلاص","You posted this season already"):P("عندك بوست واحد كل موسم","One post per season"))}</p>`+
     `<div class="cs-choices">`+CS.POSTS.map(p=>
-      `<button class="cs-choice" data-post="${p.id}" ${done?"disabled":""}><span class="lbl">${esc(p.label)}<span class="sub">${esc(p.desc||"")}</span></span></button>`).join("")+
+      `<button class="cs-choice" data-post="${p.id}" ${done?"disabled":""} style="${done?DIS:""}"><span class="lbl">${esc(p.label)}<span class="sub">${esc(p.desc||"")}</span></span></button>`).join("")+
     `</div><button class="cs-big" id="csSocClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`;
   openModal(html,box=>{
     box.querySelectorAll("[data-post]").forEach(el=>el.onclick=()=>{
@@ -1012,7 +1016,7 @@ function buyModal(){
     `<div class="cs-choices">`+CS.PURCHASES.map(it=>{
       const own=(s.items||[]).some(x=>x.id===it.id);
       const price=CS.priceOf(s,it), keep=CS.keepOf(s,it);
-      return `<button class="cs-choice" data-buy="${it.id}" ${(own||s.money<price)?"disabled":""}><span class="lbl">${esc(it.label)}${own?esc(P(" · اشتريتها"," · bought")):""}<span class="sub">${CS.money(price)}${keep?esc(P(" · مصاريف "+CS.money(keep,false)+" في السنة"," · costs "+CS.money(keep,true)+" a year")):""} · ${esc(it.desc||"")}</span></span></button>`;
+      return `<button class="cs-choice" data-buy="${it.id}" ${(own||s.money<price)?"disabled":""} style="${(own||s.money<price)?DIS:""}"><span class="lbl">${esc(it.label)}${own?esc(P(" · اشتريتها"," · bought")):""}<span class="sub">${CS.money(price)}${keep?esc(P(" · مصاريف "+CS.money(keep,false)+" في السنة"," · costs "+CS.money(keep,true)+" a year")):""} · ${esc(it.desc||"")}</span></span></button>`;
     }).join("")+`</div><button class="cs-big" id="csBuyClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`;
   openModal(html,box=>{
     box.querySelectorAll("[data-buy]").forEach(el=>el.onclick=()=>{

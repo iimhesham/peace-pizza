@@ -1217,7 +1217,7 @@ function negoChance(s,p,i,shape){
   const a=s.agent||{greed:1,rel:50};
   const ask=SH.ask[i]||1.2;
   const band=p.ctx==="offer"?budgetOfOffer(p.offer):budgetFor(clubStrength(s.club.league,s.club.idx));
-  const eff=ask*(1+(a.greed-1)*0.9);
+  const eff=ask<=1?ask:ask*(1+(a.greed-1)*0.9); // الجشع بيرفع الطلب العالي، ومايحوّلش طلب أقل من العرض لزيادة
   const tol=0.8+band*0.11;
   const promise=(shape==="poor"&&i===0)?promiseAvailable(s):(!!p.promiseAsk&&promiseAvailable(s));
   return clamp(0.95-(eff-tol)*1.1+s.rep/350+(a.rel-50)/300-(promise?.07:0),0.05,0.95);
@@ -1305,7 +1305,7 @@ function resolveNego(s,i){
   const SH=NEGO_SHAPES[shape]||NEGO_SHAPES.money;
   const ask=SH.ask[i]||1.2;
   const band=p.ctx==="offer"?budgetOfOffer(p.offer):budgetFor(clubStrength(s.club.league,s.club.idx));
-  const eff=ask*(1+(a.greed-1)*0.9);            // الوكيل المادي بيرفع الطلب
+  const eff=ask<=1?ask:ask*(1+(a.greed-1)*0.9); // الوكيل المادي بيرفع الطلب العالي بس
   const tol=0.8+band*0.11;                       // تحمّل النادي حسب ميزانيته
   /* «أقبل أقل مقابل دور مضمون» هو الوعد المكتوب، و«أستخدم العرض التاني» بيحرّك النادي التاني */
   const promise=(shape==="poor"&&i===0)?promiseAvailable(s):(!!p.promiseAsk&&promiseAvailable(s));
@@ -1314,9 +1314,19 @@ function resolveNego(s,i){
   let wage, msg, kind="good";
   if(roll<ch){
     wage=Math.min(p.base*eff,p.base*tol*1.25);
-    msg=LB2(()=>"النادي وافق على "+money(wage,false,oc)+" في السنة"+(a.greed>1.2?" بعد ما وكيلك شد الحبل.":"."),()=>
-      "The club agreed to "+money(wage,true,oc)+" a year"+(a.greed>1.2?" after your agent squeezed them.":"."));
+    /* الكلام لازم يوصف اللي حصل فعلًا: طلب أقل من العرض مابيتقالش عليه «شد الحبل» */
+    msg=wage<p.base
+      ?LB2(()=>"النادي وافق على "+money(wage,false,oc)+" في السنة — أقل من العرض الأصلي.",()=>
+        "The club agreed to "+money(wage,true,oc)+" a year — under the original offer.")
+      :LB2(()=>"النادي وافق على "+money(wage,false,oc)+" في السنة"+(a.greed>1.2?" بعد ما وكيلك شد الحبل.":"."),()=>
+        "The club agreed to "+money(wage,true,oc)+" a year"+(a.greed>1.2?" after your agent squeezed them.":"."));
     a.rel=clamp(a.rel+(i===2?7:4),0,100);
+    /* «أقبل أقل مقابل دور مضمون» لازم يكلّفه: الرقم بينزل عن العرض، والوعد بيتكتب */
+    if(shape==="poor"&&i===0&&promise){
+      wage=Math.min(wage,p.base*0.9);
+      msg=LB2(()=>"وقّعت أقل من العرض: "+money(wage,false,oc)+" في السنة، مقابل وعد مكتوب بالدقايق.",()=>
+        "You signed under the offer: "+money(wage,true,oc)+" a year, against written minutes.");
+    }
   }else if(roll<ch+0.2){
     wage=p.base*tol*0.98;
     msg=LB2(()=>"النادي رفض الزيادة وثبّت العرض على "+money(wage,false,oc)+" في السنة.",()=>
@@ -3733,7 +3743,7 @@ function act(s,g,id){
   return node(s);
 }
 function advance(s){
-  if(s.actionsLeft>0)pushLog(s,LB2(()=>"مش استخدمت كل قراراتك في الفترة.",()=>"You did not use all your actions this period."),"info");
+  if(s.actionsLeft>0)pushLog(s,LB2(()=>"ما استخدمتش كل قراراتك في الفترة.",()=>"You did not use all your actions this period."),"info");
   const pool=EVENTS.filter(e=>!e.cond||e.cond(s));
   s.usedEvents=s.usedEvents||[];
   let cand=pool.filter(e=>!s.usedEvents.includes(e.id));
