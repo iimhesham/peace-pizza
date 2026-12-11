@@ -87,6 +87,42 @@ for(let i=0;i<60;i++){
   for(const l of (s.log||[]))scanText('the life log',l&&l.t,'career '+i);
   careers++;
 }
+/* كارت الاعتزال بمسيرة ناقصة: نادي مجهول أو موسم مجهول ما يطبعش undefined/null/NaN
+   في أي لغة، والسطر اللي مالوش اسم يتشال بدل ما يطلع مكسور. */
+(function(){
+  const s=CS.newGame({name:'م',pos:'ST',nat:'EG'});
+  s.age=38;s.season=2048;
+  s.history=[
+    {club:'',clubEn:'',season:2046,leagueId:s.club.league,apps:20,goals:5,rating:6.8,st:70},
+    {club:'الزمالك',clubEn:'Zamalek',season:2047,leagueId:s.club.league,apps:22,goals:9,rating:7.1,st:72},
+    {club:'الزمالك',clubEn:'Zamalek',season:undefined,leagueId:s.club.league,apps:18,goals:7,rating:6.9,st:72}
+  ];
+  s.trophies=[];s.awards=[];
+  s.retired=true;s.pending={kind:'retired'};
+  const walk=(o,out,seen,depth)=>{
+    if(o==null||depth>4)return;
+    if(typeof o==='string'){out.push(o);return;}
+    if(typeof o!=='object')return;
+    if(seen.has(o))return;seen.add(o);
+    if(Array.isArray(o.__l)){o.__l.forEach(x=>out.push(String(x==null?'':x)));return;}
+    for(const k of Object.keys(o))walk(o[k],out,seen,depth+1);
+  };
+  for(const lang of ['ar','en']){
+    ctx.CS_LANG={get:()=>lang};
+    const nd=CS.node(s);
+    const sum=(nd&&nd.summary)||{};
+    const out=[];walk(sum,out,new Set(),0);
+    if(!out.length)note('the retired card rendered nothing for the guard case','lang '+lang);
+    out.forEach(t=>scanText('the retired card ('+lang+')',t,'guard case'));
+    const line=String((lang==='en'?(sum.clubsLineEn||sum.clubsLine):sum.clubsLine)||'');
+    if(!line.trim())note('the clubs line vanished instead of dropping only the unknown club','lang '+lang);
+    else if(lang==='en'?!/Zamalek/.test(line):!/الزمالك/.test(line))note('the known club is missing from the clubs line','lang '+lang);
+    const recs=(sum.records||[]).map(r=>String(r&&r[1]==null?'':r[1]));
+    if(!recs.length)note('the season records vanished entirely','lang '+lang);
+    recs.forEach(t=>{if(/undefined|null|NaN/.test(t))note('a season record printed a broken value','lang '+lang+' · '+t);});
+  }
+  delete ctx.CS_LANG;
+})();
 console.log('careers '+careers+' | retired '+retired+' | steps '+steps);
 for(const [k,v] of bad)console.log('VIOLATION',k,'x'+v.n,'| first:',v.first);
 const ok=bad.size===0;

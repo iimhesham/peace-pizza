@@ -1366,32 +1366,41 @@ function legacyLabel(v){
 }
 
 function retiredNode(s){
-  const clubList=s.history.reduce((a,h)=>{if(a.indexOf(h.club)<0)a.push(h.club);return a;},[]);
+  /* اسم النادي والموسم ممكن يغيبوا في حالة محفوظة قديمة أو ناقصة — السطر بيتشال
+     بدل ما يتطبع «undefined» على كارت الاعتزال. */
+  const yr=v=>(v==null||v===""||!isFinite(Number(v)))?"":String(v);
+  const nm=v=>String(v==null?"":v).trim();
+  const clubList=((s.history||[]).reduce((a,h)=>{const c=nm(h&&h.club);if(c&&a.indexOf(c)<0)a.push(c);return a;},[]));
   // كل نادي بموسم الدخول والخروج، بالترتيب الزمني
   const clubRows=(function(){
     const rows=[];
     for(const h of (s.history||[])){
+      const name=nm(h&&h.club);
+      if(!name)continue;
       const last=rows[rows.length-1];
-      if(last&&last.name===h.club)last.to=h.season;
-      else rows.push({name:h.club,from:h.season,to:h.season});
+      if(last&&last.name===name)last.to=h.season;
+      else rows.push({name:name,from:h.season,to:h.season});
     }
     return rows;
   })();
   // الأكاديمية، وأكبر نادي لعبت فيه، ونادي أحسن موسم، وآخر نادي — والباقي يتلخص
   // كل نادي بيتعرض — مفيش اختصار، وموسم الدخول والخروج في عزل ثنائي الاتجاه
-  const span=(a,b)=>(a===b?String(a):(LRI+a+"–"+b+PDI));
-  const clubsLine=clubRows.map(r=>r.name+" "+span(r.from,r.to)).join(' ← ');
+  const span=(a,b)=>{const A=yr(a),B=yr(b);if(!A&&!B)return "";if(!A||!B)return A||B;return A===B?A:(LRI+A+"–"+B+PDI);};
+  const clubLine=r=>{const sp=span(r.from,r.to);return sp?(r.name+" "+sp):r.name;};
+  const clubsLine=clubRows.map(clubLine).join(' ← ');
   // نسخة إنجليزي بنفس الترتيب بأسماء الداتا اللاتينية
   const clubRowsEn=(function(){
     const rows=[];
     for(const h of (s.history||[])){
+      const name=nm(h&&(h.clubEn||h.club));
+      if(!name)continue;
       const last=rows[rows.length-1];
-      if(last&&last.name===h.clubEn)last.to=h.season;
-      else rows.push({name:h.clubEn||h.club,from:h.season,to:h.season});
+      if(last&&last.name===name)last.to=h.season;
+      else rows.push({name:name,from:h.season,to:h.season});
     }
     return rows;
   })();
-  const clubsLineEn=clubRowsEn.map(r=>r.name+" "+span(r.from,r.to)).join(' → ');
+  const clubsLineEn=clubRowsEn.map(clubLine).join(' → ');
   const wonNt=(s.trophies||[]).filter(t=>t.nat);
   // البطولات بتتجمع بالاسم: «دوري أبطال أوروبا ٢٠٤٢، ٢٠٤٣» بدل ٣ سطور متكررة
   const trophyLine=(function(){
@@ -1496,10 +1505,14 @@ function retiredNode(s){
       const h=s.history||[];
       if(!h.length)return [];
       const out=[];
+      /* السطر بيتبني من الأجزاء الموجودة بس: نادي مجهول أو موسم مجهول بيتشال،
+         والباقي بيفضل مقروء بدل ما يطلع «undefined · 2045» */
+      const rec=(h,n,unit)=>{const c=nm(uiEn()?(h.clubEn||h.club):h.club),y=yr(h.season),head=[c,y].filter(Boolean).join(" · ");
+        return (head?head+" — ":"")+cnt(n,unit);};
       const byGoals=h.slice().sort((a,b)=>(b.goals||0)-(a.goals||0))[0];
-      if(byGoals&&byGoals.goals)out.push([LB2(()=>"أكتر موسم تهديف",()=>"Most goals in a season"),(uiEn()?(byGoals.clubEn||byGoals.club):byGoals.club)+" · "+byGoals.season+" — "+cnt(byGoals.goals,"goal")]);
+      if(byGoals&&byGoals.goals)out.push([LB2(()=>"أكتر موسم تهديف",()=>"Most goals in a season"),rec(byGoals,byGoals.goals,"goal")]);
       const byApps=h.slice().sort((a,b)=>(b.apps||0)-(a.apps||0))[0];
-      if(byApps&&byApps.apps)out.push([LB2(()=>"أكتر موسم مشاركة",()=>"Most appearances in a season"),(uiEn()?(byApps.clubEn||byApps.club):byApps.club)+" · "+byApps.season+" — "+cnt(byApps.apps,"match")]);
+      if(byApps&&byApps.apps)out.push([LB2(()=>"أكتر موسم مشاركة",()=>"Most appearances in a season"),rec(byApps,byApps.apps,"match")]);
       // أطول إقامة في نادي واحد
       let best={club:null,en:null,n:0},cur={club:null,en:null,n:0};
       for(const r of h){
@@ -1507,9 +1520,11 @@ function retiredNode(s){
         else cur={club:r.club,en:r.clubEn||r.club,n:1};
         if(cur.n>best.n)best={club:cur.club,en:cur.en,n:cur.n};
       }
-      if(best.club)out.push([LB2(()=>"أطول إقامة",()=>"Longest stay at one club"),(uiEn()?best.en:best.club)+" — "+cnt(best.n,"season")]);
+      const bestName=nm(uiEn()?best.en:best.club);
+      if(bestName)out.push([LB2(()=>"أطول إقامة",()=>"Longest stay at one club"),bestName+" — "+cnt(best.n,"season")]);
       const peakClub=h.slice().sort((a,b)=>(b.st||0)-(a.st||0))[0];
-      if(peakClub)out.push([LB2(()=>"أعلى نادي لعبت فيه",()=>"Biggest club you played for"),uiEn()?(peakClub.clubEn||peakClub.club):peakClub.club]);
+      const peakName=peakClub?nm(uiEn()?(peakClub.clubEn||peakClub.club):peakClub.club):"";
+      if(peakName)out.push([LB2(()=>"أعلى نادي لعبت فيه",()=>"Biggest club you played for"),peakName]);
       return out;
     })(),
     after:s.after||null

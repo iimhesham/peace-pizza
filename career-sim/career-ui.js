@@ -768,7 +768,7 @@ function modalForCard(n){
         <div class="cs-line">${CS.cnt(r.age,"year")} · ${esc(CS_LANG.get()==="en"?(r.posEn||r.pos):r.pos)} · ${CS.cnt(r.seasons,"season")}</div>
         <div class="cs-legacy"><b>${r.legacy}</b><span>${esc(P("تقييم المسيرة","Career rating"))}${r.label?" · "+esc(P(r.label.t,r.label.tEn||r.label.t)):""}</span></div>
         <div class="cs-report">
-          <div>${esc(P("الأندية:","Clubs:"))} ${esc(CS_LANG.get()==="en"?(r.clubsLineEn||r.clubsLine):r.clubsLine)}</div>
+          ${((CS_LANG.get()==="en"?(r.clubsLineEn||r.clubsLine):r.clubsLine)||"").trim()?`<div>${esc(P("الأندية:","Clubs:"))} ${esc(CS_LANG.get()==="en"?(r.clubsLineEn||r.clubsLine):r.clubsLine)}</div>`:""}
           <div>${esc(P("أحسن موسم:","Best season:"))} ${esc(CS_LANG.get()==="en"?(r.bestClubEn||r.bestClub):r.bestClub)} ${r.bestSeason} — ${esc(P("تقييم","rating"))} ${Number(r.bestRating).toFixed(1)}</div>
           <div>${esc(P("البطولات:","Trophies:"))} ${r.trophies.length?esc(P(listLine(r.trophies,4,false,"بطولة","trophies"),listLine(r.trophies,4,true,"","trophies"))):esc(P("مفيش","none"))}</div>
           <div>${esc(P("الجوايز الفردية:","Individual awards:"))} ${(r.awards&&r.awards.length)?esc(P(listLine(r.awards,3,false,"جايزة","awards"),listLine(r.awards,3,true,"","awards"))):esc(P("مفيش","none"))}</div>
