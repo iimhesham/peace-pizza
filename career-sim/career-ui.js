@@ -1062,6 +1062,10 @@ function modalForCard(n){
     return {html:`<h3>${esc(n.title)}</h3><p class="cs-say">${esc(n.sub||"")}</p><div class="cs-report">`+
       (n.lines||[]).map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`+choiceList(n.choices,n.best)};
   }
+  if(n.kind==="self"){
+    return {html:`<h3>${esc(n.title)}</h3>`+(n.sub?`<p>${esc(n.sub)}</p>`:"")+
+      choiceList(n.choices,n.best)};
+  }
   if(n.kind==="nt"){
     return {html:`<h3>${esc(n.title)}</h3>`+(n.sub?`<p>${esc(n.sub)}</p>`:"")+
       ((n.lines||[]).length?`<div class="cs-report">`+n.lines.map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`:"")+

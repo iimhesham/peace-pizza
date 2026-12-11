@@ -1316,6 +1316,7 @@ function node(s){
   if(p.kind==="shirt")return shirtNode(s);
   if(p.kind==="winter")return winterNode(s);
   if(p.kind==="req")return requestNode(s);
+  if(p.kind==="self")return offerSelfNode(s);
   if(p.kind==="free")return freeNode(s);
   if(s.free)return freeNode(s);
   return {kind:"report",title:"—",lines:["..."],choices:[{label:"كمّل"}]};
@@ -2393,6 +2394,7 @@ function choose(s,i){
   if(p.kind==="shirt")return pickShirt(s,i);
   if(p.kind==="winter")return winterPick(s,i);
   if(p.kind==="req")return resolveRequest(s,i);
+  if(p.kind==="self")return offerSelfPick(s,i);
   if(p.kind==="loanterms")return loanChoose(s,i);
   if(p.kind==="decision"){
     const d=DECISIONS_LIST().find(x=>x.id===p.decisionId);
@@ -2688,6 +2690,8 @@ function requestNode(s){
        sub:LB2(()=>"أسرع · بيضرب علاقتك بالنادي والجمهور",()=>"Faster · hits your standing with the club and the fans")},
       {label:LB2(()=>"اطلب إعارة تلعب بيها",()=>"Ask for a loan to get games"),
        sub:LB2(()=>"النادي هيوافق بس لو مش محتاجك",()=>"The club only agrees if they do not need you")},
+      {label:LB2(()=>"اعرض نفسك على نادي",()=>"Offer yourself to a club"),
+       sub:LB2(()=>"تختار النادي بنفسك · النادي يرد بسبب",()=>"You pick the club · the club answers with a reason")},
       {label:LB2(()=>"بلاش، أكمّل هنا",()=>"No, I stay here"),
        sub:LB2(()=>"مفيش مخاطرة",()=>"No risk")}]};
 }
@@ -2769,8 +2773,9 @@ function loanDest(s){
 function resolveRequest(s,i){
   /* سحب الطلب (i===4) مش بيحرق الحق — بس الطلب الفعلي بيحرقه */
   if(i!==4)s.reqSeason=s.season;
-  LEARN.onEvent(s,"request",i===3?"stay":"move");
-  if(i===3){pushLog(s,LB2(()=>"فكرت تطلب انتقال، وقفلت الموضوع.",()=>"You thought about asking for a move, then let it go."),"info");s.pending={kind:"period"};return node(s);}
+  LEARN.onEvent(s,"request",i===4?"stay":"move");
+  if(i===4){pushLog(s,LB2(()=>"فكرت تطلب انتقال، وقفلت الموضوع.",()=>"You thought about asking for a move, then let it go."),"info");s.pending={kind:"period"};return node(s);}
+  if(i===3){s.pending={kind:"self",stage:"club",page:0};return node(s);}
   const trust=(s.trust==null?50:s.trust);
   const ovr=overall(s), st=clubStrength(s.club.league,s.club.idx);
   const important=clamp((trust/100)*.5+(ovr-st+10)/30*.3+(s.rep/100)*.2,0,.95);
@@ -2830,6 +2835,102 @@ function resolveRequest(s,i){
   s.morale=clamp(s.morale-6,0,100);
   pushLog(s,LB2(()=>"النادي رفض طلبك وقال إنك بتكمّل معاهم"+(isPublic?"، والمدرب سابك بره التشكيل بعدها":"")+".",()=>"The club turned you down and said you are staying"+(isPublic?", and the coach left you out of the squad after that":"")+"."),"bad");
   if(isPublic)s.minutesMod=(s.minutesMod||1)*.75;
+  s.pending={kind:"period"};return node(s);
+}
+
+/* ---------- اعرض نفسك على نادي ----------
+   اللاعب بيختار النادي بنفسه، والنادي بيرد بسبب حقيقي من أرقام اللعبة نفسها:
+   الفرق في المستوى، سقف ميزانية الأجور، ومكانه في القايمة. مفيش نادي بيوافق
+   عشان اللاعب دوس. */
+const SELF_PAGE=6;
+function offerSelfPool(s){
+  const p=s.pending||{};
+  if(p.pool&&p.pool.length)return p.pool;
+  const ovr=overall(s), pool=[];
+  for(const lg of L)for(let k=0;k<lg.clubs.length;k++){
+    if(s.club&&lg.id===s.club.league&&k===s.club.idx)continue;
+    const st=clubStrength(lg.id,k);
+    pool.push({league:lg.id,idx:k,st,gap:st-ovr});
+  }
+  pool.sort((a,b)=>Math.abs(a.gap)-Math.abs(b.gap));
+  /* نص فوق مستواك ونص تحته بالتبادل: القايمة تبان فيها الاتجاه، مش ستة
+     سطور كلها «زي مستواك» لأن أندية كتير بنفس الرقم. */
+  const above=pool.filter(c=>c.gap>0).slice(0,12), below=pool.filter(c=>c.gap<0).slice(0,12), mixed=[];
+  for(let i=0;i<12;i++){if(above[i])mixed.push(above[i]);if(below[i])mixed.push(below[i]);}
+  for(const c of pool){if(mixed.length>=24)break;if(mixed.indexOf(c)<0)mixed.push(c);}
+  p.pool=mixed.length?mixed:pool.slice(0,24);s.pending=p;
+  return p.pool;
+}
+function offerSelfNode(s){
+  const p=s.pending||{};
+  const pool=offerSelfPool(s);
+  const page=Math.max(0,p.page||0);
+  const slice=pool.slice(page*SELF_PAGE,(page+1)*SELF_PAGE);
+  /* الرقم والاتجاه هما اللي بيختار بيهم: قوة النادي، وفرقها عن مستواك.
+     «نادي صغير» لوحدها ستة سطور متشابهة مابتقولش حاجة. */
+  /* الرقم المعروض والفرق لازم يطلعوا من نفس التقريب، وإلا سطر يقول
+     «قوة 78» وجنبه «أضعف منك بـ1» وانت 78. */
+  const ovrI=Math.round(overall(s));
+  const gapOf=sti=>{const g=sti-ovrI;
+    return g===0?LB2(()=>"زي مستواك",()=>"level with you")
+      :(g>0?LB2(()=>"أقوى منك بـ"+g,()=>g+" above you"):LB2(()=>"أضعف منك بـ"+Math.abs(g),()=>Math.abs(g)+" below you"));};
+  const choices=slice.map(c=>{const sti=Math.round(c.st);
+    return {label:LB2(()=>clubName(c.league,c.idx),()=>clubNameEn(c.league,c.idx)),
+      sub:LB2(()=>leagueTitle(c.league)+" · قوة "+sti+" · "+gapOf(sti).__l[0],
+              ()=>leagueNameEn(c.league)+" · strength "+sti+" · "+gapOf(sti).__l[1])};});
+  if((page+1)*SELF_PAGE<pool.length)choices.push({label:LB2(()=>"شوف ناس تانية",()=>"Show me other clubs"),sub:LB2(()=>"الصفحة اللي بعدها",()=>"The next page")});
+  if(page>0)choices.push({label:LB2(()=>"ارجع للي قبلهم",()=>"Back a page"),sub:""});
+  choices.push({label:LB2(()=>"بلاش، أكمّل هنا",()=>"No, I stay here"),sub:LB2(()=>"مفيش مخاطرة",()=>"No risk")});
+  return {kind:"self",title:LB2(()=>"اعرض نفسك على نادي",()=>"Offer yourself to a club"),
+    sub:LB2(()=>"مستواك "+Math.round(overall(s))+" — الأقرب ليك الأول. النادي بيرد بسبب — مش كل نادي هيوافق.",
+            ()=>"Your level is "+Math.round(overall(s))+" — the closest to you come first. The club answers with a reason, and not every club will say yes."),
+    lines:[],choices};
+}
+function offerSelfPick(s,i){
+  const p=s.pending||{};
+  const pool=offerSelfPool(s);
+  const page=Math.max(0,p.page||0);
+  const slice=pool.slice(page*SELF_PAGE,(page+1)*SELF_PAGE);
+  const hasNext=(page+1)*SELF_PAGE<pool.length;
+  const n=slice.length;
+  if(hasNext&&i===n){p.page=page+1;s.pending=p;return node(s);}
+  let k=i;
+  if(hasNext){k=i;}
+  const backAt=n+(hasNext?1:0);
+  if(page>0&&i===backAt){p.page=page-1;s.pending=p;return node(s);}
+  const neverAt=n+(hasNext?1:0)+(page>0?1:0);
+  if(i===neverAt){pushLog(s,LB2(()=>"فكرت تعرض نفسك على نادي، وقفلت الموضوع.",()=>"You thought about offering yourself to a club, then let it go."),"info");s.pending={kind:"period"};return node(s);}
+  const c=slice[k];
+  if(!c){s.pending={kind:"period"};return node(s);}
+  const ovr=overall(s), gap=ovr-c.st, band=budgetFor(c.st);
+  const want=Math.max(.02,wageFor(c.st,ovr,s.age,s.club?s.club.league:c.league)*1.05);
+  let reason=null, yes=false;
+  if(gap<-9)reason="level";
+  else if(want>band*1.35)reason="money";
+  else {const chanceP=clamp(.22+gap/22+(s.rep||0)/220+((s.agent&&s.agent.rel>=60)?.08:0),.05,.9);yes=chance(chanceP);if(!yes)reason="need";}
+  const nmA=clubName(c.league,c.idx), nmE=clubNameEn(c.league,c.idx);
+  if(yes){
+    const w=Math.round(Math.max(.02,wageFor(c.st,ovr,s.age,c.league)*R(.95,1.15))*100)/100;
+    pushLog(s,LB2(()=>nmA+" ردّوا إنهم عايزين يتكلموا.",()=>nmE+" came back and said they want to talk."),"good");
+    s.pending={kind:"offers",offers:[{
+      club:nmA,clubEn:nmE,clubFull:clubFull(c.league,c.idx),budget:band,
+      league:leagueTitle(c.league),leagueId:c.league,idx:c.idx,cur:(CUR_OF[clubCountry(c.league)]||CUR_NOW),
+      strength:c.st,strengthLabel:stLabel(c.st,c.league,c.idx),wage:w,
+      bonus:Math.round(w*.05*100)/100,years:2,sign:Math.round(w*.05*100)/100,
+      goalB:0,trophyB:0,release:0,lang:CO[clubCountry(c.league)].lang,
+      langName:CO[clubCountry(c.league)].langName,knows:true,
+      note:LB2(()=>"عرض جايب منك انت — مش من وكيلك",()=>"An offer you brought yourself, not your agent")
+    }],note:"العرض اللي انت جبته",noStay:false};
+    return node(s);
+  }
+  /* نص الرفض سطر واحد بلغتين — مفيش جمع كائنين LB2 على بعض (بيطلع [object Object]) */
+  const whyAr=reason==="level"?"مستواهم أعلى منك بكتير دلوقتي — مش هيدخلوا في مفاوضات."
+    :reason==="money"?"ميزانية أجورهم مش هتغطي اللي انت عايزه."
+    :"عندهم اللي بيلعب مكانك، ومش محتاجين واحد تاني.";
+  const whyEn=reason==="level"?"they are well above your level right now, and they will not negotiate."
+    :reason==="money"?"their wage budget will not cover what you are asking."
+    :"they already have someone in your position and do not need another.";
+  pushLog(s,LB2(()=>nmA+" رفضوا: "+whyAr,()=>nmE+" said no: "+whyEn),"bad");
   s.pending={kind:"period"};return node(s);
 }
 
