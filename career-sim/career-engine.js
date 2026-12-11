@@ -1790,6 +1790,27 @@ const SOURCED={
     picks:[['stay','أفضل وأستنى','Stay and wait','مكانك في خطر، ومفيش ضمان','Your place is at risk, with no promise',{trust:1,morale:-1}],
            ['leave','أطلب الخروج قبل ما الباب يقفل','Ask out before the window shuts','أسرع، ونادي أقل','Faster, a smaller club',{rep:.5,room:-1}],
            ['help','أوافق على تأجيل مستحقاتي','Agree to defer what I am owed','النادي بيفضل واقف، وفلوسك بتتأخر','The club stands, your money waits',{trust:3,morale:-2}]]},
+  /* بلجيكا: بعد ٣٤ جولة النقاط بتتقسم على اتنين، وأول ٤ بيلعبوا پلاي-أوف
+     البطولة و٥-٨ پلاي-أوف أوروبا. */
+  halved:{country:"BE",
+    src:"https://www.proleague.be/nieuws/faq-champions-play-offs-and-europe-play-offs-de-uitleg",
+    title:["نص نقاطك","Half your points"],
+    desc:["في الدوري البلجيكي بعد ٣٤ جولة النقاط بتتقسم على اتنين، وأول ٤ بيلعبوا پلاي-أوف البطولة و٥-٨ پلاي-أوف أوروبا. اللي كان متقدم بيبدأ من جديد، واللي كان ورا بيلحق.",
+      "In Belgium, after 34 matchdays the points are halved and the top four go into the Champions' play-offs while fifth to eighth play the Europe play-offs. Whoever was ahead starts again, and whoever was behind catches up."],
+    picks:[['push','أضغط على الفريق يدخل الأربعة','Push the team into the top four','مكانة أحسن في الپلاي-أوف، وجهد أكتر','A better play-off place, more load',{trust:2,energy:-3}],
+           ['rest','أريّح نفسي للپلاي-أوف','Save myself for the play-offs','جسم أهدى، والمدرب بيسأل','A calmer body, the coach asks questions',{energy:3,trust:-1}],
+           ['quiet','ألعب عادي وأشوف','Just play and see','مفيش مخاطرة، ومفيش مكسب','No risk, no gain',{morale:1}]]},
+  /* الأرجنتين: النادي بيسلّم قبل الموسم قايمة بالأجانب اللي بيتحسبوا في القايمة
+     (المادة ٦.٢ من لائحة دوري ٢٠٢٦)، والمسلّم على سبيل الإعارة سنة كاملة بره
+     ما بياخدش سلوط. */
+  cupo:{country:"AR",
+    src:"https://www.ligaprofesional.ar/wp-content/uploads/2026/01/Reglamento-Torneos-LPF-Primera-2026-1.pdf",
+    title:["قايمة الأجانب","The foreign list"],
+    desc:["في الأرجنتين النادي بيسلّم قبل كل موسم قايمة بالأجانب اللي هيتحسبوا في القايمة، واللي مسلّم على سبيل الإعارة لسنة كاملة بره ما بياخدش سلوط. القايمة بتتسلّم قبل الموسم، مش في نصه.",
+      "In Argentina a club files its list of foreign players before each season, and a player loaned abroad for a full year does not take a slot. The list is filed before the season starts, not during it."],
+    picks:[['ask','أطلب من النادي يثبتني في القايمة','Ask the club to put me on the list','مكان مضمون، وعلاقة أحسن','A fixed place, a better standing',{trust:2,rep:.5}],
+           ['agent','أسيب الوكيل يتفاوض','Let the agent negotiate it','ممكن يظبط، وممكن يتأجل','He may fix it, or it may wait',{room:-1}],
+           ['wait','أستنى وأثبت في الملعب','Wait and prove it on the pitch','مفيش كلام، وممكن تقعد بره','No talk, and you may sit out',{morale:-1,trust:1}]]},
   /* البرازيل: الموسم بيبدأ ببطولة الولاية قبل الدوري الوطني — مباريات زيادة
      في أول السنة على أرض صعبة. */
   state:{country:"BR",
@@ -1831,7 +1852,9 @@ function storyWatch(s,h){
       quota:()=>s.nat!=="TR"&&h.apps>=10,
       tpo:()=>s.age<=24&&h.apps>=8,
       dncg:()=>h.apps>=12,
-      state:()=>h.apps>=10
+      state:()=>h.apps>=10,
+      halved:()=>h.apps>=14,
+      cupo:()=>nonEU&&h.apps>=10
     };
     for(const id of Object.keys(SOURCED)){
       const d=SOURCED[id];
