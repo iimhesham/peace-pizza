@@ -541,6 +541,23 @@ function signFor(leagueId,wage){
    فالأجر لازم يتعاد على مقياس الدوري الجديد. بنحافظ على مكانته النسبية جوه دوريه
    (أجره ÷ اللي الدوري القديم كان هيدفعه له) في حدود معقولة، عشان اللاعب اللي وقع عقد كبير
    ما يخسرش مكانته لما ينزل درجة، واللي وقع رخيص ما ياخدش قفزة مجانية لما يطلع. */
+/* سقف المبتدئين (٠.٠٤٥ تحت ١٨ و٠.١٢ تحت ٢٠) بيتشال لما اللاعب يعدّي ٢٠. من غير السطر ده
+   الأجر المحدود بالسن بيفضل على مقياس دوري كبير لسنين — ٠.١٢ ثابتة في البريميرليج بعد ما بقى ٢٢ سنة.
+   نفس تعريف الجيت: أجر أقل من ٣٥٪ من مقياس دوريه الحالي بيتظبط عليه. */
+function wageScaleCheck(s){
+  if(!s||!s.contract||!s.club)return null;
+  const age=s.age||22;
+  if(age<21)return null;
+  const st=clubStrength(s.club.league,s.club.idx);
+  const scale=wageFor(st,overall(s),age,s.club.league);
+  const cur=s.contract.wage||0;
+  if(!(scale>0)||cur>=scale*0.35)return null;
+  const w=Math.round(scale*0.85*1000)/1000;
+  s.contract.wage=w;
+  pushLog(s,LB2(()=>"الإدارة ظبطت مرتبك على مقياس الدوري: بقى "+money(w,false)+" في السنة بدل "+money(cur,false)+".",
+    ()=>"The club put your wage on the league's scale: "+money(w,true)+" a year instead of "+money(cur,true)+"."),"info");
+  return {from:cur,to:w};
+}
 function rebaseWage(s,oldLeague,oldIdx,newLeague,newIdx,dir){
   if(!s||!s.contract||newLeague==null)return null;
   const nIdx=(newIdx==null)?(s.club&&s.club.idx)||0:newIdx;
@@ -555,6 +572,9 @@ function rebaseWage(s,oldLeague,oldIdx,newLeague,newIdx,dir){
   if(dir==="up")w=Math.max(w,cur); else if(dir==="down")w=Math.min(w,cur);
   /* سقف المبتدئين نفسه اللي في wageFor، عشان الشاب ما ياخدش أجر نجم بمجرد ما ناديه يطلع */
   if(age<18)w=Math.min(w,0.045); else if(age<20)w=Math.min(w,0.12);
+  /* أجر مش على مقياس دوريه بيتظبط، حتى لو القاعدة «الهبوط ما يزوّدش الأجر» كانت هتثبّته:
+     سقف المبتدئين اللي اتطبق قبل سن ٢٠ كان بيسيب ٠.١٢ على مقياس البريميرليج للأبد. */
+  if(age>=21&&now>0&&w<now*0.35)w=now*0.85;
   s.contract.wage=Math.max(0.005,w);
   return {from:cur,to:s.contract.wage};
 }
@@ -1371,7 +1391,14 @@ function resolveNego(s,i){
     if(promise&&roll>=ch)pushLog(s,LB2(()=>"النادي وافق على العقد بس ما وعدكش بدقايق.",()=>"The club agreed to the contract but didn't promise minutes."),"info");
     return node(s);
   }
-  s.contract={years:p.years,wage:wage,bonus:wage*.08,rel:s.contract.rel||50};
+  /* التجديد بيستخدم رقم العرض اللي اتحسب وقت ما جه، ولو اللاعب كان لسه تحت السن المسقوف
+     الرقم بيفضل ٠.١٢ بعد ما يعديها. نفس أرضية المقياس هنا. */
+  {
+    let rw=wage;
+    const sc=wageFor(clubStrength(s.club.league,s.club.idx),overall(s),s.age,s.club.league);
+    if(s.age>=21&&sc>0&&rw<sc*0.35)rw=Math.round(sc*0.85*1000)/1000;
+    s.contract={years:p.years,wage:rw,bonus:rw*.08,rel:s.contract.rel||50};
+  }
   pushLog(s,LB2(()=>(msg.__l?msg.__l[0]:msg)+" (عقد "+cnt(p.years,"year")+")",()=>
     (msg.__l?msg.__l[1]:msg)+" ("+p.years+"-year contract)"),"good");
   startSeason(s);
@@ -1861,12 +1888,16 @@ function stories(s){
 function storyQueue(s,id,why){
   const x=stories(s);
   if(x.pending.some(p=>p.id===id))return;
-  x.pending.push({id,why,season:s.season,club:{...s.club}});
+  x.pending.push({id,why,season:s.season,club:{...s.club},key:clubName(s.club.league,s.club.idx)});
   if(x.pending.length>8)x.pending.shift();
 }
 function storyWatch(s,h){
   const x=stories(s);
-  x.pending=x.pending.filter(p=>p.season>=s.season-1&&p.club.league===s.club.league&&p.club.idx===s.club.idx);
+  /* هوية النادي هي اسمه، مش (league, idx): الصعود بيغيّر الدوري وترتيب النادي في القايمة،
+     والقصة كانت بتتمسح لمجرد إن الفريق طلع درجة. */
+  const here=clubName(s.club.league,s.club.idx);
+  const sameClub=p=>p.key?p.key===here:(p.club&&p.club.league===s.club.league&&p.club.idx===s.club.idx);
+  x.pending=x.pending.filter(p=>p.season>=s.season-1&&sameClub(p));
   if(!x.mentor&&s.age<=20&&h.apps>=8&&s.trust>=42)storyQueue(s,'mentor','academy');
   if(!x.apprentice&&s.age>=27&&h.apps>=18&&(s.room??50)>=54)storyQueue(s,'apprentice','senior');
   /* القصص اللي بمصدر: كل واحدة بتبان في بلدها بس، ومرة واحدة في المسيرة */
@@ -1916,7 +1947,11 @@ function storyWatch(s,h){
 }
 function storyPreview(s){
   const x=stories(s);
-  const current=x.pending.find(p=>p.season>=s.season-1&&p.club.league===s.club.league&&p.club.idx===s.club.idx);
+  /* القصة مرتبطة بالنادي اللي حصلت فيه. الصعود والهبوط بيغيّروا league id والنادي هو هو،
+     فالمقارنة بالدوري كانت بتخفي قصة الأوضة لمجرد إن الفريق طلع الدرجة الأولى. */
+  const here=clubName(s.club.league,s.club.idx);
+  const sameClub=p=>p&&(p.key?p.key===here:(p.club&&p.club.idx===s.club.idx&&clubCountry(p.club.league)===clubCountry(s.club.league)));
+  const current=x.pending.find(p=>p.season>=s.season-1&&sameClub(p));
   if(!current)return {chapter:null,record:x.record.slice(-5).reverse(),used:x.used===periodKey(s),room:s.room??50};
   const titles={media:['كلام الصحافة','The press story'],mentor:['زميل أكبر يمد إيده','A senior teammate offers help'],room:['الأوضة مش على قلب واحد','The dressing room is split'],apprentice:['ناشئ عايز يتعلم منك','A youngster wants to learn from you']};
   for(const id of Object.keys(SOURCED)){titles[id]=SOURCED[id].title;}
@@ -3480,7 +3515,18 @@ function retireDropDown(s){
   const c=pick(pool.slice(0,4));
   s.club={league:c.league,idx:c.idx};
   s.joinedSeason=s.season;
-  s.contract={years:1,wage:Math.max(0.01,((s.contract&&s.contract.wage)||0.05)*0.55),bonus:0,rel:0};
+  /* خصم ٤٥٪ على أجر أقل درجة، بس الأجر الجديد لازم يقع على مقياس الدوري اللي بينزل له:
+     الرقم القديم لو كان مسقوف بالسن (٠.١٢) الخصم عليه بيسيبه بره المقياس للأبد. */
+  {
+    const curW=(s.contract&&s.contract.wage)||0.05;
+    let w=Math.max(0.01,curW*0.55);
+    const sc=wageFor(c.st,overall(s),s.age,c.league);
+    if(sc>0){
+      if(s.age>=21&&w<sc*0.35)w=sc*0.85;
+      w=Math.min(w,sc*2.6);
+    }
+    s.contract={years:1,wage:Math.round(w*1000)/1000,bonus:0,rel:0};
+  }
   pushLog(s,LB2(()=>"نزلت درجة: وقعت مع "+clubName(c.league,c.idx)+" موسم واحد براتب أقل، مقابل دقايق أكتر.",()=>
     "You dropped a level: one season at "+nm(c.league,c.idx)+" for less money and more minutes."),"good");
   return true;
@@ -4084,6 +4130,9 @@ function startSeason(s){
   s.goal=seasonGoalPick(s);
   if(s.goal&&s.goal.startLine)pushLog(s,s.goal.startLine,"season");
   marketWatch(s);
+  /* أول الموسم هو اللحظة اللي السن فيها بقى الجديد: العقد الموقّع بسقف المبتدئين
+     بيتظبط على مقياس الدوري هنا، مش بعد ما الموسم يخلص. */
+  wageScaleCheck(s);
 }
 
 function nextSeasonStep(s){
@@ -4263,6 +4312,7 @@ function endSeason(s){
     }
   }
   // الاهتمام تكلفة مستمرة: الوكيل والنادي بينزلوا كل موسم لو مفيش حد بيسأل
+  wageScaleCheck(s);
   if(s.agent){
     const was=s.agent.rel;
     s.agent.rel=clamp(was-2,0,100);
@@ -4445,7 +4495,11 @@ function endSeason(s){
         {const wl=wageRebasedLine(s,wageBefore);if(wl)lines.push(wl);}
         s.divLog=(s.divLog||[]).concat([{season:s.season,dir:sw.playerDir,club:fromAr,to:toName}]);
       }else if(sw.newIdx!==s.club.idx||sw.newLeague!==s.club.league){
+        /* النادي نفسه بيتحرك بين درجتين من غير عقد جديد — الأجر لازم يتعاد على مقياس الدرجة
+           الجديدة، وإلا أجر على مقياس دوري تاني بيفضل معاه. */
+        const oldL=s.club.league, oldI=s.club.idx;
         s.club={league:sw.newLeague,idx:sw.newIdx};
+        rebaseWage(s,oldL,oldI,sw.newLeague,sw.newIdx,null);
       }
     }
   }
@@ -4532,6 +4586,9 @@ function endSeason(s){
   s.pending={kind:"report"};
   s.season++;
   s.age++;
+  /* السن بقى جديد دلوقتي: العقد اللي اتوقّع بسقف المبتدئين بيتظبط على مقياس دوريه فورًا،
+     قبل ما الموسم الجديد يبدأ وقبل ما أي شاشة تقرا الأجر. */
+  wageScaleCheck(s);
 }
 
 /* التطور: كل لاعب عنده سقف شخصي (pot) بيتحدد من أول يوم، والنمو بيقف لما يقرب منه.
@@ -5563,7 +5620,15 @@ function acceptOffer(s,o){
   s.coachLow=0;s.trust=50;delete s.askingPrice;
   s.joinedSeason=s.season;
   s.free=null;
-  s.contract={years:o.years||3,wage:o.wage,bonus:o.bonus,sign:(o.sign||o.wage*.1),
+  /* العرض بيتحسب بسن اللاعب وقت ما وصله، والعقد بيتوقّع بعد كده بسنة في حالات الانتقال.
+     سقف المبتدئين اللي اتطبق وقت العرض ما ينفعش يفضل على عقد راجل ٢١+، فالأجر بيتظبط
+     على مقياس دوري الجديد قبل ما يتكتب في العقد. */
+  let signWage=o.wage;
+  if((s.age||22)>=21&&o.leagueId!=null){
+    const sc=wageFor(clubStrength(o.leagueId,o.idx),overall(s),s.age,o.leagueId);
+    if(sc>0&&signWage<sc*0.35)signWage=Math.round(sc*0.85*1000)/1000;
+  }
+  s.contract={years:o.years||3,wage:signWage,bonus:o.bonus,sign:(o.sign||o.wage*.1),
     goalB:o.goalB||0,trophyB:o.trophyB||0,release:o.release||0,rel:50};
   if(o.sign){s.money+=o.sign;s.earned+=o.sign;}
   s.squadNeed=R(.2,.9);
