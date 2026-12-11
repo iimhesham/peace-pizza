@@ -82,6 +82,33 @@ if(derby){
   }
 }
 
+
+/* ٥ — النتيجة المتأخرة مش سطر ثابت: الكارت اللي فيه variants لازم يطلع نتايج مختلفة */
+{
+  const withVar=DEC.filter(c=>(c.options||[]).some(o=>o.variants&&o.variants.length));
+  if(!withVar.length)note('no card has a variable outcome, so every replay ends the same way','-');
+  for(const c of withVar){
+    for(const o of c.options){
+      if(!o.variants||!o.variants.length)continue;
+      let wsum=0;
+      for(const v of o.variants){
+        if(v.w==null||v.w<=0)note('a variant has no weight',c.id);
+        if(!v.out)note('a variant has no player-facing line',c.id);
+        wsum+=(v.w||0);
+      }
+      if(o.variants.length>1&&wsum<=0)note('variants have no weight at all',c.id);
+    }
+  }
+  /* الاختيار نفسه بيتغيّر: ٢٠٠ سحبة على نفس الكارت لازم تطلع الفرعين */
+  const seen={};
+  const card=withVar[0];
+  if(card){
+    const o=(card.options||[]).find(x=>x.variants&&x.variants.length>1);
+    if(o){for(let i=0;i<200;i++){const v=CS.pickVariant({trust:50,rep:50},o.variants);seen[JSON.stringify(v.out)]=1;}
+      if(Object.keys(seen).length<2)note('the variants never produce a different outcome','card '+card.id);}
+  }
+}
+
 console.log('cards scanned',DEC.length,'| gated cards checked:','d3 d13 d19 d25');
 console.log(bad.length?('FAIL '+bad.length):'decision gates: clean');
 bad.slice(0,12).forEach(x=>console.log(' -',x));

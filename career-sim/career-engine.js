@@ -998,6 +998,23 @@ function shortEffect(d,en){
 /* أي جملة فيها كلام موجه للي بيبني اللعبة (شاشة تأكيد، «لو البناء حطّه»،
    «اللعبة بتخلص») بتتشال من سطر النتيجة — الكارت بيتكلم للاعب بس. */
 const BUILDER_NOTE=/(البِناء|البناء|شاشة تأكيد|محتاجة شاشة|اللعبة بتخلص|لازم يبقى نادر|لازم يبقى مسار|فريق التطوير|الكود\b)/;
+/* v204: نتيجة مش ثابتة — الكارت بياخد نتيجة حسب الاحتمال والحالة */
+function pickVariant(s,vs){
+  const ok=(vs||[]).filter(v=>{
+    const c=v.cond||{};
+    if(c.minTrust!=null&&(s.trust||0)<c.minTrust)return false;
+    if(c.maxTrust!=null&&(s.trust||0)>c.maxTrust)return false;
+    if(c.minRep!=null&&(s.rep||0)<c.minRep)return false;
+    if(c.maxRep!=null&&(s.rep||0)>c.maxRep)return false;
+    return true;
+  });
+  const pool=ok.length?ok:vs;
+  let tot=0;for(const v of pool)tot+=(v.w==null?1:v.w);
+  if(!(tot>0))return pool[0];
+  let r=Math.random()*tot;
+  for(const v of pool){r-=(v.w==null?1:v.w);if(r<=0)return v;}
+  return pool[pool.length-1];
+}
 function cleanOutcome(t){
   const parts=String(t||"").replace(/\[[^\]]*\]/g,"").split(/(?<=\.)\s+/);
   for(const p of parts){
@@ -1975,7 +1992,7 @@ function choose(s,i){
       pushLog(s,LB2(()=>"قرار: "+d.title+".",()=>"Decision: "+txEn(d.titleEn||d.title)+"."),"choice");
       if(o.delayed){
         s.delayed=s.delayed||[];
-        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title,titleEn:d.titleEn,out:o.out});
+        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title,titleEn:d.titleEn,out:o.out,variants:o.variants});
       }
     }
     return finishPeriod(s);
@@ -3980,8 +3997,12 @@ function endSeason(s){
     const due=s.delayed.filter(x=>x.at<=s.season);
     s.delayed=s.delayed.filter(x=>x.at>s.season);
     for(const dd of due){
-      const half={};for(const k in (dd.d||{}))half[k]=dd.d[k]*.5;
+      let dv=null;
+      if(dd.variants&&dd.variants.length){dv=pickVariant(s,dd.variants);}
+      const eff=(dv&&dv.d)||dd.d||{};
+      const half={};for(const k in eff)half[k]=eff[k]*.5;
       applyDecision(s,{d:half});
+      if(dv&&dv.out)dd.out=dv.out;
       // السجل بيحكي اللي حصل للاعب، مش البحث اللي ورا الميكانيكا
       // سطر السجل: نتيجة اللاعب نفسها. o.out لو مكتوبة، وإلا تأثير القرار بالأرقام.
       // لو الكاتب كتب النتيجة بنفسه (out) بنطبعها زي ما هي، وإلا التأثير بالأرقام
@@ -5189,7 +5210,7 @@ const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebas
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
   DECISIONS:DECISIONS_LIST(),decisionNode,decDeltaText,pickDecision,applyDecision,inGulf,inEurope,GULF_CODES,clubCountryOf:clubCountry,wcField,ntTourField,ntTourOpponent,NT_WC_SLOTS,NT_WC_POOL,NT_WC_HOSTS,NT_CAF_POOL,
   SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
-  decOpen,MOMENT_SCENES,momentScene,momentScenes,requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance,
+  decOpen,pickVariant,MOMENT_SCENES,momentScene,momentScenes,requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance,
   CUR_OF,CUR_NAME,FX,clubCountry,curFor,ntExitStage};
 root.CS=API;
 if(typeof module!=="undefined")module.exports=API;
