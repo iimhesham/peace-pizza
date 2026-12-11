@@ -1002,7 +1002,7 @@ async function openCareerBoard(metric){
       <p>${esc(P("اللعبة مفتوحة في تبة لوحدها دلوقتي، مش جوه صفحة الموقع — والترتيب محتاج اتصال بالصفحة الأم. افتح اللعبة من peace-pizza والترتيب هيشتغل.","This game is open in its own tab, not inside the site page, and the ranking needs the page around it. Open the game from peace-pizza and the ranking works."))}</p>
       <div class="cs-sheet-footer"><button class="cs-big" id="csBoardClose">${esc(P("تمام","Done"))}</button></div>`,box=>{
       const c=box.querySelector("#csBoardClose");
-      if(c)c.onclick=()=>closeModal();
+      if(c)c.onclick=()=>{closeModal();render();};
     });
     return;}
   openModal(`<h3>${esc(P("الترتيب","The ranking"))}</h3><p class="sub" id="csBoardState">${esc(P("بيتحمّل…","Loading…"))}</p><div id="csBoardBody"></div>`,box=>{
@@ -1016,9 +1016,12 @@ async function openCareerBoard(metric){
   const chips=`<div class="cs-choices">`+BOARD_METRICS.map(([k,ar,en])=>`<button class="cs-choice ${k===a.metric?"primary":""}" data-bm="${k}" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P(ar,en))}</span></span></button>`).join("")+`</div>`;
   const idx=BOARD_METRICS.findIndex(x=>x[0]===a.metric);
   const val=r=>{const k=BOARD_METRICS[idx]?BOARD_METRICS[idx][0]:"goals";return r[k]==null?0:r[k];};
-  if(body)body.innerHTML=chips+(rows.length?`<div class="cs-report">`+rows.map((r,i)=>`<div>${i+1}. ${esc(r.n)} — ${val(r)}${r.clubName?" · "+esc(r.clubName):""}${r.uid===a.me?" ←":""}</div>`).join("")+`</div>`:`<p class="sub">${esc(P("مفيش مسيرات محفوظة لسه.","No careers saved yet."))}</p>`);
+  if(body)body.innerHTML=chips+(rows.length?`<div class="cs-report">`+rows.map((r,i)=>`<div>${i+1}. ${esc(r.n)} — ${val(r)}${r.clubName?" · "+esc(r.clubName):""}${r.uid===a.me?" ←":""}</div>`).join("")+`</div>`:`<p class="sub">${esc(P("مفيش مسيرات محفوظة لسه.","No careers saved yet."))}</p>`)+
+    `<div class="cs-sheet-footer"><button class="cs-big" id="csBoardBack">${esc(P("رجوع للكارت","Back to the card"))}</button></div>`;
   const box=document.getElementById("csBoardBody");
   if(box)box.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>openCareerBoard(b.dataset.bm));
+  const back=document.getElementById("csBoardBack");
+  if(back)back.onclick=()=>{closeModal();render();};
 }
 function shareCareer(){
   const p=careerPayload();
@@ -1200,11 +1203,10 @@ function modalForCard(n){
         ${r.after?`<div class="cs-after"><b>${esc(P("بعد الاعتزال:","After football:"))} ${esc(P(r.after.role,r.after.roleEn||r.after.role))}</b><p>${esc(P(r.after.ep,r.after.epEn||r.after.ep))}</p></div>`:""}
         <div class="cs-choices cs-career-actions">
           <button class="cs-choice" id="csSaveCareer" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("احفظ مسيرتك في الترتيب","Save your career to the ranking"))}</span><span class="sub">${esc(P("بتظهر لأصحابك المسجّلين، ومعاها أهدافك وبطولاتك","Shows up for signed-in friends, with your goals and trophies"))}</span></span></button>
-          <p class="sub" id="csCareerState" style="margin:6px 2px 0;min-height:1.1em"></p>
           <button class="cs-choice" id="csBoard" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("الترتيب","The ranking"))}</span><span class="sub">${esc(P("أهداف، بطولات، كرة ذهبية، أعلى نادي","Goals, trophies, Ballon d'Or, highest club"))}</span></span></button>
           <button class="cs-choice" id="csShare" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("شارك مسيرتك","Share your career"))}</span><span class="sub">${esc(P("بينسخ ملخص ولينك اللعبة","Copies a summary and the game link"))}</span></span></button>
         </div>
-        <p class="sub" id="csCareerState"></p>
+        <p class="sub" id="csCareerState" style="margin:6px 2px 0;min-height:1.1em"></p>
         ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:18px;background:var(--paper-deep);color:var(--ink);border:1px solid var(--line)">${esc(P("مسيرة جديدة","New career"))}</button>`:choiceList([{label:"كمّل"}],0)}
       </div>`};
   }
