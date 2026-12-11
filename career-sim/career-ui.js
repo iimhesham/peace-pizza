@@ -223,7 +223,26 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id==="csNatSearch")f
 
 function startGame(){
   const name=($("csName").value||"").trim()||"لاعب";
-  state=CS.newGame({name,pos:sel.pos,nat:sel.nat,dream:sel.dream,guide:sel.guide!==false,club:sel.club||null});
+  /* بلد من غير دوري في الداتا: رسالة، مش استثناء. اللعبة ما تقعش عشان بلد
+     مالوش دوري في الملف. */
+  const home=(CS.homeLeague?CS.homeLeague(sel.nat):null);
+  if(!home){
+    openModal(`<h3>${esc(P("البلد ده مالوش دوري","No league for this country"))}</h3>
+      <p>${esc(P("ملف الأندية مفيهوش دوري للبلد ده، فمفيش أكاديمية تبدأ منها. اختار بلد تاني من القايمة.","The club database has no league for this country, so there is no academy to start from. Pick another country from the list."))}</p>
+      <div class="cs-sheet-footer"><button class="cs-big" id="csNoLeagueBack">${esc(P("ارجع للاختيار","Back to the picker"))}</button></div>`,box=>{
+      const b=box.querySelector("#csNoLeagueBack");if(b)b.onclick=()=>closeModal();
+    });
+    return;
+  }
+  try{
+    state=CS.newGame({name,pos:sel.pos,nat:sel.nat,dream:sel.dream,guide:sel.guide!==false,club:sel.club||null});
+  }catch(e){
+    openModal(`<h3>${esc(P("مش قادر أبدأ","Cannot start"))}</h3><p>${esc(P("حصلت مشكلة في بداية المسيرة. جرّب بلد تاني.","Something went wrong starting the career. Try another country."))}</p>
+      <div class="cs-sheet-footer"><button class="cs-big" id="csNoLeagueBack">${esc(P("ارجع للاختيار","Back to the picker"))}</button></div>`,box=>{
+      const b=box.querySelector("#csNoLeagueBack");if(b)b.onclick=()=>closeModal();
+    });
+    return;
+  }
   save();render();
 }
 
@@ -502,7 +521,7 @@ function renderPeriod(n){
          <button class="cs-selfbtn" id="csQuickBtn">${esc(P("كمّل الموسم","Finish the season"))}</button>
        </span></div>`+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csDevBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("خطة التطوير","Development"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(focusLabel(dev.focus))}</b></button><button class="cs-devbtn" id="csTacticsBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("دورك في الملعب","Tactical role"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tacticName(CS.tacticsPreview(state).role))}</b></button></div>`+
-    `<div class="cs-career-pair cs-context-pair">${n.why?`<div class="cs-why">${esc(n.why)}</div>`:"<span></span>"}<button class="cs-devbtn" id="csStoryBtn"><span>${esc(P("الصحافة والأوضة","Press & dressing room"))}</span><b>${esc(story.chapter?P("قصة مفتوحة","New story"):P("السجل","Story record"))}</b></button></div>`+
+    `<div class="cs-career-pair cs-context-pair">${n.why?`<div class="cs-why">${esc(n.why)}</div>`:"<span></span>"}<button class="cs-devbtn" id="csStoryBtn"${story.chapter?' style="border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset"':''}><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("الصحافة والأوضة","Press & dressing room"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis${story.chapter?";color:var(--gold)":""}">${esc(story.chapter?"● "+P("قصة جديدة","New story"):P("السجل","Story record"))}</b></button></div>`+
     (n.goalLine?`<div class="cs-why cs-goal" style="font-size:13px;font-weight:800;line-height:1.5;padding:6px 8px">${esc(n.goalLine)}</div>`:"")+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period board"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b aria-hidden="true">${CS_LANG.get()==="en"?"›":"‹"}</b></button></div>`+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csLgTableBtn"><span>${esc(P("جدول الدوري","League table"))}</span><b>${esc(P("المركز ","Pos "))}${esc(String((CS.leagueTableRows(state)||{}).pos||""))}</b></button><span></span></div>`+

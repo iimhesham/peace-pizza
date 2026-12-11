@@ -262,7 +262,9 @@ const COUNTRY_ADJ={EG:"المصري",SA:"السعودي",AE:"الإماراتي"
  CL:"التشيلي",PE:"البيروفي",UY:"الأوروغوياني",PY:"الباراغوياني",EC:"الإكوادوري",BO:"البوليفي"};
 function leagueTitle(leagueId){
   const lg=leagueById(leagueId);
-  return (lg&&lg.name)?lg.name:("دوري "+((CO[clubCountry(leagueId)]||{}).name||""));
+  /* اسم الدوري بيتعرض بنفس قاعدة أسماء الجوايز: القوس الأخير بيتحول لفاصل،
+     عشان «الدوري الإيطالي (سيري آ)» ما يتقريش كأنه قوس جوه قوس في RTL. */
+  return honourLabel((lg&&lg.name)?lg.name:("دوري "+((CO[clubCountry(leagueId)]||{}).name||"")));
 }
 function leagueName(leagueId){const lg=leagueById(leagueId);return lg?lg.name:"—";}
 const SPONSOR_EN={"بيبسي مصر":"Pepsi Egypt","اتصالات":"Etisalat","فودافون":"Vodafone","نايكي":"Nike",
@@ -5184,6 +5186,14 @@ const COMP_EN={"كأس أمم إفريقيا":"Africa Cup of Nations","كأس آ
  "أفضل لاعب في آسيا":"Asian Player of the Year","أفضل لاعب في أمريكا الجنوبية":"South American Player of the Year","كأس الولايات المتحدة":"US Open Cup","كأس الكونفدرالية الأفريقية":"CAF Confederation Cup","كأس الكونفدرالية":"CAF Confederation Cup","كأس السعودية":"King's Cup","كأس إنجلترا":"FA Cup","كأس إسبانيا":"Copa del Rey"};
 function compEnRaw(t){
   if(!t)return t;
+  /* الاسم ممكن ييجي من leagueTitle() وهو منظّف (قوس بقى « · »)، فبنجرّب
+     الشكل الأصلي كمان قبل ما نقول مفيش ترجمة. */
+  const rawForm=x=>x.indexOf(" · ")>=0?(x.split(" · ")[0]+" ("+x.split(" · ").slice(1).join(" · ")+")"):null;
+  for(const cand of [t,rawForm(t)].filter(Boolean)){
+    if(COMP_EN[cand])return COMP_EN[cand];
+    const hit=L.find(x=>x.name===cand||x.latin===cand);
+    if(hit)return hit.latin||cand;
+  }
   if(COMP_EN[t])return COMP_EN[t];
   const lg=L.find(x=>x.name===t||x.latin===t);
   if(lg)return lg.latin||t;
