@@ -452,7 +452,7 @@ function focusTargets(id,f){
 function developmentModal(){
   const p=CS.developmentPreview(state);
   const trainerCosts=P(CS.money(p.cost,false),CS.money(p.cost,true));
-  const rows=Object.entries(CS.DEV_FOCUS).map(([id,f])=>`<button class="cs-choice${id===p.focus?" primary":""}" data-focus="${id}" aria-pressed="${id===p.focus}" ${p.locked||p.changed||id===p.focus?"disabled":""} style="${p.locked||p.changed?DIS:""}><span class="lbl"><span class="cs-ctitle">${esc(focusLabel(id))}</span><span class="sub">${esc(P(f.arHint,f.enHint))} · ${esc(focusTargets(id,f))}</span></span></button>`).join("");
+  const rows=Object.entries(CS.DEV_FOCUS).map(([id,f])=>`<button class="cs-choice${id===p.focus?" primary":""}" data-focus="${id}" aria-pressed="${id===p.focus}" ${p.locked||p.changed||id===p.focus?"disabled":""} style="padding:3px 8px;${p.locked||p.changed?DIS:""}><span class="lbl"><span class="cs-ctitle">${esc(focusLabel(id))}</span><span class="sub">${esc(P(f.arHint,f.enHint))} · ${esc(focusTargets(id,f))}</span></span></button>`).join("");
   const help=p.locked?P("خطة الفترة دي مقفولة — اختيارك اتسجل، وتقدر تغيّره أول الفترة الجاية.","Your focus is locked for this period — it is set, and you can change it at the start of the next one."):(p.changed?P("اختيارك اتسجل. تقدر تغيّره الفترة الجاية.","Focus set. You can change it next period."):P("اختار خطة للفترة. هتفضل مكملة لحد ما تغيّرها.","Set a focus for this period. It stays until you change it."));
   const coach=CS.managerRead(state);
   const trainer=P("مدرب خاص", "Personal trainer");
@@ -461,7 +461,7 @@ function developmentModal(){
   const gains=Object.entries(p.gains).filter(([,v])=>v>=.05).map(([k,v])=>esc(P(CS.ATTR_NAMES[k],CS.ATTR_EN[k]))+" +"+esc(Math.round(v*10)/10)).join(" · ");
   openModal(`<h3>${esc(P("خطة تطويرك","Your development plan"))}</h3><p>${esc(help)}</p>
     ${coach.observed?`<p>${esc(P("مدربك", "Your coach"))}: ${esc(P(coach.pref.ar,coach.pref.en))}</p>`:""}
-    <div class="cs-choices">${rows}</div>
+    <div class="cs-choices" style="gap:2px">${rows}</div>
     ${gains?`<p>${esc(P("من أول الموسم (شغل إضافي)","This season (extra work)"))}: ${gains}</p>`:""}
     <div class="cs-choices"><button class="cs-choice" id="csTrainer" aria-pressed="${p.trainer}" ${p.locked||p.trainerChanged||(!p.trainer&&!p.canAfford)?"disabled":""}><span class="lbl"><span class="cs-ctitle">${esc(trainer)} · ${esc(p.trainer?active:inactive)}</span><span class="sub">${esc(trainerCosts)} · ${esc(P("لكل فترة تدريب مركز. مش بيتحاسب وقت الراحة أو تمرين النادي.","Per focused training period. No charge during recovery or club training."))}${!p.trainer&&!p.canAfford?" · "+esc(P("الفلوس مش كفاية","Not enough cash")):""}</span></span></button></div>
     <div class="cs-sheet-footer"><button class="cs-big" id="csDevBack">${esc(P("ارجع للفترة","Back to the period"))}</button></div>`,box=>{
@@ -694,6 +694,27 @@ function touchFix(box){
 function openModal(html,bind){
   const box=$("csModalBox");
   box.innerHTML=html;
+  /* الفوتر اللازق (زر «خلصت») بيقعد فوق آخر صف لو المحتوى طويل. القياس
+     scrollHeight==clientHeight مابيشوفش ده، لأن الصندوق نفسه مش السكرولر.
+     فبندي الصندوق سكرول خاص بيه وحشوة سفلية بقدر الفوتر + ٨. */
+  {const f=box.querySelector(".cs-sheet-footer");
+   box.style.paddingBottom="";
+   if(f){
+     if(!f.previousElementSibling||!f.previousElementSibling.classList.contains("cs-footgap"))
+       f.insertAdjacentHTML("beforebegin",'<div class="cs-footgap" style="height:6px"></div>');
+     box.style.overflowY="auto";box.style.webkitOverflowScrolling="touch";
+     box.style.maxHeight="calc(100vh - 24px)";
+     /* الحشوة السفلية للشيتات اللي محتواها أطول من الشاشة بس — غير كده
+        الفوتر بيبعد عن حافة الصندوق وبيبان شريط فاضي تحته. والقياس بيتأجل
+        لفريم واحد لأن ارتفاع المحتوى بيتغيّر بعد ما الخطوط تتحمل. */
+     const fit=()=>{if(!document.body.contains(box))return;
+       const ff=box.querySelector(".cs-sheet-footer");if(!ff)return;
+       box.style.paddingBottom="";
+       void box.offsetHeight;
+       if(box.scrollHeight>box.clientHeight+1)
+         box.style.paddingBottom=(Math.round(ff.getBoundingClientRect().height)+8)+"px";};
+     fit();requestAnimationFrame(fit);
+   }}
   touchFix(box);
   if(bind)bind(box);
   $("csModal").classList.add("open");
