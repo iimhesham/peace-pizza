@@ -1711,22 +1711,87 @@ const STORY_PICKS={
      العقد بتعويض، والنادي بيكتب الرقم في البند. مفيش قانون بيفرض البند
      نفسه؛ الشائع إنه إلزامي وده مش دقيق. (football-legal.com) */
 const SOURCED={
-  members:{country:"DE",
-    src:"https://www.bundesliga.com/en/faq/what-are-the-rules-and-regulations-of-soccer/50-1-fifty-plus-one-german-football-soccer-rule-explained-ownership-22832",
-    title:["الأعضاء عندهم الكلمة","The members have the say"],
-    desc:["مجلس أعضاء ناديك بيصوّت على بند جديد في تذاكر المدرجات، والإدارة عايزة اللاعيبة تدعمها علنًا. في ألمانيا العضويات هي اللي ماسكة الأغلبية، مش المستثمر.",
-      "Your club's members' assembly is voting on a new ticket clause, and the board wants the players to back it publicly. In Germany the members hold the majority, not an investor."],
-    picks:[['with','أقف مع الأعضاء','Stand with the members','غرفة الملابس والجمهور معاك، والإدارة مش مبسوطة','Dressing room and fans with you, board less so'],
-           ['quiet','أفضل ساكت وألعب','Stay out of it and play','مفيش وجع دماغ، ومفيش رصيد جديد','No trouble, no new credit'],
-           ['board','أدعم الإدارة','Back the board','علاقة أحسن مع الإدارة، والجمهور بياخد باله','Better board relations, the fans notice']]},
-  clause:{country:"ES",
-    src:"https://www.football-legal.com/content/the-legal-nature-of-buy-out-clauses-in-spain-revisited",
-    title:["بند الجزاء في عقدك","The buy-out clause in your deal"],
-    desc:["عقدك في إسبانيا فيه بند جزاء، والنادي عايز يرفع الرقم. القانون هنا بيسمح لك تفسخ العقد بتعويض، والبند هو اللي بيحدد التعويض ده — مش شرط قانوني إنه موجود، بس كل العقود فيها.",
-      "Your Spanish contract carries a buy-out clause and the club wants the number higher. Spanish law lets you end the deal by paying compensation, and the clause is what sets that number — it is not legally required, but every contract has one."],
-    picks:[['raise','أوافق على رفع البند','Let them raise it','أمان أكتر عند النادي، وباب الخروج يبقى أصعب','More security at the club, a harder door out'],
-           ['keep','أرفض — البند يفضل زي ما هو','Refuse, keep the clause where it is','طريق أسهل للخروج، والنادي بيحس إنك بتحسبها','An easier exit, and the club notices you are counting'],
-           ['agent','أسيبها للوكيل','Leave it to the agent','الوكيل بياخد قراره، وممكن يبيعك','The agent decides, and he may sell you']]}
+  /* إنجلترا ١: قايمة الـ٢٥. أقصى ١٧ لاعب مش من ناشئي إنجلترا/ويلز، والباقي
+     لحد ٢٥ لازم يكونوا قضوا ٣ مواسم (٣٦ شهر) قبل عيد ميلادهم ٢١ عند نادي
+     مسجل في الاتحاد الإنجليزي أو الويلزي. */
+  squad:{country:"EN",
+    src:"https://www.premierleague.com/en/news/4706140/what-are-the-rules-on-premier-league-squad-lists",
+    title:["قايمة الـ٢٥","The 25-man list"],
+    desc:["قايمة النادي ٢٥ لاعب، منهم ١٧ بالكتير مش من ناشئي إنجلترا؛ الباقي لازم يكونوا قضوا ٣ مواسم هنا قبل ٢١ سنة. المدرب بيقولك إن مكانك في القايمة بيتحسب بالبند ده.",
+      "A Premier League squad is 25, with at most 17 who are not home-grown; the rest must have spent three seasons here before turning 21. The coach tells you your place is being counted that way."],
+    picks:[['stay','أفضل وأثبت إن مكاني مش ببند','Stay and prove my place is not a rule','دقايق أقل في الأول، ومكان أضمن بعدين','Fewer minutes at first, a safer place later',{room:2,trust:1}],
+           ['loan','أطلب إعارة ألعب فيها','Ask for a loan where I play','دقايق أكتر، ونادي أبعد','More minutes, a smaller club',{fame:-1,trust:-1}],
+           ['agent','أسيب الوكيل يتكلم مع الإدارة','Let the agent talk to the board','ممكن يظبط، وممكن يحرق علاقتك بالنادي','He may fix it, he may burn your standing',{room:-2}]]},
+  /* إنجلترا ٢: نظام النقاط (GBE) — اللاعب الأجنبي محتاج تصريح اتحاد بنقاط. */
+  gbe:{country:"EN",
+    src:"https://www.thefa.com/football-rules-governance/policies/player-registration/points-based-system",
+    title:["تصريح العمل بالنقاط","The points-based permit"],
+    desc:["لو انت مش إنجليزي، تسجيلك في إنجلترا بيعدي على نظام نقاط (GBE): النقاط بتيجي من الدوري اللي جيت منه ومن مشاركاتك الدولية. نادي إنجليزي بيسأل دلوقتي: هتاخد تصريح ولا لأ؟",
+      "If you are not English, registering in England runs through a points-based endorsement (GBE): the points come from the league you came from and your international appearances. An English club is asking now: will you get the permit?"],
+    picks:[['wait','أستنى وأبني ملفي في نادي أسهل','Build my case somewhere easier','موسم أطول بره، وفرصة أوضح','A longer season away, a clearer case',{rep:-.5,trust:1}],
+           ['push','أضغط على النادي يقدم الطلب دلوقتي','Make the club apply now','ممكن يترفض ويتحرق الموسم','It may be refused and the season goes with it',{fame:1,trust:-2}],
+           ['agent','أسيب الوكيل يدور على طريق تاني','Let the agent find another route','ممكن يلاقي، وممكن يضيع وقتك','He may find one, he may waste your time',{room:-1}]]},
+  /* إيطاليا: سلوطات اللاعبين من بره الاتحاد الأوروبي — النادي اللي عنده
+     واحد منهم يقدر يجيب اتنين من بره في الموسم، واللي معندوش يقدر يجيب تلاتة. */
+  noneu:{country:"IT",
+    src:"https://www.goal.com/en/news/serie-a-and-the-january-transfer-window-how-many-non-eu-slots-does-each-club-have/bltb4a60cf1c311068e",
+    title:["سلوط اللي من بره أوروبا","The non-EU slot"],
+    desc:["إيطاليا بتحدد عدد اللاعبين اللي بييجوا من بره الاتحاد الأوروبي: النادي اللي عنده واحد في القايمة يقدر يجيب اتنين في الموسم، واللي معندوش يقدر يجيب تلاتة. انت واحد من الأرقام دي.",
+      "Italy caps non-EU signings: a club that already has one can bring in two from abroad in a season, a club with none can bring in three. You are one of those numbers."],
+    picks:[['fight','أفضل وأقاتل على السلوط','Stay and fight for the slot','ضغط كل أسبوع، ومفيش ضمان','Pressure every week, no guarantee',{room:2,trust:1}],
+           ['move','أوافق على الانتقال لنادي عنده سلوط فاضي','Move to a club with a free slot','مكان أسرع، ونادي أصغر','A faster place, a smaller club',{fame:-1,morale:1}],
+           ['wait','أستنى نافذة الشتا','Wait for the winter window','وقت ميت، وممكن يضيع','Dead time, and it may slip',{trust:-1}]]},
+  /* هولندا: تصريح العمل للاعب كورة — ١٨ سنة على الأقل، والدوري لازم يكون
+     الدرجة الأولى أو التانية، وراتب سنوي بحد أدنى (٢٠٢٥/٢٦: ٣١٤٬٨٧٠ يورو
+     لـ١٨-١٩ سنة و٦٢٩٬٧٤٠ يورو من ٢٠ سنة). */
+  permit:{country:"NL",
+    src:"https://www.uwv.nl/nl/werkvergunning/topsport",
+    title:["الراتب اللي بيفتح التصريح","The wage that opens the permit"],
+    desc:["تصريح العمل في هولندا للاعب من بره الاتحاد الأوروبي بيطلب إنه يلعب في الدرجة الأولى أو التانية، وراتب سنوي بحد أدنى: ٣١٤٬٨٧٠ يورو لحد ١٩ سنة، و٦٢٩٬٧٤٠ يورو من ٢٠ سنة. رقم في العقد، مش كلام.",
+      "A Dutch work permit for a non-EU player requires playing in the top two divisions and a minimum annual wage: 314,870 euros up to 19, and 629,740 euros from 20. It is a number in the contract, not a promise."],
+    picks:[['sign','أوقع على الرقم اللي بيحمي التصريح','Sign at the number that keeps the permit','أمان قانوني، وراتب أقل من قيمتك','Legal safety, a wage below your worth',{trust:2,rep:-.5}],
+           ['push','أطلب أكتر وأخاطر','Ask for more and risk it','راتب أعلى، وممكن التصريح يتأجل','More money, the permit may stall',{rep:1,trust:-1}],
+           ['leave','أدور على بلد أسهل','Look at a country with an easier route','خروج أسهل، وسوق تاني','An easier exit, a different market',{fame:-1,morale:1}]]},
+  /* تركيا: سقف الأجانب في قايمة الفريق الأول ١٤، منهم اتنين لازم يكونوا من
+     مواليد ٢٠٠٣ أو بعدها (موسم ٢٠٢٥/٢٦). */
+  quota:{country:"TR",
+    src:"https://www.turkiyetoday.com/sports/tff-announces-14-foreign-player-limit-for-2025-2026-super-lig-season-147007",
+    title:["١٤ أجنبي في القايمة","Fourteen foreigners"],
+    desc:["في الدوري التركي القايمة بتاخد ١٤ أجنبي بالكتير، واتنين منهم لازم يكونوا من مواليد ٢٠٠٣ أو بعدها. انت في القايمة، بس الرقم بيتحسب كل موسم من الأول.",
+      "In the Turkish Super Lig a squad carries at most 14 foreigners, two of whom must be born in 2003 or later. You are on the list, but the count starts again every season."],
+    picks:[['fight','أقاتل على مكاني في الـ١٤','Fight for one of the 14','ضغط، ودقايق مش مضمونة','Pressure, and minutes are not promised',{room:2,trust:1}],
+           ['loan','إعارة لنادي تركي تاني','Loan to another Turkish club','دقايق أكتر، ونادي أصغر','More minutes, a smaller club',{fame:-1,trust:1}],
+           ['leave','أطلب الخروج','Ask to leave','باب مفتوح، وممكن يقفل في وشك','An open door that may shut on you',{rep:.5,morale:-1}]]},
+  /* البرتغال: فيفا منع ملكية الطرف التالت للحقوق الاقتصادية من ١ مايو ٢٠١٥،
+     والبرتغال كانت من أكبر أسواقها. */
+  tpo:{country:"PT",
+    src:"https://en.wikipedia.org/wiki/Third-party_ownership_in_association_football",
+    title:["مستثمر عايز حصة منك","An investor wants a slice"],
+    desc:["مستثمر عايز يشتري حصة من حقوقك الاقتصادية. فيفا منع الاتفاقيات دي من ١ مايو ٢٠١٥، والبرتغال كانت من أكتر الأماكن اللي البيع ده اشتغل فيها. اللي بيعرض عليك بيلف حول القاعدة.",
+      "An investor wants to buy a share of your economic rights. FIFA banned these agreements from 1 May 2015, and Portugal was one of the places the practice ran deepest. What is being offered bends around the rule."],
+    picks:[['refuse','أرفض وأبلّغ النادي','Refuse and tell the club','نضافة، ومستثمر زعلان','Clean hands, an angry investor',{trust:1,rep:1}],
+           ['agent','أسيب الوكيل يقرر','Let the agent decide','ممكن يجيب فلوس سريعة، وممكن يورطك','Quick money, or a mess',{room:-1}],
+           ['quiet','أسكت وأكمل','Stay quiet and carry on','مفيش وجع دلوقتي، ومفيش حماية','No trouble now, no protection',{morale:1,rep:-.5}]]},
+  /* فرنسا: الرقابة المالية (DNCG) بتراجع حسابات الأندية، وممكن تمنع نادي من
+     التعاقدات المدفوعة أو تنزّله احتياطيًا. */
+  dncg:{country:"FR",
+    src:"https://www.franceinfo.fr/sports/foot/ligue-1/ligue-1-en-difficulte-financiere-le-havre-retrograde-a-titre-conservatoire-par-la-dncg_8320680.html",
+    title:["الرقابة المالية وقفت التعاقدات","The finances froze the market"],
+    desc:["الرقابة المالية (DNCG) راجعت حسابات ناديك، وممكن تمنعه من التعاقدات المدفوعة أو تنزّله احتياطيًا. النادي في الوضع ده بيبيع قبل ما يشتري، واللاعب بيلاقي نفسه آخر حاجة على القايمة.",
+      "The DNCG has reviewed your club's books, and it can bar paid signings or relegate the club provisionally. A club in that position sells before it buys, and the player finds himself last on the list."],
+    picks:[['stay','أفضل وأستنى','Stay and wait','مكانك في خطر، ومفيش ضمان','Your place is at risk, with no promise',{trust:1,morale:-1}],
+           ['leave','أطلب الخروج قبل ما الباب يقفل','Ask out before the window shuts','أسرع، ونادي أقل','Faster, a smaller club',{rep:.5,room:-1}],
+           ['help','أوافق على تأجيل مستحقاتي','Agree to defer what I am owed','النادي بيفضل واقف، وفلوسك بتتأخر','The club stands, your money waits',{trust:3,morale:-2}]]},
+  /* البرازيل: الموسم بيبدأ ببطولة الولاية قبل الدوري الوطني — مباريات زيادة
+     في أول السنة على أرض صعبة. */
+  state:{country:"BR",
+    src:"https://en.wikipedia.org/wiki/State_football_leagues_in_Brazil",
+    title:["بطولة الولاية قبل الدوري","The state league first"],
+    desc:["في البرازيل الموسم بيبدأ ببطولة الولاية قبل الدوري الوطني: مباريات زيادة في أول السنة، على ملاعب صعبة، والتقويم مش بيرحم. المدرب بيدوّر على مين يستحمل ده.",
+      "In Brazil the season opens with the state championship before the national league: extra matches early in the year, on hard pitches, in a calendar that does not forgive. The coach is looking for who can carry it."],
+    picks:[['play','ألعب كل حاجة','Play everything','دقايق أكتر وخطر إصابة أعلى','More minutes, more injury risk',{trust:2,energy:-4}],
+           ['manage','أطلب إدارة الحمل','Ask for load management','جسم أهدى، والمدرب مش مبسوط','A calmer body, an unhappy coach',{trust:-2,energy:3}],
+           ['skip','أريّح أول السنة','Rest early and come back fresh','تفوتك مباريات، وترجع أقوى','You miss matches and come back stronger',{trust:-1,morale:1}]]}
 };
 function stories(s){
   if(!s.stories)s.stories={media:null,mentor:null,room:null,apprentice:null,pending:[],record:[],used:null};
@@ -1746,11 +1811,24 @@ function storyWatch(s,h){
   /* القصص اللي بمصدر: كل واحدة بتبان في بلدها بس، ومرة واحدة في المسيرة */
   {
     const cc=clubCountry(s.club.league);
+    /* شرط كل قصة: البلد، وحاجة اللاعب بيعيشها فعلًا. القصة اللي شرطها مش
+       متحقق ما بتبانش — مفيش قصة بتتحايل على غيرها. */
+    const EU=["EN","ES","IT","DE","FR","PT","NL","BE","IE","AT","DK","SE","FI","PL","GR","CZ","HU","RO","BG","HR","SK","SI","LU","MT","CY","EE","LV","LT"];
+    const nonEU=EU.indexOf(s.nat)<0;
+    const when={
+      squad:()=>s.age>=19&&h.apps>=10,
+      gbe:()=>nonEU&&h.apps>=12,
+      noneu:()=>nonEU&&h.apps>=8,
+      permit:()=>nonEU&&h.apps>=10,
+      quota:()=>s.nat!=="TR"&&h.apps>=10,
+      tpo:()=>s.age<=24&&h.apps>=8,
+      dncg:()=>h.apps>=12,
+      state:()=>h.apps>=10
+    };
     for(const id of Object.keys(SOURCED)){
       const d=SOURCED[id];
       if(cc!==d.country||x[id])continue;
-      if(id==="members"&&s.age>=19&&h.apps>=12)storyQueue(s,id,'country');
-      if(id==="clause"&&(s.contract.years||0)<=2&&(s.contract.wage||0)>0.2)storyQueue(s,id,'country');
+      if(when[id]&&when[id]())storyQueue(s,id,'country');
     }
   }
   if(s.fame>=24&&h.rating<6.6&&(x.media?.last??0)<s.season-1)storyQueue(s,'media','form');
@@ -1802,14 +1880,16 @@ function chooseStory(s,id){
     if(id==='guide'){applyEffects(s,{energy:-5,mental:1});room(7);}
     if(id==='help')room(3);
   }
-  else if(kind==='members'){
-    if(id==='with'){room(8);applyEffects(s,{fame:1,morale:2});}
-    if(id==='quiet'){applyEffects(s,{morale:1});}
-    if(id==='board'){applyEffects(s,{rep:1.5,trust:2});room(-5);}
-  }else if(kind==='clause'){
-    if(id==='raise'){applyEffects(s,{trust:2,morale:1});s.contract.rel=clamp((s.contract.rel==null?50:s.contract.rel)+4,0,100);}
-    if(id==='keep'){applyEffects(s,{rep:.5});s.contract.rel=clamp((s.contract.rel==null?50:s.contract.rel)-3,0,100);}
-    if(id==='agent'&&s.agent){s.agent.rel=clamp((s.agent.rel||50)+5,0,100);s.valueMod=clamp((s.valueMod||1)*1.03,.7,1.8);}
+  else if(SOURCED[kind]){
+    /* القصص اللي بمصدر: الأثر مكتوب في الداتا نفسها (العنصر السادس في كل خيار) */
+    const pick=SOURCED[kind].picks.find(x=>x[0]===id);
+    const e=(pick&&pick[5])||null;
+    if(e){
+      if(e.room)room(e.room);
+      const eff={};
+      for(const k of ["fame","rep","trust","morale","energy"])if(e[k])eff[k]=e[k];
+      if(Object.keys(eff).length)applyEffects(s,eff);
+    }
   }
   LEARN.onEvent(s,kind,id);
   x.used=periodKey(s);x[kind]={last:s.season,route:id,club:{...s.club}};

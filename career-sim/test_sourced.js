@@ -18,8 +18,10 @@ for(const id of Object.keys(S)){
   if(!d.title||d.title.length!==2||!d.title[0]||!d.title[1])problems.push(id+': title not bilingual');
   if(!d.desc||d.desc.length!==2||!d.desc[0]||!d.desc[1])problems.push(id+': description not bilingual');
   if(!d.picks||d.picks.length<2)problems.push(id+': fewer than two choices');
+  if((d.picks||[]).length>3)problems.push(id+': more than three choices');
   for(const p of (d.picks||[])){
-    if(p.length<4)problems.push(id+': a choice is missing its copy');
+    if(p.length<5)problems.push(id+': a choice is missing its copy');
+    if(p[5]&&typeof p[5]!=="object")problems.push(id+': effects are not an object');
     if(/[\u0600-\u06FF]/.test(p[2]||''))problems.push(id+': english label still arabic: '+p[2]);
     if(/[A-Za-z]/.test(p[1]||''))problems.push(id+': arabic label has latin: '+p[1]);
   }
