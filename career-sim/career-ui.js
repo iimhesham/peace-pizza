@@ -717,6 +717,51 @@ function shareCareer(){
   try{navigator.clipboard.writeText(txt);careerState(P("اتنسخ. الصقه في أي مكان.","Copied. Paste it anywhere."));}
   catch(e){careerState(txt);}
 }
+/* شرح أول مرة: الشيبس بيفتح شرح حقيقي — ست سطور بتقول اللعبة بتشتغل إزاي،
+   مش سطر واحد. وفي آخره مفتاح النصايح اللي بتظهر أول مرة كل نظام. */
+function guideModal(){
+  const tipsOn=!(state&&state.guide&&state.guide.off)&&sel.guide!==false;
+  const rows=[
+    [P("الموسم والفترات","The season and its periods"),
+     P("الموسم ماشي على فترات. كل فترة بتفتح مجموعات قرارات، بتاخد قرار واحد من كل مجموعة، والقرار بيفضل معاك لباقي الموسم.",
+       "A season runs on periods. Each period opens groups of decisions; you take one from each group and it stays with you for the rest of the season.")],
+    [P("الدقايق","Minutes"),
+     P("مش بتلعب غير لما تدخل حسابات المدرب: سنك، لياقتك، ومكانتك في القايمة. اللي بيقعد على الدكة بيقف مكانه، واللي بيلعب بيتطور أسرع.",
+       "You only play when you make the coach's numbers: your age, your fitness, and where you sit in his squad. Sitting still means standing still; playing means growing faster.")],
+    [P("الفلوس","Money"),
+     P("المرتب بيدخل كل موسم ومصاريف الحياة بتخرج. اللي بيسرف بيقعد من غير حاجة، واللي بيحوش بيلاقي.",
+       "Your wage comes in every season and living costs go out. Spend it all and you end up with nothing; keep some and it is there.")],
+    [P("اللي بيرجع بعدين","What comes back later"),
+     P("بعض القرارات أثرها بيوصل بعد موسم أو موسمين، مش في نفس الفترة. اللي بتختاره النهارده بيرجع لك بعدين.",
+       "Some decisions land a season or two later, not in the same period. What you pick today comes back for you.")],
+    [P("ملفك","Your file"),
+     P("في ملف اللاعب قدراتك ولغاتك وسجل مواسمك، والخزنة فيها كل بطولة وجايزة كسبتها.",
+       "Your player file holds your attributes, your languages and your season record, and the cabinet holds every trophy and award you have won.")],
+    [P("الاعتزال","Retiring"),
+     P("مفيش سن ثابت بيوقفك. الكارت بيقرا حالتك — مستواك مقابل قمتك، وجسمك، وبيتك — والقرار قرارك.",
+       "No fixed age stops you. The card reads your situation — your level against your peak, your body, your home — and the decision is yours.")]
+  ];
+  const body=rows.map(r=>`<div class="cs-line" style="margin-top:8px"><b>${esc(r[0])}</b><div class="sub">${esc(r[1])}</div></div>`).join("");
+  openModal(`<h3>${esc(P("شرح أول مرة","First-time guide"))}</h3>
+    <p>${esc(P("اللعبة كلها في ست سطور. تقدر ترجع للشرح ده في أي وقت من نفس الزر.","The whole game in six lines. You can come back to this from the same button any time."))}</p>
+    ${body}
+    <div class="cs-choices" style="margin-top:12px">
+      <button class="cs-choice" id="csGuideToggle" type="button" aria-pressed="${tipsOn}"><span class="lbl"><span class="cs-ctitle">${esc(P("نصايح أول مرة","First-time tips"))} · ${esc(tipsOn?P("شغالة","on"):P("مقفولة","off"))}</span><span class="sub">${esc(P("سطر واحد يشرح كل نظام أول مرة تفتحه، وبعد كده ما بيتكررش.","One line explaining each system the first time you open it, and never again."))}</span></span></button>
+    </div>
+    <div class="cs-sheet-footer"><button class="cs-big" id="csGuideClose">${esc(P("تمام، يلا نلعب","Got it, let's play"))}</button></div>`,box=>{
+    const tg=box.querySelector("#csGuideToggle");
+    if(tg)tg.onclick=()=>{
+      const next=!(state&&state.guide&&state.guide.off)&&sel.guide!==false;
+      sel.guide=!next;
+      if(state){const g=state.guide||(state.guide={off:false,seen:{}});g.off=next;if(!next)g.seen={};save();}
+      const chip=$("csGuideChip");
+      if(chip){chip.classList.toggle("on",!next);chip.textContent=CS_LANG.get()==="en"?(next?"First-time tips: off":"First-time tips: on"):(next?"شرح أول مرة: مقفول":"شرح أول مرة: شغال");}
+      guideModal();
+    };
+    const cl=box.querySelector("#csGuideClose");
+    if(cl)cl.onclick=()=>closeModal();
+  });
+}
 function modalFor(n){
   const r=modalForCard(n);
   /* شرح أول مرة: سطر واحد **فوق الاختيارات** (تحت النص) — تحتها كان بيتغطى
@@ -1089,7 +1134,7 @@ function render(){
 
 /* ---------- أحداث الصفحة ---------- */
 document.addEventListener("click",e=>{
-  if(e.target.closest("#csGuideChip")){sel.guide=(sel.guide===false);renderStart();return;}
+  if(e.target.closest("#csGuideChip")){guideModal();return;}
   const t=e.target.closest("[data-pos],[data-league],[data-dream],[data-nat]");
   if(!t)return;
   if(t.dataset.off)return;   // بلد من غير دوري في الداتا — مش بيتختار
