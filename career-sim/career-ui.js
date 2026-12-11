@@ -276,6 +276,30 @@ const P=(ar,en)=>({__l:[ar,en],
     return typeof CS_TX==="function"?CS_TX(t):t;}});
 
 /* ---------- ملف اللاعب ---------- */
+/* خزنة البطولات والجوايز — من ملف اللاعب. بتقرا من سجل المسيرة نفسه،
+   والاسم بيتحل وقت الرسم عشان اللغة. فاضية = سطر واحد بيقول إيه اللي
+   هيتسجل فيها، مش جدول فاضي. */
+function honoursModal(){
+  const s=state,h=CS.honours(s);
+  const isEn=CS_LANG.get()==="en";
+  const hasAr=x=>/[\u0600-\u06FF]/.test(x||"");
+  const nmOf=r=>isEn?r.en:r.ar;
+  const clubOf=r=>(isEn&&hasAr(r.club))?"":r.club;   // مفيش سطر بلغتين
+  const sec=(title,rows,unit)=>{
+    if(!rows.length)return "";
+    const body=rows.map(r=>`<tr><td>${r.season||"—"}</td><td>${esc(nmOf(r))}</td><td>${esc(clubOf(r))}</td></tr>`).join("");
+    return `<div class="cs-line" style="font-weight:800;margin-top:10px">${esc(title)} · ${esc(CS.cnt(rows.length,unit))}</div>
+      <table class="cs-hist"><thead><tr><th>${esc(P("الموسم","Season"))}</th><th>${esc(P("البطولة","Honour"))}</th><th>${esc(P("مع","With"))}</th></tr></thead><tbody>${body}</tbody></table>`;
+  };
+  const empty=`<div class="cs-line" style="margin-top:10px">${esc(P("لسه مفيش حاجة في الخزنة. أول بطولة أو جايزة تاخدها هتتسجل هنا باسمها وموسمها والنادي اللي كنت فيه.","Nothing in the cabinet yet. Your first trophy or award lands here, with its season and the club you were at."))}</div>`;
+  const head=h.total?`<p>${esc(P("كل اللي كسبته في المسيرة، الأحدث الأول.","Everything you have won, newest first."))}</p>`:"";
+  openModal(`<h3>${esc(P("خزنة البطولات والجوايز","Honours"))}</h3>${head}
+    ${h.total?sec(P("بطولات الأندية","Club trophies"),h.club,"trophy")+sec(P("بطولات المنتخب","National trophies"),h.nat,"trophy")+sec(P("الجوايز الفردية","Individual awards"),h.awards,"award"):empty}
+    <div class="cs-sheet-footer"><button class="cs-big" id="csHonBack">${esc(P("رجوع لملفك","Back to your file"))}</button></div>`,box=>{
+    const b=box.querySelector("#csHonBack");
+    if(b)b.onclick=()=>closeModal();
+  });
+}
 function renderProfile(){
   const s=state;
   const w=CS.POSITIONS[s.pos].attrs;
@@ -293,7 +317,12 @@ function renderProfile(){
     <div class="cs-line">${[CS_T("profile.exp",{n:Math.round(s.exp)}),CS_T("profile.mental",{n:Math.round(s.mental)}),CS_T("profile.prof",{n:Math.round(s.prof)}),CS_T("profile.edu",{n:Math.round(s.edu)})].map(esc).join(" · ")}</div>
     <div class="cs-line">${langs||esc(P("لغات: —","Languages: —"))}</div>
     ${hist?`<table class="cs-hist"><thead><tr><th>${esc(CS_T("profile.season"))}</th><th>${esc(CS_T("profile.club"))}</th><th>${esc(CS_T("profile.apps"))}</th><th>${esc(CS_T("profile.goals"))}</th><th>${esc(CS_T("profile.rating"))}</th></tr></thead><tbody>${hist}</tbody></table>`:""}
+    ${(()=>{const h=CS.honours(s);
+      const line=h.total?[h.club.length?CS.cnt(h.club.length,"trophy"):"",h.nat.length?CS.cnt(h.nat.length,"trophy"):"",h.awards.length?CS.cnt(h.awards.length,"award"):""].filter(Boolean).join(" · "):P("لسه فاضية","Empty so far");
+      return `<div style="margin-top:10px"><button class="cs-choice" id="csHonours" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("خزنة البطولات والجوايز","Honours"))}</span><span class="sub">${esc(line)}</span></span></button></div>`;})()}
     <div style="text-align:center;margin-top:10px"><button class="cs-restart" id="csRestart">${esc(CS_T("profile.restart"))}</button></div>`;
+  const hb=$("csHonours");
+  if(hb)hb.onclick=()=>honoursModal();
   const rb=$("csRestart");
   if(rb)rb.onclick=()=>{
     if(!confirm(CS_T("profile.restartAsk")))return;

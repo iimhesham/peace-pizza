@@ -218,6 +218,25 @@ function clubFull(leagueId,idx){
   const cn=EN()?natLatin(cc):((CO[cc]||{}).name||cc);   // الاسم مش الكود
   return nm(leagueId,idx)+" · "+cn;
 }
+/* خزنة البطولات والجوايز: بتجمع اللي اتسجل في المسيرة وتفصل بطولات
+   الأندية عن بطولات المنتخب عن الجوايز الفردية، والأحدث الأول. الاسم
+   بيتحل وقت الرسم (compEnRaw) عشان الصفحة الإنجليزية ما تاخدش عربي. */
+function honours(s){
+  const out={club:[],nat:[],awards:[],total:0};
+  for(const t of (s.trophies||[])){
+    if(!t||!t.t)continue;
+    const rec={ar:t.t,en:compEnRaw(t.t),season:t.season,club:t.club||"",big:!!t.big};
+    (t.nat?out.nat:out.club).push(rec);
+  }
+  for(const a of (s.awards||[])){
+    if(!a||!a.t)continue;
+    out.awards.push({ar:a.t,en:compEnRaw(a.t),season:a.season,club:a.club||""});
+  }
+  const bySeason=(x,y)=>(y.season||0)-(x.season||0);
+  out.club.sort(bySeason);out.nat.sort(bySeason);out.awards.sort(bySeason);
+  out.total=out.club.length+out.nat.length+out.awards.length;
+  return out;
+}
 function clubLabel(s){
   if(s.free)return D("من غير نادي","No club");
   return s.academy?D("أكاديمية ","Academy ")+nm(s.club.league,s.club.idx):nm(s.club.league,s.club.idx);
@@ -1370,6 +1389,7 @@ const NOUNS={
   assist:["أسيست","أسيستين","أسيستات","أسيست"],
   card:["إنذار","إنذارين","إنذارات","إنذار"],
   trophy:["بطولة","بطولتين","بطولات","بطولة"],
+  award:["جايزة","جايزتين","جوايز","جايزة"],
   season:["موسم","موسمين","مواسم","موسم"],
   club:["نادي","ناديين","أندية","نادي"],
   year:["سنة","سنتين","سنين","سنة"],
@@ -1385,7 +1405,7 @@ const NOUNS={
 function uiEn(){if(LFORCE)return LFORCE==="en";return (typeof CS_LANG!=="undefined")&&CS_LANG.get&&CS_LANG.get()==="en";}
 const NOUNS_EN={match:["match","matches"],goal:["goal","goals"],assist:["assist","assists"],
   season:["season","seasons"],year:["year","years"],point:["point","points"],day:["day","days"],
-  month:["month","months"],trophy:["trophy","trophies"],cap:["cap","caps"],kid:["kid","kids"]};
+  month:["month","months"],trophy:["trophy","trophies"],award:["award","awards"],cap:["cap","caps"],kid:["kid","kids"]};
 function cnt(n,key){
   if(uiEn()){
     const e=NOUNS_EN[key];
@@ -5253,7 +5273,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
