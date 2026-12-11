@@ -3023,24 +3023,31 @@ function retireCard(s){
   const seasons=(s.history||[]).length;
   const apps=(s.history||[]).reduce((a,h)=>a+(h.apps||0),0);
   const worn=(s.energy<50)||!!s.injury;
-  const ar=[],en=[];
-  ar.push("عندك "+cnt(s.age,"year")+" في "+cl+".");
-  en.push("You are "+s.age+" at "+clEn+".");
-  if(drop>=6){ar.push("مستواك نزل "+cnt(drop,"point")+" عن قمتك، والنادي بقى بيبني على غيرك.");en.push("You are "+cnt(drop,"point")+" below your peak, and the club is building around someone else.");}
-  else{ar.push("لسه بتلعب "+cnt(last.apps||0,"match")+" في الموسم، ومستواك قريب من قمتك.");en.push("You still played "+cnt(last.apps||0,"match")+" this season, and you are near your peak.");}
-  if(worn){ar.push("وجسمك بقى بيطلب وقت أكتر للراحة.");en.push("Your body is asking for more recovery time.");}
-  if(married||kids){
-    ar.push(kids?("وفي البيت "+cnt(kids,"people")+" مستنيينك."):"وفي البيت حد مستنيك.");
-    en.push(kids?("And there are "+cnt(kids,"people")+" waiting for you at home."):"And there is someone waiting for you at home.");
-  }
-  ar.push("المسيرة كلها: "+cnt(seasons,"season")+" و"+cnt(apps,"match")+"، وفي البنك "+money(s.money,false)+".");
-  en.push("The whole career: "+cnt(seasons,"season")+" and "+cnt(apps,"match")+", with "+money(s.money,true)+" in the bank.");
+  /* النص بيتبني جوه الفرعين، مش براهم: cnt وmoney بيقروا اللغة وقت النداء،
+     فلو اتبنوا بره الفرعين الاتنين يطلعوا بلغة واحدة. */
+  const body=LB2(()=>{
+    const t=["عندك "+cnt(s.age,"year")+" في "+cl+"."];
+    if(drop>=6)t.push("مستواك نزل "+cnt(drop,"point")+" عن قمتك، والنادي بقى بيبني على غيرك.");
+    else t.push("لسه بتلعب "+cnt(last.apps||0,"match")+" في الموسم، ومستواك قريب من قمتك.");
+    if(worn)t.push("وجسمك بقى بيطلب وقت أكتر للراحة.");
+    if(married||kids)t.push(kids?(kids===1?"وابنك مستنيك في البيت.":"وولادك مستنيينك في البيت."):"وفي البيت حد مستنيك.");
+    t.push("المسيرة كلها: "+cnt(seasons,"season")+" و"+cnt(apps,"match")+". وفي البنك "+money(s.money,false)+".");
+    return t.join(" ");
+  },()=>{
+    const t=["You are "+s.age+" at "+clEn+"."];
+    if(drop>=6)t.push("You are "+cnt(drop,"point")+" below your peak, and the club is building around someone else.");
+    else t.push("You still played "+cnt(last.apps||0,"match")+" this season, and you are near your peak.");
+    if(worn)t.push("Your body is asking for more recovery time.");
+    if(married||kids)t.push(kids?(kids===1?"And your son is waiting for you at home.":"And your kids are waiting for you at home."):"And there is someone waiting for you at home.");
+    t.push("The whole career: "+cnt(seasons,"season")+" and "+cnt(apps,"match")+", with "+money(s.money,true)+" in the bank.");
+    return t.join(" ");
+  });
   const third=(s.age>=30)
     ?{label:LB2(()=>"أنزل درجة وأكمل",()=>"Drop a level and keep playing"),sub:LB2(()=>"دوري أصغر، دقايق أكتر، وفلوس أقل",()=>"A smaller league, more minutes, less money")}
     :{label:LB2(()=>"أسيب القرار لبعدين",()=>"Leave the decision for later"),sub:LB2(()=>"ترجع تكمل من غير ما تحسم حاجة",()=>"You go back to playing without settling anything")};
   return {kind:"decideRetire",title:LB2(()=>"تعتزل ولا تكمل؟",()=>"Retire, or keep going?"),
     sub:LB2(()=>"القرار ده بتاعك انت لوحدك",()=>"This one is yours alone"),
-    text:LB2(()=>ar.join(" "),()=>en.join(" ")),
+    text:body,
     choices:[
       {label:LB2(()=>"أعتزل دلوقتي",()=>"Retire now"),sub:LB2(()=>"المسيرة بتقف هنا، والحساب بيتقفل",()=>"The career stops here and the numbers close")},
       {label:LB2(()=>"موسم كمان",()=>"One more season"),sub:LB2(()=>"بتكمل، والجسم هو اللي هيقرر بعدها",()=>"You carry on, and your body decides after that")},
