@@ -282,14 +282,15 @@ const LEAGUE_SETS=[
   "backs": "اسم الدوري وبلده وقايمة أنديته في صفحة الدوري"
  },
  {
-  "league": "egy_second_a",
+    "league": "egy_second_a",
   "url": "https://en.wikipedia.org/wiki/Egyptian_Second_Division_A",
   "host": "en.wikipedia.org",
   "date": "2026-12-11",
-  "clubs": 13,
-  "verified": 13,
-  "backs": "اسم الدوري وبلده وقايمة أنديته في صفحة الدوري"
+  "clubs": 20,
+  "verified": 20,
+  "backs": "صفحة الدوري بتقول «Number of clubs: 20 (since 2026-27)»؛ والقايمة نفسها (العشرين نادي بترتيبهم) متطابقة بين جدول دوري القسم الثاني-أ 2026/2027 على يلاكورة وقايمة أندية الموسم على worldfootball.com"
  },
+
  {
   "league": "egy_premier",
   "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Egyptian_Premier_League",
@@ -886,7 +887,7 @@ const DERBIES=[
 ];
 
 /* ---- الدوريات اللي الداتا نفسها بتقول إنها غير مؤكدة ---- */
-const UNVERIFIED_LEAGUES=[{id:"egy_second_a",why:"تشكيلة الدرجة الثانية المصرية مش معلنة بالكامل؛ الداتا نفسها بتقول الموسم «غير مؤكد»"}];
+const UNVERIFIED_LEAGUES=[];
 
 /* ---- اللي لسه محتاج مصدر، بعدد حقيقي بيتقارن بالداتا كل مرة ---- */
 const PENDING=[
