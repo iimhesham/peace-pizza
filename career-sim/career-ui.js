@@ -359,7 +359,7 @@ function honoursModal(){
     if(b)b.onclick=()=>closeModal();
   });
 }
-function renderProfile(){
+function profileHTML(){
   const s=state;
   const w=CS.POSITIONS[s.pos].attrs;
   const keys=Object.keys(CS.ATTR_NAMES).sort((a,b)=>(w[b]||0)-(w[a]||0));
@@ -369,7 +369,7 @@ function renderProfile(){
     return `<span>${esc(P(ar,en))} ${Math.round(s.langs[k])}%</span>`;}).join(' · ');
   const hist=(s.history||[]).slice(-8).reverse().map(h=>
     `<tr><td>${h.season}</td><td>${esc(P(h.club,h.clubEn||h.club))}</td><td>${h.apps}</td><td>${h.goals}</td><td>${h.rating}</td></tr>`).join("");
-  $("csProfileBody").innerHTML=`
+  const html=`
     <div class="cs-attrs">${attrs}</div>
     ${CS.scars(s).length?`<div class="cs-line">${esc(P("آخر إصابة سيبت أثر","Latest lasting injury"))}: ${esc(CS.scarLabels(CS.scars(s).at(-1)))} · ${esc(CS.scars(s).at(-1).severity>0?P("لسه مأثرة","Still affecting you"):P("تأهلت منها","Rehabilitated"))}</div>`:""}
     ${s.rival?`<div class="cs-line">${esc(P("منافسك في المركز","Positional rival"))}: ${esc(P(s.rival.name[0],s.rival.name[1]))} · ${esc(P("التقييم","Rating"))} ${s.rival.rating.toFixed(1)}</div>`:""}
@@ -380,9 +380,27 @@ function renderProfile(){
       const line=h.total?[h.club.length?CS.cnt(h.club.length,"trophy"):"",h.nat.length?CS.cnt(h.nat.length,"trophy"):"",h.awards.length?CS.cnt(h.awards.length,"award"):""].filter(Boolean).join(" · "):P("لسه فاضية","Empty so far");
       return `<div style="margin-top:10px"><button class="cs-choice" id="csHonours" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("خزنة البطولات والجوايز","Honours"))}</span><span class="sub">${esc(line)}</span></span></button></div>`;})()}
     <div style="text-align:center;margin-top:10px"><button class="cs-restart" id="csRestart">${esc(CS_T("profile.restart"))}</button></div>`;
-  const hb=$("csHonours");
+  return html;
+}
+/* نفس المحتوى في شيت — عشان «ملفك» يبقى مقصد باسمه من الكارت،
+   مش حاجة مستخبية تحت اللوج لازم تدور عليها. */
+function profileModal(){
+  openModal(`<h3>${esc(P("ملف اللاعب","Player file"))}</h3>
+    <div style="max-height:calc(100vh - 210px);overflow-y:auto;-webkit-overflow-scrolling:touch">${profileHTML()}</div>
+    <div class="cs-sheet-footer"><button class="cs-big" id="csFileClose">${esc(P("تمام","Done"))}</button></div>`,box=>{
+    bindProfile(box);
+    const c=box.querySelector("#csFileClose");
+    if(c)c.onclick=()=>closeModal();
+  });
+}
+function renderProfile(){
+  $("csProfileBody").innerHTML=profileHTML();
+  bindProfile($("csProfileBody"));
+}
+function bindProfile(scope){
+  const hb=scope.querySelector("#csHonours");
   if(hb)hb.onclick=()=>honoursModal();
-  const rb=$("csRestart");
+  const rb=scope.querySelector("#csRestart");
   if(rb)rb.onclick=()=>{
     /* تأكيد جوه اللعبة، مش نافذة المتصفح — نفس شكل بوابة «مسيرة جديدة» */
     openModal(`<h3>${esc(P("مسيرة جديدة","New career"))}</h3>
@@ -534,9 +552,15 @@ function renderPeriod(n){
     (()=>{const pips=n.groups.map(g=>`<i style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-inline-end:3px;vertical-align:middle;background:${g.used?"var(--pitch)":"transparent"};border:1px solid var(--pitch)"></i>`).join("");
       return `<div style="display:flex;gap:6px;align-items:center;border-inline-start:3px solid var(--stamp);background:var(--paper-deep);padding:4px 7px;margin:0 0 5px;line-height:1.35"><span class="cs-pips" aria-label="${esc("قرارات الفترة")}" style="white-space:nowrap;flex:0 0 auto">${pips}</span><span style="font-size:.66rem;font-weight:800">${esc(needNow||P("كل حاجة الفترة دي اتاخدت","Everything for this period is done"))}</span></div>`;})()+
     /* نقط المجموعات: بدل نصين اسمهم «قرارات الفترة»، اللاعب بيشوف استخدم كام من كام */
-    `<div class="cs-dec-head"><span class="cs-mini">
+    (()=>{const hn=(CS.honours(state).total||0);
+      const cup=`<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/><path d="M10 17h4M9 20h6"/></svg>`;
+      return `<div class="cs-dec-head" style="display:flex;align-items:center;gap:5px"><span class="cs-mini">
          <button class="cs-selfbtn" id="csSelfBtn" style="font-weight:800">${esc(P("أعمالك","Your actions"))} · ${left}${state.postedThisSeason?"":` <i aria-hidden="true" style="color:var(--gold);font-style:normal">●</i>`}</button>
-       </span></div>`+
+       </span><span class="cs-mini" style="margin-inline-start:auto;display:flex;align-items:center;gap:4px">
+         <button class="cs-selfbtn" id="csGuideBtn" style="font-weight:800">${esc(P("الشرح","Guide"))}</button>
+         <button class="cs-selfbtn" id="csFileBtn" style="font-weight:800">${esc(P("ملفك","Your file"))}</button>
+         ${hn?`<button class="cs-selfbtn" id="csHonBtn" style="font-weight:800;color:var(--gold);border-color:var(--gold)" title="${esc(P("خزنة البطولات","Honours"))}">${cup} ${hn}</button>`:""}
+       </span></div>`;})()+
     /* تلات أزرار في سطر واحد بدل سطرين: الكارت لازم يخلص عند ٣٦٠×٦٤٠ من غير سكرول */
     `<div class="cs-career-pair" style="grid-template-columns:1fr 1fr 1fr">
        <button class="cs-devbtn" id="csDevBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6rem">${esc(P("التطوير","Development"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.62rem">${esc(focusLabel(dev.focus))}</b></button>
@@ -557,6 +581,12 @@ function renderPeriod(n){
   $("csDevBtn").onclick=()=>{developmentModal();$("csDevBack").focus({preventScroll:true});};
   const sb=$("csSelfBtn");
   if(sb)sb.onclick=()=>selfModal();
+  const gb2=$("csGuideBtn");
+  if(gb2)gb2.onclick=()=>guideModal();
+  const fb2=$("csFileBtn");
+  if(fb2)fb2.onclick=()=>profileModal();
+  const hnb=$("csHonBtn");
+  if(hnb)hnb.onclick=()=>honoursModal();
   const pb=$("csPostBtn");
   if(pb)pb.onclick=()=>postModal();
   const bb=$("csBuyBtn");
@@ -905,6 +935,7 @@ function modalForCard(n){
         <div><b>${st.rating}</b><span>${esc("التقييم")}</span></div></div>`:"")+
       (n.ntTable?`<div class="cs-ntwrap"><button class="cs-ntopen" data-nt="1">${esc(P("جدول المجموعة","Group table"))} ›</button></div>`:"")+
       `<div class="cs-ntwrap"><button class="cs-ntopen" data-lg="1">${esc(P("جدول الدوري","League table"))} ›</button></div>`+
+      `<div class="cs-ntwrap"><button class="cs-ntopen" data-hon="1">${esc(P("خزنة البطولات والجوايز","Honours"))}${(()=>{const h=CS.honours(state);return h.total?" · "+CS.cnt(h.total,"trophy"):"";})()} ›</button></div>`+
       (n.ballot?ballotHtml(n.ballot):"")+
       choiceList([{label:"كمّل"}],0)};
   }
@@ -1219,6 +1250,8 @@ function render(){
         const rep=n.kind==="report";
         lgTableInline(rep?()=>render():null,rep?state.season-1:null);
       };
+      const honb=box.querySelector("[data-hon]");
+      if(honb)honb.onclick=()=>honoursModal();
       const ntb=box.querySelector("[data-nt]");
       if(ntb)ntb.onclick=()=>{
         const n2=CS.node(state);
