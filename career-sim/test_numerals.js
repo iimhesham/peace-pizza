@@ -4,8 +4,10 @@
    اللي بيكسر ده فاصل مختلف عن "," أو "." أو "/" — زي الفاصل العربي ٬ —
    لأنه بيقسّم الرقم لعزلتين، والسطر العربي بيرتّبهم من الشمال للشمال فيطلع
    الرقم معكوس (٣١٤٬٨٧٠ بيظهر 870,314). */
-const fs=require('node:fs');
+const fs=require('node:fs'),path=require('node:path');
 const files=['career-engine.js','career-ui.js','career-content.js','career-decisions.js','career-learning.js','career-legends.js','career-stadiums.js','career-i18n.js'];
+/* الصفحات الثابتة ما بتعديش على الـescaper، فأرقامها لازم تكون لاتينية من الأصل */
+const pages=[__dirname+'/index.html',path.join(__dirname,'..','index.html')];
 const problems=[];
 const SEP=/[\u066c\u066b]/g;                          // الفاصل العربي (آلاف/عشري)
 const SPLIT=/[\u0660-\u0669]+\s*[^\u0660-\u06690-9.,/%\s][\u0660-\u0669]/g;
@@ -15,6 +17,12 @@ for(const f of files){
     const n=(line.match(SEP)||[]).length;
     if(n)problems.push(f+':'+(i+1)+' has an arabic thousands or decimal separator ('+n+')');
   });
+}
+for(const f of pages){
+  let html='';
+  try{html=fs.readFileSync(f,'utf8');}catch(e){continue;}
+  const runs=html.match(/[\u0660-\u0669]+/g)||[];
+  if(runs.length)problems.push(path.basename(path.dirname(f))+'/'+path.basename(f)+' has arabic-indic digits in static html: '+runs.slice(0,4).join(','));
 }
 /* الـescaper لازم يفضل بيحوّل ويبعت الرقم كوحدة واحدة */
 const ui=fs.readFileSync(__dirname+'/career-ui.js','utf8');

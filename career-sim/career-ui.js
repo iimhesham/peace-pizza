@@ -87,12 +87,20 @@ function migrate(st){
 
 /* ---------- شاشة البداية ---------- */
 function renderStart(){
+  /* الشاشة الأولى لازم تسع زر «ابدأ المسيرة» كامل على ٣٩٠×٨٤٤ و٣٦٠×٦٤٠ */
+  try{
+    const sc=document.querySelector(".cs-start");
+    if(sc)sc.style.paddingBottom="58px";   /* مساحة للزر الثابت تحت آخر عنصر */
+    document.querySelectorAll(".cs-start .cs-field").forEach(f=>{f.style.marginTop="2px";f.style.marginBottom="2px";});
+    const st=document.getElementById("csStartBtn");
+    if(st){st.style.marginTop="4px";st.style.position="sticky";st.style.bottom="0";st.style.zIndex="3";}
+  }catch(e){}
   body.classList.remove("in-game");
   $("csGame").classList.add("hidden");
   $("csStart").classList.remove("hidden");
   closeModal();
   $("csBadge").style.display="";
-  $("csBadge").textContent=CS_T("badge");
+  $("csBadge").textContent=latDigits(CS_T("badge"));
   $("csTitle").textContent=CS_T("brand");
   $("csSub").textContent=CS_T("start.sub")+(oldSave?P(" · مسيرتك القديمة مش متوافقة مع النسخة الجديدة. ابدأ مسيرة جديدة."," · Your old save isn't compatible. Start a new career."):"");
   const isEn=CS_LANG.get()==="en";
@@ -144,8 +152,26 @@ function renderStart(){
   const ownSel=(CS.homeLeague?CS.homeLeague(sel.nat):null);
   /* سطر الأكاديمية بيسمّي البلد كمان — عشان السطر والسطر المعلّم ما يختلفوش */
   const natName=isEn?(CS.CO[sel.nat].latin||sel.nat):(CS.CO[sel.nat].name||sel.nat);
-  $("csAcad").textContent=ownSel?(natName+" · "+lgName(ownSel))
+  /* الأكاديمية بتتسحب فعلًا من أندية البلد، والسطر بيسمّي النادي نفسه —
+     واللاعب يقدر يسحب غيرها بدل ما يبدأ في نفس النادي كل مرة. */
+  let acad=null;
+  try{acad=CS.previewAcademy?CS.previewAcademy(sel.nat):null;}catch(e){acad=null;}
+  sel.club=acad?{league:acad.league,idx:acad.idx}:null;
+  const acadLine=acad?((isEn?CS.clubNameEn(acad.league,acad.idx):CS.clubName(acad.league,acad.idx))+" · "+(isEn?CS.leagueName(acad.league):CS.leagueName(acad.league)))
     :(isEn?"No academy in the data — pick another country":"من غير أكاديمية في الداتا — اختار بلد تاني");
+  const acadBox=$("csAcad");
+  if(acadBox){
+    acadBox.textContent="";
+    const t=document.createElement("span");t.textContent=natName+" · "+acadLine;acadBox.appendChild(t);
+    if(acad){
+      const rb=document.createElement("button");
+      rb.type="button";rb.id="csAcadRoll";rb.className="cs-chip";
+      rb.style.cssText="margin-inline-start:8px;white-space:nowrap";
+      rb.textContent=isEn?"another academy":"أكاديمية تانية";
+      rb.onclick=()=>{renderStart();};
+      acadBox.appendChild(rb);
+    }
+  }
   /* القايمة بتفتح على البلد المختار نفسه، مش على أول سطر */
   const lst=$("csNatList");
   if(lst){
@@ -186,7 +212,7 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id==="csNatSearch")f
 
 function startGame(){
   const name=($("csName").value||"").trim()||"لاعب";
-  state=CS.newGame({name,pos:sel.pos,nat:sel.nat,dream:sel.dream,guide:sel.guide!==false});
+  state=CS.newGame({name,pos:sel.pos,nat:sel.nat,dream:sel.dream,guide:sel.guide!==false,club:sel.club||null});
   save();render();
 }
 
@@ -295,8 +321,8 @@ function honoursModal(){
   };
   const empty=`<div class="cs-line" style="margin-top:10px">${esc(P("لسه مفيش حاجة في الخزنة. أول بطولة أو جايزة تاخدها هتتسجل هنا باسمها وموسمها والنادي اللي كنت فيه.","Nothing in the cabinet yet. Your first trophy or award lands here, with its season and the club you were at."))}</div>`;
   const head=h.total?`<p>${esc(P("كل اللي كسبته في المسيرة، الأحدث الأول.","Everything you have won, newest first."))}</p>`:"";
-  openModal(`<h3>${esc(P("خزنة البطولات والجوايز","Honours"))}</h3>${head}
-    ${h.total?sec(P("بطولات الأندية","Club trophies"),h.club,"trophy")+sec(P("بطولات المنتخب","National trophies"),h.nat,"trophy")+sec(P("الجوايز الفردية","Individual awards"),h.awards,"award"):empty}
+  openModal(`<h3>${esc(P("خزنة البطولات والجوايز","Honours"))}</h3><div style="max-height:calc(100vh - 210px);overflow-y:auto;-webkit-overflow-scrolling:touch">${head}
+    ${h.total?sec(P("بطولات الأندية","Club trophies"),h.club,"trophy")+sec(P("بطولات المنتخب","National trophies"),h.nat,"trophy")+sec(P("الجوايز الفردية","Individual awards"),h.awards,"award"):empty}</div>
     <div class="cs-sheet-footer"><button class="cs-big" id="csHonBack">${esc(P("رجوع لملفك","Back to your file"))}</button></div>`,box=>{
     const b=box.querySelector("#csHonBack");
     if(b)b.onclick=()=>closeModal();
@@ -309,7 +335,7 @@ function renderProfile(){
   const attrs=keys.map(k=>`<div class="cs-attr"><span>${esc(P(CS.ATTR_NAMES[k],(CS.ATTR_EN||{})[k]||CS.ATTR_NAMES[k]))}</span><u><span style="width:${Math.round(s.attrs[k])}%"></span></u><b>${k==="weakFoot"?`${Math.min(5,1+Math.floor(s.attrs[k]/20))} ★`:Math.round(s.attrs[k])}</b></div>`).join("");
   const langs=Object.keys(s.langs).filter(k=>s.langs[k]>0).map(k=>{
     const ar=(CS.LANG_AR&&CS.LANG_AR[k])||k,en=(CS.langEn?CS.langEn(k):k);
-    return `<span>${esc(P(ar,en))} ${Math.round(s.langs[k])}%</span>`;}).join("");
+    return `<span>${esc(P(ar,en))} ${Math.round(s.langs[k])}%</span>`;}).join(' · ');
   const hist=(s.history||[]).slice(-8).reverse().map(h=>
     `<tr><td>${h.season}</td><td>${esc(P(h.club,h.clubEn||h.club))}</td><td>${h.apps}</td><td>${h.goals}</td><td>${h.rating}</td></tr>`).join("");
   $("csProfileBody").innerHTML=`
@@ -327,8 +353,18 @@ function renderProfile(){
   if(hb)hb.onclick=()=>honoursModal();
   const rb=$("csRestart");
   if(rb)rb.onclick=()=>{
-    if(!confirm(CS_T("profile.restartAsk")))return;
-    state=null;localStorage.removeItem(KEY);renderStart();
+    /* تأكيد جوه اللعبة، مش نافذة المتصفح — نفس شكل بوابة «مسيرة جديدة» */
+    openModal(`<h3>${esc(P("مسيرة جديدة","New career"))}</h3>
+      <p>${esc(CS_T("profile.restartAsk"))}</p>
+      <div class="cs-choices">
+        <button class="cs-choice" id="csRestartCancel" type="button"><span class="lbl">${esc(P("رجوع للمسيرة","Back to the career"))}</span></button>
+        <button class="cs-choice" id="csRestartYes" type="button" style="color:var(--stamp);border-color:var(--stamp)"><span class="lbl">${esc(P("امسح وابدأ جديدة","Delete and start new"))}</span></button>
+      </div>`,box=>{
+      const c=box.querySelector("#csRestartCancel");
+      if(c)c.onclick=()=>closeModal();
+      const y=box.querySelector("#csRestartYes");
+      if(y)y.onclick=()=>{state=null;try{localStorage.removeItem(KEY);}catch(e){}closeModal();renderStart();};
+    });
   };
 }
 
@@ -454,9 +490,9 @@ function renderPeriod(n){
          <button class="cs-selfbtn" id="csReqBtn">${esc("طلب انتقال")}</button>
          <button class="cs-selfbtn" id="csQuickBtn">${esc(P("كمّل الموسم","Finish the season"))}</button>
        </span></div>`+
-    `<div class="cs-career-pair"><button class="cs-devbtn" id="csDevBtn"><span>${esc(P("خطة التطوير","Development"))}</span><b>${esc(focusLabel(dev.focus))}</b></button><button class="cs-devbtn" id="csTacticsBtn"><span>${esc(P("دورك في الملعب","Tactical role"))}</span><b>${esc(tacticName(CS.tacticsPreview(state).role))}</b></button></div>`+
+    `<div class="cs-career-pair"><button class="cs-devbtn" id="csDevBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("خطة التطوير","Development"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(focusLabel(dev.focus))}</b></button><button class="cs-devbtn" id="csTacticsBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("دورك في الملعب","Tactical role"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tacticName(CS.tacticsPreview(state).role))}</b></button></div>`+
     `<div class="cs-career-pair cs-context-pair">${n.why?`<div class="cs-why">${esc(n.why)}</div>`:"<span></span>"}<button class="cs-devbtn" id="csStoryBtn"><span>${esc(P("الصحافة والأوضة","Press & dressing room"))}</span><b>${esc(story.chapter?P("قصة مفتوحة","New story"):P("السجل","Story record"))}</b></button></div>`+
-    (n.goalLine?`<div class="cs-why cs-goal">${esc(n.goalLine)}</div>`:"")+
+    (n.goalLine?`<div class="cs-why cs-goal" style="font-size:13px;font-weight:800;line-height:1.5;padding:6px 8px">${esc(n.goalLine)}</div>`:"")+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period board"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b aria-hidden="true">${CS_LANG.get()==="en"?"›":"‹"}</b></button></div>`+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csLgTableBtn"><span>${esc(P("جدول الدوري","League table"))}</span><b>${esc(P("المركز ","Pos "))}${esc(String((CS.leagueTableRows(state)||{}).pos||""))}</b></button><span></span></div>`+
     `<div id="csLgTableHost" class="cs-lgt"></div>`;
@@ -1053,7 +1089,7 @@ function applyStaticText(){
   document.querySelectorAll("[data-i18n]").forEach(el=>{
     const k=el.getAttribute("data-i18n");
     const v=CS_T(k);
-    if(v&&v!==k)el.textContent=v;
+    if(v&&v!==k)el.textContent=latDigits(v);   /* نص ثابت ما بيعديش على escHtml، فبيتحوّل هنا */
   });
   const nm=document.getElementById("csName");
   if(nm)nm.placeholder=CS_T("start.namePh");

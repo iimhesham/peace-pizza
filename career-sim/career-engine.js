@@ -946,19 +946,26 @@ function earnedMove(s){
 // أكاديمية البداية: سحب من التلت الأدنى في كل دوري البلد (بما فيها الدرجة التانية)
 // بوزن بيرجّح الأضعف — البداية محسوسة إنها مسحوبة مش متعيّنة، والريماتش مش إعادة
 function pickAcademy(nat){
-  const code=homeLeague(nat);
-  if(!code)return null;               // بلد من غير دوري في الداتا: مفيش أكاديمية تبدأ منها
+  const homeId=homeLeague(nat);
+  if(!homeId)return null;             // بلد من غير دوري في الداتا: مفيش أكاديمية تبدأ منها
+  /* homeLeague بيرجّع معرّف دوري، والمقارنة هنا لازم تكون بكود البلد عشان
+     تجيب دوري البلد ودرجته التانية. قبل كده المقارنة كانت بتفشل، فكل مسيرة
+     كانت بترجع نفس النادي (آخر نادي في الدوري) — مش سحب خالص. */
+  const homeLg=leagueById(homeId);
+  const code=homeLg?homeLg.code:null;
   const pool=[];
   for(const lg of L){
-    if(lg.code!==code)continue;
+    if(code?lg.code!==code:lg.id!==homeId)continue;
     lg.clubs.forEach((c,i)=>pool.push({league:lg.id,idx:i,st:clubStrength(lg.id,i)}));
   }
-  if(!pool.length){const lg=leagueById(code);return {league:lg.id,idx:lg.clubs.length-1};}
+  if(!pool.length)return homeLg?{league:homeLg.id,idx:homeLg.clubs.length-1}:null;
   pool.sort((a,b)=>a.st-b.st);
-  const third=Math.max(3,Math.ceil(pool.length/3));
-  const cut=pool.slice(0,third);
-  // وزن بيقل مع القوة: الأضعف في الأول
-  let tot=0;const w=cut.map((c,i)=>{const v=Math.exp(-1.8*i/cut.length);tot+=v;return v;});
+  /* الأكاديمية من نص الأندية الأضعف في البلد، والوزن بيميل للأضعف بس مش
+     بيلزق على نادي واحد: قبل كده المنحنى كان حاد لدرجة إن مسيرتين ورا بعض
+     كانوا بيطلعوا نفس الأكاديمية. */
+  const half=Math.max(4,Math.ceil(pool.length/2));
+  const cut=pool.slice(0,half);
+  let tot=0;const w=cut.map((c,i)=>{const v=Math.exp(-1.15*i/cut.length);tot+=v;return v;});
   let r=Math.random()*tot;
   for(let i=0;i<cut.length;i++){r-=w[i];if(r<=0)return cut[i];}
   return cut[0];
@@ -972,6 +979,7 @@ function newGame(o){
   if(!homeLg)throw new Error("no league in the data for "+nat);
   const wantsForeign=o.league&&clubCountry(o.league)!==homeLg;
   if(o.clubIdx!=null&&!wantsForeign){leagueId=o.league||homeLg;startIdx=o.clubIdx;}
+  else if(o.club&&o.club.league!=null&&o.club.idx!=null){leagueId=o.club.league;startIdx=o.club.idx;}
   else{const a=pickAcademy(nat);leagueId=a.league;startIdx=a.idx;}
   const lg=leagueById(leagueId);
   const s={
@@ -2369,7 +2377,7 @@ const POSTS=(root.CS_CONTENT&&root.CS_CONTENT.posts)||[];
 const SPONSOR_NAMES=(root.CS_CONTENT&&root.CS_CONTENT.sponsorNames)||["براند"];;
 
 /* ---------- رقم القميص ---------- */
-const SHIRT_OPTIONS=[10,9,7,11,8,6,4,1,17,23];
+const SHIRT_OPTIONS=[1,4,6,7,8,9,10,11,17,23];
 /* كل رقم له معنى في الكورة، مش سطر واحد متكرر عشر مرات */
 const SHIRT_TEXT={
   10:{t:"الرقم اللي بيطلب منك الكورة في كل هجمة",en:"The number that wants the ball every attack",w:1},
@@ -4153,12 +4161,16 @@ function endSeason(s){
   // تطوير القدرات حسب السن
   grow(s,minutes,rating);
 
-  // فلوس الموسم — الجنيه بيفقد قيمة (قاعدة ٤)
-  const fxOld=s.fx||50;
-  s.fx=Math.round(fxOld*(1+R(.04,.13))*10)/10;
+  /* فلوس الموسم — الجنيه بيفقد قيمة (قاعدة ٤).
+     الحدث ده بالجنيه المصري بس: مسيرة بعملة تانية ما بتشوفش خبر عن الجنيه. */
   let realCut=1;
-  if(clubCountry(s.club.league)==="EG")realCut=clamp(50/s.fx,.55,1);
-  if(s.fx/fxOld>1.09)pushLog(s,LB2(()=>"الجنيه نزل قدام الدولار ("+s.fx+" جنيه للدولار) — مرتبك قيمته الحقيقية قلّت.",()=>"The pound slid against the dollar ("+s.fx+" to the dollar) — your wage is worth less in real terms."),"bad");
+  const egMoney=clubCountry(s.club.league)==="EG";
+  if(egMoney){
+    const fxOld=s.fx||50;
+    s.fx=Math.round(fxOld*(1+R(.04,.13))*10)/10;
+    realCut=clamp(50/s.fx,.55,1);
+    if(s.fx/fxOld>1.09)pushLog(s,LB2(()=>"الجنيه نزل قدام الدولار ("+s.fx+" جنيه للدولار) — مرتبك قيمته الحقيقية قلّت.",()=>"The pound slid against the dollar ("+s.fx+" to the dollar) — your wage is worth less in real terms."),"bad");
+  }
   const wage=(s.contract.wage||.05)*realCut;
   s.money+=wage*.7; s.earned+=wage*.7;
   // مصاريف الحياة والصيانة
@@ -4231,7 +4243,9 @@ function endSeason(s){
 
   // البطولات القارية للأندية — بتتلعب كل موسم حسب ترتيب النادي في اتحاده القاري
   const cont=contCampaign(s,st,ovr,rating,clamp(apps/42,0,1));
-  if(cont){apps+=cont.apps||0;goals+=cont.goals||0;}   // مباريات البطولة القارية جزء من الموسم
+  /* مباريات البطولة القارية جزء من الموسم — لغير الناشئين. ابن ١٦-١٨ مش في
+     قايمة البطولة القارية، فمينفعش دقايقه تقفز فوق سقف السن. */
+  if(cont){if(s.age>18){apps+=cont.apps||0;goals+=cont.goals||0;}}
   if(cont){
     if(cont.trophy){trophy.push(cont.trophy.t);s.trophies.push(cont.trophy);}
     s.contThis=cont.won?cont.tier:0;
@@ -4479,7 +4493,16 @@ function grow(s,minutes,rating){
   s.edu=clamp(s.edu+(s.edu<80?.4:0),0,100);
   // اللغة: كل سنة في البلد
   const need=CO[clubCountry(s.club.league)].lang;
-  if(need!=="ar")s.langs[need]=clamp((s.langs[need]||0)+26,0,100);
+  if(need!=="ar"){
+    const was=s.langs[need]||0;
+    s.langs[need]=clamp(was+26,0,100);
+    /* اللغة مش بتتوهب: اللاعب بيشوف نفسه بيتعلمها، واللوج بيقول كده أول مرة
+       وبعدين لما يبقى بيفهمها كويس. */
+    if(was===0)pushLog(s,LB2(()=>"بدأت تتعلم "+LANG_AR[need]+" من الشارع وغرفة الملابس — كل موسم في البلد بيزوّدها.",
+      ()=>"You started picking up "+LANG_EN[need]+" from the street and the dressing room — every season here adds to it."),"info");
+    else if(was<100&&s.langs[need]>=100)pushLog(s,LB2(()=>"بقيت بتتكلم "+LANG_AR[need]+" بطلاقة — المقابلات والصحافة بقت من غير مترجم.",
+      ()=>"You now speak "+LANG_EN[need]+" fluently — interviews and press no longer go through a translator."),"good");
+  }
   for(const k in s.langs)s.langs[k]=clamp(s.langs[k],0,100);
 }
 
@@ -5530,7 +5553,7 @@ function afterReport(s){
 }
 
 const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
-  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,SOURCED,storyWatch,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
+  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,SOURCED,storyWatch,previewAcademy:pickAcademy,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,worldField,worldCandidateSeason,ballotCriteria,runBallot,ballotLine,ballotBlock,BALLOT_JURY,BALLOT_VOTERS,BALLOT_SHORTLIST,BALLOT_FIELD,BALLOT_POOL,
