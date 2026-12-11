@@ -1669,7 +1669,9 @@ function retiredNode(s){
       const nm=compEn(nat?k.replace(" (المنتخب)",""):k)+(nat?(uiEn()?" (national team)":" (المنتخب)"):"");
       const shown=ys.slice(0,3), rest=ys.length-shown.length;
       // علامة القطع بس — العدد الكامل بيتكتب في قايمة الشيت لو احتاج
-      return nm+(shown.length?" "+shown.map(y=>LRI+y+PDI).join(uiEn()?", ":"، "):"")+(rest>0?"…":"");});
+      const sh2=ys.length>4?[ys[0],ys[ys.length-1]]:ys;
+      const sep2=ys.length>4?" … ":(uiEn()?", ":"، ");
+      return nm+(sh2.length?" "+sh2.map(y=>LRI+y+PDI).join(sep2):"")+(ys.length>4?" ("+ys.length+")":"");});
   })();
   // competitions he was part of, grouped per competition with its years, wins marked
   const compsLine=(function(){
@@ -1685,7 +1687,9 @@ function retiredNode(s){
     map.forEach((ys,c)=>{
       const won=ys.filter(y=>wonNt.some(t=>t.t===c&&String(t.season)===y));
       const shown=ys.slice(-3), rest=ys.length-shown.length;
-      out.push(compEn(c)+(shown.length?" "+(rest>0?"…":"")+shown.map(y=>LRI+y+PDI).join(uiEn()?", ":"، "):"")+(won.length?(uiEn()?" (champions "+LRI+won.join(" and ")+PDI+")":" (بطل "+LRI+won.join(" و ")+PDI+")"):""));
+      const sh3=ys.length>4?[ys[0],ys[ys.length-1]]:ys;
+      const sep3=ys.length>4?" … ":(uiEn()?", ":"، ");
+      out.push(compEn(c)+(sh3.length?" "+sh3.map(y=>LRI+y+PDI).join(sep3):"")+(won.length?(uiEn()?" (champions "+LRI+won.join(" and ")+PDI+")":" (بطل "+LRI+won.join(" و ")+PDI+")"):""));
     });
     return out.slice(-3).join(" · ");
   })();
@@ -1758,7 +1762,9 @@ function retiredNode(s){
       const nm=compEn(nat?k.replace(" (المنتخب)",""):k)+(nat?(uiEn()?" (national team)":" (المنتخب)"):"");
       const shown=ys.slice(0,3), rest=ys.length-shown.length;
       // علامة القطع بس — العدد الكامل بيتكتب في قايمة الشيت لو احتاج
-      return nm+(shown.length?" "+shown.map(y=>LRI+y+PDI).join(uiEn()?", ":"، "):"")+(rest>0?"…":"");});
+      const sh2=ys.length>4?[ys[0],ys[ys.length-1]]:ys;
+      const sep2=ys.length>4?" … ":(uiEn()?", ":"، ");
+      return nm+(sh2.length?" "+sh2.map(y=>LRI+y+PDI).join(sep2):"")+(ys.length>4?" ("+ys.length+")":"");});
     })(),
     ntTrophies:(s.trophies||[]).filter(t=>t.nat),
     fame:s.fame,rep:s.rep,room:(s.room==null?50:s.room),roomWord:roomWord(s),
@@ -3649,6 +3655,21 @@ function applyDecision(s,opt,dec){
   s.room=clamp((s.room==null?50:s.room)+k(d.t||0)*2+k(d.r||0)*1.2,0,100);
 }
 function retireState(s,reason){
+  /* النادي في الهيدر لازم يبقى آخر نادي لعب فيه فعلًا: بعد كتابة تاريخ الموسم
+     ممكن s.club يتغيّر، وبعد إعادة التحميل بيعرض نادي عمره ما لعب فيه. */
+  (function syncFinalClub(){
+    const h=(s.history||[])[s.history.length-1];
+    if(!h||!h.leagueId)return;
+    const lg=L.find(x=>x.id===h.leagueId);if(!lg)return;
+    const want=String(h.club||"").replace(/^أكاديمية\s+/,"").trim();
+    const wantEn=String(h.clubEn||"").replace(/^Academy\s+/,"").trim();
+    let idx=-1;
+    for(let i=0;i<lg.clubs.length;i++){
+      const full=String(clubFull(lg.id,i)).trim(),fullEn=String(clubFullEn(lg.id,i)).trim();
+      if((want&&full===want)||(wantEn&&fullEn===wantEn)){idx=i;break;}
+    }
+    if(idx>=0&&(!s.club||s.club.league!==lg.id||s.club.idx!==idx)){s.club={league:lg.id,idx};s.academy=false;}
+  })();
   // آخر المسيرة: البيت بيتفضّى من كائن الشريك، والحالة بتفضل مسجلة
   if(s.partner)s.partner=null;
   s.retired=true;

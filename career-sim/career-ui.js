@@ -1010,7 +1010,15 @@ async function openCareerBoard(metric){
   });
   const a=await careerAsk({type:"pp-masirti-board",metric:metric},12000);
   const body=document.getElementById("csBoardBody"), st=document.getElementById("csBoardState");
-  if(!a||!a.ok){if(st)st.textContent=onlineWhy(a&&a.why);return;}
+  if(!a||!a.ok){
+    if(st)st.textContent=onlineWhy(a&&a.why);
+    /* مهما كان سبب الفشل، الشيت لازم يتقفل: اللاعب مش محبوس جوه رسالة. */
+    if(body){
+      body.innerHTML=`<div class="cs-sheet-footer"><button class="cs-big" id="csBoardClose">${esc(P("تمام","Done"))}</button></div>`;
+      const c=body.querySelector("#csBoardClose");
+      if(c)c.onclick=()=>{closeModal();render();};
+    }
+    return;}
   if(st)st.textContent="";
   const rows=a.rows||[];
   const chips=`<div class="cs-choices">`+BOARD_METRICS.map(([k,ar,en])=>`<button class="cs-choice ${k===a.metric?"primary":""}" data-bm="${k}" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P(ar,en))}</span></span></button>`).join("")+`</div>`;
@@ -1508,6 +1516,17 @@ function render(){
 
 /* ---------- أحداث الصفحة ---------- */
 addEventListener("resize",()=>{try{layoutGame();}catch(e){}});
+/* خروج عام من أي شيت: Escape، أو دوسة على الخلفية المعتمة */
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const m=document.getElementById("csModal");
+  if(m&&m.classList.contains("open")){closeModal();try{render();}catch(err){}}
+});
+document.addEventListener("click",e=>{
+  const m=document.getElementById("csModal");
+  if(!m||!m.classList.contains("open"))return;
+  if(e.target===m){closeModal();try{render();}catch(err){}}
+},true);
 
 document.addEventListener("click",e=>{
   if(e.target.closest("#csGuideChip")){guideModal();return;}
