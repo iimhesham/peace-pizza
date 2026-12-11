@@ -160,6 +160,8 @@ function renderStart(){
   const LANGEN={EN:"English",ES:"Spanish",IT:"Italian",DE:"German",FR:"French"};
   $("csDreamChips").innerHTML=["EN","ES","IT","DE","FR"].map(id=>
     `<button class="cs-chip ${sel.dream===id?"on":""}" data-dream="${id}">${isEn?LANGEN[id]:CS.CO[id].langName}</button>`).join("");
+  const gd=$("csGuideChip");
+  if(gd){gd.classList.toggle("on",sel.guide!==false);gd.textContent=isEn?(sel.guide!==false?"First-time tips: on":"First-time tips: off"):(sel.guide!==false?"شرح أول مرة: شغال":"شرح أول مرة: مقفول");}
 }
 
 /* فلتر البحث في قايمة البلاد — بيخفي السطور مش بيعيد الرسم، عشان المؤشر يفضل في الخانة */
@@ -182,7 +184,7 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id==="csNatSearch")f
 
 function startGame(){
   const name=($("csName").value||"").trim()||"لاعب";
-  state=CS.newGame({name,pos:sel.pos,nat:sel.nat,dream:sel.dream});
+  state=CS.newGame({name,pos:sel.pos,nat:sel.nat,dream:sel.dream,guide:sel.guide!==false});
   save();render();
 }
 
@@ -456,6 +458,55 @@ function renderPeriod(n){
 }
 
 /* ---------- البوب-أب ---------- */
+/* ---------- زر الرأي ----------
+   الملاحظة بتتبعت للصفحة الأم (نفس الأصل) وبتتحفظ في Firebase هناك،
+   ومعاها حالة المسيرة عشان مين يقراها يعرف هو كان فين.
+   لو الحفظ فشل (قواعد Firebase مش منشورة) الكارت بيقول كده بالنص،
+   مابيسيبش اللاعب فاكر إنها وصلت. */
+function feedbackVersion(){try{return (window.CS_VERSION||document.documentElement.getAttribute("data-v")||"")+"";}catch(e){return "";}}
+function openFeedback(){
+  const s=state;
+  const cl=s&&s.club?CS.clubName(s.club.league,s.club.idx):"";
+  const lg=s&&s.club?CS.leagueTitle(s.club.league):"";
+  openModal(`<h3>${esc(P("رأيك في اللعبة","What you think"))}</h3>
+    <p>${esc(P("اكتب اللي حسسته: فين زهقت، فين اتلخبطت، وإيه اللي عجبك. بتبعت معاها سنك وناديك وموسمك، ومفيش حاجة تانية.",
+      "Write what you felt: where you got bored, where you got lost, what you liked. It goes with your age, club and season, and nothing else."))}</p>
+    <p class="sub">${esc(cl+" · "+lg+" · "+(s?CS.cnt(s.age,"year"):""))}</p>
+    <textarea id="csFbText" class="cs-input" rows="4" maxlength="1200" placeholder="${esc(P("اكتب هنا…","Write here…"))}"></textarea>
+    <p class="sub" id="csFbState"></p>
+    <div class="cs-choices"><button class="cs-big" id="csFbSend" type="button">${esc(P("ابعت","Send"))}</button></div>`,
+    box=>{const b=box.querySelector("#csFbSend");if(b)b.onclick=sendFeedback;});
+}
+function sendFeedback(){
+  const ta=document.getElementById("csFbText"), st=document.getElementById("csFbState");
+  const note=((ta&&ta.value)||"").trim();
+  if(!st)return;
+  if(note.length<3){st.textContent=P("اكتب حاجة الأول.","Write something first.");return;}
+  const s=state||{};
+  const payload={note:note,
+    age:s.age==null?null:s.age,
+    club:s.club?CS.clubName(s.club.league,s.club.idx):"",
+    league:s.club?CS.leagueTitle(s.club.league):"",
+    season:s.season==null?null:s.season,
+    lang:(typeof CS_LANG!=="undefined"&&CS_LANG.get)?CS_LANG.get():"",
+    version:feedbackVersion()};
+  /* مفيش صفحة أم: اللعبة مفتوحة لوحدها، فبنقول الحقيقة بدل ما نبعت في الفراغ */
+  if(window.parent===window){st.textContent=P("اللعبة مفتوحة لوحدها، مفيش اتصال بالموقع. افتحها من الموقع وبعدها ابعت.","The game is open on its own, so there is nowhere to send this. Open it from the site and send it there.");return;}
+  let settled=false;
+  const onMsg=e=>{
+    if(!e.data||e.data.type!=="pp-feedback-ack")return;
+    settled=true;window.removeEventListener("message",onMsg);
+    st.textContent=e.data.ok?P("وصلت. شكرًا — دي بتتقرا فعلاً.","Sent. Thank you — these do get read.")
+      :P("ماعرفناش نحفظها: قاعدة Firebase للـ feedback لسه مش منشورة. ملاحظتك لسه في الخانة، انسخها وابعتلها لمحمد.",
+         "It did not save: the Firebase rule for feedback is not published yet. Your note is still in the box, copy it and send it to Mohamed.");
+  };
+  window.addEventListener("message",onMsg);
+  try{window.parent.postMessage({type:"pp-feedback",payload:payload},window.location.origin);}
+  catch(e){st.textContent=P("ماعرفناش نبعت. جرّب تاني.","Could not send. Try again.");return;}
+  st.textContent=P("بيتبعت…","Sending…");
+  setTimeout(()=>{if(!settled){window.removeEventListener("message",onMsg);
+    st.textContent=P("ماعرفناش نتأكد إنها وصلت. جرّب تاني، ولو نفس الحكاية اتكررت ابعت لمحمد على طول.","We could not confirm it arrived. Try again, and if it happens twice send it to Mohamed directly.");}},5000);
+}
 function openModal(html,bind){
   const box=$("csModalBox");
   box.innerHTML=html;
@@ -548,6 +599,12 @@ function ballotHtml(b){
   </div>`;
 }
 function modalFor(n){
+  const r=modalForCard(n);
+  /* شرح أول مرة: سطر واحد تحت الكارت، وبيختفي بعد أول ظهور */
+  if(r&&n&&n.guide)r.html+=`<p class="cs-guide"><span class="sub">${esc(n.guide)}</span></p>`;
+  return r;
+}
+function modalForCard(n){
   if(n.kind==="agent"){
     return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.sub)}</p>`+
       n.agents.map((a,i)=>`<div class="cs-agent" data-i="${i}"><b>${esc(a.name)}</b><i>${esc(a.trait)}</i><p>${esc(a.desc)}</p><span class="cs-pick">${esc(P("اختار","Choose"))}</span></div>`).join("")};
@@ -873,6 +930,7 @@ function render(){
 
 /* ---------- أحداث الصفحة ---------- */
 document.addEventListener("click",e=>{
+  if(e.target.closest("#csGuideChip")){sel.guide=(sel.guide===false);renderStart();return;}
   const t=e.target.closest("[data-pos],[data-league],[data-dream],[data-nat]");
   if(!t)return;
   if(t.dataset.off)return;   // بلد من غير دوري في الداتا — مش بيتختار
@@ -940,6 +998,7 @@ window.addEventListener("DOMContentLoaded",()=>{
   state=load();
   if(state&&state.theme)themeApply(state.theme);else themeApply(themeGet());
   $("csStartBtn").onclick=startGame;
+  const fbb=$("csFbBtn");if(fbb)fbb.onclick=openFeedback;
   try{bindLang();applyStaticText();}catch(e){}
   try{bindTheme();}catch(e){}
   render();

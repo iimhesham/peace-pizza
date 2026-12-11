@@ -955,6 +955,7 @@ function newGame(o){
   personality(s);
   seedLog(s);
   setCur(s);
+  s.guide={off:o.guide===false,seen:{}};
   return s;
 }
 
@@ -1087,7 +1088,7 @@ function node(s){
 
 function agentNode(s){
   const rep=!!(s.flags&&s.flags.repickAgent);
-  return {kind:"agent",title:rep?"وكيل جديد":"اختار وكيلك",
+  return {kind:"agent",guide:guideNote(s,"agent"),title:rep?"وكيل جديد":"اختار وكيلك",
     sub:rep?"فصلت وكيلك القديم. اختار بديل قبل ما الموسم يكمل — كل وكيل بيجيب عروض بشكل مختلف.":"الوكيل هو اللي بيجيب العروض ويفاوض مكانك. اختيارك هنا هيحدد شكل مسيرتك كلها.",
     agents:AGENTS.map(a=>({id:a.id,name:a.name,trait:a.trait,desc:a.desc})),
     choices:AGENTS.map((a,i)=>({label:LB2(()=>a.name+" — "+a.trait,()=>(a.nameEn||a.name)+" — "+(a.traitEn||a.trait))}))};
@@ -1106,7 +1107,12 @@ function eventNode(s){
   return {kind:"event",title:ev.title,text:ev.text,choices:ev.choices.map(c=>({label:c.t,sub:effectText(c.e)}))};
 }
 
-function reportNode(s){return s.lastReport;}
+function reportNode(s){
+  const r=s.lastReport;
+  /* أول تقرير في المسيرة بيشرح نفسه: الدقايق هي اللي بتطوّر اللاعب */
+  if(r&&!r.guide&&!r._guided){r._guided=1;const g=guideNote(s,"report");if(g)r.guide=g;}
+  return r;
+}
 
 /* التفاوض مش شاشة واحدة: الشكل بيتحدد من الموقف —
    نادي تاني بينافس، أو نادي مش قادر يدفع، أو اختيار بين مرتب ومقدم. */
@@ -1196,7 +1202,7 @@ function negoNode(s){
       ?LB2(()=>"الأرجح هنا الخيار القريب من العرض — مش بيطمع لدرجة إنهم يسيبوك.",()=>"The likeliest here is the choice close to the offer — not greedy enough to lose them.")
       :LB2(()=>"الأرجح هنا الخيار اللي طلبه أعلى — النادي قادر يدفع ووكيلك في ضهرك.",()=>"The likeliest here is the higher ask — the club can pay and your agent is behind you.")));
   const noteLine=intro?LB2(()=>intro+(why?(" "+why.__l[0]):""),()=>introEn+(why?(" "+why.__l[1]):"")):why;
-  return {kind:"nego",best:rec,title:LB2(()=>"التفاوض على العقد",()=>"Negotiating the contract"),
+  return {kind:"nego",best:rec,guide:guideNote(s,"nego"),title:LB2(()=>"التفاوض على العقد",()=>"Negotiating the contract"),
     sub:p.ctx==="offer"?D("عرض من ","Offer from ")+(EN()&&p.offer.clubEn?p.offer.clubEn:p.offer.club):D("تجديد مع ","Renewal at ")+nm(s.club.league,s.club.idx),
     text:p.text,
     note:noteLine,
@@ -1290,7 +1296,7 @@ function offersNode(s){
   /* لو النادي رفض يجدد، مفيش خيار "أكمّل في ناديي" — القرار اتاخد فوق.
      خيار الاستمرار في الحالة دي كان بيخلي الخروج الإجباري ينتهي بالبقاء. */
   const stay={label:LB2(()=>"أكمّل في ناديي",()=>"Stay at my club")};
-  return {kind:"offers",title:"عروض الانتقالات",sub:p.note||"",offers:p.offers,noStay:!!p.noStay,
+  return {kind:"offers",guide:guideNote(s,"offers"),title:"عروض الانتقالات",sub:p.note||"",offers:p.offers,noStay:!!p.noStay,
     choices:p.offers.map(o=>({label:LB2(()=>"انتقل إلى "+o.club,()=>"Move to "+(o.clubEn||o.club))})).concat(p.noStay?[]:[stay])};
 }
 
@@ -3034,6 +3040,40 @@ function retireState(s,reason){
   }
   return s;
 }
+/* ---------- شرح أول مرة ----------
+   كل نظام بيتشرح أول مرة بيبقى فيه معنى بس، وبعدها مبيتكررش أبدًا.
+   اللاعب اللي عنده مسيرة قديمة (أو شال العلامة من شاشة البداية) مبيشوفش حاجة. */
+const GUIDE={
+  period:LB2(()=>"الفترة دي بتتاخد بقرارات من المجموعات اللي تحت: قرار واحد من كل مجموعة، وكل قرار بيغيّر حاجة في الموسم. اللي مش لاحق تلعبه، الموسم بيكمل من غيرك.",
+    ()=>"A period runs on decisions from the groups below: one per group, and each one moves something in your season. Anything you skip, the season plays without you."),
+  decision:LB2(()=>"كل قرار هنا ليه أثر فوري، وأحيانًا أثر بيتأخر موسمين. اللي بتختاره النهارده بيرجع لك بعدين.",
+    ()=>"Every decision here has an immediate effect, and sometimes one that lands two seasons later. What you pick today comes back for you."),
+  report:LB2(()=>"التقرير ده بعد كل موسم: الدقايق والأهداف والتقييم. اللي بيلعب أكتر بيتطور أسرع، واللي بيقعد على الدكة بيقف مكانه.",
+    ()=>"This is your season report: minutes, goals, rating. Whoever plays more develops faster, and whoever sits still stands still."),
+  nego:LB2(()=>"النادي عنده سقف. الطلب الأعلى ممكن يقبله، وممكن يسحب العرض خالص — والوكيل هو اللي بيحدد الرقم اللي بتطلبه.",
+    ()=>"A club has a ceiling. A higher ask may land, or the offer may be pulled — and your agent is the one who sets the number you ask for."),
+  offers:LB2(()=>"العرض اللي بتختاره بيحدد مرتبك ودقايقك. النادي الأكبر بيدفع أكتر وبيلعبك أقل في الأول.",
+    ()=>"The offer you take sets your wage and your minutes. The bigger club pays more and plays you less at first."),
+  agent:LB2(()=>"الوكيل بيجيب العروض وبياخد نسبة من كل عقد. علاقتك بيه هي اللي بتحدد إذا كان بيشتغل لصالحك ولا لنفسه.",
+    ()=>"An agent brings the offers and takes a cut of every deal. Your relationship with him decides whether he works for you or for himself."),
+  nt:LB2(()=>"المنتخب بيتختار على الدقايق والتقييم، مش على الاسم. اللي مش بيلعب في ناديه مش بيتنادى.",
+    ()=>"The national team picks on minutes and rating, not on your name. If you are not playing at your club, you are not called."),
+  money:LB2(()=>"فلوسك بتتخصم كل شهر: مصاريف البيت والالتزامات. اللي بيقبض أكتر بيفضل معاه أكتر.",
+    ()=>"Your money goes out every month: the house and whatever you have taken on. The bigger the wage, the more stays with you.")
+};
+function guideSeen(s){if(!s.guide)s.guide={off:false,seen:{}};return s.guide;}
+function guideNote(s,key){
+  const g=guideSeen(s);
+  if(g.off||g.seen[key])return "";
+  g.seen[key]=1;
+  return GUIDE[key]||"";
+}
+/* السطر اللي في اللوج (لوحة الفترة مش كارت بوب-أب) */
+function guideLog(s,key){
+  const line=guideNote(s,key);
+  if(line)pushLog(s,line,"info");
+  return line;
+}
 /* ---------- الاعتزال قرار اللاعب، مش عقوبة سن ----------
    من أي سن اللاعب يقدر يقول «أقف هنا»، والكارت بيقرا حالته الحقيقية:
    السن، ومستواه مقابل قمته، وجسمه، وبيته، وفلوسه. مفيش سن ثابت مكتوب
@@ -3121,6 +3161,7 @@ function decisionNode(s){
   if(!d)return finishPeriod(s);
   if(!decOpen(s,d)){s.pending={kind:"period"};return node(s);}
   return {kind:"decision",
+    guide:guideNote(s,"decision"),
     title:d.titleEn?{__l:[d.title,d.titleEn]}:d.title,
     sub:{__l:["قرار","Decision"]},
     text:d.textEn?{__l:[d.text,d.textEn]}:d.text,
@@ -3300,6 +3341,7 @@ function groupList(s){
 }
 function groupOf(s,g){return groupList(s).find(x=>x.id===g)||null;}
 function periodNode(s){
+  guideLog(s,"period");
   const groups=groupList(s).map(g=>({
     id:g.id,label:g.label,used:(s.usedGroups||{})[g.id]||null,legend:g.legend,
     opts:g.opts.map(o=>({id:o.id,label:o.label,sub:o.sub}))}));
