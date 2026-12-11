@@ -1181,7 +1181,7 @@ function delayedVariants(s,dd){
   /* السطر لازم يسمّي الحكاية نفسها، مش المحور: «<عنوان القرار>: <كلام المحور>».
      كده كل كارت بياخد جملة بتاعته، ومفيش جملة بترجع زي ما هي في كارت تاني. */
   const tagAr=dd.title?("«"+dd.title+"»: "):"", tagEn=dd.titleEn?("("+dd.titleEn+"): "):"";
-  const pGood=[g[0]+tagAr,g[1]+tagEn], pBad=[b[0]+tagAr,b[1]+tagEn];
+  const pGood=[tagAr+g[0],tagEn+g[1]], pBad=[tagAr+b[0],tagEn+b[1]];
   /* نص مكتوب للكارت بيغلب أي حاجة: alt = النص التاني للكارت اللي ليه نص واحد،
      وaltBad = النهاية الوحشة للكارت اللي ليه نصين مكتوبين. */
   const ar=v=>v||null;
