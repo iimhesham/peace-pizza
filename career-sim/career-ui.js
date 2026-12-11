@@ -435,11 +435,14 @@ function sourcesModal(){
   /* الموسم من الرابط نفسه: بعض الدوريات مالهاش صفحة ٢٦–٢٧، وصفحة ٢٠٢٦
      بتغطي موسم ٢٠٢٦ بس — بنقولها بدل ما نسيبه يوحي بحاجة تانية. */
   const seasonOf=u=>{const d=dec(u);if(/2026[–-]27/.test(d))return "2026–27";const m=d.match(/(20\d\d)/);return m?m[1]:"";};
+  /* الأقواس اللي جواها لاتيني (زي "(K ليغ 1)") بتتقلب لما السطر يتكسر،
+     فبنعزلها في bdi — الاسم نفسه بيفضل عربي زي ما هو. */
+  const ttl=t=>escHtml(String(t==null?"":t)).replace(/(\([^)]*[A-Za-z][^)]*\))/g,'<bdi>$1</bdi>');
   const row=(title,backs,url,date,anchorTxt)=>{
     const tag=seasonOf(url), h=host(url);
     const old=tag&&!/[–-]/.test(tag);
     return `<a href="${urlAttr(url)}" target="_blank" rel="noopener noreferrer" class="cs-src" style="display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:3px;padding:6px 8px;margin-top:6px;overflow-wrap:anywhere;min-width:0">
-      <span style="display:flex;gap:6px;align-items:baseline;justify-content:space-between"><b style="min-width:0">${esc(title)}${tag?" · "+`<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">${esc(tag)}</span>`:""}</b><span style="color:var(--pitch);font-weight:800;white-space:nowrap;font-size:.68rem">${esc(P("افتح المصدر ›","Open source ›"))}</span></span>
+      <span style="display:flex;gap:6px;align-items:baseline;justify-content:space-between"><b style="min-width:0">${ttl(title)}${tag?" · "+`<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">${esc(tag)}</span>`:""}</b><span style="color:var(--pitch);font-weight:800;white-space:nowrap;font-size:.68rem">${esc(P("افتح المصدر ›","Open source ›"))}</span></span>
       <span class="sub" dir="ltr" style="display:block;unicode-bidi:isolate;overflow-wrap:anywhere;opacity:.75">${urlAttr(h)}</span>
       ${old?`<span class="sub" style="display:block;color:var(--stamp)">${esc(P("الصفحة دي بتغطي موسم "+tag+" — مفيش صفحة للموسم الجديد للدوري ده","This page covers the "+tag+" season — no page exists for the new season of this league"))}</span>`:""}
     </a>`;
@@ -467,7 +470,12 @@ function sourcesModal(){
   const legendBacks=S.LEGEND_SRC?(isEn?BACKS.legend:S.LEGEND_SRC.backs):"";
   const derbies=(S.DERBIES||[]).map(e=>row((e.a||"")+" × "+(e.b||""),"",e.url,e.date,""));
   const derbyBacks=(isEn?BACKS.derby:((S.DERBIES||[])[0]||{}).backs);
-  const unv=(S.UNVERIFIED_CLUBS||[]).map(e=>`<div class="cs-line" style="margin-top:4px"><b>${esc(e.name||"")}</b> · ${esc(ln(e.league))}<div class="sub">${esc(isEn?"Not verified yet: the name is not on the league page as written, so the club is kept but flagged.":(e.why||""))}</div></div>`);
+  /* الأندية غير المتحققة بتتجمّع بالدوري: الاسم بالاسم، والسبب مرة واحدة
+     لكل دوري بدل ما يتكرر ٣٢ مرة. */
+  const byLg={};(S.UNVERIFIED_CLUBS||[]).forEach(e=>{(byLg[e.league]=byLg[e.league]||[]).push(e);});
+  const unv=Object.keys(byLg).map(lg=>`<div style="margin-top:8px"><b>${esc(ln(lg))}</b> · ${esc(CS.cnt(byLg[lg].length,"club"))}
+    <div class="sub" style="display:block">${esc(byLg[lg].map(e=>e.name||"").join(" · "))}</div>
+    <div class="sub" style="display:block">${esc(isEn?"Not on the league page as written, so each one is kept and flagged.":(byLg[lg][0].why||""))}</div></div>`);
   const pending=(S.PENDING||[]).map(e=>`<div class="cs-line" style="margin-top:4px">${esc(isEn?(e.count+" clubs still without a source: "+e.plan):(CS.cnt(e.count,"club")+" لسه من غير مصدر: "+e.plan))}</div>`);
   const html=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
       <h3 style="margin:0">${esc(P("المصادر","Sources"))}</h3>
