@@ -257,6 +257,7 @@ const decisions=[
    {
     "label": "أطلب إعارة لنادي أصغر",
     "labelEn": "Ask for a loan to a smaller club",
+    "noShort": true,
     "out": [
      "رجع بلعب منتظم وثقة، والمدرب اللي كان بيقعدّه مشي خلاص.",
      "He came back playing every week and believing again, and the coach who benched him is gone."

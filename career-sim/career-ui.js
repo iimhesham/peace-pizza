@@ -643,6 +643,30 @@ function showMarket(){
 }
 
 /* ---------- القرارات في الشاشة ---------- */
+/* ---------- ضبط الطول ----------
+   زر «الفترة اللي بعدها» لازم يفضل جوّه الشاشة مهما كبر الكارت: بنقيس
+   الأجزاء الثابتة (الهيدر، سطر السجل، ملف اللاعب، صف الزر) وندّي الباقي
+   للسجل والكارت بالحساب. مفيش صفحة بتسكرول، فاللي يطول بيتقصّ جوه صندوقه. */
+function layoutGame(){
+  const g=$("csGame");if(!g||!state)return;
+  const hud=$("csHud"),feed=$("csFeed"),prof=$("csProfile"),act=$("csAction");
+  const big=document.querySelector(".cs-bigwrap"),lt=document.querySelector(".cs-logtitle");
+  if(!hud||!feed||!act||!big)return;
+  const gh=g.clientHeight;if(!gh)return;
+  const kids=[...g.children].filter(k=>getComputedStyle(k).display!=="none");
+  const gaps=5*Math.max(0,kids.length-1);
+  const fixed=(hud.offsetHeight||0)+(lt?lt.offsetHeight:0)+(prof?prof.offsetHeight:0)+(big.offsetHeight||0);
+  const avail=Math.max(0,gh-fixed-gaps);
+  /* الارتفاع الطبيعي للكارت */
+  act.style.flex="0 0 auto";act.style.height="auto";act.style.overflowY="auto";act.style.minHeight="0";
+  const cardH=act.scrollHeight;
+  const feedMin=Math.min(48,avail);
+  let feedH=Math.max(feedMin,avail-cardH);
+  let cardH2=avail-feedH;
+  if(cardH2<40){cardH2=Math.min(cardH,40);feedH=Math.max(0,avail-cardH2);}
+  feed.style.flex="0 0 auto";feed.style.height=feedH+"px";feed.style.maxHeight="none";feed.style.minHeight="0";
+  act.style.height=(cardH>cardH2?cardH2:cardH)+"px";
+}
 function renderPeriod(n){
   const box=$("csAction");
   /* على شاشة قصيرة الكارت مش بيتقلّص: بيفضل بطوله الكامل، واللوج هو اللي بيتصغّر
@@ -720,6 +744,7 @@ function renderPeriod(n){
    if(!sub){sub=document.createElement("div");sub.className="cs-bigsub";wrap.appendChild(sub);}
    sub.setAttribute("style","font-size:.6rem;color:var(--mut);text-align:center;margin-top:3px");
    sub.textContent=P("يقف عند أول حاجة محتاجة قرارك","Stops at the first thing that needs you");}
+  layoutGame();
   big.onclick=()=>{
     let guard=0;
     while(guard++<12){
@@ -953,15 +978,33 @@ function onlineWhy(why){
   return P("ماعرفناش نحفظ. جرّب تاني.","Could not save. Try again.");
 }
 async function saveCareerResult(){
-  if(window.parent===window){careerState(P("اللعبة مفتوحة لوحدها، مفيش اتصال بالموقع.","The game is open on its own, so there is no site to save to."));return;}
+  const btn=document.getElementById("csSaveCareer");
+  if(window.parent===window){
+    careerState(P("اللعبة مفتوحة في تبة لوحدها، مفيش اتصال بالصفحة الأم — الحفظ محتاج تفتح اللعبة من peace-pizza.","This game is open in its own tab with no page around it, so there is nothing to save to. Open it from peace-pizza."));
+    return;
+  }
   careerState(P("بيتحفظ…","Saving…"));
   const a=await careerAsk({type:"pp-masirti-save",payload:careerPayload()},12000);
-  careerState(a&&a.ok?P("محفوظة. مسيرتك بقت في الترتيب.","Saved. Your career is in the ranking."):onlineWhy(a&&a.why));
+  if(a&&a.ok){
+    careerState(P("محفوظة. مسيرتك بقت في الترتيب.","Saved. Your career is in the ranking."));
+    if(btn){btn.disabled=true;btn.setAttribute("aria-disabled","true");btn.style.opacity=".55";}
+  }else{
+    careerState(onlineWhy(a&&a.why));
+  }
 }
 const BOARD_METRICS=[["goals","الأهداف","Goals"],["trophies","البطولات","Trophies"],["ballon","الكرة الذهبية","Ballon d'Or"],["club","أعلى نادي","Highest club"],["legacy","تقييم المسيرة","Career rating"]];
 async function openCareerBoard(metric){
   metric=metric||"goals";
-  if(window.parent===window){openModal(`<h3>${esc(P("الترتيب","The ranking"))}</h3><p>${esc(P("اللعبة مفتوحة لوحدها، فمفيش ترتيب. افتحها من الموقع.","Opened on its own, so there is no ranking. Open it from the site."))}</p>`);return;}
+  if(window.parent===window){
+    /* الشيت ده كان طريق مسدود: مفيش قفل ولا تبة. وبيقول حاجة مش دقيقة —
+       هو فعلًا على الموقع، بس اللعبة مفتوحة في تبة لوحدها. */
+    openModal(`<h3>${esc(P("الترتيب","The ranking"))}</h3>
+      <p>${esc(P("اللعبة مفتوحة في تبة لوحدها دلوقتي، مش جوه صفحة الموقع — والترتيب محتاج اتصال بالصفحة الأم. افتح اللعبة من peace-pizza والترتيب هيشتغل.","This game is open in its own tab, not inside the site page, and the ranking needs the page around it. Open the game from peace-pizza and the ranking works."))}</p>
+      <div class="cs-sheet-footer"><button class="cs-big" id="csBoardClose">${esc(P("تمام","Done"))}</button></div>`,box=>{
+      const c=box.querySelector("#csBoardClose");
+      if(c)c.onclick=()=>closeModal();
+    });
+    return;}
   openModal(`<h3>${esc(P("الترتيب","The ranking"))}</h3><p class="sub" id="csBoardState">${esc(P("بيتحمّل…","Loading…"))}</p><div id="csBoardBody"></div>`,box=>{
     box.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>openCareerBoard(b.dataset.bm));
   });
@@ -1157,6 +1200,7 @@ function modalForCard(n){
         ${r.after?`<div class="cs-after"><b>${esc(P("بعد الاعتزال:","After football:"))} ${esc(P(r.after.role,r.after.roleEn||r.after.role))}</b><p>${esc(P(r.after.ep,r.after.epEn||r.after.ep))}</p></div>`:""}
         <div class="cs-choices cs-career-actions">
           <button class="cs-choice" id="csSaveCareer" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("احفظ مسيرتك في الترتيب","Save your career to the ranking"))}</span><span class="sub">${esc(P("بتظهر لأصحابك المسجّلين، ومعاها أهدافك وبطولاتك","Shows up for signed-in friends, with your goals and trophies"))}</span></span></button>
+          <p class="sub" id="csCareerState" style="margin:6px 2px 0;min-height:1.1em"></p>
           <button class="cs-choice" id="csBoard" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("الترتيب","The ranking"))}</span><span class="sub">${esc(P("أهداف، بطولات، كرة ذهبية، أعلى نادي","Goals, trophies, Ballon d'Or, highest club"))}</span></span></button>
           <button class="cs-choice" id="csShare" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("شارك مسيرتك","Share your career"))}</span><span class="sub">${esc(P("بينسخ ملخص ولينك اللعبة","Copies a summary and the game link"))}</span></span></button>
         </div>
@@ -1391,6 +1435,7 @@ function render(){
   }else{
     $("csAction").innerHTML=`<div class="cs-dec-head">${esc("قرار مستني منك")}</div>`;
     setBig(n,true);
+    layoutGame();
     const m=modalFor(n);
     openModal(m.html,box=>{
       box.querySelectorAll(".cs-choice,.cs-agent").forEach(el=>{
@@ -1446,6 +1491,8 @@ function render(){
 }
 
 /* ---------- أحداث الصفحة ---------- */
+addEventListener("resize",()=>{try{layoutGame();}catch(e){}});
+
 document.addEventListener("click",e=>{
   if(e.target.closest("#csGuideChip")){guideModal();return;}
   const t=e.target.closest("[data-pos],[data-league],[data-dream],[data-nat]");

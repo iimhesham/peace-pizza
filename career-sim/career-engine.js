@@ -2484,7 +2484,7 @@ function choose(s,i){
       const o=s.pending.offers[i];
       const rest=s.pending.offers.filter((x,k)=>k!==i);
       s.pending={kind:"nego",ctx:"offer",offer:o,rest:rest,noStay:!!p.noStay,base:o.wage,
-        text:LB2(()=>"وكيلك قاعد على الطرابيزة مع نادي "+o.club+". العرض الأساسي "+money(o.wage)+" في السنة. تطلب كام؟",()=>"Your agent is across the table from "+((EN()&&o.clubEn)?o.clubEn:o.club)+". The base offer is "+money(o.wage)+" a year. What do you ask for?")};
+        text:LB2(()=>"وكيلك قاعد على الطرابيزة مع نادي "+o.club+". العرض الأساسي "+money(o.wage,false,o.cur)+" في السنة. تطلب كام؟",()=>"Your agent is across the table from "+((EN()&&o.clubEn)?o.clubEn:o.club)+". The base offer is "+money(o.wage,true,o.cur)+" a year. What do you ask for?")};
       return node(s);
     }else{
       for(const q of p.offers)markMarket(s,q.leagueId,q.idx,"closed");
@@ -3806,7 +3806,9 @@ function decisionNode(s){
     title:d.titleEn?{__l:[d.title,d.titleEn]}:d.title,
     sub:{__l:["قرار","Decision"]},
     text:d.textEn?{__l:[d.text,d.textEn]}:d.text,
-    choices:d.options.slice(0,4).map(o=>{const cost=(o.d&&o.d.$<0)?Math.abs(decMoney(s,o.d.$)):0;const short=cost>s.money?(cost-s.money):0;
+    choices:d.options.slice(0,4).map(o=>{const cost=(o.d&&o.d.$<0)?Math.abs(decMoney(s,o.d.$)):0;
+      /* طلب الإعارة مش شرا: ما ينفعش يقول «فلوسك مش كفية» على إعارة */
+      const short=o.noShort?0:(cost>s.money?(cost-s.money):0);
       const dd=o.d||{};
       /* الأرقام الأول: كل خيار بيوري كسبه وخسارته بأرقام بإشارة، مش جملة.
          الترتيب: فلوس، لياقة، شهرة، سعادة — وبعدهم دقايق وسمعة وانضباط لو موجودين. */
@@ -5404,7 +5406,8 @@ function ntCampaignLines(s,current){
   for(const ed of NT_EDITIONS){
     if(ed.qual.indexOf(s.season)>=0||ed.finals===s.season){live=ntCampaign(s,ed);liveEd=ed;}
   }
-  const out={line:null,lines:[],table:null};
+  const out={line:null,lines:[],table:null,comp:null,ed:null};
+  if(live){out.comp=live.comp;out.ed=live.ed;}
   if(live&&live.md>0){
     const rows=ntTableRows(s,live);
     const me=live.tab["ME"],pos=rows.findIndex(r=>r.code==="ME")+1;
@@ -5459,9 +5462,14 @@ function nationCheck(s,current){
     const why=read.issues.slice(0,2).map(k=>reasons[k]);
     parts.push(LB2(()=>"مش في قائمة المنتخب: "+why.map(x=>x[0]).join("، "),()=>"No senior call-up: "+why.map(x=>x[1]).join(", ")));
   }
-  if(ntIsCaf(s)){
+  if(ntIsCaf(s)&&nt.stage==="senior"){
+    /* البطولة بتتحكي لما يكون في القايمة فعلًا — مش وهو عنده ١٦ سنة في الأكاديمية */
     const cl=ntCampaignLines(s,current);
-    if(cl?.lines)parts.push(...cl.lines);
+    if(cl?.lines){parts.push(...cl.lines);
+      /* اللي بيشارك بيتسجل في قايمة «شارك في» كمان، عشان كارت الاعتزال
+         وقارير المواسم يحكوا نفس الحكاية */
+      if(cl.comp&&cl.ed){nt.comps=nt.comps||[];const tag=(cl.comp==="wc"?"كأس العالم":"كأس أمم إفريقيا")+" "+cl.ed;
+        if(nt.comps.indexOf(tag)<0)nt.comps.push(tag);}}
   }else if(read.selected&&s.season%2===1){
     // Legacy regional sim is limited to an Asian national side, never allocated by club nationality.
     if(["SA","AE","QA","KW","BH","OM","IQ","JO","LB","SY","JP","KR","CN","AU"].includes(s.nat)){
