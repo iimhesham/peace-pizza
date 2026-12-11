@@ -2766,7 +2766,8 @@ function loanDest(s){
   return pick(pool);
 }
 function resolveRequest(s,i){
-  s.reqSeason=s.season;
+  /* سحب الطلب (i===4) مش بيحرق الحق — بس الطلب الفعلي بيحرقه */
+  if(i!==4)s.reqSeason=s.season;
   LEARN.onEvent(s,"request",i===3?"stay":"move");
   if(i===3){pushLog(s,LB2(()=>"فكرت تطلب انتقال، وقفلت الموضوع.",()=>"You thought about asking for a move, then let it go."),"info");s.pending={kind:"period"};return node(s);}
   const trust=(s.trust==null?50:s.trust);

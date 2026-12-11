@@ -442,7 +442,7 @@ function developmentModal(){
 
 function periodBoardModal(){
   const n=CS.node(state);
-  const rows=n.groups.map(g=>`<div class="cs-group ${g.used?"is-used":""}">
+  const rows=n.groups.map(g=>`<div class="cs-group ${g.used?"is-used":"is-open"}" style="${g.used?"":"border-inline-start:3px solid var(--gold);background:var(--paper-deep)"}">
       <div class="cs-grow"><span class="cs-glabel">${esc(g.label)}</span>${g.legend?`<span class="cs-legend">${esc(g.legend)}</span>`:""}</div>
       <div class="cs-opts">${g.opts.map(o=>
         `<button class="cs-opt ${g.used===o.id?"on":""}" data-g="${g.id}" data-o="${o.id}" title="${esc(o.sub)}" ${(g.used||n.actionsLeft<=0)?"disabled":""}>${esc(o.label)}</button>`).join("")}</div>
@@ -511,21 +511,30 @@ function renderPeriod(n){
   const left=(state.selfLeft==null?CS.SELF_PER_PERIOD:state.selfLeft);
   const dev=CS.developmentPreview(state);
   const story=CS.storyPreview(state);
+  const unpicked=n.groups.filter(g=>!g.used).length;
+  const needNow=unpicked>0
+    ?P("محتاج منك دلوقتي: قرارات الفترة — "+n.actionsLeft+" متاح","Needed now: period decisions — "+n.actionsLeft+" left")
+    :(story.chapter?P("محتاج منك دلوقتي: قصة جديدة في الصحافة والأوضة","Needed now: a new story in Press & dressing room"):null);
+  const reqUsed=state.reqSeason===state.season;
+  const xfer=[P("الطلب "+(reqUsed?"اتستخدم":"متاح"),"Request "+(reqUsed?"used":"open")),
+              P("نافذة الشتا "+(state.period<2?"في الفترة 2":"عدّت"),"Winter window "+(state.period<2?"in period 2":"gone")),
+              P("العروض بعد التقرير","Offers after the report")].join(" · ");
   box.innerHTML=
-    `<div class="cs-dec-head"><span>${esc("قرارات الفترة")} <b>${n.actionsLeft}</b> ${esc("من")} 3</span>
+    (needNow?`<div style="border-inline-start:3px solid var(--stamp);background:var(--paper-deep);padding:6px 8px;margin:0 0 6px;font-size:.72rem;font-weight:800;line-height:1.45">${esc(needNow)}</div>`:"")+
+    /* نقط المجموعات: بدل نصين اسمهم «قرارات الفترة»، اللاعب بيشوف استخدم كام من كام */
+    `<div class="cs-dec-head"><span class="cs-pips" aria-label="${esc("قرارات الفترة")}" style="white-space:nowrap">${n.groups.map(g=>`<i style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-inline-end:3px;vertical-align:middle;background:${g.used?"var(--pitch)":"transparent"};border:1px solid var(--pitch)"></i>`).join("")}</span>
        <span class="cs-mini">
          <button class="cs-selfbtn" id="csSelfBtn">${esc("اعملها بنفسك")} · ${left}</button>
          <button class="cs-selfbtn" id="csPostBtn">${esc("بوست")}</button>
          <button class="cs-selfbtn" id="csBuyBtn">${esc("اشتري")}</button>
          <button class="cs-selfbtn" id="csLifeBtn">${esc("حياتي")}</button>
-         <button class="cs-selfbtn" id="csReqBtn">${esc("طلب انتقال")}</button>
-         <button class="cs-selfbtn" id="csQuickBtn">${esc(P("كمّل الموسم","Finish the season"))}</button>
        </span></div>`+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csDevBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("خطة التطوير","Development"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(focusLabel(dev.focus))}</b></button><button class="cs-devbtn" id="csTacticsBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("دورك في الملعب","Tactical role"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tacticName(CS.tacticsPreview(state).role))}</b></button></div>`+
-    `<div class="cs-career-pair cs-context-pair">${n.why?`<div class="cs-why">${esc(n.why)}</div>`:"<span></span>"}<button class="cs-devbtn" id="csStoryBtn"${story.chapter?' style="border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset"':''}><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("الصحافة والأوضة","Press & dressing room"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis${story.chapter?";color:var(--gold)":""}">${esc(story.chapter?"● "+P("قصة جديدة","New story"):P("السجل","Story record"))}</b></button></div>`+
+    `<div class="cs-career-pair cs-context-pair">${(n.why&&!needNow)?`<div class="cs-why">${esc(n.why)}</div>`:"<span></span>"}<button class="cs-devbtn" id="csStoryBtn"${story.chapter?' style="border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset"':''}><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("الصحافة والأوضة","Press & dressing room"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis${story.chapter?";color:var(--gold)":""}">${esc(story.chapter?"● "+P("قصة جديدة","New story"):P("السجل","Story record"))}</b></button></div>`+
     (n.goalLine?`<div class="cs-why cs-goal" style="font-size:13px;font-weight:800;line-height:1.5;padding:6px 8px">${esc(n.goalLine)}</div>`:"")+
-    `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period board"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b aria-hidden="true">${CS_LANG.get()==="en"?"›":"‹"}</b></button></div>`+
-    `<div class="cs-career-pair"><button class="cs-devbtn" id="csLgTableBtn"><span>${esc(P("جدول الدوري","League table"))}</span><b>${esc(P("المركز ","Pos "))}${esc(String((CS.leagueTableRows(state)||{}).pos||""))}</b></button><span></span></div>`+
+    `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period decisions"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6rem;font-weight:600;color:var(--mut)">${esc(P("الانتقال: "+xfer,"Transfers: "+xfer))}</b></button></div>`+
+    
+    `<div class="cs-career-pair"><button class="cs-devbtn" id="csLgTableBtn"><span>${esc(P("جدول الدوري","League table"))}</span><b>${esc(P("المركز ","Pos "))}${esc(String((CS.leagueTableRows(state)||{}).pos||""))}</b></button><button class="cs-devbtn" id="csReqBtn"${reqUsed?" disabled":""} style="${reqUsed?DIS:""}"><span>${esc(P("طلب انتقال","Transfer request"))}</span><b style="white-space:nowrap;font-size:.6rem;font-weight:700">${esc(reqUsed?P("اتستخدم الموسم ده","Used this season"):P("متاح","Open"))}</b></button></div>`+
     `<div id="csLgTableHost" class="cs-lgt"></div>`;
   $("csBoardBtn").onclick=()=>periodBoardModal();
   const ltb=$("csLgTableBtn");if(ltb)ltb.onclick=()=>lgTableInline();
@@ -543,19 +552,23 @@ function renderPeriod(n){
   if(lb)lb.onclick=()=>lifeModal();
   const rq=$("csReqBtn");
   if(rq)rq.onclick=()=>{
-    if(state.reqSeason===state.season){alert("طلبت مرة الموسم ده — الإدارة مش هتسمعك تاني.");return;}
+    /* الحق بيتصرف لما تطلب فعلًا، مش لما تفتح الشيت وتقفل — ومفيش alert أصلي في اللعبة */
+    if(state.reqSeason===state.season)return;
     state.pending={kind:"req"};save();render();
   };
+  /* زر واحد للتقديم: بيكمّل لحد أول حاجة محتاجة قرارك، ومش بيسأل مرتين */
   const big=setBig(n,false);
-  big.onclick=()=>{CS.advance(state);save();render();};
-  // كمّل الموسم: بيعدّي الفترات الباقية بالافتراضي، وبيقف أول ما يحصل حاجة محتاجة قرار
-  const qb=$("csQuickBtn");
-  if(qb)qb.onclick=()=>{
+  {const wrap=big.parentNode;
+   let sub=wrap.querySelector(".cs-bigsub");
+   if(!sub){sub=document.createElement("div");sub.className="cs-bigsub";wrap.appendChild(sub);}
+   sub.setAttribute("style","font-size:.6rem;color:var(--mut);text-align:center;margin-top:3px");
+   sub.textContent=P("يقف عند أول حاجة محتاجة قرارك","Stops at the first thing that needs you");}
+  big.onclick=()=>{
     let guard=0;
     while(guard++<12){
       CS.advance(state);
       const nn=CS.node(state);
-      if(nn.kind!=="period")break;              // قرار أو إصابة أو تقرير — قف
+      if(nn.kind!=="period")break;
       if(state.period>=3)break;
     }
     save();render();
