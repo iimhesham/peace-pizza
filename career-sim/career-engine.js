@@ -221,16 +221,24 @@ function clubFull(leagueId,idx){
 /* خزنة البطولات والجوايز: بتجمع اللي اتسجل في المسيرة وتفصل بطولات
    الأندية عن بطولات المنتخب عن الجوايز الفردية، والأحدث الأول. الاسم
    بيتحل وقت الرسم (compEnRaw) عشان الصفحة الإنجليزية ما تاخدش عربي. */
+/* الاسم اللي جواه قوس في آخره (زي «دوري المحترفين المصري (الدرجة الثانية أ)»)
+   بيتقري في RTL كأنه قوس جوه قوس. بنحوّل القوس الأخير لفاصل: أوضح ومفيش لبس. */
+function honourLabel(name){
+  let x=String(name==null?"":name);
+  const m=x.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+  if(m&&m[1])x=m[1].trim()+" · "+m[2].trim();
+  return x.replace(/\s+/g," ").trim();
+}
 function honours(s){
   const out={club:[],nat:[],awards:[],total:0};
   for(const t of (s.trophies||[])){
     if(!t||!t.t)continue;
-    const rec={ar:t.t,en:compEnRaw(t.t),season:t.season,club:t.club||"",big:!!t.big};
+    const rec={ar:honourLabel(t.t),en:honourLabel(compEnRaw(t.t)),season:t.season,club:t.club||"",big:!!t.big};
     (t.nat?out.nat:out.club).push(rec);
   }
   for(const a of (s.awards||[])){
     if(!a||!a.t)continue;
-    out.awards.push({ar:a.t,en:compEnRaw(a.t),season:a.season,club:a.club||""});
+    out.awards.push({ar:honourLabel(a.t),en:honourLabel(compEnRaw(a.t)),season:a.season,club:a.club||""});
   }
   const bySeason=(x,y)=>(y.season||0)-(x.season||0);
   out.club.sort(bySeason);out.nat.sort(bySeason);out.awards.sort(bySeason);
@@ -2481,10 +2489,29 @@ function winterPick(s,i){
 
 /* ---------- الجوايز ---------- */
 const BIG5=["EN","ES","IT","DE","FR"];
+/* بار هداف الدوري: الدرجة بتحدد القاعدة، وقوة النادي بتحدد صعوبة المنافسة
+   جواه (نادي كبير = فرق بتدافع ضده بخطة، ومهاجمين تانيين بياخدوا نصيب
+   أكبر من الأهداف). مفيش رقم ثابت لكل الدوريات. */
+function topScorerBar(s){
+  const lg=leagueById(s.club.league);
+  const div=(lg&&lg.tier)||1;
+  const base=div===1?18:(div===2?16:15);
+  const st=clubStrength(s.club.league,s.club.idx)||50;
+  return base+Math.round(clamp((st-60)*.12,0,4));
+}
 function awardsCheck(s,st){
   const out=[];
   const goals=st.goals, apps=st.apps, rating=st.rating, pos=st.pos;
-  if(goals>=18&&(s.pos==="ST"||s.pos==="W"))out.push({t:"هداف الدوري",v:.4,f:3});
+  /* هداف الدوري: مش ١٨ هدف وخلاص. البار بيطلع من مستوى الدوري (الدرجة
+     ودرجة قوة النادي اللي بتخلي المنافسة أعلى)، ولازم موسم كامل كأساسي
+     بمعدل مهاجم أساسي وتقييم موسم استثنائي. */
+  const bar=topScorerBar(s);
+  const goalRate=apps>0?goals/apps:0;
+  /* المنافسة: في كل دوري في مهاجم تاني بيجمع أهداف. البار لوحده كان بيخلّي
+     اللاعب بيكسبها بمجرد ما يعدي الرقم؛ دلوقتي لازم يعدي اللي جمعوا في
+     الموسم ده كمان. */
+  const field=bar+Math.round(R(0,7));
+  if((s.pos==="ST"||s.pos==="W")&&goals>=field&&apps>=24&&goalRate>=.50&&rating>=6.95)out.push({t:"هداف الدوري",v:.4,f:3});
   if(s.age<=21&&apps>=18&&rating>=7.3)out.push({t:"أحسن لاعب شاب في الدوري",v:.5,f:4});
   // أحسن لاعب في القارة: بطولتها القارية مع النادي، أو موسم استثنائي في قارة صغيرة
   const cc=confOf(s.club.league), C=(CONF[cc]||{poty:"أفضل لاعب في القارة"});
@@ -3822,6 +3849,13 @@ function endSeason(s){
   if(s.minutesMod&&s.minutesMod!==1)s.minutesMod=1+(s.minutesMod-1)*.5;
   // قاعدة ٣: ابن ١٦-١٨ في نادي مصري كبير مش بيلعب أساسي (٠-٣ مباريات)
   if(s.age<=18&&clubCountry(s.club.league)==="EG"&&st>=62)minutes=Math.min(minutes,.12);
+  /* السن نفسه تكلفة. قبل كده ابن ١٦ في نادي ضعيف كان بيلعب ٣٨ مباراة كاملة
+     في أول موسم، لأن الدقايق كانت بتتحسب من مكانته في القايمة بس. الفريق
+     بيدخّل الولاد بالتدريج: بدنه لسه مش بتاع ٤٢ مباراة، والمدرب بيحمي نفسه. */
+  if(s.age<=18){
+    const youthCap=s.age<=16?.30:(s.age===17?.44:.58);
+    if(minutes>youthCap)minutes=youthCap;
+  }
   if(s.contract.years===0)minutes*=.6;
 
   // المدرب بيتعلم من آخر ٣ مواسم — والدقايق بتتغير على اللي اتعلمه
@@ -5273,7 +5307,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
