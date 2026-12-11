@@ -1537,7 +1537,7 @@ function retiredNode(s){
   if(legacy>=95&&!(contWins>0&&ballon>0))legacy=94;
   // سقف ناعم: فوق ٩٠ الدرجة بتضيق بالتدريج بدل ما تتقص عند ٩٩، فمسيرتين عظيمتين
   // بياخدوا رقمين مختلفين. ٩٩ مش بتوصلها غير مسيرة كملت كل بند.
-  if(legacy>96)legacy=96+3.5*(legacy-96)/((legacy-96)+6);   // سقف ٩٩٫٥
+  if(legacy>96)legacy=96+3.5*(legacy-96)/((legacy-96)+6);   // سقف 99.5
   legacy=clamp(Math.round(legacy),5,99);
   return {kind:"retired",title:LB2(()=>"اعتزلت",()=>"Retired"),summary:{
     name:s.name,age:s.age,pos:POSITIONS[s.pos].name,posEn:POSITIONS[s.pos].en||POSITIONS[s.pos].name,
@@ -1742,12 +1742,12 @@ const SOURCED={
            ['move','أوافق على الانتقال لنادي عنده سلوط فاضي','Move to a club with a free slot','مكان أسرع، ونادي أصغر','A faster place, a smaller club',{fame:-1,morale:1}],
            ['wait','أستنى نافذة الشتا','Wait for the winter window','وقت ميت، وممكن يضيع','Dead time, and it may slip',{trust:-1}]]},
   /* هولندا: تصريح العمل للاعب كورة — ١٨ سنة على الأقل، والدوري لازم يكون
-     الدرجة الأولى أو التانية، وراتب سنوي بحد أدنى (٢٠٢٥/٢٦: ٣١٤٬٨٧٠ يورو
-     لـ١٨-١٩ سنة و٦٢٩٬٧٤٠ يورو من ٢٠ سنة). */
+     الدرجة الأولى أو التانية، وراتب سنوي بحد أدنى (٢٠٢٥/٢٦: ٣١٤,٨٧٠ يورو
+     لـ١٨-١٩ سنة و٦٢٩,٧٤٠ يورو من ٢٠ سنة). */
   permit:{country:"NL",
     src:"https://www.uwv.nl/nl/werkvergunning/topsport",
     title:["الراتب اللي بيفتح التصريح","The wage that opens the permit"],
-    desc:["تصريح العمل في هولندا للاعب من بره الاتحاد الأوروبي بيطلب إنه يلعب في الدرجة الأولى أو التانية، وراتب سنوي بحد أدنى: ٣١٤٬٨٧٠ يورو لحد ١٩ سنة، و٦٢٩٬٧٤٠ يورو من ٢٠ سنة. رقم في العقد، مش كلام.",
+    desc:["تصريح العمل في هولندا للاعب من بره الاتحاد الأوروبي بيطلب إنه يلعب في الدرجة الأولى أو التانية، وراتب سنوي بحد أدنى: ٣١٤,٨٧٠ يورو لحد ١٩ سنة، و٦٢٩,٧٤٠ يورو من ٢٠ سنة. رقم في العقد، مش كلام.",
       "A Dutch work permit for a non-EU player requires playing in the top two divisions and a minimum annual wage: 314,870 euros up to 19, and 629,740 euros from 20. It is a number in the contract, not a promise."],
     picks:[['sign','أوقع على الرقم اللي بيحمي التصريح','Sign at the number that keeps the permit','أمان قانوني، وراتب أقل من قيمتك','Legal safety, a wage below your worth',{trust:2,rep:-.5}],
            ['push','أطلب أكتر وأخاطر','Ask for more and risk it','راتب أعلى، وممكن التصريح يتأجل','More money, the permit may stall',{rep:1,trust:-1}],
@@ -4308,7 +4308,7 @@ function endSeason(s){
   const peak=s.peakSt||st;
   const tCount=(s.trophies||[]).length;
   // سقف السمعة والشهرة بيكبر مع أعلى مستوى لعبت فيه — القفلة القديمة كانت بتحبس
-  // اللاعب في ناديه: ١٠+٠٫٦٢×٧٦٫٥ = ٥٧ سمعة، يعني باب الأندية الكبيرة يتقفل للأبد
+  // اللاعب في ناديه: 10+0.62×76.5 = ٥٧ سمعة، يعني باب الأندية الكبيرة يتقفل للأبد
   s.fame=Math.min(s.fame,16+peak*.70+tCount*2.2);
   s.rep=Math.min(s.rep,14+peak*.85+tCount*1.6);
   /* أول لحظة يبقى اسمك معروف فيها: سمعة عدّت ٧٠ — المقارنة بالأسطورة بتحصل هنا مرة واحدة */
