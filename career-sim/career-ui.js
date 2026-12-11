@@ -100,7 +100,7 @@ function renderStart(){
   $("csStart").classList.remove("hidden");
   closeModal();
   $("csBadge").style.display="";
-  $("csBadge").textContent=latDigits(CS_T("badge"));
+  setBadgeText();
   $("csTitle").textContent=CS_T("brand");
   $("csSub").textContent=CS_T("start.sub")+(oldSave?P(" · مسيرتك القديمة مش متوافقة مع النسخة الجديدة. ابدأ مسيرة جديدة."," · Your old save isn't compatible. Start a new career."):"");
   const isEn=CS_LANG.get()==="en";
@@ -1403,11 +1403,25 @@ function lifeModal(){
 /* ---------- الرسم ---------- */
 // مفتاح الواجهة عربي/إنجليزي — منفصل تمامًا عن بوابة اللغة داخل اللعبة
 // النصوص الثابتة في الصفحة بتتغير مع اللغة — من غيرها المفتاح بيقلب الاتجاه بس
+/* شارة الموسم: المدى «٢٠٢٦–٢٧» بيتقلب في RTL لو سبناه نص عادي،
+   فبنعزل الأرقام في مدى LTR — نفس اللي بيحصل في applyStaticText. */
+function setBadgeText(){
+  const el=document.getElementById("csBadge");if(!el)return;
+  const t=latDigits(CS_T("badge"));
+  el.innerHTML=t.replace(/(\d{4}[–-]\d{2,4})/g,'<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">$1</span>');
+}
 function applyStaticText(){
   document.querySelectorAll("[data-i18n]").forEach(el=>{
     const k=el.getAttribute("data-i18n");
     const v=CS_T(k);
-    if(v&&v!==k)el.textContent=latDigits(v);   /* نص ثابت ما بيعديش على escHtml، فبيتحوّل هنا */
+    if(v&&v!==k){
+      /* شارة الموسم فيها مدى سنين: من غير عزل LTR الأرقام بتتقلب في RTL
+         («27-2026») — بنعزل المدى نفسه ونسيبه على سطر واحد. */
+      if(el.id==="csBadge"){
+        const t=latDigits(v);
+        el.innerHTML=t.replace(/(\d{4}[–-]\d{2,4})/g,'<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">$1</span>');
+      }else el.textContent=latDigits(v);   /* نص ثابت ما بيعديش على escHtml، فبيتحوّل هنا */
+    }
   });
   const nm=document.getElementById("csName");
   if(nm)nm.placeholder=CS_T("start.namePh");
