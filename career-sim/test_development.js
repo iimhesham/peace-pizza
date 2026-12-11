@@ -11,6 +11,10 @@ function player(pos='W'){
   s.pending={kind:'period'};
   s.period=1;s.actionsLeft=3;s.usedGroups={};
   s.money=.02;s.trust=58;s.injuryRisk=0;
+  /* v197: نقيس التمرين، مش الكروت. الكارت اللي بيتفتح بياخد رول عشوائي، فأي
+     تغيير في بوابة كارت بيزحّز استريم العشوائي كله ويغيّر نتيجة الموسم —
+     وده بيخلّي المقارنة بين تمرين وآخر تعتمد على المحتوى بدل التمرين نفسه. */
+  s.usedDecisions=CS_DECISIONS.map(d=>d.id);
   return s;
 }
 function advance(s){

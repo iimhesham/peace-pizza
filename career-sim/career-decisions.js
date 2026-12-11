@@ -49,7 +49,7 @@ const decisions=[
      "$": 0.0,
      "h": 2
     },
-    "delayed": "اللعبة بتخلص. ده \"نهاية مسيرة\" بدري، ومحتاجة شاشة تأكيد حقيقية، لأنها قرار حقيقي بياخده لاعبين كتير.",
+    "delayed": "ده باب مسيرة بدري، مش نهاية عادية. اللاعيبة اللي بتاخد القرار ده بترجع تحبه بعد سنين، وبتندم عليه بعد سنين.",
     "why": "مفيش مصدر واحد يثبت حالة بعينها، لكن النسبة (٤٪) والضغط الاقتصادي في مصر هو السبب اللي بيخلي القرار ده شائع."
    },
    {
@@ -210,10 +210,11 @@ const decisions=[
   "trig": {
    "minAge": 17,
    "maxAge": 17,
-   "where": "any",
    "need": "",
    "chance": 1.0,
-   "once": true
+   "once": true,
+   "where": "eg",
+   "nat": ["EG"]
   }
  },
  {
@@ -260,7 +261,7 @@ const decisions=[
      "$": -20.0,
      "h": 1.0
     },
-    "delayed": "بيرجع ببيانات ودقائق. أرام توفيق اتعار للجونة موسمين ورجع لعب في الأهلي، وأحمد عبد القادر اتعار لسموحة ورجع بقى أساسي. [مسيرة أكرم توفيق](https://www.masrtimes.com/393401) و[حكاية عبد القادر](https://al-ain.com/article/ahmed-abdel-kader-ahly-star)",
+    "delayed": "بيرجع ببيانات ودقائق. أكرم توفيق اتعار للجونة موسمين ورجع لعب في الأهلي، وأحمد عبد القادر اتعار لسموحة ورجع بقى أساسي. [مسيرة أكرم توفيق](https://www.masrtimes.com/393401) و[حكاية عبد القادر](https://al-ain.com/article/ahmed-abdel-kader-ahly-star)",
     "why": ""
    },
    {
@@ -570,7 +571,7 @@ const decisions=[
      "$": 150.0,
      "h": 1.0
     },
-    "delayed": "نادر جداً في الواقع (الأندية المصرية بتبيع أو بتمنع)، فلو البِناء حطّه، لازم يبقى مسار صعب ومش مضمون.",
+    "delayed": "نادر جداً: الأندية المصرية بتبيع أو بتمنع، والقرض للخليج مسار صعب ومش مضمون.",
     "why": ""
    }
   ],
@@ -641,7 +642,7 @@ const decisions=[
      "$": 0.0,
      "h": 1.0
     },
-    "delayed": "بيسهّل خروجه لو جه عرض أوروبي، بس الأندية المصرية بترفض البند ده في الغالب. لو البِناء عايزه، لازم يبقى نادر ومربوط بقوة الوكيل.",
+    "delayed": "بيسهّل خروجه لو جه عرض أوروبي، بس الأندية المصرية بترفض البند ده في الغالب، والموافقة عليه مربوطة بقوة وكيلك.",
     "why": ""
    }
   ],
@@ -865,8 +866,8 @@ const decisions=[
   "sec": "egypt",
   "title": "رمضان: تصوم وتتمرن، ولا تفطر في يوم الماتش؟",
   "titleEn": "Ramadan: fast and train, or break it on match days?",
-  "text": "الشهر الكريم جاي في نص الموسم. التمرين الساعة ٥ عصراً، والماتشات الساعة ٨ مساءً. إنت متدين وبتصوم، وخايف من الأداء. المدرب الأجنبي بيسألك: \"إنت هتصوم؟\"",
-  "textEn": "Ramadan falls mid-season. Training is at five in the afternoon and matches at eight at night. You are religious and you fast, and you are scared about your performance. The foreign coach asks you: \"are you going to fast?\"",
+  "text": "الشهر الكريم جاي في نص الموسم. التمرين الساعة ٥ عصراً، والماتشات الساعة ٨ مساءً. الصيام قرارك إنت، بس اللي بيقرر مكانك في التشكيل هو جسمك. المدرب الأجنبي بيسألك: \"إنت هتصوم؟\"",
+  "textEn": "Ramadan falls mid-season. Training is at five in the afternoon and matches at eight at night. Fasting is your call, but what decides your place in the team is your body. The foreign coach asks you: \"are you going to fast?\"",
   "options": [
    {
     "label": "أصوم كل يوم وأتمرن",
@@ -925,7 +926,8 @@ const decisions=[
    "where": "eg",
    "need": "",
    "chance": 1.0,
-   "once": true
+   "once": true,
+   "nat": ["EG"]
   }
  },
  {
@@ -1335,7 +1337,9 @@ const decisions=[
    "where": "eg",
    "need": "",
    "chance": 1.0,
-   "once": true
+   "once": true,
+   "clubs": ["الأهلي", "الزمالك"],
+   "nat": ["EG"]
   }
  },
  {
@@ -1733,7 +1737,8 @@ const decisions=[
    "where": "europe",
    "need": "",
    "chance": 1.0,
-   "once": true
+   "once": true,
+   "nat": ["EG"]
   }
  },
  {

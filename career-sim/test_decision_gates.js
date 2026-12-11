@@ -1,0 +1,73 @@
+/* test_decision_gates.js — الكروت المصرية بتطلع لمين، والكلام اللي بيتكلم للاعب بس.
+   ١. مفيش نص بيشوفه اللاعب فيه كلام موجه لفريق البناء (شاشة تأكيد، «لو البناء حطّه»…).
+   ٢. أي كارت بيتكلم عن الأهلي/الزمالك/رمضان لازم يكون له شرط جنسية أو نادي.
+   ٣. بلعب فعلي: كارت الأكاديمية ورمضان وكارت الديربي ما بيطلعوش لغير المصري،
+      وكارت الديربي ما بيطلعش لنادي مش طرف فيه — وبيطلعوا للمصري (تغطية، مش بوابة عمياء).
+   Run from career-sim/: node test_decision_gates.js */
+global.window=global;
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const DIR=__dirname;
+const bad=[];const note=(k,d)=>bad.push(k+(d?' | '+d:''));
+let sd=99;Math.random=function(){sd=(Math.imul(sd,1103515245)+12345)&0x7fffffff;return sd/0x7fffffff;};
+const ctx={console,Math,Date,JSON,Number,String,Array,Object,parseInt,parseFloat,isNaN};ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
+['career-clubs.js','career-content.js','career-decisions.js','career-engine.js'].forEach(f=>vm.runInContext(fs.readFileSync(path.join(DIR,f),'utf8'),ctx,{filename:f}));
+const CS=ctx.CS;
+const DEC=Object.values(ctx.CS_DECISIONS);
+
+/* ١ — كلام فريق البناء */
+const BUILDER=/(البِناء|البناء|شاشة تأكيد|محتاجة شاشة|اللعبة بتخلص|لازم يبقى نادر|لازم يبقى مسار|فريق التطوير)/;
+const fields=['title','text'];
+for(const d of DEC){
+  for(const f of fields)if(d[f]&&BUILDER.test(d[f]))note('builder note in a player-facing line',d.id+'.'+f);
+  for(const o of (d.options||[])){
+    ['label','why','delayed','log'].forEach(f=>{if(o[f]&&BUILDER.test(o[f]))note('builder note in a player-facing line',d.id+'.option.'+f);});
+  }
+}
+/* ولو دخلت تاني، سطر النتيجة لازم يرفضها */
+const cleaned=CS.cleanOutcome?CS.cleanOutcome('التمرين الصبح. محتاجة شاشة تأكيد حقيقية. والنتيجة إنك اتعلمت.'):null;
+if(cleaned&&BUILDER.test(cleaned))note('cleanOutcome kept a builder note',cleaned);
+
+/* ٢ — شرط الجنسية/النادي */
+const EG_ONLY=/الأهلي|الزمالك|الإسماعيلي|المصري البورسعيدي|رمضان|الزمالك/;
+for(const d of DEC){
+  const t=d.trig||{};
+  const body=(d.text||'')+' '+(d.options||[]).map(o=>o.label||'').join(' ');
+  if(!EG_ONLY.test(body))continue;
+  const gated=(t.nat&&t.nat.length)||(t.clubs&&t.clubs.length);
+  if(!gated)note('a card that names an Egyptian club or Ramadan has no nationality or club gate',d.id+' · '+d.title);
+}
+
+/* ٣ — البوابة نفسها: نفس الحالة بالظبط، جنسية مصرية وجنسية تانية */
+function stateFor(nat,card){
+  const s=CS.newGame({name:'م',pos:'ST',nat});
+  const t=card.trig||{};
+  s.age=Math.min(Math.max(t.minAge||16,16),t.maxAge||34);
+  s.season=2026+(s.age-16);
+  if(t.where==='europe'){s.club={league:'eng_premier',idx:0};s.joinedSeason=s.season-((t.minStay||0));}
+  else {const lg=CS.leagues().find(l=>l.id==='egy_premier');const idx=lg.clubs.findIndex(c=>/الأهلي/.test(c[0]));s.club={league:'egy_premier',idx:idx<0?0:idx};s.joinedSeason=s.season;}
+  if(t.minApps!=null&&s.history)s.history[s.history.length-1]={apps:t.minApps,season:s.season-1};
+  s.usedDecisions=[];
+  return s;
+}
+const GATED=['d3','d13','d19','d25'];
+for(const id of GATED){
+  const card=DEC.find(x=>x.id===id);
+  if(!card){note('a gated card is gone from the data',id);continue;}
+  const eg=stateFor('EG',card), pt=stateFor('PT',card);
+  if(!CS.decOpen(eg,card))note('a gated card cannot fire for an Egyptian career at all, so the gate proves nothing',id);
+  if(CS.decOpen(pt,card))note('a gated card fires for a non-Egyptian career',id);
+  if(CS.decOpen({...eg,usedDecisions:[id]},card))note('a once-only card fired twice',id);
+}
+/* وكارت الديربي: نفس اللاعب المصري، بس في نادي مش طرف في الديربي */
+const derby=DEC.find(x=>x.id==='d19');
+if(derby){
+  const s=stateFor('EG',derby);
+  const lg=CS.leagues().find(l=>l.id==='egy_premier');
+  const other=lg.clubs.findIndex(c=>!/الأهلي|الزمالك/.test(c[0]));
+  s.club={league:'egy_premier',idx:other};
+  if(CS.decOpen(s,derby))note('the derby card fires for a club that is not in the derby');
+}
+console.log('cards scanned',DEC.length,'| gated cards checked:','d3 d13 d19 d25');
+console.log(bad.length?('FAIL '+bad.length):'decision gates: clean');
+bad.slice(0,12).forEach(x=>console.log(' -',x));
+process.exit(bad.length?1:0);

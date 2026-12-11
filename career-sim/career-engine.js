@@ -995,6 +995,9 @@ function shortEffect(d,en){
 }
 /* نص القرار المتأخر بيحتوي على البحث (مصادر وأرقام سنين) — السجل مش مكانه.
    بناخد أول جملة بس، وبس لو مفيش فيها مرجع ولا سنة ولا حروف لاتينية. */
+/* أي جملة فيها كلام موجه للي بيبني اللعبة (شاشة تأكيد، «لو البناء حطّه»،
+   «اللعبة بتخلص») بتتشال من سطر النتيجة — الكارت بيتكلم للاعب بس. */
+const BUILDER_NOTE=/(البِناء|البناء|شاشة تأكيد|محتاجة شاشة|اللعبة بتخلص|لازم يبقى نادر|لازم يبقى مسار|فريق التطوير|الكود\b)/;
 function cleanOutcome(t){
   const parts=String(t||"").replace(/\[[^\]]*\]/g,"").split(/(?<=\.)\s+/);
   for(const p of parts){
@@ -1003,6 +1006,7 @@ function cleanOutcome(t){
     if(/(^|\s)(19|20)\d\d/.test(s))continue;      // سنة
     if(/[\u0660-\u0669]{4}/.test(s))continue;      // سنة بأرقام عربية-هندية
     if(/[A-Za-z]{2,}/.test(s))continue;             // اسم مصدر أو لغة تانية
+    if(BUILDER_NOTE.test(s))continue;               // ملاحظة مكتوبة لفريق البناء، مش للاعب
     return s;
   }
   return null;
@@ -2958,6 +2962,10 @@ function decOpen(s,d){
   }
   if(t.maxYears!=null&&(s.contract.years||0)>t.maxYears)return false;
   if(t.inCountry&&t.inCountry.indexOf(clubCountry(s.club.league))<0)return false;
+  /* v197: كارت بيتكلم عن مصر بالاسم (الأهلي، رمضان) ماينفعش يطلع لغير المصري،
+     وكارت الديربي ماينفعش يطلع لنادي مش طرف فيه */
+  if(t.nat&&t.nat.indexOf(s.nat)<0)return false;
+  if(t.clubs&&t.clubs.indexOf(clubName(s.club.league,s.club.idx))<0)return false;
   // العيلة: البوابة بتقرا الحالة نفسها، ومفيش قرارين بيت ورا بعض
   if(!familyGate(s,t.need))return false;
   if(FAMILY_NEEDS.indexOf(t.need)>=0&&(s.familyCooldown||0)>s.season)return false;
