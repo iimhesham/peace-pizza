@@ -780,10 +780,10 @@ function modalForCard(n){
         </div>
         ${(r.chapters||[]).length?`<div class="cs-report cs-legacy-chapters">${r.chapters.slice(0,2).map(c=>`<div><b>${esc(c.title)}</b> · ${esc(c.line)}</div>`).join("")}</div>`:""}
         ${r.after?`<div class="cs-after"><b>${esc(P("بعد الاعتزال:","After football:"))} ${esc(P(r.after.role,r.after.roleEn||r.after.role))}</b><p>${esc(P(r.after.ep,r.after.epEn||r.after.ep))}</p></div>`:""}
-        <div class="cs-choices">
-          <button class="cs-choice" id="csSaveCareer" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("احفظ مسيرتك في الترتيب","Save your career to the ranking"))}</span><span class="sub">${esc(P("بتظهر لأصحابك المسجّلين، ومعاها أهدافك وبطولاتك","Shows up for signed-in friends, with your goals and trophies"))}</span></span></button>
-          <button class="cs-choice" id="csBoard" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("الترتيب","The ranking"))}</span><span class="sub">${esc(P("أهداف، بطولات، كرة ذهبية، أعلى نادي","Goals, trophies, Ballon d'Or, highest club"))}</span></span></button>
-          <button class="cs-choice" id="csShare" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("شارك مسيرتك","Share your career"))}</span><span class="sub">${esc(P("بينسخ ملخص ولينك اللعبة","Copies a summary and the game link"))}</span></span></button>
+        <div class="cs-choices cs-career-actions">
+          <button class="cs-choice" id="csSaveCareer" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("احفظ مسيرتك في الترتيب","Save your career to the ranking"))}</span><span class="sub">${esc(P("بتظهر لأصحابك المسجّلين، ومعاها أهدافك وبطولاتك","Shows up for signed-in friends, with your goals and trophies"))}</span></span></button>
+          <button class="cs-choice" id="csBoard" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("الترتيب","The ranking"))}</span><span class="sub">${esc(P("أهداف، بطولات، كرة ذهبية، أعلى نادي","Goals, trophies, Ballon d'Or, highest club"))}</span></span></button>
+          <button class="cs-choice" id="csShare" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("شارك مسيرتك","Share your career"))}</span><span class="sub">${esc(P("بينسخ ملخص ولينك اللعبة","Copies a summary and the game link"))}</span></span></button>
         </div>
         <p class="sub" id="csCareerState"></p>
         ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:12px">${esc(P("مسيرة جديدة","New career"))}</button>`:choiceList([{label:"كمّل"}],0)}
