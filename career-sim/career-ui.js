@@ -49,12 +49,20 @@ function fmtNumAr(n){
   return String(n);
 }
 function fmtNum(n){return CS_LANG.get()==="en"?fmtNumEn(n):fmtNumAr(n);}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function save(){
+  try{
+    /* حركات الصعود والهبوط بتتحفظ مع المسيرة، عشان بعد إعادة التحميل
+       النادي يتفتح بنفس الاسم والجداول تفضل زي ما هي. */
+    if(state&&CS.worldMoves)state.worldMoves=CS.worldMoves();
+    localStorage.setItem(KEY,JSON.stringify(state));
+  }catch(e){}
+}
 function load(){
   try{
     const raw=localStorage.getItem(KEY);
     if(!raw)return null;
     const st=JSON.parse(raw);
+    if(st&&CS.applyWorldMoves)CS.applyWorldMoves(st.worldMoves||[]);
     return migrate(st);
   }catch(e){return null;}
 }

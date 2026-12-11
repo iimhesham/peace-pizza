@@ -5,6 +5,33 @@
 ========================================================= */
 (function(root){
 const L=(typeof CS_LEAGUES!=="undefined")?CS_LEAGUES:(root.CS_LEAGUES||[]);
+/* ---------- عالم المسيرة ----------
+   الصعود والهبوط بيبدّلوا أندية بين الدوريات في نفس المصفوفة، وده بيمشي على
+   الداتا الأصلية. يعني المسيرة بتحفظ النادي كمكان ({league, idx})، وبعد
+   إعادة التحميل المكان ده بيبقى نادي تاني. فبنحفظ حركات التبديل مع المسيرة
+   ونعيد تطبيقها على الداتا الأصلية عند التحميل، وبنرجّع العالم لأصله قبل أي
+   مسيرة جديدة. */
+const PRISTINE=L.map(lg=>({id:lg.id,clubs:(lg.clubs||[]).slice()}));
+let WORLD_MOVES=[];
+function clearTableCache(){for(const k in TABLE_CACHE)delete TABLE_CACHE[k];}
+function resetWorld(){
+  for(const p of PRISTINE){const lg=leagueById(p.id);if(lg)lg.clubs=p.clubs.slice();}
+  WORLD_MOVES=[];clearTableCache();
+}
+function applyWorldMoves(moves){
+  resetWorld();
+  for(const m of (moves||[])){
+    if(!m||m.length<4)continue;
+    const [top,d,second,uu]=m;
+    const tl=leagueById(top),sl=leagueById(second);
+    if(!tl||!sl||!tl.clubs[d]||!sl.clubs[uu])continue;
+    const a=tl.clubs[d],b=sl.clubs[uu];
+    tl.clubs[d]=b;sl.clubs[uu]=a;
+    WORLD_MOVES.push([top,d,second,uu]);
+  }
+  clearTableCache();
+}
+function worldMoves(){return WORLD_MOVES.slice();}
 const CO=(typeof CS_COUNTRIES!=="undefined")?CS_COUNTRIES:(root.CS_COUNTRIES||{});
 /* اللي اللعبة اتعلمته منه: الموديل في career-learning.js وبيتغذّى من القرارات نفسها */
 const LEARN=(typeof CS_LEARN!=="undefined"&&CS_LEARN)?CS_LEARN:(root.CS_LEARN||{read:()=>({v:{},n:0}),notes:()=>[],pair:()=>null,onDecision:()=>{},onTraining:()=>{},onEvent:()=>{}});
@@ -160,6 +187,7 @@ function swapDivisions(playedClub,pos){
     if(d==null||u==null)continue;
     const a=tl.clubs[d],b=sl.clubs[u];
     tl.clubs[d]=b;sl.clubs[u]=a;
+    WORLD_MOVES.push([top,d,second,u]);
   }
   delete TABLE_CACHE[top];delete TABLE_CACHE[second];
   let newIdx=playedClub.idx;
@@ -994,6 +1022,7 @@ function pickAcademy(nat){
   return cut[0];
 }
 function newGame(o){
+  resetWorld();
   o=o||{};
   const pos=o.pos||"CM";
   const nat=o.nat||"EG";
@@ -5973,7 +6002,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,SOURCED,storyWatch,previewAcademy:pickAcademy,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
