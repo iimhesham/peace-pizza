@@ -426,15 +426,29 @@ function profileModal(){
 function sourcesModal(){
   const S=(typeof window!=="undefined"&&window.CS_SOURCES)||{};
   const isEn=CS_LANG.get()==="en";
-  const ln=id=>{try{return CS.leagueName?CS.leagueName(id):id;}catch(e){return id;}};
+  const ln=id=>{try{return isEn?(CS.leagueNameEn?CS.leagueNameEn(id):CS.leagueName(id)):(CS.leagueName?CS.leagueName(id):id);}catch(e){return id;}};
   /* الرابط ما يعديش من esc(): esc بتحط علامات اتجاه حوالين الأرقام (عشان
      الأرقام في النص العربي)، وده بيكسر الـURL نفسه. هنا ترميز HTML بس. */
   const urlAttr=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const link=u=>`<a href="${urlAttr(u)}" target="_blank" rel="noopener noreferrer" style="color:var(--pitch);text-decoration:underline;overflow-wrap:anywhere">${urlAttr(String(u).replace(/^https:\/\//,""))}</a>`;
-  const d=(t)=>`<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">${urlAttr(t)}</span>`;
-  const row=(title,backs,url,date,anchorTxt)=>`<div class="cs-line" style="margin-top:6px"><b>${esc(title)}</b>${backs?" · "+esc(backs):""}${date?" · "+d(date):""}
-    ${anchorTxt?`<div class="sub">${esc(anchorTxt)}</div>`:""}<div class="sub">${link(url)}</div></div>`;
-  const sec=(title,rows)=>rows.length?`<div class="cs-line" style="font-weight:800;margin-top:12px;border-top:1px solid var(--line);padding-top:8px">${esc(title)}</div>`+rows.join(""):"";
+  const dec=u=>{try{return decodeURIComponent(String(u||""));}catch(e){return String(u||"");}};
+  const host=u=>(String(u||"").match(/^https:\/\/([^/]+)/)||[])[1]||"";
+  /* الموسم من الرابط نفسه: بعض الدوريات مالهاش صفحة ٢٦–٢٧، وصفحة ٢٠٢٦
+     بتغطي موسم ٢٠٢٦ بس — بنقولها بدل ما نسيبه يوحي بحاجة تانية. */
+  const seasonOf=u=>{const d=dec(u);if(/2026[–-]27/.test(d))return "2026–27";const m=d.match(/(20\d\d)/);return m?m[1]:"";};
+  const row=(title,backs,url,date,anchorTxt)=>{
+    const tag=seasonOf(url), h=host(url);
+    const old=tag&&!/[–-]/.test(tag);
+    return `<a href="${urlAttr(url)}" target="_blank" rel="noopener noreferrer" class="cs-src" style="display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:3px;padding:6px 8px;margin-top:6px;overflow-wrap:anywhere;min-width:0">
+      <span style="display:flex;gap:6px;align-items:baseline;justify-content:space-between"><b style="min-width:0">${esc(title)}${tag?" · "+`<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">${esc(tag)}</span>`:""}</b><span style="color:var(--pitch);font-weight:800;white-space:nowrap;font-size:.68rem">${esc(P("افتح المصدر ›","Open source ›"))}</span></span>
+      <span class="sub" dir="ltr" style="display:block;unicode-bidi:isolate;overflow-wrap:anywhere;opacity:.75">${urlAttr(h)}</span>
+      ${old?`<span class="sub" style="display:block;color:var(--stamp)">${esc(P("الصفحة دي بتغطي موسم "+tag+" — مفيش صفحة للموسم الجديد للدوري ده","This page covers the "+tag+" season — no page exists for the new season of this league"))}</span>`:""}
+    </a>`;
+  };
+  const sec=(title,rows,backs,anchor)=>rows.length?`<div style="margin-top:14px;padding-top:8px;border-top:1px solid var(--line)">
+      <div style="font-weight:800">${esc(title)}</div>
+      ${backs?`<div class="sub">${esc(backs)}</div>`:""}
+      ${anchor?`<div class="sub">${esc(anchor)}</div>`:""}
+    </div>`+rows.join(""):"";
   const BACKS={
     league:isEn?"the league's name, country and club list, from its season page":"اسم الدوري وبلده وقايمة أنديته",
     stadium:isEn?"the stadium and city table on the league page":"جدول الملاعب والمدن",
@@ -445,20 +459,26 @@ function sourcesModal(){
     stadium:isEn?"Shows on: the stadium line in your match reports":"بيظهر في: اسم الملعب في تقارير ماتشاتك",
     legend:isEn?"Shows on: the legend-before-you card":"بيظهر في: بطاقة الأسطورة اللي قبلك",
     derby:isEn?"Shows on: the derby match in your season":"بيظهر في: ماتش الديربي في موسمك"};
-  const leagues=(S.LEAGUE_SETS||[]).map(e=>row(ln(e.league),(isEn?BACKS.league:e.backs),e.url,e.date,ANCH.league));
-  const stadiums=(S.STADIUM_SETS||[]).map(e=>row(ln(e.league),(isEn?BACKS.stadium:e.backs)+((e.count&&!isEn)?" · "+e.count+" ملعب":""),e.url,e.date,ANCH.stadium));
-  const legends=S.LEGEND_SRC?[row(isEn?"FIFA 100":"قايمة FIFA 100",(isEn?BACKS.legend:S.LEGEND_SRC.backs),S.LEGEND_SRC.url,S.LEGEND_SRC.date,ANCH.legend)]:[];
-  const derbies=(S.DERBIES||[]).map(e=>row((e.a||"")+" × "+(e.b||""),(isEn?BACKS.derby:e.backs),e.url,e.date,ANCH.derby));
+  const leagues=(S.LEAGUE_SETS||[]).map(e=>row(ln(e.league),"",e.url,e.date,""));
+  const leagueBacks=(isEn?BACKS.league:((S.LEAGUE_SETS||[])[0]||{}).backs);
+  const stadiums=(S.STADIUM_SETS||[]).map(e=>row(ln(e.league)+(isEn?" stadiums":" · ملاعب"),"",e.url,e.date,""));
+  const stadiumBacks=(isEn?BACKS.stadium:((S.STADIUM_SETS||[])[0]||{}).backs);
+  const legends=S.LEGEND_SRC?[row(isEn?"FIFA 100 list":"قايمة FIFA 100","",S.LEGEND_SRC.url,S.LEGEND_SRC.date,"")]:[];
+  const legendBacks=S.LEGEND_SRC?(isEn?BACKS.legend:S.LEGEND_SRC.backs):"";
+  const derbies=(S.DERBIES||[]).map(e=>row((e.a||"")+" × "+(e.b||""),"",e.url,e.date,""));
+  const derbyBacks=(isEn?BACKS.derby:((S.DERBIES||[])[0]||{}).backs);
   const unv=(S.UNVERIFIED_CLUBS||[]).map(e=>`<div class="cs-line" style="margin-top:4px"><b>${esc(e.name||"")}</b> · ${esc(ln(e.league))}<div class="sub">${esc(isEn?"Not verified yet: the name is not on the league page as written, so the club is kept but flagged.":(e.why||""))}</div></div>`);
   const pending=(S.PENDING||[]).map(e=>`<div class="cs-line" style="margin-top:4px">${esc(isEn?(e.count+" clubs still without a source: "+e.plan):(CS.cnt(e.count,"club")+" لسه من غير مصدر: "+e.plan))}</div>`);
-  const html=`<h3>${esc(P("المصادر","Sources"))}</h3>
-    <div style="display:flex;justify-content:flex-start"><button class="cs-selfbtn" id="csSrcClose" style="font-weight:800">${esc(P("تمام","Done"))}</button></div>
-    <p class="cs-hint">${esc(P("كل رقم في اللعبة عن العالم الحقيقي — دوري، نادي، ملعب، أسطورة، ديربي — له سطر هنا: الصفحة اللي اتحقق منها بالظبط، واللي الصفحة دي بتثبته، وتاريخ القراءة. اللي لسه من غير مصدر مكتوب بالاسم تحت.","Every real-world number in the game — a league, a club, a stadium, a legend, a derby — has a line here: the exact page it was checked against, what that page backs, and the date it was read. What is still unsourced is named at the bottom."))}</p>
-    ${sec(P("الدوريات والأندية","Leagues and clubs"),leagues)}
-    ${sec(P("الملاعب","Stadiums"),stadiums)}
-    ${sec(P("الأساطير","Legends"),legends)}
-    ${sec(P("الديربيات","Derbies"),derbies)}
-    ${sec(P("لسه من غير مصدر","Still without a source"),unv.concat(pending))}
+  const html=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <h3 style="margin:0">${esc(P("المصادر","Sources"))}</h3>
+      <button class="cs-selfbtn" id="csSrcClose" style="font-weight:800;flex:0 0 auto">${esc(P("تمام","Done"))}</button>
+    </div>
+    <p class="cs-hint">${esc(P("كل رقم في اللعبة عن العالم الحقيقي — دوري، نادي، ملعب، أسطورة، ديربي — له سطر هنا: الصفحة اللي اتحقق منها بالظبط، واللي الصفحة دي بتثبته، وتاريخ القراءة. دوس على أي سطر يفتح الصفحة. اللي لسه من غير مصدر مكتوب بالاسم تحت.","Every real-world number in the game — a league, a club, a stadium, a legend, a derby — has a line here: the exact page it was checked against, what that page backs, and the date it was read. Tap any row to open it. What is still unsourced is named at the bottom."))}</p>
+    ${sec(P("الدوريات والأندية","Leagues and clubs"),leagues,leagueBacks,ANCH.league)}
+    ${sec(P("الملاعب","Stadiums"),stadiums,stadiumBacks,ANCH.stadium)}
+    ${sec(P("الأساطير","Legends"),legends,legendBacks,ANCH.legend)}
+    ${sec(P("الديربيات","Derbies"),derbies,derbyBacks,ANCH.derby)}
+    ${sec(P("لسه من غير مصدر","Still without a source"),unv.concat(pending),"","")}
 `;
   openModal(html,box=>{
     const c=box.querySelector("#csSrcClose");
