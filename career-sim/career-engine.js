@@ -1182,8 +1182,23 @@ function delayedVariants(s,dd){
      كده كل كارت بياخد جملة بتاعته، ومفيش جملة بترجع زي ما هي في كارت تاني. */
   const tagAr=dd.title?("«"+dd.title+"»: "):"", tagEn=dd.titleEn?("("+dd.titleEn+"): "):"";
   const pGood=[g[0]+tagAr,g[1]+tagEn], pBad=[b[0]+tagAr,b[1]+tagEn];
-  const goodOut=neg?pGood:[(writtenAr||pGood[0]),(writtenEn||pGood[1])];
-  const badOut =neg?[(writtenAr||pBad[0]),(writtenEn||pBad[1])]:pBad;
+  /* نص مكتوب للكارت بيغلب أي حاجة: alt = النص التاني للكارت اللي ليه نص واحد،
+     وaltBad = النهاية الوحشة للكارت اللي ليه نصين مكتوبين. */
+  const ar=v=>v||null;
+  let goodOut,badOut;
+  if(dd.altBad){
+    goodOut=[writtenAr||pGood[0],writtenEn||pGood[1]];
+    badOut =[dd.altBad||pBad[0],pBad[1]];
+  }else if(dd.alt){
+    if(neg){goodOut=[dd.alt||pGood[0],pGood[1]];badOut=[writtenAr||pBad[0],pBad[1]];}
+    else{goodOut=[writtenAr||pGood[0],pGood[1]];badOut=[dd.alt||pBad[0],pBad[1]];}
+  }else{
+    goodOut=neg?pGood:[(writtenAr||pGood[0]),(writtenEn||pGood[1])];
+    badOut =neg?[(writtenAr||pBad[0]),(writtenEn||pBad[1])]:pBad;
+  }
+  /* أي خانة فاضية بترجع لسطر المحور — مفيش «null» بيوصل للاعب */
+  if(!goodOut[0])goodOut=[pGood[0],pGood[1]];
+  if(!badOut[0])badOut=[pBad[0],pBad[1]];
   return [
     {w:5,d:good,out:goodOut,tone:1},
     {w:5,d:bad,out:badOut,tone:-1}
@@ -2389,7 +2404,7 @@ function choose(s,i){
       pushLog(s,LB2(()=>"قرار: "+d.title+".",()=>"Decision: "+txEn(d.titleEn||d.title)+"."),"choice");
       if(o.delayed){
         s.delayed=s.delayed||[];
-        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title,titleEn:d.titleEn,out:o.out,variants:o.variants,seed:(s.season||0)+(i||0)});
+        s.delayed.push({at:s.season+2,text:o.delayed,d:o.d,title:d.title,titleEn:d.titleEn,out:o.out,variants:o.variants,alt:o.alt,altBad:o.altBad,seed:(s.season||0)+(i||0)});
       }
     }
     return finishPeriod(s);
