@@ -606,6 +606,75 @@ function ballotHtml(b){
     ${rows}
   </div>`;
 }
+/* ---------- الترتيب والشارات ----------
+   اللعبة مش محمّل فيها Firebase: النتيجة بتروح للصفحة الأم (نفس الأصل)
+   وهي اللي بتحفظها في masirti/<uid> وتحدّث users/<uid>/stats/masirti
+   اللي js/badges.js بيقراه. مفيش حساب = مفيش ترتيب، وبنقولها بالنص. */
+let lastSummary=null;
+function careerPayload(){
+  const s=state||{};
+  const r=lastSummary||{};
+  const trophies=(s.trophies||[]).length;
+  const ballon=(s.awards||[]).filter(a=>a&&a.t==="الكرة الذهبية").length;
+  const apps=(s.history||[]).reduce((a,h)=>a+(h.apps||0),0);
+  const goals=(s.history||[]).reduce((a,h)=>a+(h.goals||0),0);
+  const st=s.club?CS.clubStrength(s.club.league,s.club.idx):0;
+  return {goals:goals,apps:apps,trophies:trophies,ballon:ballon,club:Math.round(st),
+    legacy:r.legacy||0,season:s.season||0,pos:s.pos||"",
+    clubName:s.club?CS.clubName(s.club.league,s.club.idx):"",
+    lang:(typeof CS_LANG!=="undefined"&&CS_LANG.get)?CS_LANG.get():""};
+}
+function careerState(msg){const el=document.getElementById("csCareerState");if(el)el.textContent=msg;}
+function careerAsk(msg,waitMs){
+  return new Promise(resolve=>{
+    let done=false;
+    const onMsg=e=>{if(!e.data||(e.data.type!=="pp-masirti-ack"&&e.data.type!=="pp-masirti-board"))return;done=true;window.removeEventListener("message",onMsg);resolve(e.data);};
+    window.addEventListener("message",onMsg);
+    try{window.parent.postMessage(msg,window.location.origin);}catch(err){window.removeEventListener("message",onMsg);resolve({ok:false,why:"send"});return;}
+    setTimeout(()=>{if(!done){window.removeEventListener("message",onMsg);resolve({ok:false,why:"timeout"});}},waitMs||12000);
+  });
+}
+function onlineWhy(why){
+  if(why==="signin")return P("لازم تدخل بحساب جوجل من الموقع الأول، وبعدها مسيرتك بتظهر في ترتيب أصحابك.","Sign in with Google on the site first, then your career shows up in your friends' ranking.");
+  if(why==="rules")return P("الحفظ اترفض من قاعدة البيانات (قواعد Firebase). قول لمحمد.","The database refused the write (Firebase rules). Tell Mohamed.");
+  if(why==="no-sdk")return P("قاعدة البيانات مش محمّلة. افتح اللعبة من الموقع وجرّب تاني.","The database is not loaded. Open the game from the site and try again.");
+  if(why==="timeout")return P("ماعرفناش نتأكد إنها وصلت. جرّب تاني.","We could not confirm it arrived. Try again.");
+  return P("ماعرفناش نحفظ. جرّب تاني.","Could not save. Try again.");
+}
+async function saveCareerResult(){
+  if(window.parent===window){careerState(P("اللعبة مفتوحة لوحدها، مفيش اتصال بالموقع.","The game is open on its own, so there is no site to save to."));return;}
+  careerState(P("بيتحفظ…","Saving…"));
+  const a=await careerAsk({type:"pp-masirti-save",payload:careerPayload()},12000);
+  careerState(a&&a.ok?P("محفوظة. مسيرتك بقت في الترتيب.","Saved. Your career is in the ranking."):onlineWhy(a&&a.why));
+}
+const BOARD_METRICS=[["goals","الأهداف","Goals"],["trophies","البطولات","Trophies"],["ballon","الكرة الذهبية","Ballon d'Or"],["club","أعلى نادي","Highest club"],["legacy","تقييم المسيرة","Career rating"]];
+async function openCareerBoard(metric){
+  metric=metric||"goals";
+  if(window.parent===window){openModal(`<h3>${esc(P("الترتيب","The ranking"))}</h3><p>${esc(P("اللعبة مفتوحة لوحدها، فمفيش ترتيب. افتحها من الموقع.","Opened on its own, so there is no ranking. Open it from the site."))}</p>`);return;}
+  openModal(`<h3>${esc(P("الترتيب","The ranking"))}</h3><p class="sub" id="csBoardState">${esc(P("بيتحمّل…","Loading…"))}</p><div id="csBoardBody"></div>`,box=>{
+    box.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>openCareerBoard(b.dataset.bm));
+  });
+  const a=await careerAsk({type:"pp-masirti-board",metric:metric},12000);
+  const body=document.getElementById("csBoardBody"), st=document.getElementById("csBoardState");
+  if(!a||!a.ok){if(st)st.textContent=onlineWhy(a&&a.why);return;}
+  if(st)st.textContent="";
+  const rows=a.rows||[];
+  const chips=`<div class="cs-choices">`+BOARD_METRICS.map(([k,ar,en])=>`<button class="cs-choice ${k===a.metric?"primary":""}" data-bm="${k}" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P(ar,en))}</span></span></button>`).join("")+`</div>`;
+  const idx=BOARD_METRICS.findIndex(x=>x[0]===a.metric);
+  const val=r=>{const k=BOARD_METRICS[idx]?BOARD_METRICS[idx][0]:"goals";return r[k]==null?0:r[k];};
+  if(body)body.innerHTML=chips+(rows.length?`<div class="cs-report">`+rows.map((r,i)=>`<div>${i+1}. ${esc(r.n)} — ${val(r)}${r.clubName?" · "+esc(r.clubName):""}${r.uid===a.me?" ←":""}</div>`).join("")+`</div>`:`<p class="sub">${esc(P("مفيش مسيرات محفوظة لسه.","No careers saved yet."))}</p>`);
+  const box=document.getElementById("csBoardBody");
+  if(box)box.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>openCareerBoard(b.dataset.bm));
+}
+function shareCareer(){
+  const p=careerPayload();
+  const url=location.href.split("?")[0].replace(/career-sim\/index\.html$/,"").replace(/career-sim\/$/,"");
+  const ar=`مسيرتي: ${p.apps} ماتش، ${p.goals} هدف، ${p.trophies} بطولة، ${p.ballon} كرة ذهبية. العب: ${url}`;
+  const en=`My career: ${p.apps} matches, ${p.goals} goals, ${p.trophies} trophies, ${p.ballon} Ballon d'Or. Play: ${url}`;
+  const txt=P(ar,en);
+  try{navigator.clipboard.writeText(txt);careerState(P("اتنسخ. الصقه في أي مكان.","Copied. Paste it anywhere."));}
+  catch(e){careerState(txt);}
+}
 function modalFor(n){
   const r=modalForCard(n);
   /* شرح أول مرة: سطر واحد **فوق الاختيارات** (تحت النص) — تحتها كان بيتغطى
@@ -692,6 +761,7 @@ function modalForCard(n){
   }
   if(n.kind==="retired"){
     const r=n.summary;
+    lastSummary=r;
     return {html:`<h3>${esc(n.title)}</h3>
       <div class="cs-retire">
         <div class="big">${esc(r.name)}</div>
@@ -710,6 +780,12 @@ function modalForCard(n){
         </div>
         ${(r.chapters||[]).length?`<div class="cs-report cs-legacy-chapters">${r.chapters.slice(0,2).map(c=>`<div><b>${esc(c.title)}</b> · ${esc(c.line)}</div>`).join("")}</div>`:""}
         ${r.after?`<div class="cs-after"><b>${esc(P("بعد الاعتزال:","After football:"))} ${esc(P(r.after.role,r.after.roleEn||r.after.role))}</b><p>${esc(P(r.after.ep,r.after.epEn||r.after.ep))}</p></div>`:""}
+        <div class="cs-choices">
+          <button class="cs-choice" id="csSaveCareer" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("احفظ مسيرتك في الترتيب","Save your career to the ranking"))}</span><span class="sub">${esc(P("بتظهر لأصحابك المسجّلين، ومعاها أهدافك وبطولاتك","Shows up for signed-in friends, with your goals and trophies"))}</span></span></button>
+          <button class="cs-choice" id="csBoard" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("الترتيب","The ranking"))}</span><span class="sub">${esc(P("أهداف، بطولات، كرة ذهبية، أعلى نادي","Goals, trophies, Ballon d'Or, highest club"))}</span></span></button>
+          <button class="cs-choice" id="csShare" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("شارك مسيرتك","Share your career"))}</span><span class="sub">${esc(P("بينسخ ملخص ولينك اللعبة","Copies a summary and the game link"))}</span></span></button>
+        </div>
+        <p class="sub" id="csCareerState"></p>
         ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:12px">${esc(P("مسيرة جديدة","New career"))}</button>`:choiceList([{label:"كمّل"}],0)}
       </div>`};
   }
@@ -938,6 +1014,12 @@ function render(){
       };
       const nb=box.querySelector("#csNewCareer");
       if(nb)nb.onclick=()=>{state=null;localStorage.removeItem(KEY);renderStart();};
+      const sv=box.querySelector("#csSaveCareer");
+      if(sv)sv.onclick=()=>saveCareerResult();
+      const bd=box.querySelector("#csBoard");
+      if(bd)bd.onclick=()=>openCareerBoard();
+      const sh=box.querySelector("#csShare");
+      if(sh)sh.onclick=()=>shareCareer();
     });
   }
 }

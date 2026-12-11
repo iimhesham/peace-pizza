@@ -96,7 +96,7 @@ P.level=function(pts,games){var xp=Math.max(0,Math.floor((pts||0)+(games||0)*2))
    [ name, description, unlocked(t,s), progress(t,s), target, {ic, tr (rarity 1-4), g (group)} ]
    t = totals {games,wins,right,wrong,pts}, s = per-game stats {flags:{games,wins,right,wrong,pts},...} */
 P.RAR={1:{n:"Common",c:"#d9a273",rgb:"217,162,115"},2:{n:"Rare",c:"#8dbdff",rgb:"141,189,255"},3:{n:"Epic",c:"#e6c25a",rgb:"230,194,90"},4:{n:"Legendary",c:"#c88cff",rgb:"200,140,255"}};
-P.GROUPS=[["all","Overall"],["flags","Flags"],["story","Who Am I"],["career","Transfers"],["xo","XO"],["ludo","Ludo"],["sudoku","Sudoku"],["tawla","Tawla"],["blackjack","Blackjack"],["snake","Snakes"],["mix","Mixed"]];
+P.GROUPS=[["all","Overall"],["flags","Flags"],["story","Who Am I"],["career","Transfers"],["xo","XO"],["ludo","Ludo"],["sudoku","Sudoku"],["tawla","Tawla"],["blackjack","Blackjack"],["snake","Snakes"],["masirti","My Career"],["mix","Mixed"]];
 function X(s,k){return(s&&s[k])||{};}
 function A(n,d,ic,tr,g,pf,tg,ok){return[n,d,ok||function(t,s){return pf(t,s)>=tg;},pf,tg,{ic:ic,tr:tr,g:g}];}
 function pg(k,f){return function(t,s){return f(X(s,k))||0;};}
@@ -193,6 +193,16 @@ P.ACH=[
  A("Trapmaster","Spring 10 of your traps on rivals","skull",3,"snake",pg("snake",function(x){return x.tp;}),10),
  A("Iron Heart","Win a Survival match","heart",3,"snake",pg("snake",function(x){return x.ih;}),1),
  A("Ladder Legend","Score 150 points in Snakes & Ladders","crown",4,"snake",pg("snake",pts),150),
+ /* career simulator (career-sim/) — stats written by js/career-online.js under users/<uid>/stats/masirti
+    goals/apps/trophies/ballon/legacy are career totals, not session counts, so none of these touch
+    the overall accuracy achievements. */
+ A("Debut","Finish your first career","flag",1,"masirti",pg("masirti",function(x){return x.games;}),1),
+ A("Goalscorer","Score 100 goals in your careers","target",2,"masirti",pg("masirti",function(x){return x.goals;}),100),
+ A("Pro","Play 200 matches in your careers","clock",2,"masirti",pg("masirti",function(x){return x.apps;}),200),
+ A("Silverware","Win 5 trophies in your careers","trophy",2,"masirti",pg("masirti",function(x){return x.trophies;}),5),
+ A("Trophy Hunter","Win 20 trophies in your careers","medal",3,"masirti",pg("masirti",function(x){return x.trophies;}),20),
+ A("Ballon d'Or","Win the Ballon d'Or in a career","crown",4,"masirti",pg("masirti",function(x){return x.ballon;}),1),
+ A("Club Legend","Retire with a career rating of 80+","gem",4,"masirti",pg("masirti",function(x){return x.legacy;}),80),
  /* mixed */
  A("Explorer","Play 3 different games","compass",1,"mix",playedN,3),
  A("All-Rounder","Score in Flags, Who Am I and Transfers","layers",2,"mix",function(t,s){return(X(s,"flags").pts>0)+(X(s,"story").pts>0)+(X(s,"career").pts>0);},3),
