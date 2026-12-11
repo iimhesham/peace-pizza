@@ -53,6 +53,9 @@
     });
   }
   function board(d,src){
+    /* من غير حساب مفيش قراءة أصلًا — الرد بيقول signin بدل ما قواعد
+       Firebase ترفض القراءة وتخلي اللاعب يفتكر إن المشكلة في القواعد. */
+    if(!uid()){ack(src,{type:"pp-masirti-board",ok:false,why:"signin",rows:[]});return;}
     var db=database();
     if(!db){ack(src,{type:"pp-masirti-board",ok:false,why:"no-sdk",rows:[]});return;}
     var m=METRICS.indexOf(d.metric)>=0?d.metric:"goals";

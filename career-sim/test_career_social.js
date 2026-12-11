@@ -101,6 +101,13 @@ else{
   if(a3[0].me!=='u1')note('the board does not mark the signed-in player');
 }
 
+/* ٥ب: لاعب مش داخل — الترتيب بيرد signin من غير ما يحاول يقرا،
+   مش «القواعد رفضت» (ده كلام غلط للاعب مش مسجّل) */
+const anonBoard=loadParent({anon:true,rows:{a:{n:'A',goals:1}}});
+const a5=await anonBoard.fireAsync({type:'pp-masirti-board',metric:'goals'});
+if(anonBoard.queries.length)note('a signed-out board read still hit the database');
+if(!a5.length||a5[0].ok!==false||a5[0].why!=='signin')note('a signed-out board did not say signin',JSON.stringify(a5[0]));
+
 /* ٦ */
 const odd=loadParent({rows:{}});
 await odd.fireAsync({type:'pp-masirti-board',metric:'__proto__'});
