@@ -1986,7 +1986,7 @@ function choose(s,i){
     const o=d&&d.options[i];
     if(o){
       applyDecision(s,o,d);
-      s.usedDecisions=s.usedDecisions||[];s.usedDecisions.push(d.id);
+      s.usedDecisions=s.usedDecisions||[];s.usedDecisions.push(d.id);s.usedDecisions.push(d.id+"#"+i);
       // قرار بيت واحد كل موسمين على الأقل — البيت مش سلسلة كروت
       if(FAMILY_NEEDS.indexOf(d.trig&&d.trig.need)>=0){s.familyCooldown=s.season+2;s.firedFamily=s.firedFamily||[];s.firedFamily.push(d.id);}
       pushLog(s,LB2(()=>"قرار: "+d.title+".",()=>"Decision: "+txEn(d.titleEn||d.title)+"."),"choice");
@@ -2988,6 +2988,16 @@ function decOpen(s,d){
   if(FAMILY_NEEDS.indexOf(t.need)>=0&&(s.familyCooldown||0)>s.season)return false;
   // الطلاق محتاج موسم كامل بعد الجواز، مش أسبوع
   if(t.sinceMarriage&&s.marriedSeason!=null&&(s.season-s.marriedSeason)<t.sinceMarriage)return false;
+  /* v205: الكارت بيفتكر اللي اخترته قبل كده — أي واحد من usedOption لازم يكون اتاخد،
+     ومفيش واحد من notOption يكون اتاخد */
+  if(t.usedOption){
+    const want=[].concat(t.usedOption);
+    if(!want.some(x=>(s.usedDecisions||[]).indexOf(x)>=0))return false;
+  }
+  if(t.notOption){
+    const no=[].concat(t.notOption);
+    if(no.some(x=>(s.usedDecisions||[]).indexOf(x)>=0))return false;
+  }
   if(t.once!==false&&(s.usedDecisions||[]).indexOf(d.id)>=0)return false;
   return true;
 }

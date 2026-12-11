@@ -43,7 +43,7 @@ function stateFor(nat,card){
   const t=card.trig||{};
   s.age=Math.min(Math.max(t.minAge||16,16),t.maxAge||34);
   s.season=2026+(s.age-16);
-  if(t.where==='europe'){s.club={league:'eng_premier',idx:0};s.joinedSeason=s.season-((t.minStay||0));}
+  if(t.where==='europe'||t.where==='abroad'||t.where==='notgulf'){s.club={league:'eng_premier',idx:0};s.joinedSeason=s.season-((t.minStay||0));}
   else {const lg=CS.leagues().find(l=>l.id==='egy_premier');const idx=lg.clubs.findIndex(c=>/الأهلي/.test(c[0]));s.club={league:'egy_premier',idx:idx<0?0:idx};s.joinedSeason=s.season;}
   if(t.minApps!=null&&s.history)s.history[s.history.length-1]={apps:t.minApps,season:s.season-1};
   s.usedDecisions=[];
@@ -106,6 +106,20 @@ if(derby){
     const o=(card.options||[]).find(x=>x.variants&&x.variants.length>1);
     if(o){for(let i=0;i<200;i++){const v=CS.pickVariant({trust:50,rep:50},o.variants);seen[JSON.stringify(v.out)]=1;}
       if(Object.keys(seen).length<2)note('the variants never produce a different outcome','card '+card.id);}
+  }
+}
+
+
+/* ٦ — الكارت اللي بيفتكر: ما يفتحش من غير الاختيار اللي قبله، ويفتح بعده */
+{
+  const memo=DEC.filter(c=>c.trig&&c.trig.usedOption);
+  if(!memo.length)note('no card remembers an earlier choice','-');
+  for(const c of memo){
+    const s=stateFor('EG',c);
+    s.usedDecisions=[];
+    if(CS.decOpen(s,c))note('a memory card opens without the earlier choice',c.id);
+    s.usedDecisions=[].concat(c.trig.usedOption);
+    if(!CS.decOpen(s,c))note('a memory card never opens even with the earlier choice',c.id);
   }
 }
 

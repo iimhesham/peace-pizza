@@ -8763,7 +8763,56 @@ const decisions=[
   "chance": 1,
   "once": true
  }
-}
+},
+ {
+  "id": "d157",
+  "n": 157,
+  "sec": "abroad",
+  "title": "الإعارة اللي وافقت عليها",
+  "titleEn": "The loan you said yes to",
+  "text": "الإعارة اللي وافقت عليها لسه شغالة في دماغ الناديين. ناديك الأم عايز يرجّعك بدري، والنادي اللي إنت فيه عايز يشتريك، والاتنين بيتكلموا مع وكيلك وإنت آخر واحد بيعرف.",
+  "textEn": "The loan you agreed to is still the thing both clubs talk about. Your parent club wants you back early, the club you are at wants to buy you, and both are talking to your agent - you are the last to hear.",
+  "options": [
+   {
+    "label": "أرجع لنادي الأم",
+    "labelEn": "Go back to the parent club",
+    "d": {"m": -30, "t": 1, "f": 0, "r": 1, "k": -1, "$": 0, "h": 0},
+    "delayed": "الرجوع بدري بيقطع الدقائق، بس بيثبت للنادي الأم إنه لسه عايزك.",
+    "why": "",
+    "out": ["رجع بدري وقعد على الدكة، بس مكانه في القايمة اتثبت.", "He went back early, sat on the bench, but his place in the squad was settled."]
+   },
+   {
+    "label": "أضغط إنهم يبيعوني للنادي اللي أنا فيه",
+    "labelEn": "Push to be sold to the club I am at",
+    "d": {"m": 60, "t": -1, "f": 0, "r": 0, "k": 1, "$": 0, "h": -1},
+    "delayed": "البيع بيدّيك دقائق واستقرار، بس النادي الأم بيحسبها خسارة ليه.",
+    "why": "",
+    "variants": [
+     {"w": 5, "d": {"m": 20, "t": 1, "f": 0, "r": 1, "k": 1, "$": 0, "h": 1},
+      "out": ["النادي الجديد دفع واشتراك، والمدرب بنى عليك.", "The new club paid and bought him, and the coach built around him."]},
+     {"w": 5, "d": {"m": -20, "t": -1, "f": 0, "r": -1, "k": 0, "$": 0, "h": -1},
+      "out": ["الناديين اتخانقوا على السعر، وإنت قعدت من غير مباريات لحد ما القيد قفل.", "The two clubs fought over the fee and he sat without games until the window shut."]}
+    ]
+   },
+   {
+    "label": "أسكت وأخلي وكيلي يتفاوض",
+    "labelEn": "Stay quiet and let the agent negotiate",
+    "d": {"m": 0, "t": 0, "f": 0, "r": -1, "k": 0, "$": -1, "h": -1},
+    "delayed": "السكوت بيريح الناديين، بس بيسيب مستقبلك في إيد غيرك.",
+    "why": ""
+   }
+  ],
+  "doc": "",
+  "trig": {
+   "minAge": 18,
+   "maxAge": 30,
+   "where": "abroad",
+   "need": "",
+   "chance": 0.5,
+   "once": true,
+   "usedOption": ["d23#0", "d23#2"]
+  }
+ }
 ];
 
 
