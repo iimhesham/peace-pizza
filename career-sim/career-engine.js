@@ -2425,6 +2425,9 @@ const SPONSOR_NAMES=(root.CS_CONTENT&&root.CS_CONTENT.sponsorNames)||["بران�
 
 /* ---------- رقم القميص ---------- */
 const SHIRT_OPTIONS=[1,4,6,7,8,9,10,11,17,23];
+/* الرقم ١ للحارس بس: الجناح مش بيلبس رقم الحارس */
+const SHIRT_GK=[1,12,13,16,25];
+function shirtOptions(s){return (s&&s.pos==="GK")?SHIRT_GK:SHIRT_OPTIONS.filter(n=>n!==1);}
 /* كل رقم له معنى في الكورة، مش سطر واحد متكرر عشر مرات */
 const SHIRT_TEXT={
   10:{t:"الرقم اللي بيطلب منك الكورة في كل هجمة",en:"The number that wants the ball every attack",w:1},
@@ -2435,6 +2438,10 @@ const SHIRT_TEXT={
   6:{t:"الوسط المدافع — أول واحد بيتحاسب",en:"Holding midfield — the first one blamed",w:.4},
   4:{t:"قلب الدفاع — كل كورة في الهوا مسؤوليتك",en:"Centre-back — every ball in the air is yours",w:.4},
   1:{t:"الحارس — عالم تاني خالص",en:"Goalkeeper — a world of its own",w:.4},
+  12:{t:"رقم الحارس التاني — بتستنى فرصتك",en:"The backup keeper's number — you wait for your chance",w:.3},
+  13:{t:"رقم الحارس التالت",en:"Third keeper's number",w:.2},
+  16:{t:"رقم مش متوقع لحارس، وفي ناس بتحبه",en:"An odd number for a keeper, but some like it",w:.2},
+  25:{t:"رقم الحارس الجديد",en:"The new keeper's number",w:.2},
   17:{t:"رقم احتياطي — مفيش تاريخ وراه ولا ضغط عليه",en:"A squad number — no history, no pressure",w:.2},
   23:{t:"رقم الشاب الجديد — بيغيّره أول ما يثبت نفسه",en:"The young player's number — changed once he proves it",w:.2}
 };
@@ -2442,10 +2449,10 @@ function shirtWeight(n){return SHIRT_TEXT[n]||{t:"رقم احتياطي",en:"A s
 function shirtNode(s){
   return {kind:"shirt",title:"رقم قميصك",sub:"الرقم بيقول حاجة عنك قبل ما تلعب",
     text:"اختار رقمك قبل الموسم الأول. لو حد كبير في الفريق لابس نفس الرقم، مش مضمون إنه يسيبلك هو.",
-    choices:SHIRT_OPTIONS.map(n=>({label:"رقم "+n,sub:shirtWeight(n).t}))};
+    choices:shirtOptions(s).map(n=>({label:"رقم "+n,sub:shirtWeight(n).t}))};
 }
 function pickShirt(s,i){
-  const n=SHIRT_OPTIONS[i]||10, w=shirtWeight(n);
+  const opts=shirtOptions(s), n=opts[i]||10, w=shirtWeight(n);
   const star=(s.rep<35&&(n===10||n===9||n===7));
   if(star&&chance(.55)){
     s.shirt=n+1;
@@ -4221,7 +4228,8 @@ function endSeason(s){
   const wage=(s.contract.wage||.05)*realCut;
   s.money+=wage*.7; s.earned+=wage*.7;
   // مصاريف الحياة والصيانة
-  const living=0.04+(s.upkeep||0)+s.kids.length*0.02;
+  // مصاريف الحياة نسبة من الدخل مش رقم ثابت: اللاعب الصغير مش بيدفع مصاريف لاعب كبير.
+  const living=Math.max(0.004,wage*.35)+(s.upkeep||0)+s.kids.length*0.02;
   const moneyBefore=s.money;
   s.money=Math.max(0,s.money-living);
   if(moneyBefore>0.02&&s.money<0.02)pushLog(s,LB2(()=>"مصاريف الحياة كلت مرتبك: كان معاك "+money(moneyBefore,false)+" والمصاريف "+money(living,false)+" — الرصيد بقى صفر.",
