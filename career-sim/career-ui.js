@@ -1053,17 +1053,19 @@ function postModal(){
   });
 }
 /* ---------- الفلوس ---------- */
-function buyModal(){
+function buyModal(neg){
   const s=state;
-  const html=`<h3>${esc(P("اشتري حاجة","Buy something"))}</h3>`+personalTabs("buy")+`
+  const negHtml=neg?haggleParts(neg.id,neg.step).html:"";
+  const html=`<h3>${esc(P("اشتري حاجة","Buy something"))}</h3>`+personalTabs("buy")+(neg?negHtml:`
     <p class="cs-hint">${esc(s.upkeep?P("في الجيب "+CS.money(s.money,false)+" · مصاريف سنوية "+CS.money(s.upkeep,false),"In the pocket "+CS.money(s.money,true)+" · yearly costs "+CS.money(s.upkeep,true)):P("في الجيب "+CS.money(s.money,false),"In the pocket "+CS.money(s.money,true)))}</p>`+
     `<div class="cs-choices" style="${compactGrid()}">`+CS.PURCHASES.map(it=>{
       const own=(s.items||[]).some(x=>x.id===it.id);
       const price=CS.priceOf(s,it), keep=CS.keepOf(s,it);
       return `<button class="cs-choice" data-buy="${it.id}" ${(own||s.money<price)?"disabled":""} style="${(own||s.money<price)?DIS:""}"><span class="lbl">${esc(it.label)}${own?esc(P(" · اشتريتها"," · bought")):""}<span class="sub">${CS.money(price)}${keep?esc(P(" · مصاريف "+CS.money(keep,false)+" في السنة"," · costs "+CS.money(keep,true)+" a year")):""} · ${esc(it.desc||"")}</span></span></button>`;
-    }).join("")+`</div><button class="cs-big" id="csBuyClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`;
+    }).join("")+`</div><button class="cs-big" id="csBuyClose" style="margin-top:10px">${esc(P("خلصت","Done"))}</button>`);
   openModal(html,box=>{
     bindPersonalTabs(box,"buy");
+    if(neg){haggleParts(neg.id,neg.step).bind(box);box.querySelector("#csBuyClose").onclick=()=>{closeModal();render();};return;}
     box.querySelectorAll("[data-buy]").forEach(el=>el.onclick=()=>{
       const hid=el.dataset.buy;
       if(CS.haggleTierOf(hid)){haggleModal(hid);return;}
@@ -1073,59 +1075,56 @@ function buyModal(){
   });
 }
 /* ---------- الفصال: هو بيكتب الميزانية، والبائع بيرد ---------- */
-function haggleModal(id,step){
+/* الفصال بقى جوّه شيت «اشتري» نفسه، مش شيت فوقه: التابات بتفضل ظاهرة،
+   والرجوع بيرجع للفترة مش للدكان. */
+function haggleParts(id,step){
   const s=state;
   const it=CS.PURCHASES.find(x=>x.id===id)||{id,label:id,labelEn:id};
   const rate=CS.curRate?CS.curRate():1;
-  const toLocal=v=>Math.round(v*rate*1e6);      // int$ بالملايين → عملة محلية
+  const toLocal=v=>Math.round(v*rate*1e6);
   const toInt=v=>v/rate/1e6;
-  const cur=CS.money(0,false).replace(/^0\s*/,"")||"";
+  const name=P(it.label,it.labelEn||it.label);
   if(!step||step.kind==="budget"){
     const h=step&&step.last;
-    const html=`<h3>${esc(P("الميزانية اللي حاططها؟","What is your budget?"))}</h3>
-      <p class="cs-hint">${esc(P("اكتب رقم وأنت حر — اللعبة هتقولك الرقم ده بيجيب إيه، وبعدها تفاصل.","Type a number and it is yours to set — the game will tell you what it buys, then you haggle."))}</p>
-      <div class="cs-num"><input id="csHagNum" type="number" inputmode="numeric" min="0" step="1000" value="${h&&h.budget?toLocal(h.budget):""}" placeholder="${esc(P("مثلاً 350000","e.g. 350000"))}"></div>
-      ${h?`<p class="cs-short">${esc(h.msg)}</p>`:""}
-      <div class="cs-choices"><button class="cs-choice primary" id="csHagGo"><span class="lbl">${esc(P("شوف بيجيب إيه","See what it buys"))}</span></button></div>`;
-    openModal(html,box=>{
-      const go=()=>{
-        const v=+(box.querySelector("#csHagNum").value||0);
-        const r=CS.haggleOpen(state,id,toInt(v));
-        save();
-        if(!r.ok){haggleModal(id,{kind:"budget",last:{msg:r.msg,budget:0}});return;}
-        haggleModal(id,{kind:"offer",info:r});
-      };
-      box.querySelector("#csHagGo").onclick=go;
-      box.querySelector("#csHagNum").onkeydown=e=>{if(e.key==="Enter")go();};
-    });
-    return;
+    return {
+      html:`<p class="cs-hint"><b>${esc(name)}</b> · ${esc(P("اكتب الميزانية اللي حاططها، واللعبة هتقولك الرقم ده بيجيب إيه.","Type the budget you have in mind; the game will tell you what it buys."))}</p>
+        <div class="cs-num"><input id="csHagNum" type="number" inputmode="numeric" min="0" step="1000" value="${h&&h.budget?toLocal(h.budget):""}" placeholder="${esc(P("مثلاً 350000","e.g. 350000"))}"></div>
+        ${h?`<p class="cs-short">${esc(h.msg)}</p>`:""}
+        <div class="cs-choices"><button class="cs-choice primary" id="csHagGo"><span class="lbl">${esc(P("شوف بيجيب إيه","See what it buys"))}</span></button>
+        <button class="cs-choice" id="csHagWalk"><span class="lbl">${esc(P("امشي","Walk away"))}</span></button></div>`,
+      bind:box=>{
+        const go=()=>{const v=+(box.querySelector("#csHagNum").value||0);const r=CS.haggleOpen(state,id,toInt(v));save();
+          if(!r.ok){buyModal({id,step:{kind:"budget",last:{msg:r.msg,budget:0}}});return;}
+          buyModal({id,step:{kind:"offer",info:r}});};
+        box.querySelector("#csHagGo").onclick=go;
+        box.querySelector("#csHagNum").onkeydown=e=>{if(e.key==="Enter")go();};
+        box.querySelector("#csHagWalk").onclick=()=>{state.haggle=null;save();closeModal();render();};
+      }};
   }
-  // خطوة العرض والفصال
   const info=step.info, h=state.haggle;
-  const html=`<h3>${esc(P("فصال","The haggle"))}</h3>
-    <p class="cs-say">${esc(info.msg)}</p>
-    <div class="cs-num"><input id="csHagNum" type="number" inputmode="numeric" min="0" step="1000" placeholder="${esc(P("عرضك بعملة بلدك","your offer, in local money"))}"></div>
-    <div class="cs-choices">
-      <button class="cs-choice primary" id="csHagOffer"><span class="lbl">${esc(P("اعرض الرقم ده","Offer that"))}</span></button>
-      <button class="cs-choice" id="csHagTake"><span class="lbl">${esc(P("اقبل طلبه","Take his price"))}<span class="sub">${esc(CS.money(h?h.ask:0))}</span></span></button>
-      <button class="cs-choice" id="csHagWalk"><span class="lbl">${esc(P("امشي","Walk away"))}</span></button>
-    </div>`;
-  openModal(html,box=>{
-    box.querySelector("#csHagOffer").onclick=()=>{
-      const v=+(box.querySelector("#csHagNum").value||0);
-      const r=CS.haggleCounter(state,toInt(v));
-      if(r.state==="accept"){CS.haggleClose(state,r.price);save();renderHud();renderFeed();closeModal();render();return;}
-      if(r.state==="walk"||r.state==="none"){save();renderFeed();closeModal();render();return;}
-      save();
-      haggleModal(id,{kind:"offer",info:{msg:r.msg,tier:info.tier,tierEn:info.tierEn,ask:r.ask}});
-    };
-    box.querySelector("#csHagTake").onclick=()=>{
-      const hh=state.haggle;if(!hh){closeModal();return;}
-      CS.haggleClose(state,hh.ask);save();renderHud();renderFeed();closeModal();render();
-    };
-    box.querySelector("#csHagWalk").onclick=()=>{state.haggle=null;save();closeModal();render();};
-  });
+  return {
+    html:`<p class="cs-say"><b>${esc(name)}</b> · ${esc(info.msg)}</p>
+      <div class="cs-num"><input id="csHagNum" type="number" inputmode="numeric" min="0" step="1000" placeholder="${esc(P("عرضك بعملة بلدك","your offer, in local money"))}"></div>
+      <div class="cs-choices">
+        <button class="cs-choice primary" id="csHagOffer"><span class="lbl">${esc(P("اعرض الرقم ده","Offer that"))}</span></button>
+        <button class="cs-choice" id="csHagTake"><span class="lbl">${esc(P("اقبل طلبه","Take his price"))}<span class="sub">${esc(CS.money(h?h.ask:0))}</span></span></button>
+        <button class="cs-choice" id="csHagWalk"><span class="lbl">${esc(P("امشي","Walk away"))}</span></button>
+      </div>`,
+    bind:box=>{
+      box.querySelector("#csHagOffer").onclick=()=>{
+        const v=+(box.querySelector("#csHagNum").value||0);
+        const r=CS.haggleCounter(state,toInt(v));
+        if(r.state==="accept"){CS.haggleClose(state,r.price);save();renderHud();renderFeed();closeModal();render();return;}
+        if(r.state==="walk"||r.state==="none"){save();renderFeed();closeModal();render();return;}
+        save();
+        buyModal({id,step:{kind:"offer",info:{msg:r.msg,tier:info.tier,tierEn:info.tierEn,ask:r.ask}}});
+      };
+      box.querySelector("#csHagTake").onclick=()=>{const hh=state.haggle;if(!hh){closeModal();return;}
+        CS.haggleClose(state,hh.ask);save();renderHud();renderFeed();closeModal();render();};
+      box.querySelector("#csHagWalk").onclick=()=>{state.haggle=null;save();closeModal();render();};
+    }};
 }
+function haggleModal(id,step){buyModal({id,step});}
 /* ---------- الحياة ---------- */
 function lifeModal(){
   const s=state;
