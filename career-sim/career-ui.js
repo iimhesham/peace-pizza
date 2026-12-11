@@ -535,10 +535,7 @@ function renderPeriod(n){
       return `<div style="display:flex;gap:6px;align-items:center;border-inline-start:3px solid var(--stamp);background:var(--paper-deep);padding:4px 7px;margin:0 0 5px;line-height:1.35"><span class="cs-pips" aria-label="${esc("قرارات الفترة")}" style="white-space:nowrap;flex:0 0 auto">${pips}</span><span style="font-size:.66rem;font-weight:800">${esc(needNow||P("كل حاجة الفترة دي اتاخدت","Everything for this period is done"))}</span></div>`;})()+
     /* نقط المجموعات: بدل نصين اسمهم «قرارات الفترة»، اللاعب بيشوف استخدم كام من كام */
     `<div class="cs-dec-head"><span class="cs-mini">
-         <button class="cs-selfbtn" id="csSelfBtn">${esc("اعملها بنفسك")} · ${left}</button>
-         <button class="cs-selfbtn" id="csPostBtn">${esc("بوست")}</button>
-         <button class="cs-selfbtn" id="csBuyBtn">${esc("اشتري")}</button>
-         <button class="cs-selfbtn" id="csLifeBtn">${esc("حياتي")}</button>
+         <button class="cs-selfbtn" id="csSelfBtn" style="font-weight:800">${esc(P("أعمالك","Your actions"))} · ${left}${state.postedThisSeason?"":` <i aria-hidden="true" style="color:var(--gold);font-style:normal">●</i>`}</button>
        </span></div>`+
     /* تلات أزرار في سطر واحد بدل سطرين: الكارت لازم يخلص عند ٣٦٠×٦٤٠ من غير سكرول */
     `<div class="cs-career-pair" style="grid-template-columns:1fr 1fr 1fr">
@@ -548,9 +545,9 @@ function renderPeriod(n){
      </div>`+
 
     (n.goalLine?`<div class="cs-why cs-goal" style="font-size:13px;font-weight:800;line-height:1.5;padding:6px 8px">${esc(n.goalLine)}</div>`:"")+
-    `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period decisions"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6rem;font-weight:600;color:var(--mut)">${esc(P("الانتقال: "+xfer,"Transfers: "+xfer))}</b></button></div>`+
+    `<div class="cs-career-pair" style="grid-template-columns:1fr 1fr 1fr"><button class="cs-devbtn" id="csBoardBtn"><span style="font-size:.6rem">${esc(P("قرارات الفترة","Period decisions"))}</span><b style="font-size:.62rem">${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span style="font-size:.6rem">${esc(P("السوق","Market"))}</span><b style="font-size:.62rem">${esc(P("والوعود","& promises"))}</b></button><button class="cs-devbtn" id="csLgTableBtn"><span style="font-size:.6rem">${esc(P("جدول الدوري","League"))}</span><b style="font-size:.62rem">${esc(P("المركز ","Pos "))}${esc(String((CS.leagueTableRows(state)||{}).pos||""))}</b></button></div>`+
     
-    `<div class="cs-career-pair"><button class="cs-devbtn" id="csLgTableBtn"><span>${esc(P("جدول الدوري","League table"))}</span><b>${esc(P("المركز ","Pos "))}${esc(String((CS.leagueTableRows(state)||{}).pos||""))}</b></button></div>`+
+    `<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;border-inline-start:2px solid var(--gold);padding:3px 7px;margin:0 0 4px;font-size:.6rem;line-height:1.35;color:var(--mut)"><span>${esc(P("الانتقال: "+xfer,"Transfers: "+xfer))}</span><button class="cs-selfbtn" id="csReqBtn" style="flex:0 0 auto${reqUsed?";"+DIS:""}"${reqUsed?" disabled":""}>${esc(reqUsed?P("اتستخدم","Used"):P("اطلب","Ask"))}</button></div>`+
     `<div id="csLgTableHost" class="cs-lgt"></div>`;
   $("csBoardBtn").onclick=()=>periodBoardModal();
   const ltb=$("csLgTableBtn");if(ltb)ltb.onclick=()=>lgTableInline();
