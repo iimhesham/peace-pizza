@@ -550,7 +550,7 @@ function choiceList(choices,primaryAt){
     `</span></button>`).join("")+`</div>`;
 }
 
-let offerIdx=0, lastOffers=null;
+let offerIdx=0, lastOffersSig="";
 /* جدول مجموعة التصفيات — بطاقة من البرنامج، مش سطر في السجل */
 /* جدول الدوري — نفس شكل جدول المجموعة، عشان الأب ميقولش إننا زوّدنا تصميم */
 function lgTableHtml(tb){
@@ -728,9 +728,14 @@ function modalForCard(n){
   if(n.kind==="free")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><div class="cs-report">${n.lines.map(l=>`<div>${esc(l)}</div>`).join("")}</div>`+choiceList(n.choices)};
   if(n.kind==="offers"){
     // كارت واحد في المرة مع باجر — العروض الخمسة كانت بتعمل بوب-أب أطول من الشاشة
-    if(lastOffers!==n.offers){lastOffers=n.offers;offerIdx=0;}
-    if(offerIdx>=n.offers.length)offerIdx=0;
-    const o=n.offers[offerIdx], N=n.offers.length;
+    /* offersNode بيرجّع مصفوفة جديدة كل رندر (بيقعد يرتّبها)، فالمقارنة بالمرجع
+       كانت بتصفّر العدّاد كل رندر — الشيڤرون كان بيرجع لأول كارت على طول.
+       البصمة بتتغيّر بس لما قايمة العروض نفسها تتغيّر. */
+    const N=n.offers.length;
+    const sig=N+"|"+n.offers.map(o=>o.club+"@"+o.wage+"@"+o.leagueId).join(",");
+    if(sig!==lastOffersSig){lastOffersSig=sig;offerIdx=0;}
+    if(offerIdx>=N)offerIdx=0;
+    const o=n.offers[offerIdx];
     const pager=N>1?`<div class="cs-pager">
         <button data-pg="-1" aria-label="previous">‹</button>
         <span><b>${offerIdx+1}</b> / ${N}</span>

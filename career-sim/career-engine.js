@@ -22,11 +22,32 @@ const POSITIONS={
 const ATTR_EN={tech:"Technique",pass:"Passing",shoot:"Shooting",tackle:"Tackling",pace:"Pace",phys:"Physical",pos:"Positioning",vision:"Vision",reflex:"Reflexes",handle:"Handling",accel:"Acceleration",stamina:"Stamina",dribble:"Dribbling",composure:"Composure",aerial:"Aerial play",press:"Pressing",weakFoot:"Weak foot"};
 const ATTR_NAMES={tech:"مهارة",pass:"تمرير",shoot:"تسديد",tackle:"افتكاك",pace:"سرعة",phys:"بنية",pos:"تمركز",vision:"رؤية",reflex:"رد فعل",handle:"تعامل",accel:"انطلاقة",stamina:"تحمّل",dribble:"مراوغة",composure:"هدوء",aerial:"لعب هوائي",press:"ضغط",weakFoot:"الرِجل التانية"};
 
+/* الوكيل: نفس نموذج الصفات (greed = بيرفع رقم المرتب، dealRisk = بيحرق الصفقة،
+   rel = علاقته بيك، offers = زيادة/نقص في عدد العروض). السحب بقى من بول
+   بيدخل منه تلاتة لكل مسيرة — مش نفس التلاتة كل مرة. */
 const AGENTS=[
  {id:"karim",name:"كريم عز",nameEn:"Karim Ezz",trait:"مادي",traitEn:"money first",desc:"بيحب الفلوس أكتر من المسيرة. بيطلب أعلى رقم في كل صفقة، وده بيخلي صفقات كتير تتفشكل — بس لما بتنجح بتيجي بأعلى فلوس.",greed:1.35,dealRisk:.28,rel:45},
  {id:"hala",name:"هالة سمير",nameEn:"Hala Samir",trait:"مسيرة",traitEn:"career first",desc:"هدفها إنها توصّلك لأعلى مستوى. بتفاوض بعقل، مش بتخسر صفقة عشان كام ألف زيادة، وعندها علاقات بأندية كتير.",greed:1.05,dealRisk:.06,rel:55},
- {id:"samir",name:"سمير عبد الله",nameEn:"Samir Abdallah",trait:"صاحب قديم",traitEn:"old friend",desc:"وكيل بدأ معاك من الأكاديمية. أمين ومش بياخد عمولة كبيرة، بس معندوش نفس العلاقات ولا بيقدر يجيب العروض الكبيرة.",greed:.92,dealRisk:.10,rel:75,offers:-.35}
+ {id:"samir",name:"سمير عبد الله",nameEn:"Samir Abdallah",trait:"صاحب قديم",traitEn:"old friend",desc:"وكيل بدأ معاك من الأكاديمية. أمين ومش بياخد عمولة كبيرة، بس معندوش نفس العلاقات ولا بيقدر يجيب العروض الكبيرة.",greed:.92,dealRisk:.10,rel:75,offers:-.35},
+ {id:"nader",name:"نادر فتحي",nameEn:"Nader Fathy",trait:"صياد عروض",traitEn:"offer hunter",desc:"شغلته إنه يلف على الأندية. بيجيب عروض أكتر من أي وكيل تاني، بس بيطلب رقم عالي وبيخسر صفقة كل فين وفين.",greed:1.18,dealRisk:.18,rel:50,offers:.45},
+ {id:"mona",name:"منى الشريف",nameEn:"Mona El-Sharif",trait:"مفاوضة هادية",traitEn:"cool negotiator",desc:"بتقعد على الطربيزة وتسيب النادي يتكلم. مش بتخسر صفقة تقريباً، وبتاخد السوق بسعر السوق بالظبط — لا زيادة ولا خصم.",greed:1.02,dealRisk:.04,rel:58},
+ {id:"tarek",name:"طارق العشري",nameEn:"Tarek El-Ashry",trait:"مقامر",traitEn:"gambler",desc:"بيحب يشد النادي لآخر جنيه. لما بتنجح الصفقة بتكسب كتير، ولما بتفشل بتلاقي نفسك من غير عرض أصلاً.",greed:1.26,dealRisk:.30,rel:48,offers:.10},
+ {id:"yasmin",name:"ياسمين قدري",nameEn:"Yasmin Qadry",trait:"أمينة",traitEn:"straight dealer",desc:"بتقولك الحقيقة حتى لو مش عاجبتك، وبتاخد عمولة أقل من السوق. بس سوقها ضيق ومش بتعرف تفتح أبواب لوحدها.",greed:.90,dealRisk:.09,rel:78,offers:-.25},
+ {id:"amr",name:"عمرو لطفي",nameEn:"Amr Lotfy",trait:"علاقات واسعة",traitEn:"well connected",desc:"عنده رقم كل مدير كرة في أوروبا. بيجيب عروض كتير ومن أماكن بعيدة، بس بيسيب النادي ياخد وقته في التفاوض.",greed:1.10,dealRisk:.14,rel:52,offers:.30},
+ {id:"salma",name:"سلمى نبيل",nameEn:"Salma Nabil",trait:"صارمة",traitEn:"hard liner",desc:"مش بتتنازل عن جنيه. النادي بيزهق منها بسرعة وبتفشل صفقات، بس اللي بيخلص بيخلص على أعلى رقم.",greed:1.32,dealRisk:.22,rel:42},
+ {id:"hossam",name:"حسام بدير",nameEn:"Hossam Bedir",trait:"حريص",traitEn:"cautious",desc:"بيخاف على سمعته أكتر من فلوسك. بيسيب فرص كبيرة تعدي عشان مضمونة، وعلاقته بيك ثابتة ومش بتتهز.",greed:.96,dealRisk:.03,rel:66,offers:-.10}
 ];
+const AGENT_BY_ID={};AGENTS.forEach(a=>{AGENT_BY_ID[a.id]=a;});
+/* تلاتة وكلاء لكل مسيرة، بيتسحبوا مرة واحدة ويفضلوا مع الحالة.
+   نفس المسيرة = نفس التلاتة؛ مسيرة جديدة = بول تاني. */
+function agentDraw(s){
+  if(s&&Array.isArray(s.agentPool)&&s.agentPool.length===3&&s.agentPool.every(id=>AGENT_BY_ID[id]))return s.agentPool;
+  const ids=AGENTS.map(a=>a.id),out=[];
+  while(out.length<3&&ids.length)out.push(ids.splice(Math.floor(Math.random()*ids.length),1)[0]);
+  if(s)s.agentPool=out;
+  return out;
+}
+function agentsFor(s){return agentDraw(s).map(id=>AGENT_BY_ID[id]);}
 
 const NATION={EG:{name:"مصر",str:70},MA:{name:"المغرب",str:78},DZ:{name:"الجزائر",str:74},TN:{name:"تونس",str:70},SA:{name:"السعودية",str:62},AE:{name:"الإمارات",str:60},QA:{name:"قطر",str:58}};
 
@@ -1111,8 +1132,8 @@ function agentNode(s){
   const rep=!!(s.flags&&s.flags.repickAgent);
   return {kind:"agent",guide:guideNote(s,"agent"),title:rep?"وكيل جديد":"اختار وكيلك",
     sub:rep?"فصلت وكيلك القديم. اختار بديل قبل ما الموسم يكمل — كل وكيل بيجيب عروض بشكل مختلف.":"الوكيل هو اللي بيجيب العروض ويفاوض مكانك. اختيارك هنا هيحدد شكل مسيرتك كلها.",
-    agents:AGENTS.map(a=>({id:a.id,name:a.name,trait:a.trait,desc:a.desc})),
-    choices:AGENTS.map((a,i)=>({label:LB2(()=>a.name+" — "+a.trait,()=>(a.nameEn||a.name)+" — "+(a.traitEn||a.trait))}))};
+    agents:agentsFor(s).map(a=>({id:a.id,name:a.name,trait:a.trait,desc:a.desc})),
+    choices:agentsFor(s).map((a,i)=>({label:LB2(()=>a.name+" — "+a.trait,()=>(a.nameEn||a.name)+" — "+(a.traitEn||a.trait))}))};
 }
 
 function preseasonNode(s){
@@ -1999,7 +2020,7 @@ function choose(s,i){
   }
   if(p.kind==="decideRetire")return resolveRetire(s,i);
   if(p.kind==="agent"){
-    const a=AGENTS[i]||AGENTS[1];
+    const a=agentsFor(s)[i]||agentsFor(s)[0];
     s.agent={id:a.id,name:a.name,nameEn:a.nameEn,trait:a.trait,traitEn:a.traitEn,greed:a.greed,dealRisk:a.dealRisk,rel:a.rel,offers:a.offers||0};
     pushLog(s,LB2(()=>"اخترت "+a.name+" وكيل ليك ("+a.trait+").",()=>"You took "+(a.nameEn||a.name)+" as your agent ("+(a.traitEn||a.trait)+")."),"good");
     if(s.flags&&s.flags.repickAgent){s.flags.repickAgent=false;return finishPeriod(s);}
@@ -5110,7 +5131,7 @@ function openOffers(s,force){
       release:releaseFor(c.league,valueFor(c.st,ovr,s.age)),
       comm:null,
       lang:lang,langName:(CO[clubCountry(c.league)].langName),knows:know,
-      note:lang!=="ar"&&!know?LB2(()=>"مستواك في "+CO[clubCountry(c.league)].langName+" ضعيف — هتلعب أقل بـ4 نقاط قدرة لحد ما تتعلمها",()=>
+      note:lang!=="ar"&&!know?LB2(()=>"مستواك في "+CO[clubCountry(c.league)].langName+" ضعيف — هتلعب بـ4 نقاط قدرة أقل لحد ما تتعلمها",()=>
         "Your "+langEn(CO[clubCountry(c.league)].lang)+" is weak — you play with 4 fewer ability points until you learn it"):""
     });
   }
@@ -5212,7 +5233,7 @@ function afterReport(s){
 }
 
 const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
-  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
+  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,worldField,worldCandidateSeason,ballotCriteria,runBallot,ballotLine,ballotBlock,BALLOT_JURY,BALLOT_VOTERS,BALLOT_SHORTLIST,BALLOT_FIELD,BALLOT_POOL,
