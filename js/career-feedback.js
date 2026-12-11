@@ -9,10 +9,37 @@
   var PATH="feedback";
   function database(){
     try{
-      if(window.firebase&&firebase.apps&&firebase.apps.length)return firebase.database();
+      if(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.database)return firebase.database();
     }catch(e){}
     return null;
   }
+  /* السكربت ده بيشتغل من غير ما اللاعب يكون داخل بحساب، وساعتها الموقع
+     مبيكونش محمّل SDK القاعدة أصلاً. فبنجيبه وقت الحاجة بدل ما نقول
+     "مش منشورة" وهو أصلاً مش موجود. */
+  var SDK_URL="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
+  var sdk=null;
+  function loadDb(){
+    if(sdk)return sdk;
+    sdk=new Promise(function(res,rej){
+      var s=document.createElement("script");
+      s.src=SDK_URL;
+      s.onload=function(){res(true);};
+      s.onerror=function(){sdk=null;rej(new Error("sdk"));};
+      document.head.appendChild(s);
+    });
+    return sdk;
+  }
+  function withDb(){
+    var db=database();
+    if(db)return Promise.resolve(db);
+    return loadDb().then(function(){
+      var d=database();
+      if(!d)throw new Error("no-db");
+      return d;
+    });
+  }
+  /* اللعبة بتنادي دي أول ما بتفتح كارت الرأي، فالـ SDK بيبقى جاهز قبل الإرسال */
+  window.ppFeedbackWarm=function(){loadDb().catch(function(){});};
   function currentUid(){
     try{var u=firebase.auth().currentUser;return u?u.uid:null;}catch(e){return null;}
   }
@@ -25,10 +52,7 @@
     var p=d.payload||{};
     var note=String(p.note||"").slice(0,1200);
     if(note.trim().length<3){ack(false,"empty");return;}
-    var db=database();
-    if(!db){ack(false,"no-sdk");return;}
-    try{
-      db.ref(PATH).push({
+    var entry={
         note:note,
         age:p.age==null?null:p.age,
         club:String(p.club||""),
@@ -38,8 +62,13 @@
         version:String(p.version||""),
         uid:currentUid(),
         ts:Date.now()
-      }).then(function(){ack(true);},function(){ack(false,"rules");});
-    }catch(x){ack(false,"rules");}
+      };
+    withDb().then(function(db){
+      return db.ref(PATH).push(entry).then(function(){ack(true);},function(err){
+        ack(false,(err&&err.code==="PERMISSION_DENIED")?"rules":"write");
+      });
+    }).catch(function(){ack(false,"no-sdk");});
+    return;
   });
   window.ppFeedbackPath=PATH;
 })();

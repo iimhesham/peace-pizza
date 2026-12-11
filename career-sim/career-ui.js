@@ -479,6 +479,8 @@ function openFeedback(){
     <p class="sub" id="csFbState"></p>
     <div class="cs-choices"><button class="cs-big" id="csFbSend" type="button">${esc(P("ابعت","Send"))}</button></div>`,
     box=>{const b=box.querySelector("#csFbSend");if(b)b.onclick=sendFeedback;});
+  /* بنجهّز SDK القاعدة بدري عشان الإرسال ميلاقيش تأخير */
+  try{if(window.ppFeedbackWarm)window.ppFeedbackWarm();}catch(e){}
 }
 function sendFeedback(){
   const ta=document.getElementById("csFbText"), st=document.getElementById("csFbState");
@@ -500,15 +502,18 @@ function sendFeedback(){
     if(!e.data||e.data.type!=="pp-feedback-ack")return;
     settled=true;window.removeEventListener("message",onMsg);
     st.textContent=e.data.ok?P("وصلت. شكرًا — دي بتتقرا فعلاً.","Sent. Thank you — these do get read.")
-      :P("ماعرفناش نحفظها: قاعدة Firebase للـ feedback لسه مش منشورة. ملاحظتك لسه في الخانة، انسخها وابعتلها لمحمد.",
-         "It did not save: the Firebase rule for feedback is not published yet. Your note is still in the box, copy it and send it to Mohamed.");
+      :(e.data.why==="rules"
+        ?P("ماعرفناش نحفظها: قاعدة Firebase للـ feedback لسه مش منشورة. ملاحظتك لسه في الخانة، انسخها وابعتلها لمحمد.",
+           "It did not save: the Firebase rule for feedback is not published yet. Your note is still in the box, copy it and send it to Mohamed.")
+        :P("ماعرفناش نحفظها. ملاحظتك لسه في الخانة، انسخها وابعتلها لمحمد.",
+           "It did not save. Your note is still in the box, copy it and send it to Mohamed."));
   };
   window.addEventListener("message",onMsg);
   try{window.parent.postMessage({type:"pp-feedback",payload:payload},window.location.origin);}
   catch(e){st.textContent=P("ماعرفناش نبعت. جرّب تاني.","Could not send. Try again.");return;}
   st.textContent=P("بيتبعت…","Sending…");
-  setTimeout(()=>{if(!settled){window.removeEventListener("message",onMsg);
-    st.textContent=P("ماعرفناش نتأكد إنها وصلت. جرّب تاني، ولو نفس الحكاية اتكررت ابعت لمحمد على طول.","We could not confirm it arrived. Try again, and if it happens twice send it to Mohamed directly.");}},5000);
+  setTimeout(()=>{if(!settled){
+    st.textContent=P("ماعرفناش نتأكد إنها وصلت. جرّب تاني، ولو نفس الحكاية اتكررت ابعت لمحمد على طول.","We could not confirm it arrived. Try again, and if it happens twice send it to Mohamed directly.");}},12000);
 }
 function openModal(html,bind){
   const box=$("csModalBox");
