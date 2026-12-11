@@ -1702,6 +1702,32 @@ const STORY_PICKS={
  room:[['talk','أواجه الكلام جوه الأوضة','Clear the air in the dressing room','ثقة زمايلك أعلى، والضجة تفضل جوه','More teammate trust, keep it private'],['protect','أسيب الكابتن يتكلم','Let the captain speak for us','هدوء أكتر من غير ما تاخد دور القيادة','Less noise without taking the lead'],['public','أحكي اللي حصل في الإعلام','Go public about what happened','صوتك يتسمع، بس الثقة تقل','Be heard, lose teammate trust']],
  apprentice:[['guide','أدرّب الصغير بنفسي','Mentor the youngster myself','غرفة ملابس أقرب وحمل أكتر','Closer dressing room, extra load'],['help','أعرّفه بالمدرب المناسب','Put him in touch with a coach','مساندة من غير حِمل زيادة','Give him support without extra load'],['skip','أركز في آخر مواسمي','Focus on my own final seasons','وقت لنفسك، من غير دور مع الناشئ','Time for yourself, no role with the youngster']]
 };
+/* ---------- قصص من بره مصر، بمصدر ----------
+   كل قصة مربوطة ببلد واحد وليها مصدر مكتوب. الحكاية نفسها خيال للاعب ده،
+   لكن القاعدة اللي بتحكمها حقيقية ومصدرها معروف:
+   - ألمانيا: قاعدة 50+1 — العضويات لازم تمسك ٥٠٪ + صوت من حقوق التصويت،
+     فالنادي مش ملك مستثمر. (bundesliga.com FAQ)
+   - إسبانيا: المادة ١٦ من المرسوم الملكي 1006/1985 — اللاعب يقدر يفسخ
+     العقد بتعويض، والنادي بيكتب الرقم في البند. مفيش قانون بيفرض البند
+     نفسه؛ الشائع إنه إلزامي وده مش دقيق. (football-legal.com) */
+const SOURCED={
+  members:{country:"DE",
+    src:"https://www.bundesliga.com/en/faq/what-are-the-rules-and-regulations-of-soccer/50-1-fifty-plus-one-german-football-soccer-rule-explained-ownership-22832",
+    title:["الأعضاء عندهم الكلمة","The members have the say"],
+    desc:["مجلس أعضاء ناديك بيصوّت على بند جديد في تذاكر المدرجات، والإدارة عايزة اللاعيبة تدعمها علنًا. في ألمانيا العضويات هي اللي ماسكة الأغلبية، مش المستثمر.",
+      "Your club's members' assembly is voting on a new ticket clause, and the board wants the players to back it publicly. In Germany the members hold the majority, not an investor."],
+    picks:[['with','أقف مع الأعضاء','Stand with the members','غرفة الملابس والجمهور معاك، والإدارة مش مبسوطة','Dressing room and fans with you, board less so'],
+           ['quiet','أفضل ساكت وألعب','Stay out of it and play','مفيش وجع دماغ، ومفيش رصيد جديد','No trouble, no new credit'],
+           ['board','أدعم الإدارة','Back the board','علاقة أحسن مع الإدارة، والجمهور بياخد باله','Better board relations, the fans notice']]},
+  clause:{country:"ES",
+    src:"https://www.football-legal.com/content/the-legal-nature-of-buy-out-clauses-in-spain-revisited",
+    title:["بند الجزاء في عقدك","The buy-out clause in your deal"],
+    desc:["عقدك في إسبانيا فيه بند جزاء، والنادي عايز يرفع الرقم. القانون هنا بيسمح لك تفسخ العقد بتعويض، والبند هو اللي بيحدد التعويض ده — مش شرط قانوني إنه موجود، بس كل العقود فيها.",
+      "Your Spanish contract carries a buy-out clause and the club wants the number higher. Spanish law lets you end the deal by paying compensation, and the clause is what sets that number — it is not legally required, but every contract has one."],
+    picks:[['raise','أوافق على رفع البند','Let them raise it','أمان أكتر عند النادي، وباب الخروج يبقى أصعب','More security at the club, a harder door out'],
+           ['keep','أرفض — البند يفضل زي ما هو','Refuse, keep the clause where it is','طريق أسهل للخروج، والنادي بيحس إنك بتحسبها','An easier exit, and the club notices you are counting'],
+           ['agent','أسيبها للوكيل','Leave it to the agent','الوكيل بياخد قراره، وممكن يبيعك','The agent decides, and he may sell you']]}
+};
 function stories(s){
   if(!s.stories)s.stories={media:null,mentor:null,room:null,apprentice:null,pending:[],record:[],used:null};
   return s.stories;
@@ -1717,6 +1743,16 @@ function storyWatch(s,h){
   x.pending=x.pending.filter(p=>p.season>=s.season-1&&p.club.league===s.club.league&&p.club.idx===s.club.idx);
   if(!x.mentor&&s.age<=20&&h.apps>=8&&s.trust>=42)storyQueue(s,'mentor','academy');
   if(!x.apprentice&&s.age>=27&&h.apps>=18&&(s.room??50)>=54)storyQueue(s,'apprentice','senior');
+  /* القصص اللي بمصدر: كل واحدة بتبان في بلدها بس، ومرة واحدة في المسيرة */
+  {
+    const cc=clubCountry(s.club.league);
+    for(const id of Object.keys(SOURCED)){
+      const d=SOURCED[id];
+      if(cc!==d.country||x[id])continue;
+      if(id==="members"&&s.age>=19&&h.apps>=12)storyQueue(s,id,'country');
+      if(id==="clause"&&(s.contract.years||0)<=2&&(s.contract.wage||0)>0.2)storyQueue(s,id,'country');
+    }
+  }
   if(s.fame>=24&&h.rating<6.6&&(x.media?.last??0)<s.season-1)storyQueue(s,'media','form');
   if((s.room??50)<46&&(x.room?.last??0)<s.season-1)storyQueue(s,'room','trust');
   if(x.media?.last===s.season-1&&h.rating>=7.0){
@@ -1740,8 +1776,11 @@ function storyPreview(s){
   const current=x.pending.find(p=>p.season>=s.season-1&&p.club.league===s.club.league&&p.club.idx===s.club.idx);
   if(!current)return {chapter:null,record:x.record.slice(-5).reverse(),used:x.used===periodKey(s),room:s.room??50};
   const titles={media:['كلام الصحافة','The press story'],mentor:['زميل أكبر يمد إيده','A senior teammate offers help'],room:['الأوضة مش على قلب واحد','The dressing room is split'],apprentice:['ناشئ عايز يتعلم منك','A youngster wants to learn from you']};
+  for(const id of Object.keys(SOURCED)){titles[id]=SOURCED[id].title;}
   const desc={media:current.why==='post'?['بوستك قلب قضية. ترد بإيه قبل ما الكلام يكبر؟','Your post became a story. How do you respond before it grows?']:['الصحافة ماسكة في مستواك. ترد بإيه؟','The press is on your form. How do you respond?'],mentor:['كريم عاصم شايف إنك محتاج حد يشتغل معاك. عندك وقت تسمعه؟','Karim Assem thinks you need someone in your corner. Got time to learn from him?'],room:['الكابتن قالك فيه ناس مش راضية عن الجو. تبدأ منين؟','The captain says some teammates are unhappy. How do you start?'],apprentice:['آدم رضوان لسه طالع من الأكاديمية، وبيسألك يقف فين ويعمل إيه.','Adam Radwan just came up from the academy. He asks how to find his place in the team.']};
-  return {chapter:current, title:{__l:titles[current.id]},text:{__l:desc[current.id]},choices:STORY_PICKS[current.id].map(([id,ar,en,arSub,enSub])=>({id,label:{__l:[ar,en]},sub:{__l:[arSub,enSub]}})),locked:x.used===periodKey(s),record:x.record.slice(-5).reverse(),room:s.room??50};
+  for(const id of Object.keys(SOURCED)){desc[id]=SOURCED[id].desc;}
+  const picks=STORY_PICKS[current.id]||SOURCED[current.id].picks;
+  return {chapter:current, title:{__l:titles[current.id]},text:{__l:desc[current.id]},choices:picks.map(([id,ar,en,arSub,enSub])=>({id,label:{__l:[ar,en]},sub:{__l:[arSub,enSub]}})),locked:x.used===periodKey(s),record:x.record.slice(-5).reverse(),room:s.room??50};
 }
 function chooseStory(s,id){
   const p=storyPreview(s),x=stories(s);
@@ -1762,6 +1801,15 @@ function chooseStory(s,id){
   }else if(kind==='apprentice'){
     if(id==='guide'){applyEffects(s,{energy:-5,mental:1});room(7);}
     if(id==='help')room(3);
+  }
+  else if(kind==='members'){
+    if(id==='with'){room(8);applyEffects(s,{fame:1,morale:2});}
+    if(id==='quiet'){applyEffects(s,{morale:1});}
+    if(id==='board'){applyEffects(s,{rep:1.5,trust:2});room(-5);}
+  }else if(kind==='clause'){
+    if(id==='raise'){applyEffects(s,{trust:2,morale:1});s.contract.rel=clamp((s.contract.rel==null?50:s.contract.rel)+4,0,100);}
+    if(id==='keep'){applyEffects(s,{rep:.5});s.contract.rel=clamp((s.contract.rel==null?50:s.contract.rel)-3,0,100);}
+    if(id==='agent'&&s.agent){s.agent.rel=clamp((s.agent.rel||50)+5,0,100);s.valueMod=clamp((s.valueMod||1)*1.03,.7,1.8);}
   }
   LEARN.onEvent(s,kind,id);
   x.used=periodKey(s);x[kind]={last:s.season,route:id,club:{...s.club}};
@@ -5402,7 +5450,7 @@ function afterReport(s){
 }
 
 const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
-  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
+  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,SOURCED,storyWatch,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,worldField,worldCandidateSeason,ballotCriteria,runBallot,ballotLine,ballotBlock,BALLOT_JURY,BALLOT_VOTERS,BALLOT_SHORTLIST,BALLOT_FIELD,BALLOT_POOL,

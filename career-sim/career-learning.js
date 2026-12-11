@@ -86,7 +86,11 @@ function onEvent(s,kind,detail){
     "apprentice:help":["mates",2],
     "apprentice:skip":["mates",-2],
     "mentor:study":["mates",3],
-    "mentor:pair":["mates",3]
+    "mentor:pair":["mates",3],
+    "members:with":["mates",4],
+    "members:board":["mates",-4],
+    "clause:raise":["loyalty",4],
+    "clause:keep":["loyalty",-3]
   };
   const row=table[k];
   if(row)bump(s,row[0],row[1],k);
