@@ -157,16 +157,27 @@ function renderStart(){
   let acad=null;
   try{acad=CS.previewAcademy?CS.previewAcademy(sel.nat):null;}catch(e){acad=null;}
   sel.club=acad?{league:acad.league,idx:acad.idx}:null;
-  const acadLine=acad?((isEn?CS.clubNameEn(acad.league,acad.idx):CS.clubName(acad.league,acad.idx))+" · "+(isEn?CS.leagueName(acad.league):CS.leagueName(acad.league)))
+  const acadLine=acad?((isEn?CS.clubNameEn(acad.league,acad.idx):CS.clubName(acad.league,acad.idx))+" · "+(isEn&&CS.leagueNameEn?CS.leagueNameEn(acad.league):CS.leagueName(acad.league)))
     :(isEn?"No academy in the data — pick another country":"من غير أكاديمية في الداتا — اختار بلد تاني");
   const acadBox=$("csAcad");
   if(acadBox){
     acadBox.textContent="";
-    const t=document.createElement("span");t.textContent=natName+" · "+acadLine;acadBox.appendChild(t);
+    const t=document.createElement("span");
+    /* القوس في آخر اسم الدوري كان بيتقسم على سطرين — بنمنع الفصل جواه */
+    (function(){
+      const full=natName+" · "+acadLine;
+      const m=/^(.*?)(\s*\([^()]*\))$/.exec(full);
+      if(m){
+        t.appendChild(document.createTextNode(m[1]+" "));
+        const w=document.createElement("span");w.style.whiteSpace="nowrap";w.textContent=m[2].trim();
+        t.appendChild(w);
+      } else { t.textContent=full; }
+    })();
+    acadBox.appendChild(t);
     if(acad){
       const rb=document.createElement("button");
       rb.type="button";rb.id="csAcadRoll";rb.className="cs-chip";
-      rb.style.cssText="margin-inline-start:8px;white-space:nowrap";
+      rb.style.cssText="white-space:nowrap";
       rb.textContent=isEn?"another academy":"أكاديمية تانية";
       rb.onclick=()=>{renderStart();};
       acadBox.appendChild(rb);
