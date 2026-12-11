@@ -1135,7 +1135,13 @@ function modalForCard(n){
       <div class="cs-retire">
         <div class="big">${esc(r.name)}</div>
         <div class="cs-line">${CS.cnt(r.age,"year")} · ${esc(CS_LANG.get()==="en"?(r.posEn||r.pos):r.pos)} · ${CS.cnt(r.seasons,"season")}</div>
-        <div class="cs-legacy"><b>${r.legacy}</b><span>${esc(P("تقييم المسيرة","Career rating"))}${r.label?" · "+esc(P(r.label.t,r.label.tEn||r.label.t)):""}</span></div>
+        <div class="cs-legacy"><b>${r.legacy}</b><span>${esc(P("تقييم المسيرة من ١٠٠","Career rating out of 100"))}${r.label?" · "+esc(P(r.label.t,r.label.tEn||r.label.t)):""}</span></div>
+        ${(r.scoreParts&&r.scoreParts.length)?`<div class="cs-report" style="margin-top:6px">
+          <div><b>${esc(P("من فين جت الدرجة","Where the number comes from"))}</b></div>
+          <div>${esc(P("بداية ثابتة","Starting point"))} +${esc(String(r.scoreStart))}</div>
+          ${r.scoreParts.map(p=>`<div>${esc(P(p.ar,p.en))} +${esc(String(Math.round(p.v*10)/10))}</div>`).join("")}
+          ${(r.scoreCap&&r.scoreCap<=-1)?`<div style="color:var(--stamp)">${esc(r.scoreCapWhy?P(r.scoreCapWhy.__l[0],r.scoreCapWhy.__l[1]):P("سقف","Cap"))} ${esc(String(r.scoreCap))}</div>`:""}
+        </div>`:""}
         <div class="cs-report">
           ${((CS_LANG.get()==="en"?(r.clubsLineEn||r.clubsLine):r.clubsLine)||"").trim()?`<div>${esc(P("الأندية:","Clubs:"))} ${esc(CS_LANG.get()==="en"?(r.clubsLineEn||r.clubsLine):r.clubsLine)}</div>`:""}
           <div>${esc(P("أحسن موسم:","Best season:"))} ${esc(CS_LANG.get()==="en"?(r.bestClubEn||r.bestClub):r.bestClub)} ${r.bestSeason} — ${esc(P("تقييم","rating"))} ${Number(r.bestRating).toFixed(1)}</div>

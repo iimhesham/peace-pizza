@@ -1717,7 +1717,26 @@ function retiredNode(s){
   // بياخدوا رقمين مختلفين. ٩٩ مش بتوصلها غير مسيرة كملت كل بند.
   if(legacy>96)legacy=96+3.5*(legacy-96)/((legacy-96)+6);   // سقف 99.5
   legacy=clamp(Math.round(legacy),5,99);
+  /* نفس أرقام التقييم، بس مفتوحة: كل بند بيقول كام، والسقوف بتظهر بخصمها.
+     الرقم لوحده من غير كده حاجة اللاعب مابيثقش فيها. */
+  const scoreStart=8;
+  const scoreParts=[
+    {ar:"مستوى أنديتك",en:"The level of your clubs",v:peak*.50},
+    {ar:"متوسط مستواك",en:"Your average level",v:avg*.08},
+    {ar:"سمعتك",en:"Your reputation",v:s.rep*.08},
+    {ar:"شهرتك",en:"Your fame",v:s.fame*.05},
+    {ar:"المنتخب",en:"National team",v:capsB},
+    {ar:"الجوايز الفردية",en:"Individual awards",v:indiv},
+    {ar:"الألقاب",en:"Trophies",v:hon}
+  ].filter(x=>Math.abs(x.v)>=0.05);
+  const scoreRaw=scoreStart+scoreParts.reduce((a,x)=>a+x.v,0);
+  const scoreCap=Math.round((legacy-scoreRaw)*10)/10;
+  /* الخصم بيتقال بس لما يكون فرق حقيقي (نقطة أو أكتر) — فرق التقريب مش سقف */
+  const scoreCapWhy=(scoreCap<=-1)?(contWins===0
+      ?LB2(()=>"السقف: من غير بطولة قارية كبيرة أقصى حاجة ٩١",()=>"Cap: without a major continental trophy the ceiling is 91")
+      :LB2(()=>"السقف: ٩٥+ عايزة بطولة قارية وجايزة عالمية",()=>"Cap: 95+ needs a continental trophy and a world award")):null;
   return {kind:"retired",title:LB2(()=>"اعتزلت",()=>"Retired"),summary:{
+    score:legacy,scoreStart,scoreParts,scoreCap,scoreCapWhy,
     name:s.name,age:s.age,pos:POSITIONS[s.pos].name,posEn:POSITIONS[s.pos].en||POSITIONS[s.pos].name,
     clubs:clubList,
     clubsLine:clubsLine,clubsLineEn:clubsLineEn,
