@@ -8009,8 +8009,8 @@ const decisions=[
  "sec": "extra",
  "title": "بعد الكورة: أول خطوة",
  "titleEn": "After football: the first step",
- "text": "عندك ٣٦ سنة، والكورة خلصت. قدامك التدريب، أو الإعلام، أو أكاديمية باسمك.",
- "textEn": "You are 36 and football is over. In front of you: coaching, media, or an academy with your name on it.",
+ "text": "عندك ٣٦ سنة، والكورة مش هتفضل للأبد. بتفكر في أول خطوة بعدها: التدريب، أو الإعلام، أو أكاديمية باسمك.",
+ "textEn": "You are 36 and football will not last forever. You are thinking about the first step after it: coaching, media, or an academy with your name on it.",
  "options": [
   {
    "label": "أبدأ في التدريب",
@@ -8024,7 +8024,7 @@ const decisions=[
     "$": -20,
     "h": 2
    },
-   "delayed": "سكة طويلة من تحت.",
+   "delayed": "سكة طويلة من تحت، بتاخد سنين قبل ما تبقى مدرب معروف.",
    "why": ""
   },
   {
@@ -8458,6 +8458,302 @@ const decisions=[
   "once": true
  }
 }
+,
+{
+ "id": "d216",
+ "n": 150,
+ "sec": "end",
+ "title": "الجسم بقى بيحاسبك",
+ "titleEn": "Your body sends the bill",
+ "text": "عندك ٣٧ سنة، واليوم اللي بعد الماتش بقى تلات أيام مش يوم. الجهاز الطبي عارض عليك برنامج أخف، والمدرب عايز يعرف هتقدر تلعب كل أسبوع ولا لأ.",
+ "textEn": "You are 37, and the day after a match now lasts three days. The medical staff are offering a lighter programme, and the coach wants to know whether you can still play every week.",
+ "options": [
+  {
+   "label": "أخفف الحمل وألعب أقل",
+   "labelEn": "Cut the load and play less",
+   "d": {"m": -6, "t": 2, "f": -1, "r": 0, "k": 0, "$": 0, "h": 2},
+   "delayed": "دقايق أقل، وجسم بيقعد معاك موسم كمان.",
+   "why": ""
+  },
+  {
+   "label": "أكمل بنفس الحمل",
+   "labelEn": "Keep the same load",
+   "d": {"m": 3, "t": 3, "f": 1, "r": 1, "k": 0, "$": 0, "h": -3},
+   "delayed": "المدرب بيشوفك ملتزم، والجسم بياخد الفاتورة بعدين.",
+   "why": ""
+  },
+  {
+   "label": "أغيّر طريقة لعبي",
+   "labelEn": "Change how I play",
+   "d": {"m": 0, "t": 4, "f": 0, "r": 1, "k": 2, "$": 0, "h": 1},
+   "delayed": "تمركز أحسن بدل مجهود أكتر.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 37,
+  "maxAge": 37,
+  "where": "any",
+  "need": "",
+  "chance": 1,
+  "once": true
+ }
+},
+
+{
+ "id": "d217",
+ "n": 151,
+ "sec": "end",
+ "title": "أول عرض تدريب",
+ "titleEn": "Your first coaching offer",
+ "text": "عندك ٣٧ سنة، ونادي في دوري الدرجة التانية عارض عليك تكون لاعب-مدرب من الموسم الجاي. العرض بياخد من وقتك في الملعب.",
+ "textEn": "You are 37, and a second-division club have offered you a player-coach role from next season. It takes time away from your own playing.",
+ "options": [
+  {
+   "label": "أوافق — أبدأ أجهز نفسي",
+   "labelEn": "Accept — start preparing",
+   "d": {"m": -4, "t": 2, "f": 2, "r": 2, "k": 3, "$": 10, "h": 2},
+   "delayed": "شغل جديد جنب الملعب، ودقايق أقل.",
+   "why": ""
+  },
+  {
+   "label": "أرفض وأركز في اللعب",
+   "labelEn": "Turn it down and focus on playing",
+   "d": {"m": 4, "t": 3, "f": 0, "r": 1, "k": 1, "$": 0, "h": -1},
+   "delayed": "سنة كمان كلها كورة.",
+   "why": ""
+  },
+  {
+   "label": "أطلب التأجيل لموسم",
+   "labelEn": "Ask to defer a season",
+   "d": {"m": 1, "t": 1, "f": 1, "r": 1, "k": 1, "$": 0, "h": 1},
+   "delayed": "الباب بيفضل موارب، والقرار بيستنى.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 37,
+  "maxAge": 37,
+  "where": "any",
+  "need": "",
+  "chance": 1,
+  "once": true
+ }
+},
+
+{
+ "id": "d218",
+ "n": 152,
+ "sec": "end",
+ "title": "النادي عايزك سفير",
+ "titleEn": "The club wants you as an ambassador",
+ "text": "عندك ٣٨ سنة، والنادي عارض عليك عقد سفير لخمس سنين بعد ما تعلق الحذاء. الفلوس حقيقية، والوقت اللي بياخده من التمرين كمان.",
+ "textEn": "You are 38, and the club have offered you a five-year ambassador deal once you hang up the boots. The money is real, and so is the time it takes from training.",
+ "options": [
+  {
+   "label": "أوقع من دلوقتي",
+   "labelEn": "Sign it now",
+   "d": {"m": -3, "t": 3, "f": 3, "r": 2, "k": 0, "$": 80, "h": 2},
+   "delayed": "أمان بعد الكورة، وشغل بياخد من يومك.",
+   "why": ""
+  },
+  {
+   "label": "أوقع بعد ما أعتزل",
+   "labelEn": "Sign it when I retire",
+   "d": {"m": 2, "t": 2, "f": 1, "r": 1, "k": 0, "$": 20, "h": 1},
+   "delayed": "الورقة بتستنى، والتركيز على الملعب.",
+   "why": ""
+  },
+  {
+   "label": "أرفض — عايز حريتي",
+   "labelEn": "Turn it down — I want my freedom",
+   "d": {"m": 1, "t": 0, "f": -1, "r": 0, "k": 0, "$": 0, "h": 3},
+   "delayed": "من غير ارتباط بنادي واحد.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 38,
+  "maxAge": 38,
+  "where": "any",
+  "need": "",
+  "chance": 1,
+  "once": true
+ }
+},
+
+{
+ "id": "d219",
+ "n": 153,
+ "sec": "end",
+ "title": "ابنك بدأ يلعب",
+ "titleEn": "Your son has started playing",
+ "text": "عندك ٣٨ سنة، وابنك بقى في أكاديمية وبيسألك تيجي تتفرج. نفس يوم التمرين.",
+ "textEn": "You are 38, your son is in an academy now, and he keeps asking you to come and watch. It is the same day as training.",
+ "options": [
+  {
+   "label": "أروح أشوفه وأفوّت تمرين",
+   "labelEn": "Go and watch, skip training",
+   "d": {"m": -3, "t": -2, "f": 1, "r": 0, "k": 0, "$": 0, "h": 6},
+   "delayed": "يوم مش هيتعوّض، ومدرب زعلان.",
+   "why": ""
+  },
+  {
+   "label": "أكمل تمرين وأروح بعده",
+   "labelEn": "Train, then go",
+   "d": {"m": 2, "t": 2, "f": 0, "r": 0, "k": 0, "$": 0, "h": 2},
+   "delayed": "مش هتلحق الماتش كله.",
+   "why": ""
+  },
+  {
+   "label": "أجيبله مدرب خاص",
+   "labelEn": "Get him a private coach",
+   "d": {"m": 1, "t": 1, "f": 0, "r": 0, "k": 0, "$": -15, "h": 3},
+   "delayed": "فلوس بدل وقت.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 38,
+  "maxAge": 38,
+  "where": "any",
+  "need": "",
+  "chance": 1,
+  "once": true
+ }
+},
+
+{
+ "id": "d220",
+ "n": 154,
+ "sec": "end",
+ "title": "آخر عقد",
+ "titleEn": "One last contract",
+ "text": "عندك ٣٩ سنة، والنادي عارض عليك سنة كمان بدقايق قليلة جدًا. ونادي في الدرجة التانية عارض عليك تلعب أساسي.",
+ "textEn": "You are 39, and your club are offering one more year with very few minutes. A second-division club are offering you a starting place.",
+ "options": [
+  {
+   "label": "أفضل — أفضل ألعب قليل هنا",
+   "labelEn": "Stay — I would rather play little here",
+   "d": {"m": -5, "t": 3, "f": 1, "r": 0, "k": 0, "$": 20, "h": -2},
+   "delayed": "موسم أخير في المكان اللي عرفوك فيه.",
+   "why": ""
+  },
+  {
+   "label": "أنزل وألعب أساسي",
+   "labelEn": "Drop down and start every week",
+   "d": {"m": 8, "t": 1, "f": -2, "r": -1, "k": -2, "$": -25, "h": 3},
+   "delayed": "دقايق حقيقية في دوري أصغر.",
+   "why": ""
+  },
+  {
+   "label": "أستنى السوق",
+   "labelEn": "Wait for the market",
+   "d": {"m": 0, "t": -1, "f": 0, "r": 0, "k": 0, "$": 0, "h": -1},
+   "delayed": "ممكن يجي أحسن، وممكن مفيش.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 39,
+  "maxAge": 39,
+  "where": "any",
+  "need": "",
+  "chance": 1,
+  "once": true
+ }
+},
+
+{
+ "id": "d221",
+ "n": 155,
+ "sec": "end",
+ "title": "مهرجان اعتزال",
+ "titleEn": "A testimonial",
+ "text": "عندك ٣٩ سنة، والنادي عارض عليك مهرجان اعتزال في آخر ماتش على أرضه. الجمهور جاي، والقرار إنك تعلن الاعتزال قدامهم.",
+ "textEn": "You are 39, and the club want a testimonial on the last home game. The crowd will be there, and the question is whether you announce the end in front of them.",
+ "options": [
+  {
+   "label": "أعلن الاعتزال في المهرجان",
+   "labelEn": "Announce it at the testimonial",
+   "d": {"m": 0, "t": 4, "f": 5, "r": 3, "k": 0, "$": 30, "h": 5},
+   "delayed": "نهاية مكتوبة بالاسم، ومفيش رجوع بعدها.",
+   "why": ""
+  },
+  {
+   "label": "ألعب المهرجان وأسكت",
+   "labelEn": "Play it and say nothing",
+   "d": {"m": 1, "t": 2, "f": 3, "r": 1, "k": 0, "$": 15, "h": 2},
+   "delayed": "تحتفل من غير ما تقفل الباب.",
+   "why": ""
+  },
+  {
+   "label": "أرفض المهرجان",
+   "labelEn": "Turn it down",
+   "d": {"m": 2, "t": -1, "f": -2, "r": 0, "k": 0, "$": 0, "h": -1},
+   "delayed": "مش عايز وداع وهو لسه بيلعب.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 39,
+  "maxAge": 39,
+  "where": "any",
+  "need": "",
+  "chance": 1,
+  "once": true
+ }
+},
+
+{
+ "id": "d222",
+ "n": 156,
+ "sec": "end",
+ "title": "آخر موسم",
+ "titleEn": "The last season",
+ "text": "عندك ٤٠ سنة، ودي السنة الأخيرة بالrules: بعدها المسيرة بتقفل. السؤال مش إذا كنت هتعتزل، السؤال إزاي تقضيها.",
+ "textEn": "You are 40, and this is the last season by the rules: after it the career closes. The question is not whether you retire, but how you spend it.",
+ "options": [
+  {
+   "label": "ألعب كل دقيقة أقدر عليها",
+   "labelEn": "Play every minute I can",
+   "d": {"m": 6, "t": 3, "f": 2, "r": 1, "k": 0, "$": 0, "h": -2},
+   "delayed": "جسم بيخلص، وذكريات بتفضل.",
+   "why": ""
+  },
+  {
+   "label": "أساعد الصغيرين",
+   "labelEn": "Help the young lads",
+   "d": {"m": -3, "t": 4, "f": 1, "r": 2, "k": 0, "$": 0, "h": 3},
+   "delayed": "دور تاني جوّه الفريق.",
+   "why": ""
+  },
+  {
+   "label": "أجهز نفسي للي بعدها",
+   "labelEn": "Prepare for what comes next",
+   "d": {"m": -5, "t": 1, "f": 1, "r": 1, "k": 0, "$": 10, "h": 2},
+   "delayed": "سنة أخيرة بترتيب.",
+   "why": ""
+  }
+ ],
+ "doc": "",
+ "trig": {
+  "minAge": 40,
+  "maxAge": 40,
+  "where": "any",
+  "need": "",
+  "chance": 1,
+  "once": true
+ }
+}
 ];
+
+
 root.CS_DECISIONS=decisions;
 })(typeof window!=="undefined"?window:globalThis);

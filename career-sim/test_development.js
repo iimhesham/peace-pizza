@@ -85,12 +85,15 @@ assert(CS.scoutRead(star,92).issues.includes('minutes'));
 assert(!CS.nationalRead(star,{apps:3,rating:8.9}).selected);
 star.energy=33;
 assert(CS.nationalRead(star).issues.includes('fitness'));
-// بدون نادي: اللاعب الكبير بيقفل المسيرة بعد ٦ شهور، والشاب بيدور على نادي مش بيعتزل
+// بدون نادي: مفيش اعتزال مفروض قبل ٤٠ — اللاعب بيدور على نادي، والقرار قراره هو
 const outOfContract=player();outOfContract.contract.years=0;outOfContract.pending={kind:'free'};outOfContract.free={months:5};outOfContract.age=31;
 CS.choose(outOfContract,0);
-assert.equal(CS.node(outOfContract).kind,'retired');
+assert.notEqual(CS.node(outOfContract).kind,'retired');
+assert(CS.node(outOfContract).kind==='free'||CS.node(outOfContract).kind==='offers');
 const youngFree=player();youngFree.contract.years=0;youngFree.pending={kind:'free'};youngFree.free={months:5};youngFree.age=19;
 CS.choose(youngFree,0);
 assert.notEqual(CS.node(youngFree).kind,'retired');
-assert(CS.node(youngFree).kind==='free'||CS.node(youngFree).kind==='offers');
-console.log('PASS elite scouting requires two seasons; selection checks actual participation and fitness; ballot excludes bench medals; a young free agent is not retired at 19 and an older one ends visibly');
+const oldFree=player();oldFree.contract.years=0;oldFree.pending={kind:'free'};oldFree.free={months:5};oldFree.age=40;
+CS.choose(oldFree,0);
+assert.equal(CS.node(oldFree).kind,'retired');
+console.log('PASS elite scouting requires two seasons; selection checks actual participation and fitness; ballot excludes bench medals; a free agent under 40 is never retired by the engine and at 40 he is');

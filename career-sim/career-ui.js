@@ -554,6 +554,7 @@ function modalFor(n){
   }
   if(n.kind==="event")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices)};
   if(n.kind==="decision")return {html:`<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>`+choiceList(n.choices)};
+  if(n.kind==="decideRetire")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices,0)};
   if(n.kind==="shirt")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices)};
   if(n.kind==="winter")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices,1)};
   if(n.kind==="req")return {html:`<h3>${esc(n.title)}</h3><p><b>${esc(n.sub||"")}</b><br>${esc(n.text)}</p>`+choiceList(n.choices)};

@@ -1076,6 +1076,7 @@ function node(s){
   if(p.kind==="moment")return momentNode(s);
   if(p.kind==="aftercareer")return afterCareerNode(s);
   if(p.kind==="decision")return decisionNode(s);
+  if(p.kind==="decideRetire")return retireCard(s);
   if(p.kind==="shirt")return shirtNode(s);
   if(p.kind==="winter")return winterNode(s);
   if(p.kind==="req")return requestNode(s);
@@ -1496,14 +1497,17 @@ function afterCareerNode(s){
 function freeNode(s){
   s.free=s.free||{months:0};
   return {kind:"free",title:LB2(()=>"من غير نادي",()=>"Without a club"),months:s.free.months,
-    text:LB2(()=>"عقدك خلص. ممكن ييجي عرض أصغر، ولو مفيش نادي بعد ست شهور المسيرة بتخلص.",()=>"Your deal ran out. A smaller club may call. If no club signs you after six months, your career ends."),
+    text:LB2(()=>"عقدك خلص. ممكن ييجي عرض أصغر، والقرار إنك تفضل تستنى ولا تقف بإيدك.",()=>"Your deal ran out. A smaller club may call, and it is your call whether to keep waiting or stop."),
     lines:[LB2(()=>"في الجيب: "+money(s.money,false),()=>"Cash: "+money(s.money,true)),
       LB2(()=>"المدة من غير نادي: "+cnt(s.free.months,"month"),()=>"Time without a club: "+s.free.months+(s.free.months===1?" month":" months"))],
     choices:[{label:LB2(()=>"أستنى عرض والدقايق تضيع",()=>"Wait for an offer, miss more football"),sub:LB2(()=>"مصاريف شهر ولياقة أقل",()=>"Another month of costs and lower fitness")},
-      {label:LB2(()=>"أحافظ على مستوايا بتمرين لوحدي",()=>"Train alone to keep my game sharp"),sub:LB2(()=>"تمركز أعلى وطاقة أقل",()=>"Better positioning, less energy")} ]};
+      {label:LB2(()=>"أحافظ على مستوايا بتمرين لوحدي",()=>"Train alone to keep my game sharp"),sub:LB2(()=>"تمركز أعلى وطاقة أقل",()=>"Better positioning, less energy")},
+      {label:LB2(()=>"أقف هنا وأعتزل",()=>"Stop here and retire"),sub:LB2(()=>"القرار بإيدك، مش بإيد السوق",()=>"Your call, not the market's")} ]};
 }
 function freeAdvance(s,i){
   s.free=s.free||{months:0};
+  /* «أقف هنا» في إيد اللاعب في أي سن — الاعتزال مش عقوبة على قعدة السوق */
+  if(i===2){retireState(s,"choice");s.pending={kind:"retired"};return node(s);}
   if(i===1){
     s.energy=clamp(s.energy-8,5,100);
     s.attrs.pos=clamp((s.attrs.pos||0)+.3,5,99);
@@ -1518,8 +1522,8 @@ function freeAdvance(s,i){
   if(i===1)s.free.months++;
   /* الاعتزال من غير نادي مش قاعدة واحدة: لاعب ٣٠+ يقعد ٦ شهور بره الملعب وخلاص،
      لكن ابن ١٩ عنده عروض وبيعاود. الشاب مش بيعتزل بعد نص سنة، بيدور على نادي أصغر. */
-  if(s.free.months>=6&&s.age>=30){retireState(s,"free");s.pending={kind:"retired"};return node(s);}
-  if(s.free.months>=18){retireState(s,"free");s.pending={kind:"retired"};return node(s);}
+  if(s.free.months>=6&&s.age>=40){retireState(s,"free");s.pending={kind:"retired"};return node(s);}
+  if(s.free.months>=24&&s.age>=40){retireState(s,"free");s.pending={kind:"retired"};return node(s);}
   // عروض الأندية الصغيرة — الشاب بيلاقي حد ياخده أسرع
   if(s.free.months>=1&&chance(clamp(.58+(s.rep/225)+(s.age<23?.22:0),0,.97))){
     const pool=[];
@@ -1531,6 +1535,18 @@ function freeAdvance(s,i){
         const st=clubStrength(lg.id,k);
         if((clubCountry(lg.id)===homeCountry(s)||earnedMove(s))&&st<=max&&st>=min&&!(lg.id===s.club.league&&k===s.club.idx))pool.push({league:lg.id,idx:k,st});
       }
+    }
+    /* لو مفيش نادي في النطاق خالص، السوق مش مقفول للأبد: أضعف أندية بلده بتفتح باب */
+    if(!pool.length&&s.free.months>=4){
+      for(const lg of L){
+        if(clubCountry(lg.id)!==homeCountry(s))continue;
+        for(let k=0;k<lg.clubs.length;k++){
+          const st=clubStrength(lg.id,k);
+          if(st<=Math.max(24,current-14)&&!(lg.id===s.club.league&&k===s.club.idx))pool.push({league:lg.id,idx:k,st});
+        }
+      }
+      pool.sort((a,b)=>a.st-b.st);
+      pool.length=Math.min(pool.length,6);
     }
     if(pool.length){
       const target=Math.min(max,Math.max(min,current-6));
@@ -1912,6 +1928,7 @@ function choose(s,i){
     }
     return finishPeriod(s);
   }
+  if(p.kind==="decideRetire")return resolveRetire(s,i);
   if(p.kind==="agent"){
     const a=AGENTS[i]||AGENTS[1];
     s.agent={id:a.id,name:a.name,nameEn:a.nameEn,trait:a.trait,traitEn:a.traitEn,greed:a.greed,dealRisk:a.dealRisk,rel:a.rel,offers:a.offers||0};
@@ -2981,11 +2998,86 @@ function retireState(s,reason){
   }else if(reason==="contract"){
     pushLog(s,LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+". آخر عقد في "+cl+" خلص ومحدش جدد، والسوق كان قافل في وشي.",()=>
       "I retired at "+s.age+". My last deal at "+clEn+" ran out, nobody renewed, and the market was shut."),"info");
+  }else if(reason==="choice"){
+    pushLog(s,LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+"، وده كان قراري أنا — مش قرار السن ولا قرار نادي. آخر محطة كانت "+cl+".",()=>
+      "I retired at "+s.age+", and it was my call — not age and not a club. My last stop was "+clEn+"."),"info");
   }else{
     pushLog(s,LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+". السنّ خلّص المسيرة، وآخر مواسم كانت في "+cl+".",()=>
       "I retired at "+s.age+". Age ended the career, and the last seasons were at "+clEn+"."),"info");
   }
   return s;
+}
+/* ---------- الاعتزال قرار اللاعب، مش عقوبة سن ----------
+   من أي سن اللاعب يقدر يقول «أقف هنا»، والكارت بيقرا حالته الحقيقية:
+   السن، ومستواه مقابل قمته، وجسمه، وبيته، وفلوسه. مفيش سن ثابت مكتوب
+   في نصه، فالرقم اللي بيشوفه هو رقمه هو. */
+function retireCard(s){
+  const cl=s.club?clubName(s.club.league,s.club.idx):"";
+  const clEn=s.club?(clubNameEn(s.club.league,s.club.idx)||clubName(s.club.league,s.club.idx)):"";
+  const st=s.club?clubStrength(s.club.league,s.club.idx):0;
+  const peak=s.peakSt||st;
+  const drop=Math.max(0,Math.round(peak-st));
+  const last=(s.history||[])[s.history.length-1]||{apps:0};
+  const kids=(s.kids||[]).length;
+  const married=!!(s.partner&&s.partner.married);
+  const seasons=(s.history||[]).length;
+  const apps=(s.history||[]).reduce((a,h)=>a+(h.apps||0),0);
+  const worn=(s.energy<50)||!!s.injury;
+  const ar=[],en=[];
+  ar.push("عندك "+cnt(s.age,"year")+" في "+cl+".");
+  en.push("You are "+s.age+" at "+clEn+".");
+  if(drop>=6){ar.push("مستواك نزل "+cnt(drop,"point")+" عن قمتك، والنادي بقى بيبني على غيرك.");en.push("You are "+cnt(drop,"point")+" below your peak, and the club is building around someone else.");}
+  else{ar.push("لسه بتلعب "+cnt(last.apps||0,"match")+" في الموسم، ومستواك قريب من قمتك.");en.push("You still played "+cnt(last.apps||0,"match")+" this season, and you are near your peak.");}
+  if(worn){ar.push("وجسمك بقى بيطلب وقت أكتر للراحة.");en.push("Your body is asking for more recovery time.");}
+  if(married||kids){
+    ar.push(kids?("وفي البيت "+cnt(kids,"people")+" مستنيينك."):"وفي البيت حد مستنيك.");
+    en.push(kids?("And there are "+cnt(kids,"people")+" waiting for you at home."):"And there is someone waiting for you at home.");
+  }
+  ar.push("المسيرة كلها: "+cnt(seasons,"season")+" و"+cnt(apps,"match")+"، وفي البنك "+money(s.money,false)+".");
+  en.push("The whole career: "+cnt(seasons,"season")+" and "+cnt(apps,"match")+", with "+money(s.money,true)+" in the bank.");
+  const third=(s.age>=30)
+    ?{label:LB2(()=>"أنزل درجة وأكمل",()=>"Drop a level and keep playing"),sub:LB2(()=>"دوري أصغر، دقايق أكتر، وفلوس أقل",()=>"A smaller league, more minutes, less money")}
+    :{label:LB2(()=>"أسيب القرار لبعدين",()=>"Leave the decision for later"),sub:LB2(()=>"ترجع تكمل من غير ما تحسم حاجة",()=>"You go back to playing without settling anything")};
+  return {kind:"decideRetire",title:LB2(()=>"تعتزل ولا تكمل؟",()=>"Retire, or keep going?"),
+    sub:LB2(()=>"القرار ده بتاعك انت لوحدك",()=>"This one is yours alone"),
+    text:LB2(()=>ar.join(" "),()=>en.join(" ")),
+    choices:[
+      {label:LB2(()=>"أعتزل دلوقتي",()=>"Retire now"),sub:LB2(()=>"المسيرة بتقف هنا، والحساب بيتقفل",()=>"The career stops here and the numbers close")},
+      {label:LB2(()=>"موسم كمان",()=>"One more season"),sub:LB2(()=>"بتكمل، والجسم هو اللي هيقرر بعدها",()=>"You carry on, and your body decides after that")},
+      third]};
+}
+function retireDropDown(s){
+  const st=clubStrength(s.club.league,s.club.idx);
+  const country=clubCountry(s.club.league);
+  const pool=[];
+  for(const lg of L){
+    if(clubCountry(lg.id)!==country)continue;
+    for(let k=0;k<lg.clubs.length;k++){
+      const c=clubStrength(lg.id,k);
+      if(c<=st-4&&c>=Math.max(20,st-16)&&!(lg.id===s.club.league&&k===s.club.idx))pool.push({league:lg.id,idx:k,st:c});
+    }
+  }
+  if(!pool.length)return false;
+  pool.sort((a,b)=>b.st-a.st);
+  const c=pick(pool.slice(0,4));
+  s.club={league:c.league,idx:c.idx};
+  s.joinedSeason=s.season;
+  s.contract={years:1,wage:Math.max(0.01,((s.contract&&s.contract.wage)||0.05)*0.55),bonus:0,rel:0};
+  pushLog(s,LB2(()=>"نزلت درجة: وقعت مع "+clubName(c.league,c.idx)+" موسم واحد براتب أقل، مقابل دقايق أكتر.",()=>
+    "You dropped a level: one season at "+nm(c.league,c.idx)+" for less money and more minutes."),"good");
+  return true;
+}
+function resolveRetire(s,i){
+  if(i===0){
+    retireState(s,"choice");
+    s.pending={kind:"retired"};
+    return node(s);
+  }
+  if(i===2&&s.age>=30&&retireDropDown(s)){s.pending={kind:"period"};return node(s);}
+  s.retireAsked=s.season;
+  pushLog(s,LB2(()=>"قررت تكمل. قلت لنفسك: لسه فيه كورة ألعبها.",()=>"You decided to carry on. There is still football in you."),"info");
+  s.pending={kind:"period"};
+  return node(s);
 }
 function decisionNode(s){
   const d=DECISIONS.find(x=>x.id===s.pending.decisionId);
@@ -3035,6 +3127,12 @@ function selfAct(s,id){
    في وكيل، التأهيل لما يكون شايل إصابة أو لياقته على الأرض، والإعلام لما يبقى
    اسمه اتكبر. الخيار اللي مالوش لازمة بيختفي بدل ما يفضل معلّق قدامه. */
 const COND_GROUPS=[
+  /* الاعتزال مش حدث بيحصل للاعب — قرار بياخده هو، وبيظهر في لوحة الفترة من أي سن. */
+  {id:"exit",after:"disc",label:LB2(()=>"المسيرة",()=>"Your career"),legend:LB2(()=>"القرار اللي بيمشي في إيدك لوحدك",()=>"The one call that is yours alone"),
+   when:s=>!s.retired&&s.age>=20,
+   opts:[
+    {id:"ex1",label:LB2(()=>"أفكر في الاعتزال",()=>"Think about retiring"),sub:LB2(()=>"تشوف الصورة كلها قبل ما تقرر",()=>"You see the whole picture before deciding"),e:{},log:LB2(()=>"قعدت لوحدك تفكر في آخر المسيرة.",()=>"You sat alone and thought about the end of it.")}
+  ]},
   {id:"market",after:"disc",label:LB2(()=>"السوق",()=>"The market"),legend:LB2(()=>"عقدك قرّب يخلص — العروض بتيجي من هنا",()=>"Your deal is running out — offers come from here"),
    when:s=>!!(s.contract&&s.contract.years<=1),
    opts:[
@@ -3200,6 +3298,8 @@ function periodNode(s){
 function act(s,g,id){
   const grp=groupOf(s,g);if(!grp)return node(s);
   const o=grp.opts.find(x=>x.id===id);if(!o)return node(s);
+  /* كارت الاعتزال مش تصرف من تصرفات الفترة — سؤال بياخد وقته لوحده */
+  if(g==="exit"){s.pending={kind:"decideRetire"};return node(s);}
   s.usedGroups=s.usedGroups||{};
   if(s.usedGroups[g]||s.actionsLeft<=0)return node(s);
   s.usedGroups[g]=id;s.actionsLeft--;
@@ -4950,13 +5050,13 @@ function afterReport(s){
     s.pending={kind:"agent",repick:true};
     return;
   }
-  /* الاعتزال بعد ٣٥: قبل كده المسيرة بتخلص عند القمة، واللاعب لازم يعيش النزول.
-     الترتيب: النادي الكبير بيسيبك الأول، والسوق بينزلك، وبعدها الاعتزال. */
-  if((s.age>=35&&chance(.35))||(s.age>=37&&chance(.6))||(s.age>=39&&chance(.9))){retireState(s,"age");s.pending={kind:"retired"};return;}
+  /* الاعتزال مابقاش بيتفرض قبل ٤٠: النادي بيسيبك، السوق بينزلك، واللاعب
+     هو اللي بيقرر يقف (من كارت الاعتزال في لوحة الفترة). السن لوحده
+     بيقفل المسيرة عند ٤٠، ومفيش سن تاني بيعمل كده. */
+  if(s.age>=40){retireState(s,"age");s.pending={kind:"retired"};return;}
   const years=s.contract.years||0;
   if(years<=0){
     // عقد خلص
-    if((s.age>=36&&chance(.4))||(s.age>=38&&chance(.7))){retireState(s,"contract");s.pending={kind:"retired"};return;}
     /* من ٣٢ النادي مش بيجدد أوتوماتيك: كل سنة بتقل فرصة التجديد،
        ولو النادي قال لأ، اللاعب بينزل السوق وهو أكبر من إنه يطلع تاني. */
     const keepP=s.age<32?1:(s.age<=33?.25:(s.age<=34?.08:.02));
@@ -4976,11 +5076,10 @@ function afterReport(s){
     openOffers(s,false);
     if(s.pending.kind==="offers")return;
   }
-  if((s.age>=35&&chance(.45))||(s.age>=37&&chance(.8))){retireState(s,"age");s.pending={kind:"retired"};return;}
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
