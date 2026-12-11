@@ -5266,8 +5266,9 @@ function ntTourOpponent(s,comp,round,ed){
 }
 function ntTourScore(s,opp,gf,ga,st){
   // الدور مكتوب على النتيجة: "دور ١٦: مصر ٣ – ٢ غينيا" — مش رقم سايح
-  return LB2(()=>st+": "+ntNameOf(s,"ME")+" "+gf+" – "+ga+" "+ntNameOf(s,opp),
-             ()=>{const q=stageEn(st);return q.charAt(0).toUpperCase()+q.slice(1)+": "+ntNameEn(s,"ME")+" "+gf+" – "+ga+" "+ntNameEn(s,opp);});
+  // النتيجة لازم تتلف بـ LRI/PDI: في سطر عربي الأرقام العكسية بتتقلب بصريًا (١–٠ تظهر ٠–١)
+  return LB2(()=>st+": "+ntNameOf(s,"ME")+" "+LRI+gf+" – "+ga+PDI+" "+ntNameOf(s,opp),
+             ()=>{const q=stageEn(st);return q.charAt(0).toUpperCase()+q.slice(1)+": "+ntNameEn(s,"ME")+" "+LRI+gf+" – "+ga+PDI+" "+ntNameEn(s,opp);});
 }
 function ntTourStart(s,ed){
   const comp=ed.comp==="wc"?"كأس العالم":"كأس أمم إفريقيا";
