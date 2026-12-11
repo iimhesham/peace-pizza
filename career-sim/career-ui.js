@@ -404,7 +404,8 @@ function profileHTML(){
     ${hist?`<table class="cs-hist"><thead><tr><th>${esc(CS_T("profile.season"))}</th><th>${esc(CS_T("profile.club"))}</th><th>${esc(CS_T("profile.apps"))}</th><th>${esc(CS_T("profile.goals"))}</th><th>${esc(CS_T("profile.rating"))}</th></tr></thead><tbody>${hist}</tbody></table>`:""}
     ${(()=>{const h=CS.honours(s);
       const line=h.total?[h.club.length?CS.cnt(h.club.length,"trophy"):"",h.nat.length?CS.cnt(h.nat.length,"trophy"):"",h.awards.length?CS.cnt(h.awards.length,"award"):""].filter(Boolean).join(" · "):P("لسه فاضية","Empty so far");
-      return `<div style="margin-top:10px"><button class="cs-choice" id="csHonours" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("خزنة البطولات والجوايز","Honours"))}</span><span class="sub">${esc(line)}</span></span></button></div>`;})()}
+      return `<div style="margin-top:10px"><button class="cs-choice" id="csHonours" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("خزنة البطولات والجوايز","Honours"))}</span><span class="sub">${esc(line)}</span></span></button></div>
+      <div style="margin-top:6px"><button class="cs-choice" id="csSources" type="button"><span class="lbl"><span class="cs-ctitle">${esc(P("المصادر","Sources"))}</span><span class="sub">${esc(P("كل رقم عن العالم الحقيقي وجايبه منين","where every real-world number comes from"))}</span></span></button></div>`;})()}
     <div style="text-align:center;margin-top:10px"><button class="cs-restart" id="csRestart">${esc(CS_T("profile.restart"))}</button></div>`;
   return html;
 }
@@ -419,6 +420,51 @@ function profileModal(){
     if(c)c.onclick=()=>closeModal();
   });
 }
+/* شاشة المصادر: كل رقم عن العالم الحقيقي في اللعبة بيوصل من هنا لصفحته
+   بالظبط — مش لصفحة بحث. اللي لسه من غير مصدر بيتقال بالاسم والسبب،
+   ومش بيتخبّى. */
+function sourcesModal(){
+  const S=(typeof window!=="undefined"&&window.CS_SOURCES)||{};
+  const isEn=CS_LANG.get()==="en";
+  const ln=id=>{try{return CS.leagueName?CS.leagueName(id):id;}catch(e){return id;}};
+  /* الرابط ما يعديش من esc(): esc بتحط علامات اتجاه حوالين الأرقام (عشان
+     الأرقام في النص العربي)، وده بيكسر الـURL نفسه. هنا ترميز HTML بس. */
+  const urlAttr=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const link=u=>`<a href="${urlAttr(u)}" target="_blank" rel="noopener noreferrer" style="color:var(--pitch);text-decoration:underline;overflow-wrap:anywhere">${urlAttr(String(u).replace(/^https:\/\//,""))}</a>`;
+  const d=(t)=>`<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">${urlAttr(t)}</span>`;
+  const row=(title,backs,url,date,anchorTxt)=>`<div class="cs-line" style="margin-top:6px"><b>${esc(title)}</b>${backs?" · "+esc(backs):""}${date?" · "+d(date):""}
+    ${anchorTxt?`<div class="sub">${esc(anchorTxt)}</div>`:""}<div class="sub">${link(url)}</div></div>`;
+  const sec=(title,rows)=>rows.length?`<div class="cs-line" style="font-weight:800;margin-top:12px;border-top:1px solid var(--line);padding-top:8px">${esc(title)}</div>`+rows.join(""):"";
+  const BACKS={
+    league:isEn?"the league's name, country and club list, from its season page":"اسم الدوري وبلده وقايمة أنديته",
+    stadium:isEn?"the stadium and city table on the league page":"جدول الملاعب والمدن",
+    legend:isEn?"every legend's name, nationality and position":"اسم كل أسطورة وجنسيته ومركزه",
+    derby:isEn?"the two clubs in the derby":"الفريقين في الديربي"};
+  const ANCH={
+    league:isEn?"Shows on: the club card, the league table, the club list":"بيظهر في: كارت النادي وجدول الدوري وقايمة الأندية",
+    stadium:isEn?"Shows on: the stadium line in your match reports":"بيظهر في: اسم الملعب في تقارير ماتشاتك",
+    legend:isEn?"Shows on: the legend-before-you card":"بيظهر في: بطاقة الأسطورة اللي قبلك",
+    derby:isEn?"Shows on: the derby match in your season":"بيظهر في: ماتش الديربي في موسمك"};
+  const leagues=(S.LEAGUE_SETS||[]).map(e=>row(ln(e.league),(isEn?BACKS.league:e.backs),e.url,e.date,ANCH.league));
+  const stadiums=(S.STADIUM_SETS||[]).map(e=>row(ln(e.league),(isEn?BACKS.stadium:e.backs)+((e.count&&!isEn)?" · "+e.count+" ملعب":""),e.url,e.date,ANCH.stadium));
+  const legends=S.LEGEND_SRC?[row(isEn?"FIFA 100":"قايمة FIFA 100",(isEn?BACKS.legend:S.LEGEND_SRC.backs),S.LEGEND_SRC.url,S.LEGEND_SRC.date,ANCH.legend)]:[];
+  const derbies=(S.DERBIES||[]).map(e=>row((e.a||"")+" × "+(e.b||""),(isEn?BACKS.derby:e.backs),e.url,e.date,ANCH.derby));
+  const unv=(S.UNVERIFIED_CLUBS||[]).map(e=>`<div class="cs-line" style="margin-top:4px"><b>${esc(e.name||"")}</b> · ${esc(ln(e.league))}<div class="sub">${esc(isEn?"Not verified yet: the name is not on the league page as written, so the club is kept but flagged.":(e.why||""))}</div></div>`);
+  const pending=(S.PENDING||[]).map(e=>`<div class="cs-line" style="margin-top:4px">${esc(isEn?(e.count+" clubs still without a source: "+e.plan):(CS.cnt(e.count,"club")+" لسه من غير مصدر: "+e.plan))}</div>`);
+  const html=`<h3>${esc(P("المصادر","Sources"))}</h3>
+    <div style="display:flex;justify-content:flex-start"><button class="cs-selfbtn" id="csSrcClose" style="font-weight:800">${esc(P("تمام","Done"))}</button></div>
+    <p class="cs-hint">${esc(P("كل رقم في اللعبة عن العالم الحقيقي — دوري، نادي، ملعب، أسطورة، ديربي — له سطر هنا: الصفحة اللي اتحقق منها بالظبط، واللي الصفحة دي بتثبته، وتاريخ القراءة. اللي لسه من غير مصدر مكتوب بالاسم تحت.","Every real-world number in the game — a league, a club, a stadium, a legend, a derby — has a line here: the exact page it was checked against, what that page backs, and the date it was read. What is still unsourced is named at the bottom."))}</p>
+    ${sec(P("الدوريات والأندية","Leagues and clubs"),leagues)}
+    ${sec(P("الملاعب","Stadiums"),stadiums)}
+    ${sec(P("الأساطير","Legends"),legends)}
+    ${sec(P("الديربيات","Derbies"),derbies)}
+    ${sec(P("لسه من غير مصدر","Still without a source"),unv.concat(pending))}
+`;
+  openModal(html,box=>{
+    const c=box.querySelector("#csSrcClose");
+    if(c)c.onclick=()=>closeModal();
+  });
+}
 function renderProfile(){
   $("csProfileBody").innerHTML=profileHTML();
   bindProfile($("csProfileBody"));
@@ -426,6 +472,8 @@ function renderProfile(){
 function bindProfile(scope){
   const hb=scope.querySelector("#csHonours");
   if(hb)hb.onclick=()=>honoursModal();
+  const sbb=scope.querySelector("#csSources");
+  if(sbb)sbb.onclick=()=>sourcesModal();
   const rb=scope.querySelector("#csRestart");
   if(rb)rb.onclick=()=>{
     /* تأكيد جوه اللعبة، مش نافذة المتصفح — نفس شكل بوابة «مسيرة جديدة» */
@@ -764,12 +812,20 @@ function deltaChips(c){
   }).join("")+`</span>`;
 }
 function choiceList(choices,primaryAt){
-  return `<div class="cs-choices">`+choices.map((c,i)=>
+  /* لو الخيار شايل رقم خطر إصابة في الشيب، السطر اللي تحته مابيكررش نفس
+     الخطر — والعلامة بتوحّد (٪ عربي) عشان الصف ما يبقاش فيه شكلين. */
+  const once=c=>{
+    if(!c||c.riskPct==null)return c;
+    const cut=t=>String(t==null?"":t).split(" · ").filter(x=>!/خطر الإصابة|injury risk/i.test(x)).join(" · ");
+    const sub=(c.sub&&c.sub.__l)?{__l:[cut(c.sub.__l[0]).replace(/%/g,"٪"),cut(c.sub.__l[1])]}:(c.sub?cut(c.sub).replace(/%/g,"٪"):c.sub);
+    return Object.assign({},c,{sub});
+  };
+  return `<div class="cs-choices">`+choices.map((c0,i)=>{const c=once(c0);return (
     `<button class="cs-choice ${i===primaryAt?"primary":""}${c.short?" short":""}" data-i="${i}"><span class="lbl">`+
       `<span class="cs-ctitle">${esc(c.label)}${c.risk?` <span class="cs-risk">${esc(P("مخاطرة","risk"))}</span>`:""}${(c.riskPct!=null)?` <span class="cs-risk">${esc(P("خطر إصابة "+Math.round(c.riskPct*100)+"٪","injury risk "+Math.round(c.riskPct*100)+"%"))}</span>`:""}</span>`+
       `${deltaChips(c)}`+
       `${c.short?`<span class="sub cs-short">${esc(P("فلوسك مش مكفية — ناقص "+CS.money(c.short,false)+" (هتعمل نسخة أصغر)","Short "+CS.money(c.short,true)+" — you would do a smaller version"))}</span>`:""}`+
-    `</span></button>`).join("")+`</div>`;
+    `</span></button>`);}).join("")+`</div>`;
 }
 
 let offerIdx=0, lastOffersSig="";

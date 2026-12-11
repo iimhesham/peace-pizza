@@ -5174,7 +5174,7 @@ function ntTourNode(s){
   const t=s.ntTour;
   if(t.dec){
     return {kind:"nt",title:t.dec.title,sub:t.dec.text,lines:t.lines.slice(-4),
-      choices:t.dec.opts.map(o=>({label:o.label,sub:o.fx}))};
+      choices:t.dec.opts.map(o=>({label:o.label,sub:o.fx,riskPct:(typeof o.risk==="number"?o.risk:null)}))};
   }
   return {kind:"nt",title:t.title||LB2(()=>t.compEd,()=>compEnRaw(t.comp)+" "+t.ed),sub:t.sub||"",lines:t.lines.slice(-5),
     choices:[{label:LB2(()=>"كمّل",()=>"Continue")}]};
