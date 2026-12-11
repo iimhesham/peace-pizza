@@ -267,7 +267,10 @@ function renderFeed(){
 }
 
 /* زوج نص جاهز للرسم — esc() بيختار الفرع حسب اللغة */
-const P=(ar,en)=>({__l:[ar,en]});
+const P=(ar,en)=>({__l:[ar,en],
+  /* النص ده بيتحط أحيانًا في textContent على طول، فمحصلش يحوّل نفسه لـ"[object Object]" */
+  toString(){const i=(typeof CS_LANG!=="undefined"&&CS_LANG.get()==="en")?1:0;const t=stripMd(this.__l[i]);
+    return typeof CS_TX==="function"?CS_TX(t):t;}});
 
 /* ---------- ملف اللاعب ---------- */
 function renderProfile(){
