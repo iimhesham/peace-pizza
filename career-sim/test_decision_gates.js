@@ -67,6 +67,21 @@ if(derby){
   s.club={league:'egy_premier',idx:other};
   if(CS.decOpen(s,derby))note('the derby card fires for a club that is not in the derby');
 }
+
+/* ٤ — مفيش خيار بيكسب دايماً: خيار أحسن من التاني في كل حاجة = قرار مش قرار */
+{
+  const K=['m','t','f','r','k','$','h'];
+  for(const c of DEC){
+    const os=c.options.map(o=>o.d||{});
+    for(let i=0;i<os.length;i++)for(let j=0;j<os.length;j++){
+      if(i===j)continue;
+      let ge=true,gt=false;
+      for(const k of K){const a=os[i][k]||0,b=os[j][k]||0;if(a<b)ge=false;if(a>b)gt=true;}
+      if(ge&&gt)note('an option beats another option on every axis, so the choice is fake',c.id+' opt'+i+' > opt'+j);
+    }
+  }
+}
+
 console.log('cards scanned',DEC.length,'| gated cards checked:','d3 d13 d19 d25');
 console.log(bad.length?('FAIL '+bad.length):'decision gates: clean');
 bad.slice(0,12).forEach(x=>console.log(' -',x));
