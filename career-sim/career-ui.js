@@ -500,14 +500,25 @@ function showStories(){
   });
 }
 function showMarket(){
-  openModal(marketHtml(state)+`<div class="cs-sheet-footer"><button class="cs-big" id="csMarketBack">${esc(P("ارجع للفترة","Back to the period"))}</button></div>`,()=>{
+  /* طلب الانتقال انتقل هنا: مكانه الطبيعي مع الطرق التانية للانتقال، والكارت بقى أقصر */
+  const reqUsed=state.reqSeason===state.season;
+  const reqRow=`<div class="cs-choices" style="margin-top:8px"><button class="cs-choice" id="csReqFromMarket"${reqUsed?" disabled":""} style="${reqUsed?DIS:""}"><span class="lbl"><span class="cs-ctitle">${esc(P("طلب انتقال","Transfer request"))}</span><span class="sub">${esc(reqUsed?P("اتستخدم الموسم ده","Used this season"):P("متاح · بتفتح الشيت الأول وبعدها تقرر","Open · the sheet opens first, then you decide"))}</span></span></button></div>`;
+  openModal(marketHtml(state)+reqRow+`<div class="cs-sheet-footer"><button class="cs-big" id="csMarketBack">${esc(P("ارجع للفترة","Back to the period"))}</button></div>`,box=>{
     $("csMarketBack").onclick=()=>{closeModal();$("csMarketBtn").focus({preventScroll:true});};
+    const rq=box.querySelector("#csReqFromMarket");
+    if(rq&&!reqUsed)rq.onclick=()=>{closeModal();state.pending={kind:"req"};save();render();};
   });
 }
 
 /* ---------- القرارات في الشاشة ---------- */
 function renderPeriod(n){
   const box=$("csAction");
+  /* على شاشة قصيرة الكارت مش بيتقلّص: بيفضل بطوله الكامل، واللوج هو اللي بيتصغّر
+     لحد أدنى ارتفاعه ويفضل هو السكرول الوحيد. مفيش صف بيقع من تحت. */
+  {const compact=window.innerHeight<=720;
+   const f=$("csFeed");
+   if(f){f.style.maxHeight="";f.style.minHeight=compact?"48px":"";f.style.flex=compact?"1 1 48px":"";}
+   box.style.flex=compact?"0 0 auto":"";}
   const left=(state.selfLeft==null?CS.SELF_PER_PERIOD:state.selfLeft);
   const dev=CS.developmentPreview(state);
   const story=CS.storyPreview(state);
@@ -520,21 +531,26 @@ function renderPeriod(n){
               P("نافذة الشتا "+(state.period<2?"في الفترة 2":"عدّت"),"Winter window "+(state.period<2?"in period 2":"gone")),
               P("العروض بعد التقرير","Offers after the report")].join(" · ");
   box.innerHTML=
-    (needNow?`<div style="border-inline-start:3px solid var(--stamp);background:var(--paper-deep);padding:6px 8px;margin:0 0 6px;font-size:.72rem;font-weight:800;line-height:1.45">${esc(needNow)}</div>`:"")+
+    (()=>{const pips=n.groups.map(g=>`<i style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-inline-end:3px;vertical-align:middle;background:${g.used?"var(--pitch)":"transparent"};border:1px solid var(--pitch)"></i>`).join("");
+      return `<div style="display:flex;gap:6px;align-items:center;border-inline-start:3px solid var(--stamp);background:var(--paper-deep);padding:4px 7px;margin:0 0 5px;line-height:1.35"><span class="cs-pips" aria-label="${esc("قرارات الفترة")}" style="white-space:nowrap;flex:0 0 auto">${pips}</span><span style="font-size:.66rem;font-weight:800">${esc(needNow||P("كل حاجة الفترة دي اتاخدت","Everything for this period is done"))}</span></div>`;})()+
     /* نقط المجموعات: بدل نصين اسمهم «قرارات الفترة»، اللاعب بيشوف استخدم كام من كام */
-    `<div class="cs-dec-head"><span class="cs-pips" aria-label="${esc("قرارات الفترة")}" style="white-space:nowrap">${n.groups.map(g=>`<i style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-inline-end:3px;vertical-align:middle;background:${g.used?"var(--pitch)":"transparent"};border:1px solid var(--pitch)"></i>`).join("")}</span>
-       <span class="cs-mini">
+    `<div class="cs-dec-head"><span class="cs-mini">
          <button class="cs-selfbtn" id="csSelfBtn">${esc("اعملها بنفسك")} · ${left}</button>
          <button class="cs-selfbtn" id="csPostBtn">${esc("بوست")}</button>
          <button class="cs-selfbtn" id="csBuyBtn">${esc("اشتري")}</button>
          <button class="cs-selfbtn" id="csLifeBtn">${esc("حياتي")}</button>
        </span></div>`+
-    `<div class="cs-career-pair"><button class="cs-devbtn" id="csDevBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("خطة التطوير","Development"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(focusLabel(dev.focus))}</b></button><button class="cs-devbtn" id="csTacticsBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("دورك في الملعب","Tactical role"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tacticName(CS.tacticsPreview(state).role))}</b></button></div>`+
-    `<div class="cs-career-pair cs-context-pair">${(n.why&&!needNow)?`<div class="cs-why">${esc(n.why)}</div>`:"<span></span>"}<button class="cs-devbtn" id="csStoryBtn"${story.chapter?' style="border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset"':''}><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P("الصحافة والأوضة","Press & dressing room"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis${story.chapter?";color:var(--gold)":""}">${esc(story.chapter?"● "+P("قصة جديدة","New story"):P("السجل","Story record"))}</b></button></div>`+
+    /* تلات أزرار في سطر واحد بدل سطرين: الكارت لازم يخلص عند ٣٦٠×٦٤٠ من غير سكرول */
+    `<div class="cs-career-pair" style="grid-template-columns:1fr 1fr 1fr">
+       <button class="cs-devbtn" id="csDevBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6rem">${esc(P("التطوير","Development"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.62rem">${esc(focusLabel(dev.focus))}</b></button>
+       <button class="cs-devbtn" id="csTacticsBtn"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6rem">${esc(P("دورك","Role"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.62rem">${esc(tacticName(CS.tacticsPreview(state).role))}</b></button>
+       <button class="cs-devbtn" id="csStoryBtn"${story.chapter?' style="border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset"':''}><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6rem">${esc(P("الصحافة","Press"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.62rem${story.chapter?";color:var(--gold)":""}">${esc(story.chapter?"● "+P("قصة جديدة","New story"):P("السجل","Record"))}</b></button>
+     </div>`+
+
     (n.goalLine?`<div class="cs-why cs-goal" style="font-size:13px;font-weight:800;line-height:1.5;padding:6px 8px">${esc(n.goalLine)}</div>`:"")+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period decisions"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6rem;font-weight:600;color:var(--mut)">${esc(P("الانتقال: "+xfer,"Transfers: "+xfer))}</b></button></div>`+
     
-    `<div class="cs-career-pair"><button class="cs-devbtn" id="csLgTableBtn"><span>${esc(P("جدول الدوري","League table"))}</span><b>${esc(P("المركز ","Pos "))}${esc(String((CS.leagueTableRows(state)||{}).pos||""))}</b></button><button class="cs-devbtn" id="csReqBtn"${reqUsed?" disabled":""} style="${reqUsed?DIS:""}"><span>${esc(P("طلب انتقال","Transfer request"))}</span><b style="white-space:nowrap;font-size:.6rem;font-weight:700">${esc(reqUsed?P("اتستخدم الموسم ده","Used this season"):P("متاح","Open"))}</b></button></div>`+
+    `<div class="cs-career-pair"><button class="cs-devbtn" id="csLgTableBtn"><span>${esc(P("جدول الدوري","League table"))}</span><b>${esc(P("المركز ","Pos "))}${esc(String((CS.leagueTableRows(state)||{}).pos||""))}</b></button></div>`+
     `<div id="csLgTableHost" class="cs-lgt"></div>`;
   $("csBoardBtn").onclick=()=>periodBoardModal();
   const ltb=$("csLgTableBtn");if(ltb)ltb.onclick=()=>lgTableInline();
