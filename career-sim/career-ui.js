@@ -422,6 +422,7 @@ function renderPeriod(n){
        </span></div>`+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csDevBtn"><span>${esc(P("خطة التطوير","Development"))}</span><b>${esc(focusLabel(dev.focus))}</b></button><button class="cs-devbtn" id="csTacticsBtn"><span>${esc(P("دورك في الملعب","Tactical role"))}</span><b>${esc(tacticName(CS.tacticsPreview(state).role))}</b></button></div>`+
     `<div class="cs-career-pair cs-context-pair">${n.why?`<div class="cs-why">${esc(n.why)}</div>`:"<span></span>"}<button class="cs-devbtn" id="csStoryBtn"><span>${esc(P("الصحافة والأوضة","Press & dressing room"))}</span><b>${esc(story.chapter?P("قصة مفتوحة","New story"):P("السجل","Story record"))}</b></button></div>`+
+    (n.goalLine?`<div class="cs-why cs-goal">${esc(n.goalLine)}</div>`:"")+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csBoardBtn"><span>${esc(P("قرارات الفترة","Period board"))}</span><b>${n.actionsLeft} ${esc(P("متاح", "left"))}</b></button><button class="cs-devbtn" id="csMarketBtn"><span>${esc(P("السوق والوعود","Market & promises"))}</span><b aria-hidden="true">${CS_LANG.get()==="en"?"›":"‹"}</b></button></div>`+
     `<div class="cs-career-pair"><button class="cs-devbtn" id="csLgTableBtn"><span>${esc(P("جدول الدوري","League table"))}</span><b>${esc(P("المركز ","Pos "))}${esc(String((CS.leagueTableRows(state)||{}).pos||""))}</b></button><span></span></div>`+
     `<div id="csLgTableHost" class="cs-lgt"></div>`;

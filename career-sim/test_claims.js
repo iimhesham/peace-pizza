@@ -76,6 +76,8 @@ for(const {d,min,max} of AGE_CARDS){
   const mk=age=>stateAt(age,{league:lg,stay:t.minStay||3,years:t.maxYears==null?2:0,nt:!!t.needNt,apps:t.minApps||30});
   const s=mk(min);
   if(t.minStay) s.joinedSeason=s.season-t.minStay;
+  /* كارت مربوطة بهدف الموسم: بنحط الهدف عشان اللي بيتقاس هو شرط السن مش الهدف */
+  if(t.goal)s.goal={id:t.goal[0],t:{__l:['x','x']}};
   /* بطاقة المنتخب: بنتأكد إن الشرط شغّال من الناحية التانية (مش في المنتخب = مقفولة)،
      لأن اختيار المنتخب بيعتمد على قراءة الفريق الوطني مش على حالة مصطنعة */
   if(t.needNt){
@@ -99,6 +101,7 @@ for(const {d,min,max} of AGE_CARDS){
   if(t.minStay)low.joinedSeason=low.season-t.minStay;
   const high=mk(max+1);
   if(t.minStay)high.joinedSeason=high.season-t.minStay;
+  if(t.goal){low.goal={id:t.goal[0],t:{__l:['x','x']}};high.goal={id:t.goal[0],t:{__l:['x','x']}};}
   if(CS.decOpen(low,d))note('a card opens one year before the age it states',d.id+' at '+(min-1));
   if(CS.decOpen(high,d))note('a card opens one year after the age it states',d.id+' at '+(max+1));
 }

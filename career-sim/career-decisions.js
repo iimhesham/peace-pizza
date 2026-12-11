@@ -1879,7 +1879,8 @@ const decisions=[
    "where": "any",
    "need": "nt",
    "chance": 1.0,
-   "once": true
+   "once": true,
+   "goal": ["nt"],
   }
  },
  {
@@ -6213,7 +6214,8 @@ const decisions=[
    "where": "any",
    "need": "",
    "chance": 0.4,
-   "once": true
+   "once": true,
+   "goal": ["survive"],
   }
  },
  {
@@ -6303,7 +6305,8 @@ const decisions=[
    "where": "any",
    "need": "",
    "chance": 0.4,
-   "once": true
+   "once": true,
+   "goal": ["cup"],
   }
  },
  {
@@ -7622,7 +7625,8 @@ const decisions=[
   "where": "any",
   "need": "",
   "chance": 1.0,
-  "once": true
+  "once": true,
+  "goal": ["title"],
  }
 },
 {
