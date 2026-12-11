@@ -600,8 +600,14 @@ function ballotHtml(b){
 }
 function modalFor(n){
   const r=modalForCard(n);
-  /* شرح أول مرة: سطر واحد تحت الكارت، وبيختفي بعد أول ظهور */
-  if(r&&n&&n.guide)r.html+=`<p class="cs-guide"><span class="sub">${esc(n.guide)}</span></p>`;
+  /* شرح أول مرة: سطر واحد **فوق الاختيارات** (تحت النص) — تحتها كان بيتغطى
+     بحافة الكارت وبيلخبط الترتيب. وبيختفي بعد أول ظهور. */
+  if(r&&n&&n.guide){
+    const g=`<p class="cs-guide"><span class="sub">${esc(n.guide)}</span></p>`;
+    r.html=r.html.indexOf('<div class="cs-choices">')>=0
+      ? r.html.replace('<div class="cs-choices">',g+'<div class="cs-choices">')
+      : r.html+g;
+  }
   return r;
 }
 function modalForCard(n){
