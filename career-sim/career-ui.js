@@ -375,6 +375,8 @@ function profileHTML(){
     ${s.rival?`<div class="cs-line">${esc(P("منافسك في المركز","Positional rival"))}: ${esc(P(s.rival.name[0],s.rival.name[1]))} · ${esc(P("التقييم","Rating"))} ${s.rival.rating.toFixed(1)}</div>`:""}
     <div class="cs-line">${[CS_T("profile.exp",{n:Math.round(s.exp)}),CS_T("profile.mental",{n:Math.round(s.mental)}),CS_T("profile.prof",{n:Math.round(s.prof)}),CS_T("profile.edu",{n:Math.round(s.edu)})].map(esc).join(" · ")}</div>
     <div class="cs-line">${langs||esc(P("لغات: —","Languages: —"))}</div>
+    ${(()=>{const pd=(s.delayed||[]).filter(x=>x.at>s.season);
+      return pd.length?`<div class="cs-line">${esc(P("قرارات لسه بترجع:","Decisions still coming back:"))} ${esc(pd.map(x=>P(x.title,x.titleEn||x.title)+" · "+P("موسم","season ")+x.at).join(" · "))}</div>`:"";})()}
     ${hist?`<table class="cs-hist"><thead><tr><th>${esc(CS_T("profile.season"))}</th><th>${esc(CS_T("profile.club"))}</th><th>${esc(CS_T("profile.apps"))}</th><th>${esc(CS_T("profile.goals"))}</th><th>${esc(CS_T("profile.rating"))}</th></tr></thead><tbody>${hist}</tbody></table>`:""}
     ${(()=>{const h=CS.honours(s);
       const line=h.total?[h.club.length?CS.cnt(h.club.length,"trophy"):"",h.nat.length?CS.cnt(h.nat.length,"trophy"):"",h.awards.length?CS.cnt(h.awards.length,"award"):""].filter(Boolean).join(" · "):P("لسه فاضية","Empty so far");
@@ -435,10 +437,22 @@ function focusLabel(id){
   const f=CS.DEV_FOCUS[id]||CS.DEV_FOCUS.club;
   return P(f.ar,f.en);
 }
+/* إيه اللي الخطة دي بتشتغل عليه فعلًا — من نفس داتا المحرك، مش وعد بأرقام
+   (المكسب الفعلي بيتحسب بالسن واللياقة والسقف، فمش رقم ثابت). */
+function focusTargets(id,f){
+  if(id==="recovery")return P("لياقة أعلى وخطر إصابة أقل · مفيش مكسب مهارة","More fitness, less injury risk · no skill gain");
+  if(id==="club")return P("مفيش زيادة من الخطة","No extra from the plan");
+  let names;
+  if(id==="role"){const w=CS.POSITIONS[state.pos].attrs;names=Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0,2);}
+  else names=Object.keys(f.attrs||{});
+  const list=names.map(k=>P(CS.ATTR_NAMES[k],CS.ATTR_EN[k])).join(" · ");
+  const load=f.load?(f.load>0?" · "+P("حمل +"+f.load,"load +"+f.load):" · "+P("حمل −"+Math.abs(f.load),"load −"+Math.abs(f.load))):"";
+  return P("بيشتغل على: ","Works on: ")+list+load;
+}
 function developmentModal(){
   const p=CS.developmentPreview(state);
   const trainerCosts=P(CS.money(p.cost,false),CS.money(p.cost,true));
-  const rows=Object.entries(CS.DEV_FOCUS).map(([id,f])=>`<button class="cs-choice${id===p.focus?" primary":""}" data-focus="${id}" aria-pressed="${id===p.focus}" ${p.locked||p.changed||id===p.focus?"disabled":""} style="${p.locked||p.changed?DIS:""}><span class="lbl"><span class="cs-ctitle">${esc(focusLabel(id))}</span><span class="sub">${esc(P(f.arHint,f.enHint))}</span></span></button>`).join("");
+  const rows=Object.entries(CS.DEV_FOCUS).map(([id,f])=>`<button class="cs-choice${id===p.focus?" primary":""}" data-focus="${id}" aria-pressed="${id===p.focus}" ${p.locked||p.changed||id===p.focus?"disabled":""} style="${p.locked||p.changed?DIS:""}><span class="lbl"><span class="cs-ctitle">${esc(focusLabel(id))}</span><span class="sub">${esc(P(f.arHint,f.enHint))} · ${esc(focusTargets(id,f))}</span></span></button>`).join("");
   const help=p.locked?P("خطة الفترة دي مقفولة — اختيارك اتسجل، وتقدر تغيّره أول الفترة الجاية.","Your focus is locked for this period — it is set, and you can change it at the start of the next one."):(p.changed?P("اختيارك اتسجل. تقدر تغيّره الفترة الجاية.","Focus set. You can change it next period."):P("اختار خطة للفترة. هتفضل مكملة لحد ما تغيّرها.","Set a focus for this period. It stays until you change it."));
   const coach=CS.managerRead(state);
   const trainer=P("مدرب خاص", "Personal trainer");
@@ -927,7 +941,9 @@ function modalForCard(n){
   if(n.kind==="report"){
     const st=n.stats||{};
     return {html:`<h3>${esc(n.title)}</h3><div class="cs-report">`+
-      (n.lines||[]).map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`+
+      (n.lines||[]).map(l=>`<div>${esc(l)}</div>`).join("")+
+      (()=>{const pd=(state.delayed||[]).filter(x=>x.at>state.season);
+        return pd.length?`<div><b>${esc(P("لسه بيرجع:","Still coming back:"))}</b> ${esc(pd.map(x=>P(x.title,x.titleEn||x.title)+" · "+P("موسم","season ")+x.at).join(" · "))}</div>`:"";})()+`</div>`+
       (st.apps!=null?`<div class="cs-stats">
         <div><b>${st.apps}</b><span>${esc("المباريات")}</span></div>
         <div><b>${st.goals}</b><span>${esc("الأهداف")}</span></div>
@@ -1170,7 +1186,14 @@ function lifeModal(){
   rows.push({id:"friends",label:P("اخرج مع صحابك","Go out with your friends"),sub:P("سعادة تزيد · طاقة تنقص","More happiness · less fitness")});
   rows.push({id:"charity",label:P("اتبرع لجمعية","Donate to a charity"),blocked:s.money<0.1?P("محتاج "+CS.money(0.1,false),"Needs "+CS.money(0.1,true)):null,sub:P("سمعة تزيد · فلوس تنقص","More reputation · less money")});
   rows.push({id:"party",label:P("حفلة في بيتك","Party at your place"),sub:P("شهرة وسعادة · انضباط ينقص","Fame and happiness · less discipline")});
-  const html=`<h3>${esc(P("حياتك","Your life"))}</h3>`+personalTabs("life")+`
+  /* الداخل والخارج بنفس أرقام المحرك: المرتب بيوصل ٧٠٪ منه، ومصاريف الحياة
+     ٣٥٪ من المرتب + الالتزامات + الولاد. لو الصافي بالسالب ده اللي بيحصل فعلًا. */
+  const wage=(s.contract&&s.contract.wage)||0.05;
+  const living=Math.max(0.004,wage*0.35)+(s.upkeep||0)+((s.kids||[]).length*0.02);
+  const net=wage*0.7-living;
+  const bal=`<p class="cs-hint" style="margin-top:2px">${esc(P("في الموسم: داخل ","A season: in "))+esc(CS.money(wage*0.7,false))+esc(P(" · خارج "," · out "))+esc(CS.money(living,false))+esc(P(" · الصافي "," · net "))+(net<0?"−":"+")+esc(CS.money(Math.abs(net),false))}</p>`+
+    (net<0?`<p class="cs-hint">${esc(P("الصافي بالسالب: الرصيد بينزل كل موسم، وأول ما يوصل الصفر أغلى حاجة بتصرف بتتباع بنص تمنها.","The net is negative: the balance drops every season, and when it hits zero the most expensive thing you keep is sold at half price."))}</p>`:"");
+  const html=`<h3>${esc(P("حياتك","Your life"))}</h3>`+personalTabs("life")+bal+`
     <p class="cs-hint">${s.partner?esc(P(s.partner.married?"متجوز ":"مرتبط بـ",s.partner.married?"Married to ":"With "))+esc(P(s.partner.name,s.partner.nameEn||s.partner.name)):esc(P("من غير شريك","Single"))} · ${esc(kc===1?P("عيل واحد","1 kid"):(kc===2?P("عيلين","2 kids"):P(kc+" عيل",kc+" kids")))}</p>`+
     `<p><b>${esc(P("التزام مستمر","Standing commitment"))}</b> · ${esc(P("بيفضل لحد ما تغيّره","Continues until you change it"))}</p><div class="cs-choices" style="${compactGrid()}">${plans}</div>`+
     `<p class="cs-sheet-section"><b>${esc(P("حاجات تعملها دلوقتي","Things to do now"))}</b></p><div class="cs-choices" style="${compactGrid()}">`+rows.map(r=>
