@@ -1790,6 +1790,26 @@ const SOURCED={
     picks:[['stay','أفضل وأستنى','Stay and wait','مكانك في خطر، ومفيش ضمان','Your place is at risk, with no promise',{trust:1,morale:-1}],
            ['leave','أطلب الخروج قبل ما الباب يقفل','Ask out before the window shuts','أسرع، ونادي أقل','Faster, a smaller club',{rep:.5,room:-1}],
            ['help','أوافق على تأجيل مستحقاتي','Agree to defer what I am owed','النادي بيفضل واقف، وفلوسك بتتأخر','The club stands, your money waits',{trust:3,morale:-2}]]},
+  /* ألمانيا: قاعدة 50+1 — العضويات لازم تمسك ٥٠٪ + صوت من حقوق التصويت،
+     فالنادي مش ملك مستثمر. (bundesliga.com FAQ) */
+  members:{country:"DE",
+    src:"https://www.bundesliga.com/en/faq/what-are-the-rules-and-regulations-of-soccer/50-1-fifty-plus-one-german-football-soccer-rule-explained-ownership-22832",
+    title:["الأعضاء عندهم الكلمة","The members have the say"],
+    desc:["مجلس أعضاء ناديك بيصوّت على بند جديد في تذاكر المدرجات، والإدارة عايزة اللاعيبة تدعمها علنًا. في ألمانيا العضويات هي اللي ماسكة الأغلبية، مش المستثمر.",
+      "Your club's members' assembly is voting on a new ticket clause, and the board wants the players to back it publicly. In Germany the members hold the majority, not an investor."],
+    picks:[['with','أقف مع الأعضاء','Stand with the members','غرفة الملابس والجمهور معاك، والإدارة مش مبسوطة','Dressing room and fans with you, board less so',{room:8,fame:1,morale:2}],
+           ['quiet','أفضل ساكت وألعب','Stay out of it and play','مفيش وجع دماغ، ومفيش رصيد جديد','No trouble, no new credit',{morale:1}],
+           ['board','أدعم الإدارة','Back the board','علاقة أحسن مع الإدارة، والجمهور بياخد باله','Better board relations, the fans notice',{rep:1.5,trust:2,room:-5}]]},
+  /* إسبانيا: المادة ١٦ من المرسوم الملكي 1006/1985 — اللاعب يقدر يفسخ
+     العقد بتعويض، والبند هو اللي بيحدد الرقم (مش شرط قانوني إنه موجود). */
+  clause:{country:"ES",
+    src:"https://www.football-legal.com/content/the-legal-nature-of-buy-out-clauses-in-spain-revisited",
+    title:["بند الجزاء في عقدك","The buy-out clause in your deal"],
+    desc:["عقدك في إسبانيا فيه بند جزاء، والنادي عايز يرفع الرقم. القانون هنا بيسمح لك تفسخ العقد بتعويض، والبند هو اللي بيحدد التعويض ده — مش شرط قانوني إنه موجود، بس كل العقود فيها.",
+      "Your Spanish contract carries a buy-out clause and the club wants the number higher. Spanish law lets you end the deal by paying compensation, and the clause is what sets that number — it is not legally required, but every contract has one."],
+    picks:[['raise','أوافق على رفع البند','Let them raise it','أمان أكتر عند النادي، وباب الخروج يبقى أصعب','More security at the club, a harder door out',{trust:2,morale:1}],
+           ['keep','أرفض — البند يفضل زي ما هو','Refuse, keep the clause where it is','طريق أسهل للخروج، والنادي بيحس إنك بتحسبها','An easier exit, and the club notices you are counting',{rep:.5}],
+           ['agent','أسيبها للوكيل','Leave it to the agent','الوكيل بياخد قراره، وممكن يبيعك','The agent decides, and he may sell you',{room:-1}]]},
   /* بلجيكا: بعد ٣٤ جولة النقاط بتتقسم على اتنين، وأول ٤ بيلعبوا پلاي-أوف
      البطولة و٥-٨ پلاي-أوف أوروبا. */
   halved:{country:"BE",
@@ -1853,6 +1873,8 @@ function storyWatch(s,h){
       tpo:()=>s.age<=24&&h.apps>=8,
       dncg:()=>h.apps>=12,
       state:()=>h.apps>=10,
+      members:()=>s.age>=19&&h.apps>=12,
+      clause:()=>(s.contract.years||0)<=2&&(s.contract.wage||0)>0.2,
       halved:()=>h.apps>=14,
       cupo:()=>nonEU&&h.apps>=10
     };

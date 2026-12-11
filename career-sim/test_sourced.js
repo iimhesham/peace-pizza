@@ -10,6 +10,9 @@ const S=CS.SOURCED||{};
 const notes=fs.readFileSync(path.join(__dirname,'NOTES.md'),'utf8');
 
 if(!Object.keys(S).length)problems.push('no sourced stories');
+/* القصص اللي اتأكدت مرة ما ينفعش تختفي في إعادة كتابة — العدد أقل = قصة ضاعت */
+const MIN_STORIES=12;
+if(Object.keys(S).length<MIN_STORIES)problems.push('a sourced story went missing: '+Object.keys(S).length+' of at least '+MIN_STORIES);
 for(const id of Object.keys(S)){
   const d=S[id];
   if(!d.country||d.country.length!==2)problems.push(id+': missing country');
