@@ -3068,6 +3068,8 @@ function decOpen(s,d){
   /* v197: كارت بيتكلم عن مصر بالاسم (الأهلي، رمضان) ماينفعش يطلع لغير المصري،
      وكارت الديربي ماينفعش يطلع لنادي مش طرف فيه */
   if(t.nat&&t.nat.indexOf(s.nat)<0)return false;
+  /* كارت هدفه حاجة معينة (هبوط/كأس/لقب/منتخب) مايطلعش غير في موسم الهدف ده */
+  if(t.goal&&t.goal.indexOf(goalId(s))<0)return false;
   if(t.clubs&&!clubAliases(s.club.league,s.club.idx).some(n=>t.clubs.indexOf(n)>=0))return false;
   // العيلة: البوابة بتقرا الحالة نفسها، ومفيش قرارين بيت ورا بعض
   if(!familyGate(s,t.need))return false;
@@ -3092,6 +3094,10 @@ function pickDecision(s){
   if(!pool.length)return null;
   const ok=pool.filter(d=>chance((d.trig&&d.trig.chance)||1));
   if(!ok.length)return null;
+  /* الكروت اللي حوالين هدف الموسم بتتقري الأول — الهدف بيغيّر شكل السنة */
+  const g=goalId(s);
+  const near=g?ok.filter(d=>d.trig&&d.trig.goal&&d.trig.goal.indexOf(g)>=0):[];
+  if(near.length&&chance(.45))return pick(near);
   return pick(ok);
 }
 const DEC_LABELS={m:"دقائق",t:"ثقة المدرب",f:"لياقة",r:"سمعة",k:"سوق","$":"فلوس",h:"سعادة"};
@@ -3503,7 +3509,8 @@ function periodNode(s){
     if(!whyAr.length){whyAr.push("الفريق بيلعب كل أسبوع وكل ماتش فرصة");whyEn.push("the team plays every week and every match is a chance");}
   }
   const why=LB2(()=>"الفترة دي: "+whyAr.slice(0,2).join(" · ")+".",()=>"This period: "+whyEn.slice(0,2).join(" · ")+".");
-  return {kind:"period",why,title:"فترة "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" — "+t,
+  const goalLine=s.goal?LB2(()=>"هدف الموسم: "+s.goal.t.__l[0],()=>"Season goal: "+s.goal.t.__l[1]):null;
+  return {kind:"period",why,goalLine,title:"فترة "+s.season+"/"+((s.season+1)%100).toString().padStart(2,"0")+" — "+t,
     sub:"عندك "+s.actionsLeft+" قرارات في الفترة دي. اختار من المجموعات وكل قرار بيبان تأثيره على طول.",
     groups,actionsLeft:s.actionsLeft,
     big:LB2(()=>(s.period===1)?"خلاص، الفترة اللي بعدها":"كمّل للموسم الجاي",()=>
@@ -3789,6 +3796,84 @@ function resolveMoment(s,i){
   endSeason(s);return node(s);
 }
 
+/* ---------- هدف الموسم ----------
+   هدف واحد بيتعرض أول الموسم وبيتحاسب في تقرير آخره. مش مكافأة ومش وعد:
+   هو اللي اللاعب بيلعب عليه السنة دي، والكروت اللي حواليه بتتقري أكتر. */
+function goalId(s){return (s.goal&&s.goal.id)||null;}
+function mkGoal(ar,en,kind,target){
+  return {kind,target,
+    t:LB2(()=>ar,()=>en),
+    startLine:LB2(()=>"هدف الموسم: "+ar+".",()=>"Season goal: "+en+"."),
+    okLine:LB2(()=>"هدف الموسم: "+ar+" — تحقق.",()=>"Season goal: "+en+" — done."),
+    noLine:LB2(()=>"هدف الموسم: "+ar+" — ماوصلش.",()=>"Season goal: "+en+" — missed.")};
+}
+function seasonGoalText(s,id,size){
+  switch(id){
+    case "debut":return mkGoal("تلعب ٨ ماتشات مع الفريق الأول","play 8 first-team matches","apps",8);
+    case "survive":return mkGoal("النادي يفضل في الدوري","keep the club up","pos",size-3);
+    case "top_half":return mkGoal("تخلص في نص الجدول أو أحسن","finish in the top half","pos",Math.ceil(size/2));
+    case "europe":return mkGoal("توصّل النادي للمشاركة الأوروبية","get the club into Europe","pos",6);
+    case "title":return mkGoal("تاخد لقب الدوري","win the league","pos",1);
+    case "cup":return mkGoal("تاخد الكأس","win the cup","cup",1);
+    case "goals":return mkGoal("تسجل ١٠ أهداف","score 10 goals","goals",10);
+    case "minutes":return mkGoal("تلعب ٢٠ ماتش في الموسم","play 20 matches this season","apps",20);
+    case "nt":return mkGoal("تاخد أول مشاركة مع المنتخب","win your first senior cap","caps",1);
+    case "learn":return mkGoal("تتعلم لغة البلد وتتكلم مع زمايلك","learn the language and talk to your teammates","lang",1);
+  }
+  return null;
+}
+function seasonGoalPick(s){
+  const cc=clubCountry(s.club.league);
+  const st=clubStrength(s.club.league,s.club.idx);
+  const lg=leagueById(s.club.league);
+  const size=(lg&&lg.clubs.length)||20;
+  const cands=[];
+  if(s.academy)cands.push("debut","debut");
+  else{
+    if(st<42)cands.push("survive","survive");
+    else if(st<58)cands.push("top_half","top_half");
+    else if(st<74)cands.push("europe","europe");
+    else cands.push("title","title");
+    if(cupName(s.club.league))cands.push("cup");
+    if(["ST","W","AM"].indexOf(s.pos)>=0&&s.age>=18)cands.push("goals");
+    if(s.age<=23)cands.push("minutes");
+    if(!ntInSquad(s)&&s.age>=18&&(s.rep||0)>=18)cands.push("nt");
+    const lng=(CO[cc]||{}).lang;
+    if(lng&&lng!=="ar"&&!((s.langs||{})[lng]>0))cands.push("learn");
+  }
+  if(!cands.length)return null;
+  const id=cands[Math.floor(Math.random()*cands.length)];
+  const g=seasonGoalText(s,id,size);
+  if(!g)return null;
+  g.id=id;g.met=null;g.season=s.season;
+  return g;
+}
+/* الهدف بيتقاس من نتايج الموسم اللي اتلعبت فعلاً — مش من رقم مخزّن */
+function seasonGoalMet(g,c){
+  if(!g)return null;
+  switch(g.kind){
+    case "pos":return c.pos<=g.target;
+    case "apps":return (c.apps||0)>=g.target;
+    case "goals":return (c.goals||0)>=g.target;
+    case "cup":return (c.trophy||[]).some(t=>t===cupName(c.league));
+    case "caps":return (c.caps||0)>(c.capsBefore||0);
+    case "lang":return (c.lang||0)>0;
+  }
+  return null;
+}
+function seasonGoalResult(s,c){
+  const g=s.goal;
+  if(!g)return null;
+  const met=seasonGoalMet(g,c);
+  if(met==null)return null;
+  g.met=!!met;
+  s.goalResult={id:g.id,met:g.met,season:s.season};
+  /* الوزن صغير ومقصود: الهدف بيوجه الموسم، مش بيحسم المسيرة */
+  if(met){s.morale=clamp(s.morale+5,5,95);s.rep=clamp(s.rep+.6,0,100);s.fame=clamp(s.fame+.4,0,100);}
+  else s.morale=clamp(s.morale-4,5,95);
+  return met?g.okLine:g.noLine;
+}
+
 function startSeason(s){
   s.phase="season";
   delete s.askingPrice;
@@ -3796,6 +3881,8 @@ function startSeason(s){
   s.period=1;s.actionsLeft=3;s.usedGroups={};s.selfLeft=SELF_PER_PERIOD;
   s.squadNeed=R(.15,.95);
   s.pending={kind:"period"};
+  s.goal=seasonGoalPick(s);
+  if(s.goal&&s.goal.startLine)pushLog(s,s.goal.startLine,"season");
   marketWatch(s);
 }
 
@@ -4029,6 +4116,7 @@ function endSeason(s){
   const aw=awardsCheck(s,{goals,apps,rating,pos,cont:cont});
 
   // المنتخب
+  const capsBefore=(s.nt&&s.nt.caps)||0;
   const nt=nationCheck(s,{apps,goals,assists,rating});
   const promiseLines=reviewPromises(s,playedClub,apps,injC);
 
@@ -4209,6 +4297,12 @@ function endSeason(s){
   if(dFame)dParts.push(LB2(()=>"الشهرة "+(dFame>0?"زادت ":"قلّت ")+Math.abs(dFame),()=>"Fame "+(dFame>0?"up ":"down ")+Math.abs(dFame)));
   dParts.push(LB2(()=>"مرتبك "+money(wage,false)+" في السنة",()=>"Your wage "+money(wage,true)+" a year"));
   lines.push(LB2(()=>dParts.map(x=>x.__l?x.__l[0]:x).join(" · "),()=>dParts.map(x=>x.__l?x.__l[1]:x).join(" · ")));
+  {
+    const cc=clubCountry(playedClub.league),lng=(CO[cc]||{}).lang;
+    const goalLine=seasonGoalResult(s,{pos,size:leagueSize,league:playedClub.league,trophy,apps,goals,
+      caps:(s.nt&&s.nt.caps)||0,capsBefore,lang:lng?((s.langs||{})[lng]||0):1});
+    if(goalLine)lines.splice(0,0,goalLine);
+  }
   pushLog(s,LB2(()=>"— موسم "+seasonPair(s)+" · "+clubLabel(s)+" —",()=>"— "+seasonPair(s)+" season · "+clubLabel(s)+" —"),"season");
   ticker(s);
   /* اللي اللعبة اتعلمته منه — بيتقال في تقرير الموسم نفسه، بلغتين */
@@ -5308,7 +5402,7 @@ function afterReport(s){
 }
 
 const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
-  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
+  POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,worldField,worldCandidateSeason,ballotCriteria,runBallot,ballotLine,ballotBlock,BALLOT_JURY,BALLOT_VOTERS,BALLOT_SHORTLIST,BALLOT_FIELD,BALLOT_POOL,
