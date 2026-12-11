@@ -375,6 +375,30 @@ function profileHTML(){
     ${s.rival?`<div class="cs-line">${esc(P("منافسك في المركز","Positional rival"))}: ${esc(P(s.rival.name[0],s.rival.name[1]))} · ${esc(P("التقييم","Rating"))} ${s.rival.rating.toFixed(1)}</div>`:""}
     <div class="cs-line">${[CS_T("profile.exp",{n:Math.round(s.exp)}),CS_T("profile.mental",{n:Math.round(s.mental)}),CS_T("profile.prof",{n:Math.round(s.prof)}),CS_T("profile.edu",{n:Math.round(s.edu)})].map(esc).join(" · ")}</div>
     <div class="cs-line">${langs||esc(P("لغات: —","Languages: —"))}</div>
+    ${(()=>{
+      /* الأرقام المخفية: كل بار في الهيدر بيعمل إيه في الفترة الجاية، بنفس
+         معادلات المحرك. اللياقة بتضرب جاهزية التطوير، والوكيل بينزل لوحده،
+         واللغة بتضرب مستواك في بلد النادي. */
+      const out=[];
+      const ready=Math.max(.15,Math.min(1,(s.energy-20)/62))*(1-.55*Math.min(1,Math.max(0,s.injuryRisk||0)));
+      out.push(`<div class="cs-line">${bar(P("اللياقة","Fitness"),s.energy)} <span class="sub">${esc(P("الفترة الجاية: التطوير بياخد ×"+ready.toFixed(2)+" من شغله","Next period: development takes ×"+ready.toFixed(2)+" of its work"))}${s.energy<15?" · "+esc(P("مفيش دقايق ولا قرارات تحت ١٥","no minutes and no decisions under 15")):""}</span></div>`);
+      if(s.agent){
+        const rel=Math.round(Number(s.agent.rel)||0);
+        out.push(`<div class="cs-line">${bar(P("الوكيل","Agent"),rel)} <span class="sub">${esc(P("بينزل ٢ كل موسم لو مفيش تواصل","drops 2 a season without contact"))}${rel<45?" · "+esc(P("بدأ يحس إنك مش سامعه","he has started to feel you don't listen")):""}</span></div>`);
+      }else{
+        out.push(`<div class="cs-line">${esc(P("من غير وكيل — مفيش حد بيسوقك للعروض","No agent — nobody is selling you to clubs"))}</div>`);
+      }
+      const need=CS.langNeed?CS.langNeed(s):null;
+      if(need){
+        const lv=Math.round(s.langs[need]||0);
+        const f=CS.langFactor?CS.langFactor(s):1;
+        const pct=Math.round((f-1)*100);
+        const nmA=(CS.LANG_AR&&CS.LANG_AR[need])||need, nmE=CS.langEn?CS.langEn(need):need;
+        const eff=pct===0?P("مفيش فرق على مستواك","no effect on your level"):(pct>0?P("+"+pct+"٪ على مستواك","+"+pct+"% on your level"):P("−"+Math.abs(pct)+"٪ على مستواك","−"+Math.abs(pct)+"% on your level"));
+        out.push(`<div class="cs-line">${esc(P("لغة النادي","Club language"))}: ${esc(P(nmA,nmE))} ${lv}% · ${esc(eff)}</div>`);
+      }
+      return out.join("");
+    })()}
     ${(()=>{const pd=(s.delayed||[]).filter(x=>x.at>s.season);
       return pd.length?`<div class="cs-line">${esc(P("قرارات لسه بترجع:","Decisions still coming back:"))} ${esc(pd.map(x=>P(x.title,x.titleEn||x.title)+" · "+P("موسم","season ")+x.at).join(" · "))}</div>`:"";})()}
     ${hist?`<table class="cs-hist"><thead><tr><th>${esc(CS_T("profile.season"))}</th><th>${esc(CS_T("profile.club"))}</th><th>${esc(CS_T("profile.apps"))}</th><th>${esc(CS_T("profile.goals"))}</th><th>${esc(CS_T("profile.rating"))}</th></tr></thead><tbody>${hist}</tbody></table>`:""}
@@ -742,7 +766,7 @@ function deltaChips(c){
 function choiceList(choices,primaryAt){
   return `<div class="cs-choices">`+choices.map((c,i)=>
     `<button class="cs-choice ${i===primaryAt?"primary":""}${c.short?" short":""}" data-i="${i}"><span class="lbl">`+
-      `<span class="cs-ctitle">${esc(c.label)}${c.risk?` <span class="cs-risk">${esc(P("مخاطرة","risk"))}</span>`:""}</span>`+
+      `<span class="cs-ctitle">${esc(c.label)}${c.risk?` <span class="cs-risk">${esc(P("مخاطرة","risk"))}</span>`:""}${(c.riskPct!=null)?` <span class="cs-risk">${esc(P("خطر إصابة "+Math.round(c.riskPct*100)+"٪","injury risk "+Math.round(c.riskPct*100)+"%"))}</span>`:""}</span>`+
       `${deltaChips(c)}`+
       `${c.short?`<span class="sub cs-short">${esc(P("فلوسك مش مكفية — ناقص "+CS.money(c.short,false)+" (هتعمل نسخة أصغر)","Short "+CS.money(c.short,true)+" — you would do a smaller version"))}</span>`:""}`+
     `</span></button>`).join("")+`</div>`;

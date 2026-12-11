@@ -470,8 +470,9 @@ function overall(s){
   const lang=langFactor(s);
   return clamp(base+expBonus+mentalBonus+(lang<1?-4:0),1,99);
 }
+function langNeed(s){return (s.club?CO[clubCountry(s.club.league)].lang:"ar");}
 function langFactor(s){
-  const need=(s.club?CO[clubCountry(s.club.league)].lang:"ar");
+  const need=langNeed(s);
   if(need==="ar")return 1.06;
   const lv=(s.langs[need]||0);
   if(lv>=70)return 1.08;
@@ -3692,7 +3693,7 @@ function decisionNode(s){
       const deltas=["$","f","k","h","m","r","t"].filter(k=>dd[k]).map(k=>({k,v:dd[k],money:k==="$"?Math.round(decMoney(s,dd[k])):null}));
       /* مخاطرة حقيقية: الخيار بيزود خطر الإصابة أو بيقلل اللياقة اللي بتحميك */
       const risk=(dd.f||0)<0||dd.risky===true;
-      return {label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d,s),short,deltas,risk};})};
+      return {label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d,s),short,deltas,risk,riskPct:(typeof o.risk==="number"?o.risk:null)};})};
 }
 const SELF_PER_PERIOD=2;
 
@@ -5822,7 +5823,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,retireCard,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,SOURCED,storyWatch,previewAcademy:pickAcademy,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
