@@ -437,7 +437,7 @@ function sourcesModal(){
   const seasonOf=u=>{const d=dec(u);if(/2026[–-]27/.test(d))return "2026–27";const m=d.match(/(20\d\d)/);return m?m[1]:"";};
   /* الأقواس اللي جواها لاتيني (زي "(K ليغ 1)") بتتقلب لما السطر يتكسر،
      فبنعزلها في bdi — الاسم نفسه بيفضل عربي زي ما هو. */
-  const ttl=t=>escHtml(String(t==null?"":t)).replace(/(\([^)]*[A-Za-z][^)]*\))/g,'<bdi>$1</bdi>');
+  const ttl=t=>escHtml(String(t==null?"":t).replace(/\s*(\([^)]*\))/g," $1")).replace(/(\([^)]*\))/g,'<bdi style="margin-inline-start:2px">$1</bdi>');
   const row=(title,backs,url,date,anchorTxt)=>{
     const tag=seasonOf(url), h=host(url);
     const old=tag&&!/[–-]/.test(tag);
@@ -473,7 +473,7 @@ function sourcesModal(){
   /* الأندية غير المتحققة بتتجمّع بالدوري: الاسم بالاسم، والسبب مرة واحدة
      لكل دوري بدل ما يتكرر ٣٢ مرة. */
   const byLg={};(S.UNVERIFIED_CLUBS||[]).forEach(e=>{(byLg[e.league]=byLg[e.league]||[]).push(e);});
-  const unv=Object.keys(byLg).map(lg=>`<div style="margin-top:8px"><b>${esc(ln(lg))}</b> · ${esc(CS.cnt(byLg[lg].length,"club"))}
+  const unv=Object.keys(byLg).map(lg=>`<div style="margin-top:8px"><b>${esc(ln(lg))}</b> · ${esc(byLg[lg].length===1?P("نادي واحد","1 club"):(byLg[lg].length===2?P("ناديين","2 clubs"):CS.cnt(byLg[lg].length,"club")))}
     <div class="sub" style="display:block">${esc(byLg[lg].map(e=>e.name||"").join(" · "))}</div>
     <div class="sub" style="display:block">${esc(isEn?"Not on the league page as written, so each one is kept and flagged.":(byLg[lg][0].why||""))}</div></div>`);
   const pending=(S.PENDING||[]).map(e=>`<div class="cs-line" style="margin-top:4px">${esc(isEn?(e.count+" clubs still without a source: "+e.plan):(CS.cnt(e.count,"club")+" لسه من غير مصدر: "+e.plan))}</div>`);
