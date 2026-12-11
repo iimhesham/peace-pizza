@@ -1083,6 +1083,79 @@ function shortEffect(d,en){
    «اللعبة بتخلص») بتتشال من سطر النتيجة — الكارت بيتكلم للاعب بس. */
 const BUILDER_NOTE=/(البِناء|البناء|شاشة تأكيد|محتاجة شاشة|اللعبة بتخلص|لازم يبقى نادر|لازم يبقى مسار|فريق التطوير|الكود\b)/;
 /* v204: نتيجة مش ثابتة — الكارت بياخد نتيجة حسب الاحتمال والحالة */
+/* حالة اللاعب هي اللي بتحسم النتيجة المتأخرة: اللي بيلعب كويس وجسمه سليم وسمعته كويسة
+   بياخد النتيجة الحلوة أكتر، واللي تعبان أو سمعته باظت بياخد النتيجة الوحشة أكتر.
+   نفس القرار مابيديش نفس النتيجة كل مسيرة، وده اللي كان بيخلي اللاعب يحفظ الجواب. */
+function stateLuck(s){
+  const h=(s.history||[])[(s.history||[]).length-1];
+  const form=h?clamp((h.rating-6.0)/1.6,0,1):0.4;
+  const fit=clamp((s.energy==null?60:s.energy)/100,0,1);
+  const rep=clamp((s.rep||0)/90,0,1);
+  return clamp(form*.5+fit*.3+rep*.2,0,1);
+}
+function variantTone(v){
+  const d=(v&&v.d)||{};
+  let t=0;for(const k in d)t+=(+d[k]||0);
+  return t;
+}
+/* نص النتيجة الوحشة: بيقول المحور اللي اتدفع تمنه، مش جملة عامة. */
+const BAD_AXIS={
+  m:["قلّت دقايقك والفرصة اللي كان القرار مفتوح عشانها عدّت.","Your minutes dropped and the chance the decision was meant to buy went by."],
+  t:["المدرب قفل الباب عليك، والثقة اللي كانت بتتبني بقت بتتخصم.","The coach shut the door, and the trust that was building started coming off."],
+  f:["جسمك دفع التمن، واللياقة اللي وعدت بيها ما وصلتش.","Your body paid the bill, and the sharpness you counted on never came."],
+  r:["سمعتك اتهزّت، والكلام عنك بقى غير اللي كنت عايزه.","Your name took the hit, and the way people talk about you changed."],
+  k:["قيمتك في السوق نزلت، والعروض بقت أقل من اللي كنت متوقع.","Your market value fell, and the offers came in under what you expected."],
+  $:["الفلوس اللي حسبتها ما وصلتش، والحساب طلع غير اللي قعدت تحسبه.","The money you counted on did not arrive, and the sum came out different."],
+  h:["الضغط كلّفك راحتك، والقرار فضل قاعد في دماغك.","The pressure cost you your peace, and the decision stayed in your head."]
+};
+const GOOD_AXIS={
+  m:["الدقايق اللي كان القرار مفتوح عشانها وصلت، والمكان في الفريق ثبت.","The minutes the decision was meant to buy arrived, and your place settled."],
+  t:["المدرب بقى واثق فيك أكتر، والقرار بان إنه كان صح.","The coach trusts you more, and the call looks right."],
+  f:["جسمك مسك، واللياقة اللي وعدت بيها جت في وقتها.","Your body held, and the sharpness you counted on came when it mattered."],
+  r:["سمعتك طلعت أحسن من اللي كنت متوقع.","Your name came out better than you expected."],
+  k:["قيمتك في السوق زادت، والعروض بقت أعلى.","Your market value rose, and the offers got bigger."],
+  $:["الفلوس اللي حسبتها وصلت، والحساب طلع في صالحك.","The money you counted on arrived, and the sum came out in your favour."],
+  h:["القرار ريّح دماغك، والضغط اللي كنت خايف منه ما جاش.","The decision settled your head, and the pressure you feared never came."]
+};
+/* النص المكتوب في الداتا بيوصف نهاية واحدة بس (ساعات حلوة وساعات وحشة).
+   بنقرا كلماته ونحطّه على الجهة اللي بيوصفها، والجهة التانية بتاخد سطر من محورها. */
+const NEG_WORDS=/(إيقاف|فشل|فشلت|خسر|خسارة|ندم|ضيّع|ضاع|اتظلم|باظ|اتأذ|إصابة|ما وصلش|ما جاش|مش ه|بطل|ساب|بقت أقل|بقت تساوي أقل|بيسيبوا بدري)/;
+function axisLine(tbl,dd,neg){
+  const d=dd.d||{};
+  let best=null,bv=neg?0:0;
+  for(const k in tbl){const v=+d[k]||0;if(neg?(v<bv):(v>bv)){bv=v;best=k;}}
+  return tbl[best]||tbl.h;
+}
+function badOutFor(dd){
+  const d=dd.d||{};
+  let worst=null,wv=0;
+  for(const k in BAD_AXIS){const v=+d[k]||0;if(v<wv){wv=v;worst=k;}}
+  const line=BAD_AXIS[worst]||BAD_AXIS.h;
+  return line;
+}
+/* لو القرار مالوش variants مكتوبة، بنبني نسختين من نفس تأثيره: وحدة لينة ووحدة قاسية.
+   النتيجة اللي بتظهر بتتحسم بحالة اللاعب في pickVariant، مش بترتيب ثابت. */
+function delayedVariants(dd){
+  if(dd.variants&&dd.variants.length)return dd.variants;
+  const d=dd.d||{};
+  const good={},bad={};
+  for(const k in d){
+    const v=+d[k]||0;
+    good[k]=v>0?Math.round(v*1.15*100)/100:Math.round(v*0.5*100)/100;
+    bad[k]=v>0?Math.round(v*0.6*100)/100:Math.round(v*1.6*100)/100;
+  }
+  const written=dd.out?(Array.isArray(dd.out)?dd.out:null):null;
+  const writtenAr=written?written[0]:dd.delayed;
+  const writtenEn=written?written[1]:null;
+  const neg=writtenAr?NEG_WORDS.test(writtenAr):false;
+  const g=axisLine(GOOD_AXIS,dd,false), b=axisLine(BAD_AXIS,dd,true);
+  const goodOut=neg?[g[0],g[1]]:[writtenAr||g[0],writtenEn||g[1]];
+  const badOut =neg?[writtenAr||b[0],writtenEn||b[1]]:[b[0],b[1]];
+  return [
+    {w:5,d:good,out:goodOut,tone:1},
+    {w:5,d:bad,out:badOut,tone:-1}
+  ];
+}
 function pickVariant(s,vs){
   const ok=(vs||[]).filter(v=>{
     const c=v.cond||{};
@@ -1093,10 +1166,18 @@ function pickVariant(s,vs){
     return true;
   });
   const pool=ok.length?ok:vs;
-  let tot=0;for(const v of pool)tot+=(v.w==null?1:v.w);
+  const st=stateLuck(s);
+  const wOf=v=>{
+    let w=(v.w==null?1:v.w);
+    const tone=variantTone(v);
+    if(tone>0)w*=0.55+0.9*st;        // النتيجة الحلوة أرجح وإنت في حال كويس
+    else if(tone<0)w*=1.45-0.9*st;   // والوحشة أرجح وإنت مش في حالك
+    return Math.max(0.05,w);
+  };
+  let tot=0;for(const v of pool)tot+=wOf(v);
   if(!(tot>0))return pool[0];
   let r=Math.random()*tot;
-  for(const v of pool){r-=(v.w==null?1:v.w);if(r<=0)return v;}
+  for(const v of pool){r-=wOf(v);if(r<=0)return v;}
   return pool[pool.length-1];
 }
 function cleanOutcome(t){
@@ -4449,7 +4530,8 @@ function endSeason(s){
     s.delayed=s.delayed.filter(x=>x.at>s.season);
     for(const dd of due){
       let dv=null;
-      if(dd.variants&&dd.variants.length){dv=pickVariant(s,dd.variants);}
+      const vs=delayedVariants(dd);
+      if(vs&&vs.length){dv=pickVariant(s,vs);}
       const eff=(dv&&dv.d)||dd.d||{};
       const half={};for(const k in eff)half[k]=eff[k]*.5;
       applyDecision(s,{d:half});
@@ -4614,8 +4696,9 @@ function grow(s,minutes,rating){
   s.prof=clamp(s.prof+R(-.6,.9),0,100);
   s.edu=clamp(s.edu+(s.edu<80?.4:0),0,100);
   // اللغة: كل سنة في البلد
-  const need=CO[clubCountry(s.club.league)].lang;
-  if(need!=="ar"){
+  /* بلد مش في جدول البلاد (أو لغة مش في الجدول) ما ينفعش تطلع «undefined» في اللوج */
+  const need=(CO[clubCountry(s.club.league)]||{}).lang;
+  if(need&&need!=="ar"&&LANG_AR[need]&&LANG_EN[need]){
     const was=s.langs[need]||0;
     s.langs[need]=clamp(was+26,0,100);
     /* اللغة مش بتتوهب: اللاعب بيشوف نفسه بيتعلمها، واللوج بيقول كده أول مرة
