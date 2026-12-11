@@ -19,7 +19,7 @@ const HOSTS=['en.wikipedia.org','ar.wikipedia.org','commons.wikimedia.org'];
 if(!S)note('there is no sources registry at all');
 else{
   /* ١ */
-  const entries=[S.LEGEND_SRC].concat(S.DERBIES||[]).concat(S.STADIUM_SETS||[]);
+  const entries=[S.LEGEND_SRC].concat(S.DERBIES||[]).concat(S.STADIUM_SETS||[]).concat(S.LEAGUE_SETS||[]);
   for(const e of entries){
     if(!/^https:\/\//.test(String(e.url||'')))note('a source is not https',e.id+' '+(e.url||'(none)'));
     const host=(String(e.url||'').match(/^https:\/\/([^/]+)/)||[])[1]||'';
@@ -66,6 +66,35 @@ else{
     if(!(set.count>0))note('a stadium source has no count',set.league);
   }
 
+  /* ٣ج: الدوريات والأندية — كل دوري له رابط، وكل أنديته متطابقة أو معلّمة */
+  const lsets=S.LEAGUE_SETS||[];
+  if(lsets.length!==CS_LEAGUES.length)note('not every league has a source entry',lsets.length+' of '+CS_LEAGUES.length);
+  for(const lg of CS_LEAGUES){
+    const set=lsets.find(x=>x.league===lg.id);
+    if(!set){note('a league has no source',lg.id);continue;}
+    if(set.clubs!==lg.clubs.length)note('the recorded club count no longer matches the data',lg.id+': '+set.clubs+' vs '+lg.clubs.length);
+    if(!(set.verified>=0&&set.verified<=set.clubs))note('the verified club count is impossible',lg.id+' '+set.verified+'/'+set.clubs);
+  }
+  for(const set of lsets){
+    if(!CS_LEAGUES.some(l=>l.id===set.league))note('a league source points at a league that is gone',set.league);
+  }
+  /* الأندية اللي ماتحققوش: كل واحد لازم يشاور على دوري وأندية موجودين فعلًا */
+  const unv=S.UNVERIFIED_CLUBS||[];
+  for(const u of unv){
+    const lg=CS_LEAGUES.find(l=>l.id===u.league);
+    if(!lg){note('an unverified club points at a league that is gone',u.league);continue;}
+    if(!lg.clubs.some(c=>c[1]===u.name||c[0]===u.name))note('an unverified club is not in the data',u.league+' '+u.name);
+    if(!String(u.why||'').trim())note('an unverified club has no reason written',u.league+' '+u.name);
+  }
+  /* العدد المتحقق لازم يساوي كل الأندية ناقص اللي اتسجل إنه مش متحقق */
+  const recorded=lsets.reduce((a,x)=>a+x.verified,0);
+  const total=lsets.reduce((a,x)=>a+x.clubs,0);
+  if(recorded+unv.length!==total)note('verified clubs plus unverified clubs do not add up to the data',recorded+'+'+unv.length+' vs '+total);
+  for(const a of (S.CLUB_ALIASES||[])){
+    if(!lsets.some(x=>x.league===a.league))note('a club alias points at a league that is gone',a.league);
+    if(!String(a.page||'').trim())note('a club alias does not record the name the page uses',a.league+' '+a.data);
+  }
+
   /* ٤ */
   for(const l of CS_LEAGUES){
     const un=(S.UNVERIFIED_LEAGUES||[]).find(x=>x.id===l.id);
@@ -77,7 +106,7 @@ else{
     if(!String(un.why||'').trim())note('an unverified league has no reason written',un.id);
   }
   /* ٥ */
-  const counts={leagues:CS_LEAGUES.length,clubs:CS_LEAGUES.reduce((a,l)=>a+l.clubs.length,0)};
+  const counts={clubsUnverified:(S.UNVERIFIED_CLUBS||[]).length};
   for(const p of (S.PENDING||[])){
     if(counts[p.domain]!==p.count)note('the pending count no longer matches the data',p.domain+': '+p.count+' vs '+counts[p.domain]);
     if(!String(p.plan||'').trim())note('a pending domain has no plan written',p.domain);
@@ -87,7 +116,9 @@ else{
   }
   console.log('pending (no URL yet): '+(S.PENDING||[]).map(p=>p.domain+' '+p.count).join(' | '));
   console.log('sourced now: legends '+(S.LEGEND_PAGE||[]).length+' (FIFA 100) | derbies '+(S.DERBIES||[]).length+
-    ' | stadiums '+(S.STADIUM_SETS||[]).reduce((a,x)=>a+x.count,0)+' across '+(S.STADIUM_SETS||[]).length+' leagues');
+    ' | stadiums '+(S.STADIUM_SETS||[]).reduce((a,x)=>a+x.count,0)+' across '+(S.STADIUM_SETS||[]).length+' leagues'+
+    ' | leagues '+(S.LEAGUE_SETS||[]).length+' | clubs '+(S.LEAGUE_SETS||[]).reduce((a,x)=>a+x.verified,0)+
+    ' verified, '+(S.UNVERIFIED_CLUBS||[]).length+' not');
 }
 console.log(bad.length?('FAIL '+bad.length):'sources gate: clean');
 bad.slice(0,12).forEach(x=>console.log(' -',x));
