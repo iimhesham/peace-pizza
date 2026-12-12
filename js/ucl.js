@@ -678,10 +678,16 @@ function viewSim(){
     tabs=mtabs([["live","Live","play",!!(L&&L.state==="ht")],["xi","Your XI","pitch"],["path","Path","list"]],S.mtab);
     if(S.mtab==="live"){
       body=(S.pres==="cinematic"?controls():"");
-      if(L)body+=liveCard()+'<div class="u-rrow u-skips"><button type="button" class="u-btn u-ghostb" data-act="skipm">Skip match</button><button type="button" class="u-btn u-ghostb" data-act="skip">Skip to result</button></div>';
+      if(L)body+=liveCard()+skipRowHtml();
     }else body=S.mtab==="xi"?xiTab():pathTab();
   }
   return o+tabs+'<div class="u-mp">'+body+'</div>';
+}
+
+/* أزرار التخطي: بتختفي طول ما لوحة الجزاء مفتوحة، عشان ضغطة بالغلط ما تلعبش الركلة بدالك */
+function skipRowHtml(){
+  if(P.on)return"";
+  return '<div class="u-rrow u-skips"><button type="button" class="u-btn u-ghostb" data-act="skipm">Skip match</button><button type="button" class="u-btn u-ghostb" data-act="skip">Skip to result</button></div>';
 }
 
 /* ---------- نافذة تفاصيل اللاعب / التشكيلة ---------- */
@@ -1178,8 +1184,8 @@ root.addEventListener("click",function(e){
     case"squad":click();S.sheet={squad:true};render(true);break;
     case"xitog":click();S.xiOpen=!S.xiOpen;render(true);break;
     case"sim":doSim();break;
-    case"skip":click();skipAll();break;
-    case"skipm":click();skipMatch();break;
+    case"skip":if(P.on)break;click();skipAll();break;
+    case"skipm":if(P.on)break;click();skipMatch();break;
     case"kick":click();startLeg();break;
     case"dec":if(S.live&&S.live.dec){S.live.dec.opt=v;click();render(true);}break;
     case"key":if(S.live&&S.live.dec){S.live.dec.key=v||null;click();render(true);}break;
@@ -1971,6 +1977,15 @@ function penContinueOnline(){
 window.UCLO={
   mount:mountOn,sync:onSync,unmount:unmountOn,
   active:function(){return!!S.on;}
+};
+
+/* واجهة للاختبار: تفتح لوحة الجزاء وتقرأ حالتها من غير ما تلمس التصميم */
+window.UCLUI={
+  panel:function(){return penPanel();},
+  skipRow:function(){return skipRowHtml();},
+  open:function(ev){penOpen(ev);},
+  close:function(){clearOpn();P={on:0};},
+  state:function(){return{P:P,S:S};}
 };
 
 /* ---------- نقاط الدخول (من كارت الشاشة الرئيسية) ---------- */
