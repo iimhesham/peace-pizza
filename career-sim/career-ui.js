@@ -681,6 +681,12 @@ function updateScrollFade(){
   if(big)g.style.setProperty("--bigH",big.offsetHeight+"px");
   const more=(sc.scrollHeight-sc.scrollTop-sc.clientHeight)>2;
   g.classList.toggle("cs-more",more);
+  /* كل صندوق بيسكرول لوحده ليه فيده: اللوج وصندوق القرارات */
+  [$("csFeed"),$("csAction")].forEach(box=>{
+    if(!box)return;
+    const b=box.scrollHeight-box.scrollTop-box.clientHeight>2;
+    box.classList.toggle("cs-more",b);
+  });
 }
 function layoutGame(){
   const g=$("csGame");if(!g||!state)return;
@@ -700,12 +706,15 @@ function layoutGame(){
   let feedH=Math.max(feedMin,avail-cardH);
   let cardH2=avail-feedH;
   if(cardH2<40){cardH2=Math.min(cardH,40);feedH=Math.max(0,avail-cardH2);}
-  /* لو الكارت كامل + اللوج مش داخلين في الشاشة، منسحقش حاجة: الكارت بطوله
-     الطبيعي واللوج بطوله الطبيعي، والمنطقة كلها بتسكرول. الزرار بره السكرول. */
+  /* لو الكارت كامل + اللوج مش داخلين في الشاشة: اللوج بياخد حصة من العمود
+     وبيسكرول جوه نفسه، والقرارات تحته بتفضل باينة. مفيش حاجة بتتقص ولا بتتشال. */
   const feedNatural=Math.max(48,feed.scrollHeight||0);
   if(cardH+feedNatural>avail){
-    feed.style.flex="0 0 auto";feed.style.height=feedNatural+"px";feed.style.maxHeight="none";feed.style.minHeight="0";
-    act.style.height="auto";act.style.overflowY="visible";
+    let actH=Math.min(cardH,Math.max(88,Math.round(avail*0.58)));
+    let feedH=avail-actH;
+    if(feedH<64){feedH=Math.max(0,Math.min(64,avail-88));actH=avail-feedH;}
+    feed.style.flex="0 0 auto";feed.style.height=feedH+"px";feed.style.maxHeight="none";feed.style.minHeight="0";feed.style.overflowY="auto";
+    act.style.height=actH+"px";act.style.overflowY="auto";
     updateScrollFade();
     return;
   }
