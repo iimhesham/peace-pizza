@@ -1,0 +1,7 @@
+{
+  "appId": "com.iimhesham.peacepizza",
+  "appName": "Peace Pizza",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#050706" }
+}

@@ -1,5 +1,6 @@
 {
   "name": "Peace Pizza",
+  "id": "./",
   "short_name": "Peace Pizza",
   "description": "منصة ألعاب ليلة واحدة",
   "start_url": "./",
@@ -8,6 +9,10 @@
   "orientation": "portrait",
   "lang": "ar",
   "dir": "rtl",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "background_color": "#050706",
   "theme_color": "#050706",
   "icons": [
@@ -29,5 +34,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "prefer_related_applications": false
 }
