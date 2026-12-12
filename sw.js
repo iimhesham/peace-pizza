@@ -1,14 +1,24 @@
 /* كاش ذكي: أي ملف بتاع الموقع بيتسأل عنه السيرفر الأول في كل فتحة (بيتحدّث فورًا، وبيرجع 304 خفيف لو مفيش جديد).
    لو النت وقع أو بطؤ بنجيبه من الكاش. الصور والخطوط من الكاش على طول وبتتحدّث في الخلفية. مكتبة Firebase من الكاش.
    قاعدة البيانات وتسجيل الدخول مبيتدخلش فيهم خالص. */
-var V="pp-v33";
-self.addEventListener("install",function(e){self.skipWaiting();});
+var V="pp-v34";
+/* قبل التثبيت بنحمّل pwa/precache.json (كل ملفات الصفحتين بالـ?v= بتاعتها) عشان كل الألعاب تفتح أوفلاين
+   من أول مرة. أي ملف بيفشل تحميله مش بيوقف التثبيت — بيتحمّل عادي أول ما تفتحه وانت أونلاين. */
+self.addEventListener("install",function(e){
+  self.skipWaiting();
+  e.waitUntil(fetch("pwa/precache.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():[];}).then(function(list){
+    return caches.open(V).then(function(ch){
+      return Promise.all(list.map(function(u){return ch.add(new Request(u,{cache:"reload"})).catch(function(){});}));
+    });
+  }).catch(function(){}));
+});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==V;}).map(function(n){return caches.delete(n);}));}).then(function(){return self.clients.claim();}));});
 function put(r,res){if(res&&(res.ok||res.type==="opaque")){var c=res.clone();caches.open(V).then(function(ch){ch.put(r,c);}).catch(function(){});}return res;}
 function net(r){return fetch(r,{cache:"no-cache"});}
 self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET")return;var u=new URL(r.url),same=u.origin===location.origin;
   var sdk=u.hostname==="www.gstatic.com"&&u.pathname.indexOf("/firebasejs/")===0;
-  if(!same&&!sdk)return;
+  var fonts=u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com";
+  if(!same&&!sdk&&!fonts)return;
   if(sdk){e.respondWith(caches.match(r).then(function(m){return m||fetch(r).then(function(x){return put(r,x);});}));return;}
   if(/\.(woff2?|otf|ttf|png|jpe?g|webp|svg|ico)$/i.test(u.pathname)){
     var up=net(r).then(function(x){return put(r,x);});e.waitUntil(up.catch(function(){}));
