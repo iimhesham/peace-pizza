@@ -3690,6 +3690,46 @@ function applyDecision(s,opt,dec){
   // مكانته في غرفة الملابس: رقم مخفي بيتحرك مع كل قرار، ومحدش بيشوفه غير وقت التصويت على الكابتن وعند الاعتزال
   s.room=clamp((s.room==null?50:s.room)+k(d.t||0)*2+k(d.r||0)*1.2,0,100);
 }
+/* سطر الاعتزال: مصدر واحد للنص، فالكتابة العادية وإعادة الكتابة بعد إصلاح
+   سيف قديم بيطلعوا من نفس المكان. cl/clEn بيدخلوا كوسيط عشان الإصلاح يقدر
+   يبني السطر القديم (باسم النادي الغلط) ويتعرّف عليه. */
+function retireLineFor(s,reason,cl,clEn){
+  const name=cl!=null?cl:(s.club?clubName(s.club.league,s.club.idx):"");
+  const nameEn=clEn!=null?clEn:(s.club?(clubNameEn(s.club.league,s.club.idx)||clubName(s.club.league,s.club.idx)):"");
+  if(reason==="free")
+    return LB2(()=>"بعد ما آخر عقد خلص، فضلت من غير نادي ومفيش عرض رجّعني للملعب.",()=>"My last deal ran out. I stayed without a club and no offer brought me back.");
+  if(reason==="contract")
+    return LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+". آخر عقد في "+name+" خلص ومحدش جدد، والسوق كان قافل في وشي.",()=>
+      "I retired at "+s.age+". My last deal at "+nameEn+" ran out, nobody renewed, and the market was shut.");
+  if(reason==="choice")
+    return LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+"، وده كان قراري أنا — مش قرار السن ولا قرار نادي. آخر محطة كانت "+name+".",()=>
+      "I retired at "+s.age+", and it was my call — not age and not a club. My last stop was "+nameEn+".");
+  return LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+". السنّ خلّص المسيرة، وآخر مواسم كانت في "+name+".",()=>
+    "I retired at "+s.age+". Age ended the career, and the last seasons were at "+nameEn+".");
+}
+/* سيف قديم اتكتب بالباج: سطر الاعتزال بيسمّي النادي اللي المؤشر الغلط كان بيشاور
+   عليه. بنعيد بناء السطر من الحالة بعد الإصلاح — بنفس الكود اللي بيكتبه عادي. */
+function rewriteRetireLine(s,oldLeague,oldIdx){
+  if(!s||!s.retired||!Array.isArray(s.log))return false;
+  const oldAr=clubName(oldLeague,oldIdx),oldEn=clubNameEn(oldLeague,oldIdx)||oldAr;
+  const newAr=clubName(s.club.league,s.club.idx),newEn=clubNameEn(s.club.league,s.club.idx)||newAr;
+  if(oldAr===newAr)return false;
+  /* المقارنة بتتجاهل علامات الاتجاه والأرقام العربية-الهندية: السطر اللي كتبه
+     بناء أقدم ممكن يكون عنده «40» عادي أو معزول، والنص هو هو. */
+  const norm=x=>String(x==null?"":x).replace(/[\u2066-\u2069\u202A-\u202E\u200E\u200F]/g,"")
+    .replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
+  for(const reason of ["contract","choice","age"]){
+    const was=retireLineFor(s,reason,oldAr,oldEn);
+    const wasAr=norm((was&&was.__l)?was.__l[0]:was);
+    for(let i=s.log.length-1;i>=0;i--){
+      const e=s.log[i];
+      if(!e||e.tag!=="retire"&&e.tag!=null)continue;
+      const ea=norm((e.t&&e.t.__l)?e.t.__l[0]:e.t);
+      if(ea===wasAr){e.t=retireLineFor(s,reason,newAr,newEn);e.tag="retire";return true;}
+    }
+  }
+  return false;
+}
 /* البحث عن نادي باسمه في العالم كله: بعد الصعود والهبوط النادي بيبقى في درجة
    تانية، فالدوري اللي في السطر مش مكانه بالضرورة. */
 function findClubByName(name,nameEn){
@@ -3716,7 +3756,10 @@ function healSavedClub(s){
   if(want&&(here===want||hereFull===want))return false;
   const hit=findClubByName(h.club,h.clubEn);
   if(!hit)return false;
+  const wasLeague=s.club.league,wasIdx=s.club.idx;
   s.club={league:hit.league,idx:hit.idx};
+  /* سطر الاعتزال اللي اتكتب بالنادي الغلط بيتبني تاني من الحالة المصحّحة */
+  rewriteRetireLine(s,wasLeague,wasIdx);
   if(h.leagueId&&(String(h.club||"").indexOf("أكاديمية")===0))s.academy=true;
   return true;
 }
@@ -3737,22 +3780,13 @@ function retireState(s,reason){
   // آخر المسيرة: البيت بيتفضّى من كائن الشريك، والحالة بتفضل مسجلة
   if(s.partner)s.partner=null;
   s.retired=true;
+  s.retireReason=reason;
   /* الاعتزال بيقول سببه في السجل — السن، ولا آخر عقد خلص ومحدش جدد.
      من غير السطر ده الاعتزال بيبان قرار عشوائي. */
-  const cl=s.club?clubName(s.club.league,s.club.idx):"";
-  const clEn=s.club?(clubNameEn(s.club.league,s.club.idx)||clubName(s.club.league,s.club.idx)):"";
-  if(reason==="free"){
-    pushLog(s,LB2(()=>"بعد ما آخر عقد خلص، فضلت من غير نادي ومفيش عرض رجّعني للملعب.",()=>"My last deal ran out. I stayed without a club and no offer brought me back."),"info");
-  }else if(reason==="contract"){
-    pushLog(s,LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+". آخر عقد في "+cl+" خلص ومحدش جدد، والسوق كان قافل في وشي.",()=>
-      "I retired at "+s.age+". My last deal at "+clEn+" ran out, nobody renewed, and the market was shut."),"info");
-  }else if(reason==="choice"){
-    pushLog(s,LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+"، وده كان قراري أنا — مش قرار السن ولا قرار نادي. آخر محطة كانت "+cl+".",()=>
-      "I retired at "+s.age+", and it was my call — not age and not a club. My last stop was "+clEn+"."),"info");
-  }else{
-    pushLog(s,LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+". السنّ خلّص المسيرة، وآخر مواسم كانت في "+cl+".",()=>
-      "I retired at "+s.age+". Age ended the career, and the last seasons were at "+clEn+"."),"info");
-  }
+  pushLog(s,retireLineFor(s,reason),"info");
+  /* علامة على السطر ده نفسه: إصلاح السيف القديم بيدوّر عليه بالعلامة الأول،
+     وبالمقارنة بالنص المولّد من نفس الدالة لو العلامة مش موجودة (سيف قديم). */
+  {const last=s.log[s.log.length-1];if(last&&last.season===s.season)last.tag="retire";}
   return s;
 }
 /* ---------- شرح أول مرة ----------
@@ -6034,7 +6068,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,retireCard,swapDivisions,findClubByName,healSavedClub,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,retireCard,retireState,retireLineFor,swapDivisions,findClubByName,healSavedClub,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,SOURCED,storyWatch,previewAcademy:pickAcademy,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
