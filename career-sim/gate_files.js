@@ -6,7 +6,9 @@ const DIR=process.argv[2]||__dirname;   // مسارات نسبية للمجلد 
    (the game never needs it at runtime) but it belongs here, next to the data it backs. */
 const PAGE=['index.html','career-sim.css','career-clubs.js','career-stadiums.js','career-legends.js','career-content.js','career-decisions.js','career-learning.js',
   'career-engine.js','career-ui.js','career-i18n.js','career-sources.js','mark.svg','NOTES.md'];
-const GATES=/^(test_[a-z0-9_]+\.js|check_plurals\.js|audit_opts\.js|gate_files\.js|run_all\.sh)$/;
+/* audit_card_state.js مش بوابة بتفشل/تنجح — أداة بتطبع تقرير. مسموحة هنا
+   عشان تفضل في المجلد، ومش بتتحسب في run_all. */
+const GATES=/^(test_[a-z0-9_]+\.js|check_plurals\.js|audit_opts\.js|audit_card_state\.js|gate_files\.js|run_all\.sh)$/;
 const okDir=f=>f==='build';
 const files=fs.readdirSync(DIR).filter(f=>{
   const st=fs.statSync(path.join(DIR,f));

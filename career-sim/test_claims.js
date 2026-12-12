@@ -68,6 +68,49 @@ function stateAt(age,opts){
   if(opts.apps!=null)s.history=[{season:s.season-1,leagueId:s.club.league,idx:s.club.idx,apps:opts.apps,goals:3,assists:2,rating:6.8,pos:s.pos,ovr:70,wage:.1,coachKey:'x'}];
   return s;
 }
+/* الحالة المصطنعة لازم تحقّق شروط الكارت نفسه: الكارت اللي بيعتمد على إصابة أو
+   عيال أو نادي كبير مش ممكن يفتح من غيرهم. اللي بيتقاس هنا إن شرط السن مش ميت،
+   وإن شروط الحالة مش متعارضة مع بعضها. */
+function applyGates(s,d){
+  const t=d.trig||{};
+  const all=[].concat(t.need||[],t.needAll||[]);
+  if(t.need==='agent')s.agent=s.agent||{id:'a1',name:'وكيل',nameEn:'Agent',greed:1,dealRisk:.1,rel:50};
+  if(all.indexOf('married')>=0){s.partner={name:'سارة',nameEn:'Sara',close:60,married:true,season:s.season-2};s.relStatus='married';s.marriedSeason=s.season-2;}
+  if((all.indexOf('partner')>=0||all.indexOf('family')>=0||all.indexOf('dating')>=0)&&!s.partner){s.partner={name:'سارة',nameEn:'Sara',close:60,married:false,season:s.season};s.relStatus='dating';}
+  if(t.need==='single'){s.partner=null;s.relStatus='single';}
+  if(all.indexOf('kids')>=0)s.kids=[{season:s.season-2,age:2}];
+  if(t.maxKids!=null&&(s.kids||[]).length>t.maxKids)s.kids=(s.kids||[]).slice(0,t.maxKids);
+  if(t.needPos&&t.needPos.length)s.pos=t.needPos[0];
+  if(t.injured===true)s.scars=[{kind:'muscle',cause:'load',severity:2,original:2,season:s.season}];
+  if(t.injured===false)s.scars=[];
+  if(t.minStrength!=null||t.maxStrength!=null){
+    let found=null;
+    for(const lg of CS.leagues()){
+      for(let i=0;i<(lg.clubs||[]).length;i++){
+        const st=CS.clubStrength(lg.id,i);
+        if((t.minStrength==null||st>=t.minStrength)&&(t.maxStrength==null||st<=t.maxStrength)){found={league:lg.id,idx:i};break;}
+      }
+      if(found)break;
+    }
+    if(found){s.club=found;s.joinedSeason=s.season-(t.minStay||3);}
+  }
+  if(t.minMoney!=null)s.money=Math.max(s.money||0,t.minMoney);
+  if(t.maxMoney!=null)s.money=Math.min(s.money||0,t.maxMoney);
+  if(t.maxYears!=null)s.contract.years=Math.min(s.contract.years||0,t.maxYears);
+  if(t.maxSeasons!=null)s.history=(s.history||[]).slice(0,t.maxSeasons);
+  if(t.maxCaps!=null)s.nt.caps=Math.min(s.nt.caps||0,t.maxCaps);
+  if(t.minFame!=null)s.fame=Math.max(s.fame||0,t.minFame);
+  if(t.maxFame!=null)s.fame=Math.min(s.fame||0,t.maxFame);
+  if(t.minRep!=null)s.rep=Math.max(s.rep||0,t.minRep);
+  if(t.maxRep!=null)s.rep=Math.min(s.rep||0,t.maxRep);
+  if(t.minApps!=null||t.maxApps!=null){
+    const apps=t.minApps!=null?Math.max(t.minApps,1):Math.min(t.maxApps,0);
+    s.history=[{season:s.season-1,leagueId:s.club.league,idx:s.club.idx,apps:apps,goals:3,assists:2,rating:6.8,pos:s.pos,ovr:70,wage:.1,coachKey:'x'}];
+    if(t.maxSeasons!=null)s.history=s.history.slice(0,t.maxSeasons);
+  }
+  if(t.minStay)s.joinedSeason=s.season-t.minStay;
+  return s;
+}
 let forced=0;
 for(const {d,min,max} of AGE_CARDS){
   const t=d.trig||{};
@@ -84,6 +127,7 @@ for(const {d,min,max} of AGE_CARDS){
     const off=mk(min);off.nt={stage:'none',caps:0};
     if(CS.decOpen(off,d))note('a card that claims a national call-up opens without one',d.id);
   }
+  applyGates(s,d);
   if(t.needNt||!CS.decOpen(s,d)){if(!t.needNt)note('a card does not open at the age it claims',d.id+' at '+min+' ('+JSON.stringify(t)+')');}
   else{
     s.pending={kind:'decision',decisionId:d.id};
