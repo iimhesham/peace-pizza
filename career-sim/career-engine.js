@@ -190,10 +190,14 @@ function swapDivisions(playedClub,pos){
     WORLD_MOVES.push([top,d,second,u]);
   }
   delete TABLE_CACHE[top];delete TABLE_CACHE[second];
-  let newIdx=playedClub.idx;
-  if(playerDir==="down"){const k=downIdx.indexOf(playedClub.idx);newIdx=upIdx[k];}
-  if(playerDir==="up"){const k=upIdx.indexOf(playedClub.idx);newIdx=downIdx[k];}
-  return {playerDir,newLeague:playerDir==="down"?second:(playerDir==="up"?top:playedClub.league),newIdx:newIdx==null?playedClub.idx:newIdx,top,second};
+  /* النادي اللي اتحرك بيتحرك بمكانه في القايمة، سواء اللاعب هو اللي هبط/صعد
+     أو النادي اتحرك لسبب تاني (ترتيب القوة). المؤشر لازم يتبع النادي نفسه:
+     {league,idx} القديم بعد التبديل بيشاور على نادي تاني خالص. */
+  let newIdx=playedClub.idx,newLeague=playedClub.league,moved=false;
+  const kd=downIdx.indexOf(playedClub.idx),ku=upIdx.indexOf(playedClub.idx);
+  if(kd>=0){newLeague=second;newIdx=upIdx[kd];moved=true;}
+  else if(ku>=0){newLeague=top;newIdx=downIdx[ku];moved=true;}
+  return {playerDir,moved,newLeague,newIdx,top,second};
 }
 function clubStrength(leagueId,idx){
   const lg=leagueById(leagueId), c=clubAt(leagueId,idx);
@@ -3692,12 +3696,18 @@ function retireState(s,reason){
     const lg=L.find(x=>x.id===h.leagueId);if(!lg)return;
     const want=String(h.club||"").replace(/^أكاديمية\s+/,"").trim();
     const wantEn=String(h.clubEn||"").replace(/^Academy\s+/,"").trim();
-    let idx=-1;
-    for(let i=0;i<lg.clubs.length;i++){
-      const full=String(clubFull(lg.id,i)).trim(),fullEn=String(clubFullEn(lg.id,i)).trim();
-      if((want&&full===want)||(wantEn&&fullEn===wantEn)){idx=i;break;}
+    /* البحث في العالم كله مش في دوري السطر بس: النادي ممكن يكون اتحرك للدرجة
+       التانية بعد ما الموسم اتسجل، فاسمه مش هيتلاقى في دوريه القديم. */
+    let hit=null;
+    const pools=[lg].concat(L.filter(x=>x!==lg));
+    for(const pool of pools){
+      for(let i=0;i<pool.clubs.length;i++){
+        const full=String(clubFull(pool.id,i)).trim(),fullEn=String(clubFullEn(pool.id,i)).trim();
+        if((want&&full===want)||(wantEn&&fullEn===wantEn)){hit={league:pool.id,idx:i};break;}
+      }
+      if(hit)break;
     }
-    if(idx>=0&&(!s.club||s.club.league!==lg.id||s.club.idx!==idx)){s.club={league:lg.id,idx};s.academy=false;}
+    if(hit&&(!s.club||s.club.league!==hit.league||s.club.idx!==hit.idx)){s.club={league:hit.league,idx:hit.idx};s.academy=false;}
   })();
   // آخر المسيرة: البيت بيتفضّى من كائن الشريك، والحالة بتفضل مسجلة
   if(s.partner)s.partner=null;
@@ -4783,27 +4793,24 @@ function endSeason(s){
     const fromAr=clubName(playedClub.league,playedClub.idx);
     const fromEn=clubNameEn(playedClub.league,playedClub.idx);
     const sw=swapDivisions(playedClub,pos);
-    if(sw){
+    if(sw&&sw.moved){
+      /* النادي اتحرك فعلاً — اللاعب بيمشي مع ناديه في الحالتين. سطر الهبوط/الصعود
+         بيتكتب لما هو شخصيًا يطلع أو ينزل، والنقلة الصامتة بتعيد الأجر بس. */
+      const oldL=playedClub.league,oldI=playedClub.idx;
+      const wageBefore=s.contract?s.contract.wage:null;
+      s.club={league:sw.newLeague,idx:sw.newIdx};
+      s.clubLastPos=null;
+      rebaseWage(s,oldL,oldI,sw.newLeague,sw.newIdx,sw.playerDir);
       if(sw.playerDir){
         const toName=leagueName(sw.newLeague);
         const toEn=((leagueById(sw.newLeague)||{}).latin)||txEn(toName);
         const down=sw.playerDir==="down";
-        const wageBefore=playedClub&&s.contract?s.contract.wage:null;
-        s.club={league:sw.newLeague,idx:sw.newIdx};
-        s.clubLastPos=null;
-        rebaseWage(s,playedClub.league,playedClub.idx,sw.newLeague,sw.newIdx,sw.playerDir);
         lines.push(LB2(()=>down?("هبطت مع "+fromAr+" للدرجة التانية، "+toName+". الموسم الجاي في الدرجة التانية، والفرصة قدامك ترجع تاني.")
           :("صعدت مع "+fromAr+" للدرجة الأولى، "+toName+". الموسم الجاي في دوري الأضواء."),
           ()=>down?(fromEn+" were relegated to the second division, "+toEn+". Next season is second-division football, with a route straight back up.")
           :(fromEn+" were promoted to the top flight, "+toEn+". Next season is top-flight football.")));
         {const wl=wageRebasedLine(s,wageBefore);if(wl)lines.push(wl);}
         s.divLog=(s.divLog||[]).concat([{season:s.season,dir:sw.playerDir,club:fromAr,to:toName}]);
-      }else if(sw.newIdx!==s.club.idx||sw.newLeague!==s.club.league){
-        /* النادي نفسه بيتحرك بين درجتين من غير عقد جديد — الأجر لازم يتعاد على مقياس الدرجة
-           الجديدة، وإلا أجر على مقياس دوري تاني بيفضل معاه. */
-        const oldL=s.club.league, oldI=s.club.idx;
-        s.club={league:sw.newLeague,idx:sw.newIdx};
-        rebaseWage(s,oldL,oldI,sw.newLeague,sw.newIdx,null);
       }
     }
   }
