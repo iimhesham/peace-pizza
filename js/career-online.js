@@ -72,6 +72,14 @@
     var d=e.data||{};
     if(d.type==="pp-masirti-save")return save(d,e.source);
     if(d.type==="pp-masirti-board")return board(d,e.source);
+    /* اللعبة جوه الموقع: زرار الدخول بيطلب من هنا، والحساب بيتفتح على حسابي */
+    if(d.type==="pp-masirti-signin"){
+      try{
+        if(window.OL&&OL.account)return OL.account();
+        if(typeof show==="function")return show("profile");
+      }catch(x){}
+      return;
+    }
   });
   window.ppMasirtiPath=PATH;
 })();

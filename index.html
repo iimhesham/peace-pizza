@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Peace Pizza">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 <link rel="stylesheet" href="css/home.css?v=3">
 <link rel="stylesheet" href="css/app.css?v=3">
 <link rel="stylesheet" href="css/flags.css?v=2">
@@ -137,6 +137,9 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
 
 <div id="creditsOverlay" class="credits-overlay" hidden>
   <div class="credits-page" dir="ltr">
+    <button class="credits-close" id="creditsClose" type="button" aria-label="قفل" title="قفل">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
     <p class="credits-text" dir="rtl">هُنا عاش<br>محمد هشام</p>
     <div class="credits-main" dir="rtl">
       <h2 class="legends-title">الأساطير</h2>
@@ -2794,12 +2797,12 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
 <script src="js/uecl-data.js?v=7"></script>
 <script src="js/ucl-engine.js?v=10"></script>
 <script src="js/ucl.js?v=20"></script>
-<script src="js/init.js"></script>
+<script src="js/init.js?v=2"></script>
 <script src="js/career-feedback.js?v=2"></script>
-<script src="js/career-online.js?v=2"></script>
+<script src="js/career-online.js?v=3"></script>
 <script>
 /* مسيرتي: بتفتح جوه الموقع، والإطار بيتحمّل أول مرة بس، والنسخة ?v= بتتغير مع كل نشر */
-var MS_V="255";
+var MS_V="256";
 function msOpen(){
   var f=document.getElementById("msFrame");
   if(f&&!f.getAttribute("src"))f.setAttribute("src","career-sim/?v="+MS_V);

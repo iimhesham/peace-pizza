@@ -841,7 +841,9 @@ function touchFix(box){
 }
 function openModal(html,bind){
   const box=$("csModalBox");
-  box.innerHTML=html;
+  /* كل شيت بيقفل من زرار ظاهر جوه الشيت، ومن Escape — مش من الدوسة على
+     الخلفية بس (الخلفية مش حاجة اللاعب بيدوّر عليها). */
+  box.innerHTML=`<button class="cs-sheet-x" id="csSheetX" type="button" aria-label="قفل" title="قفل" style="position:absolute;top:6px;inset-inline-end:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;z-index:3">✕</button>`+html;
   /* الفوتر اللازق (زر «خلصت») بيقعد فوق آخر صف لو المحتوى طويل. القياس
      scrollHeight==clientHeight مابيشوفش ده، لأن الصندوق نفسه مش السكرولر.
      فبندي الصندوق سكرول خاص بيه وحشوة سفلية بقدر الفوتر + ٨. */
@@ -864,6 +866,8 @@ function openModal(html,bind){
      fit();requestAnimationFrame(fit);
    }}
   touchFix(box);
+  {const x=box.querySelector("#csSheetX");
+   if(x)x.onclick=()=>{closeModal();try{render();}catch(e){}};}
   if(bind)bind(box);
   $("csModal").classList.add("open");
   box.scrollTop=0;
@@ -993,8 +997,17 @@ function careerAsk(msg,waitMs){
     setTimeout(()=>{if(!done){window.removeEventListener("message",onMsg);resolve({ok:false,why:"timeout"});}},waitMs||12000);
   });
 }
+/* زرار الدخول: بيطلب من الصفحة الأم تفتح تسجيل الدخول (هي اللي ماسكة الحساب)،
+   ولو ماردتش بنفتح حسابي على الموقع. الضغطة لازم توصل لحاجة. */
+function signInButton(id){
+  return `<div class="cs-sheet-footer"><button class="cs-big" id="${id}">${esc(P("ادخل بحساب جوجل","Sign in with Google"))}</button></div>`;
+}
+function wireSignIn(box,id){
+  const b=box.querySelector("#"+id);
+  if(b)b.onclick=()=>{try{window.parent.postMessage({type:"pp-masirti-signin"},"*");}catch(e){try{window.top.location=SITE_URL;}catch(e2){}}};
+}
 function onlineWhy(why){
-  if(why==="signin")return P("لازم تدخل بحساب جوجل من الموقع الأول، وبعدها مسيرتك بتظهر في ترتيب أصحابك.","Sign in with Google on the site first, then your career shows up in your friends' ranking.");
+  if(why==="signin")return P("محتاج تدخل بحساب جوجل عشان مسيرتك تظهر في ترتيب أصحابك.","Sign in with Google so your career shows up in your friends' ranking.");
   if(why==="rules")return P("الحفظ اترفض من قاعدة البيانات (قواعد Firebase). قول لمحمد.","The database refused the write (Firebase rules). Tell Mohamed.");
   if(why==="no-sdk")return P("قاعدة البيانات مش محمّلة. افتح اللعبة من الموقع وجرّب تاني.","The database is not loaded. Open the game from the site and try again.");
   if(why==="timeout")return P("ماعرفناش نتأكد إنها وصلت. جرّب تاني.","We could not confirm it arrived. Try again.");
@@ -1026,6 +1039,11 @@ async function saveCareerResult(){
   if(a&&a.ok){
     careerState(P("محفوظة. مسيرتك بقت في الترتيب.","Saved. Your career is in the ranking."));
     if(btn){btn.disabled=true;btn.setAttribute("aria-disabled","true");btn.style.opacity=".55";}
+  }else if(a&&a.why==="signin"){
+    careerState(onlineWhy("signin"));
+    openModal(`<h3>${esc(P("الحفظ في الترتيب","Saving to the ranking"))}</h3>
+      <p>${esc(onlineWhy("signin"))}</p>
+      ${signInButton("csSaveSignIn")}`,box=>{wireSignIn(box,"csSaveSignIn");});
   }else{
     careerState(onlineWhy(a&&a.why));
   }
@@ -1051,10 +1069,14 @@ async function openCareerBoard(metric){
   const a=await careerAsk({type:"pp-masirti-board",metric:metric},12000);
   const body=document.getElementById("csBoardBody"), st=document.getElementById("csBoardState");
   if(!a||!a.ok){
+    const needSignIn=!!(a&&a.why==="signin");
     if(st)st.textContent=onlineWhy(a&&a.why);
-    /* مهما كان سبب الفشل، الشيت لازم يتقفل: اللاعب مش محبوس جوه رسالة. */
+    /* مهما كان سبب الفشل، الشيت لازم يتقفل، ولو السبب إنه مش داخل بحساب
+       بياخد زرار دخول حقيقي — مش سطر كلام وتمام. */
     if(body){
-      body.innerHTML=`<div class="cs-sheet-footer"><button class="cs-big" id="csBoardClose">${esc(P("تمام","Done"))}</button></div>`;
+      body.innerHTML=(needSignIn?signInButton("csBoardSignIn"):"")+
+        `<div class="cs-sheet-footer"><button class="cs-big" id="csBoardClose"${needSignIn?' style="background:var(--paper-deep);color:var(--ink);border:1px solid var(--line)"':""}>${esc(P("تمام","Done"))}</button></div>`;
+      if(needSignIn)wireSignIn(body,"csBoardSignIn");
       const c=body.querySelector("#csBoardClose");
       if(c)c.onclick=()=>{closeModal();render();};
     }
@@ -1561,6 +1583,13 @@ function render(){
 /* ---------- أحداث الصفحة ---------- */
 addEventListener("resize",()=>{try{layoutGame();}catch(e){}});
 /* خروج عام من أي شيت: Escape، أو دوسة على الخلفية المعتمة */
+/* الإسكيب ممكن ييجي من الصفحة الأم (الفوكس على الموقع مش على الإطار) */
+window.addEventListener("message",e=>{
+  const d=e&&e.data;
+  if(!d||d.type!=="pp-esc")return;
+  const m=document.getElementById("csModal");
+  if(m&&m.classList.contains("open")){closeModal();try{render();}catch(err){}}
+});
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape")return;
   const m=document.getElementById("csModal");

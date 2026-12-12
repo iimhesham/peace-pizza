@@ -5261,6 +5261,7 @@ function nationalSide(s){
   const row=Object.values(NT_NAT).find(r=>r.en.toLowerCase()===natLatin(s.nat).toLowerCase());
   return {name,str:base?.str||row?.str||66};
 }
+const TOP5_LEAGUES=["eng_premier","esp_laliga","ita_seriea","ger_bundesliga","fra_ligue1"];
 function nationalRead(s,current){
   const n=nationalSide(s), h=current||(s.history||[]).at(-1);
   const profile=personality(s);
@@ -5270,7 +5271,12 @@ function nationalRead(s,current){
   const line=clamp(n.str-1+(pref-.5)*5,57,88);
   const currentForm=h?((h.rating-6.7)*5+clamp((h.apps-20)/4,-5,5)):0;
   const rival=s.rival&&s.rival.season>=s.season-1?clamp((s.rival.ovr-line)*.18,-1,4):0;
-  const score=ovr+(s.rep-40)*.12+currentForm+contribution*4-rival;
+  /* المدربين بيبصوا على مستوى الدوري اللي بتلعب فيه: لاعب أساسي في دوري كبير
+     بيدخل حساب المنتخب قبل لاعب بنفس المستوى في دوري أصغر. من غير الوزنة دي
+     مسيرة كاملة في سيري آ والبريميرليج كانت بتخلص من غير ولا مشاركة دولية. */
+  const bigLeague=TOP5_LEAGUES.indexOf(s.club&&s.club.league)>=0;
+  const clubCredit=(bigLeague&&h&&h.apps>=20&&h.rating>=6.4)?3.5:0;
+  const score=ovr+(s.rep-40)*.12+currentForm+contribution*4-rival+clubCredit;
   const issues=[];
   if(!h||h.apps<15)issues.push("minutes");
   if(!h||h.rating<6.35)issues.push("form");

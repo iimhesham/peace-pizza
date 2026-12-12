@@ -102,4 +102,16 @@ setTimeout(updateLiveDbStatusText,2500);
     else close();
   });
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+  /* زرار القفل + الدوسة على الخلفية: الصفحة دي بتغطي الشاشة كلها، فلازم يبقى
+     فيها خروج واضح غير النجمة اللي فوق. */
+  /* Escape على صفحة الموقع نفسها: لو اللعبة مفتوحة جوه الإطار، نبعتلها
+     الإسكيب — الفوكس ساعات بيبقى على الصفحة الأم مش جوه الإطار. */
+  document.addEventListener("keydown",e=>{
+    if(e.key!=="Escape")return;
+    const f=document.getElementById("msFrame");
+    if(f&&f.getAttribute("src")){try{f.contentWindow.postMessage({type:"pp-esc"},"*");}catch(x){}}
+  });
+  const x=document.getElementById("creditsClose");
+  if(x)x.addEventListener("click",()=>{playClickSound();close();});
+  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
 })();
