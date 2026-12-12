@@ -91,6 +91,34 @@ if(shapes<5)note('الشكل المباشر اتجرب '+shapes+' مرة بس �
   if(JSON.stringify(s.log)!==again)note('إصلاح تاني غيّر السجل');
 }
 
+/* ---- ١د: سطر عرض التجديد اللي اتكتب بالنادي الغلط ---- */
+{
+  CS.resetWorld();
+  const s=CS.newGame({nat:'ES',pos:'CB',name:'T'});
+  s.club={league:'esp_laliga',idx:18};
+  s.history=[{season:2049,club:'جيرونا · إسبانيا',clubEn:'Girona · Spain',leagueId:'esp_laliga'}];
+  s.log=[{t:{__l:['سطر مالوش علاقة بالتجديد','an unrelated line']},kind:'info',season:2048,age:38},
+         {t:CS.contractOfferLineFor(s,'ليفانتي','Levante · Spain'),kind:'bad',season:2049,age:39,tag:'contractOffer'}];
+  const before=s.log.length,other=s.log[0].t.__l[0];
+  if(!CS.healSavedClub(s))note('سيف عرض التجديد ماصلحش');
+  const line=s.log[1];
+  if(String(line.t.__l[0]).indexOf('جيرونا')!==0)note('سطر التجديد لسه بيسمّي النادي الغلط: '+line.t.__l[0]);
+  if(String(line.t.__l[0]).indexOf('ليفانتي')>=0)note('سطر التجديد لسه فيه النادي الغلط');
+  if(String(line.t.__l[1]).indexOf('Girona')!==0)note('السطر الإنجليزي للتجديد غلط: '+line.t.__l[1]);
+  if(s.log.length!==before)note('عدد سطور السجل اتغيّر بعد إصلاح التجديد');
+  if(s.log[0].t.__l[0]!==other)note('سطر مالوش علاقة اتغيّر بعد إصلاح التجديد');
+  const again=JSON.stringify(s.log);
+  CS.healSavedClub(s);
+  if(JSON.stringify(s.log)!==again)note('إصلاح تاني غيّر سجل التجديد');
+  /* سيف سليم: مفيش أي سطر بيتغيّر */
+  const ok=CS.newGame({nat:'ES',pos:'CB',name:'T'});
+  ok.history=[{season:2049,club:CS.clubFull(ok.club.league,ok.club.idx),leagueId:ok.club.league}];
+  ok.log=[{t:CS.contractOfferLineFor(ok),kind:'bad',season:2049,age:39,tag:'contractOffer'}];
+  const snap=JSON.stringify(ok.log);
+  if(CS.healSavedClub(ok))note('سيف سليم اتغيّر');
+  if(JSON.stringify(ok.log)!==snap)note('سجل السيف السليم اتغيّر');
+}
+
 /* ---- ٢: ٣٠ مسيرة كاملة، ونادي الاعتزال ---- */
 const POS=['ST','CM','CB','GK','W'],NAT=['EG','EN','BR','SA','MA'];
 let careers=0,retired=0;
@@ -116,4 +144,4 @@ for(let c=0;c<30;c++){
 }
 if(retired<25)note('مسيرات اعتزلت قليلة: '+retired+' من '+careers);
 if(bad.length){console.log('FAIL test_retire_club');bad.slice(0,10).forEach(b=>console.log('  - '+b));process.exit(1);}
-console.log('ok test_retire_club — '+shapes+' شكل هبوط/صعود مباشر + إصلاح سيف قديم وسطر الاعتزال + '+retired+' مسيرة: نادي الاعتزال = آخر نادي لعب فيه');
+console.log('ok test_retire_club — '+shapes+' شكل هبوط/صعود مباشر + إصلاح سيف قديم (الاعتزال والتجديد) + '+retired+' مسيرة: نادي الاعتزال = آخر نادي لعب فيه');

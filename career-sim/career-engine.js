@@ -3707,6 +3707,13 @@ function retireLineFor(s,reason,cl,clEn){
   return LB2(()=>"اعتزلت وعندي "+cnt(s.age,"year")+". السنّ خلّص المسيرة، وآخر مواسم كانت في "+name+".",()=>
     "I retired at "+s.age+". Age ended the career, and the last seasons were at "+nameEn+".");
 }
+/* عرض/رفض التجديد: بيسمّي نادي اللاعب نفسه، فبيدخل معاه في نفس إصلاح السيف. */
+function contractOfferLineFor(s,cl,clEn){
+  const name=cl!=null?cl:(s.club?clubName(s.club.league,s.club.idx):"");
+  const nameEn=clEn!=null?clEn:(s.club?(clubNameEn(s.club.league,s.club.idx)||clubName(s.club.league,s.club.idx)):"");
+  return LB2(()=>name+" قررت مش تجدد عقدك. السوق مفتوح، والسن بيقول حاجة واحدة.",
+    ()=>nameEn+" decided not to renew your deal. The market is open, and your age says one thing.");
+}
 /* سيف قديم اتكتب بالباج: سطر الاعتزال بيسمّي النادي اللي المؤشر الغلط كان بيشاور
    عليه. بنعيد بناء السطر من الحالة بعد الإصلاح — بنفس الكود اللي بيكتبه عادي. */
 function rewriteRetireLine(s,oldLeague,oldIdx){
@@ -3727,6 +3734,26 @@ function rewriteRetireLine(s,oldLeague,oldIdx){
       const ea=norm((e.t&&e.t.__l)?e.t.__l[0]:e.t);
       if(ea===wasAr){e.t=retireLineFor(s,reason,newAr,newEn);e.tag="retire";return true;}
     }
+  }
+  return false;
+}
+/* نفس الحكاية لعرض التجديد: بيتبنى تاني من الحالة المصحّحة، بنفس الدالة اللي
+   بتكتبه في اللعب العادي. بيتعرّف عليه بالعلامة، أو بمطابقة نص الدالة نفسها. */
+function rewriteContractLine(s,oldLeague,oldIdx){
+  if(!s||!Array.isArray(s.log))return false;
+  const oldAr=clubName(oldLeague,oldIdx),oldEn=clubNameEn(oldLeague,oldIdx)||oldAr;
+  const newAr=clubName(s.club.league,s.club.idx),newEn=clubNameEn(s.club.league,s.club.idx)||newAr;
+  if(oldAr===newAr)return false;
+  const norm=x=>String(x==null?"":x).replace(/[\u2066-\u2069\u202A-\u202E\u200E\u200F]/g,"")
+    .replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
+  const was=contractOfferLineFor(s,oldAr,oldEn);
+  const wasAr=norm((was&&was.__l)?was.__l[0]:was);
+  for(let i=s.log.length-1;i>=0;i--){
+    const e=s.log[i];
+    if(!e)continue;
+    if(e.tag&&e.tag!=="contractOffer")continue;
+    const ea=norm((e.t&&e.t.__l)?e.t.__l[0]:e.t);
+    if(ea===wasAr){e.t=contractOfferLineFor(s,newAr,newEn);e.tag="contractOffer";return true;}
   }
   return false;
 }
@@ -3760,6 +3787,7 @@ function healSavedClub(s){
   s.club={league:hit.league,idx:hit.idx};
   /* سطر الاعتزال اللي اتكتب بالنادي الغلط بيتبني تاني من الحالة المصحّحة */
   rewriteRetireLine(s,wasLeague,wasIdx);
+  rewriteContractLine(s,wasLeague,wasIdx);
   if(h.leagueId&&(String(h.club||"").indexOf("أكاديمية")===0))s.academy=true;
   return true;
 }
@@ -6050,8 +6078,8 @@ function afterReport(s){
        ولو النادي قال لأ، اللاعب بينزل السوق وهو أكبر من إنه يطلع تاني. */
     const keepP=s.age<32?1:(s.age<=33?.25:(s.age<=34?.08:.02));
     if(s.age>=32&&!chance((s.history.at(-1)?.st||0)<(s.peakSt||0)-7?Math.max(keepP,.78):keepP)){
-      pushLog(s,LB2(()=>clubName(s.club.league,s.club.idx)+" قررت مش تجدد عقدك. السوق مفتوح، والسن بيقول حاجة واحدة.",()=>
-        nm(s.club.league,s.club.idx)+" decided not to renew your deal. The market is open, and your age says one thing."),"bad");
+      pushLog(s,contractOfferLineFor(s),"bad");
+      {const lastL=s.log[s.log.length-1];if(lastL&&lastL.season===s.season)lastL.tag="contractOffer";}
       s.contract.years=0;
       openOffers(s,true);
       if(s.pending.kind==="offers"||s.pending.kind==="free")return;
@@ -6068,7 +6096,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,retireCard,retireState,retireLineFor,swapDivisions,findClubByName,healSavedClub,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,retireCard,retireState,retireLineFor,contractOfferLineFor,swapDivisions,findClubByName,healSavedClub,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,SOURCED,storyWatch,previewAcademy:pickAcademy,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
