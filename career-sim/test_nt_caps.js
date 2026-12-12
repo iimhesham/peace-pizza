@@ -1,42 +1,79 @@
 /* test_nt_caps.js — المنتخب مش باب مقفول ولا باب مفتوح على البحري.
-   ١. لاعب مصري بيخلص موسم أساسي في دوري من الخمسة الكبار (٢٠ مباراة، ٦.٤+
-      تقييم، ٦٣+ مستوى) لازم ياخد مشاركة دولية واحدة على الأقل في مسيرته.
-      دي الحالة اللي المسيرة الحقيقية وقعت فيها: ٢٤ موسم في سيري آ والبريميرليج
-      وصفر مشاركات.
-   ٢. الباب مش مفتوح للكل: في نفس الدفعة لازم تبقى فيه مسيرة مصرية بصفر مشاركات،
-      وإلا يبقى العرض بقى تلقائي ومش إنجاز. */
+   ١. الأساس حتمي: نفس اللاعب ونفس الموسم، والفرق الوحيد دوري كبير ولا صغير.
+      الوزنة لازم تكون 3.5 بالظبط، واللاعب اللي على حد الخط بيتكاب بيها وبس.
+      ده اللي اتكسر في v255: ٢٤ موسم في سيري آ والبريمليج بصفر مشاركات.
+   ٢. إشارة ثانوية من مسيرات كاملة: فيه مسيرة استوفت الشرط واتكابات، وفيه
+      مسيرة مصرية تانية خلصت بصفر مشاركات — الباب مش تلقائي.
+   ليه مش «كل مسيرة استوفت الشرط اتكابات»: المقاس على مسيرة حقيقية (كومو ٢٠٣٩،
+   ٢٤ مباراة، ٦.٤، ٦٤ مستوى) طلع clubCredit = 3.5 والمجموع 63.28 والخط 67.83 —
+   الوزنة اشتغلت والموسم نفسه قصر، فالشرط القديم كان بيعتمد على الاستريم. */
 global.window=global;global.localStorage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};
 global.document={documentElement:{setAttribute:()=>{},classList:{toggle:()=>{},add:()=>{},remove:()=>{}}},querySelectorAll:()=>[],querySelector:()=>null,body:{setAttribute:()=>{},classList:{toggle:()=>{},add:()=>{},remove:()=>{}}},addEventListener:()=>{}};
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const DIR=process.env.CS_DIR||__dirname;
 const bad=[];const note=(k,d)=>bad.push(k+(d?' | '+d:''));
-let sd=777001;Math.random=function(){sd=(Math.imul(sd,1103515245)+12345)&0x7fffffff;return sd/0x7fffffff;};
+const seed=s=>{let sd=s;Math.random=function(){sd=(Math.imul(sd,1103515245)+12345)&0x7fffffff;return sd/0x7fffffff;};};
+seed(777001);
 ['career-clubs.js','career-stadiums.js','career-legends.js','career-content.js','career-decisions.js','career-learning.js','career-i18n.js']
   .forEach(f=>vm.runInThisContext(fs.readFileSync(path.join(DIR,f),'utf8'),{filename:f}));
 const CS=require(path.join(DIR,'career-engine.js'));
-const TOP5=['eng_premier','esp_laliga','ita_seriea','ger_bundesliga','fra_ligue1'];
+const TOP5=CS.TOP5_LEAGUES||['eng_premier','esp_laliga','ita_seriea','ger_bundesliga','fra_ligue1'];
+
+/* ---------- ١) الإشارة الثانوية من مسيرات كاملة (بتاخد الاستريم الأول) ---------- */
 const POS=['ST','CM','CB','GK','W'];
-let careers=0,qualified=0,cappedQualified=0,zeroCaps=0;
+let qualified=0,cappedQualified=0,zeroCaps=0;
 for(let c=0;c<24;c++){
   const s=CS.newGame({name:'لاعب'+c,pos:POS[c%5],nat:'EG',guide:false});
-  let g=0,qual=null;
+  let g=0,qual=false;
   while(g++<6000){
     const n=CS.node(s);if(!n||n.kind==='retired')break;
     if(n.kind==='period'){
       CS.advance(s);
       const h=(s.history||[]).at(-1);
-      if(h&&TOP5.indexOf(h.leagueId)>=0&&h.apps>=20&&h.rating>=6.4&&h.ovr>=63&&!qual)qual={season:h.season,ovr:h.ovr,apps:h.apps,rating:h.rating,club:h.club};
+      if(h&&TOP5.indexOf(h.leagueId)>=0&&h.apps>=20&&h.rating>=6.4&&h.ovr>=63)qual=true;
       continue;
     }
     try{CS.choose(s,n.best!=null?n.best:0);}catch(e){break;}
   }
   const caps=(s.nt&&s.nt.caps)||0;
-  careers++;
-  if(qual){qualified++;if(caps>0)cappedQualified++;
-    else note('مسيرة أساسية في دوري كبير بلا أي مشاركة دولية',JSON.stringify(qual));}
+  if(qual){qualified++;if(caps>0)cappedQualified++;}
   if(!caps)zeroCaps++;
 }
 if(!qualified)note('مفيش مسيرة استوفت شرط الدوري الكبير — الجيت مش بيغطي الحالة');
+if(!cappedQualified)note('ولا مسيرة من أصحاب الموسم الكبير اتكابات');
 if(!zeroCaps)note('كل المسيرات المصرية اتكابات — الباب بقى مفتوح للكل');
+
+/* ---------- ٢) الحتمي ---------- */
+seed(424242);
+function build(league,ovr){
+  const s=CS.newGame({name:'T',pos:'ST',nat:'EG',guide:false});
+  s.age=26;s.rep=40;s.fame=30;s.club={league,idx:3};
+  for(const k in s.attrs)s.attrs[k]=ovr;
+  s.pot=ovr+6;s.energy=92;s.injuryRisk=0;s.mental=70;s.prof=70;s.rival=null;
+  const h={season:2039,leagueId:league,club:'X',clubEn:'X',apps:26,rating:6.9,ovr:ovr,goals:10,assists:5};
+  return {s,h};
+}
+const big=build('ita_seriea',74), small=build('egy_premier',74);
+const rBig=CS.nationalRead(big.s,big.h), rSmall=CS.nationalRead(small.s,small.h);
+if(rBig.credit!==3.5)note('وزنة الدوري الكبير مش 3.5',String(rBig.credit));
+if(rSmall.credit!==0)note('دوري مصري واخد وزنة دوري كبير',String(rSmall.credit));
+const bench=build('ita_seriea',74);bench.h.apps=6;bench.h.rating=6.0;
+if(CS.nationalRead(bench.s,bench.h).credit!==0)note('لاعب قاعد في دوري كبير واخد الوزنة');
+if(CS.nationalRead(bench.s,bench.h).selected)note('لاعب قاعد في دوري كبير بيتكاب');
+/* على حد الخط: من غير الوزنة واقع، بيها داخل */
+let edge=null;
+for(let o=56;o<=76;o+=0.5){
+  const e=build('ita_seriea',o);const r=CS.nationalRead(e.s,e.h);
+  if(r.score-r.credit<r.line&&r.score>=r.line){edge={o,r};break;}
+}
+if(!edge)note('مفيش حالة على حد الخط — الشرط مش بيختبر الوزنة');
+else{
+  if(!edge.r.selected)note('الوزنة دفعت المجموع فوق الخط واللاعب لسه مش مختار',JSON.stringify({score:edge.r.score,line:edge.r.line,credit:edge.r.credit,issues:edge.r.issues}));
+  /* الوزنة هي الفرق في الحالة دي: من غيرها المجموع واقع تحت الخط */
+  if(!(edge.r.score-edge.r.credit<edge.r.line))note('الحالة مش على حد الخط فعلاً');
+  /* والباب مش محتاج دوري كبير: لاعب قوي في دوري مصري بيدخل بجدارته */
+  const home=build('egy_premier',82);
+  if(!CS.nationalRead(home.s,home.h).selected)note('لاعب قوي في دوري مصري مش داخل — الباب بقى على الدوري بس');
+}
 if(bad.length){console.log('FAIL test_nt_caps');bad.slice(0,6).forEach(b=>console.log('  - '+b));process.exit(1);}
-console.log('ok test_nt_caps — '+careers+' مسيرة مصرية: '+cappedQualified+'/'+qualified+' من أصحاب الموسم الكبير اتكابوا، و'+zeroCaps+' مسيرة خلصت بصفر مشاركات');
+console.log('ok test_nt_caps — الوزنة 3.5، لاعب على حد الخط بيدخل بيها وبس، و'+cappedQualified+'/'+qualified+' من أصحاب الموسم الكبير اتكابوا و'+zeroCaps+' مسيرة بصفر');

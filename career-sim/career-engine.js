@@ -1094,6 +1094,9 @@ function effectText(e){
     const v=e[k];
     if(typeof v!=="number"||!v)continue;
     const lab=(uiEn()?EFF_LABELS_EN:EFF_LABELS)[k]||k;
+    /* الفلوس بتتكتب بعملتها وبمليون زي كروت القرار: «فلوس -0.2» رقم سايب بلا وحدة،
+       و0.08 كان بيتقرّب لـ0.1 فالكارت بيقول رقم غير اللي بيتخصم. */
+    if(k==="money"){out.push(lab+" "+(v>0?"+":"-")+money(Math.abs(v),uiEn()));continue;}
     out.push(lab+" "+(v>0?"+":"-")+Math.abs(Math.round(v*10)/10));
   }
   if(e.injury)out.push((uiEn()?EFF_LABELS_EN.injury:EFF_LABELS.injury)+" "+(e.injury>0?"+":"-")+Math.abs(e.injury));
@@ -2304,11 +2307,17 @@ const HAGGLE_TIERS={
            {p:0.07,label:"فرح كبير",labelEn:"a big wedding",morale:9,rep:2}]
 };
 function haggleTierOf(id){return HAGGLE_TIERS[id]||null;}
+/* أرخص بند في الشيت — عشان الخانة تبدأ برقم حقيقي بدل placeholder */
+function haggleCheapest(id){const t=HAGGLE_TIERS[id];return t?t[0].p:null;}
 function curRate(){return PPP[CO_NOW]||PPP_CUR[CUR_NOW]||1;}
 function haggleOpen(s,id,budget){
   const tiers=HAGGLE_TIERS[id];
   if(!tiers)return {ok:false,msg:LB2(()=>"مفيش حاجة بالفصال هنا.",()=>"Nothing to haggle over here.")};
   const b=Math.max(0,+budget||0);
+  /* ميزانية صفر = اللاعب مكتبش رقم، مش إن مفيش حاجة بالسعر ده */
+  if(!b)return {ok:false,need:tiers[0].p,noBudget:true,
+    msg:LB2(()=>"اكتب الميزانية اللي في دماغك الأول — أرخص حاجة هنا "+money(tiers[0].p,false)+".",
+      ()=>"Type the budget you have in mind first — the cheapest here is "+money(tiers[0].p,true)+".")};
   let idx=-1;
   tiers.forEach((t,i)=>{if(b>=t.p)idx=i;});
   if(idx<0){
@@ -3617,10 +3626,10 @@ function decOpen(s,d){
   if(t.once!==false&&(s.usedDecisions||[]).indexOf(d.id)>=0)return false;
   return true;
 }
-function pickDecision(s){
+function pickDecision(s,force){
   const pool=DECISIONS_LIST().filter(d=>decOpen(s,d));
   if(!pool.length)return null;
-  const ok=pool.filter(d=>chance((d.trig&&d.trig.chance)||1));
+  const ok=force?pool:pool.filter(d=>chance((d.trig&&d.trig.chance)||1));
   if(!ok.length)return null;
   /* الكروت اللي حوالين هدف الموسم بتتقري الأول — الهدف بيغيّر شكل السنة */
   const g=goalId(s);
@@ -3628,6 +3637,19 @@ function pickDecision(s){
   if(near.length&&chance(.45))return pick(near);
   return pick(ok);
 }
+/* كل شيب في كارت قرار: إيه اللي بيتحرك فعلًا.
+   applyDecision هي اللي بتحرّك الأرقام دي (m → دقايق اللعب، t → ثقة المدرب،
+   f → خطر الإصابة، r → السمعة، k → قيمة السوق، $ → الفلوس، h → السعادة).
+   اللابل لازم يقول اللي بيتحرك، مش بار تاني اللاعب مش هيلاقيه بيتغيّر. */
+const CHIP_EFFECT={
+  m:{ar:"دقايق اللعب",en:"minutes",target:"minutesMod",shown:"label"},
+  t:{ar:"ثقة المدرب",en:"coach trust",target:"trust",shown:"label"},
+  f:{ar:"خطر الإصابة",en:"injury risk",target:"injuryRisk",shown:"label"},
+  r:{ar:"سمعة",en:"reputation",target:"rep",shown:"bar"},
+  k:{ar:"قيمة السوق",en:"market value",target:"valueMod",shown:"label"},
+  "$":{ar:"فلوس",en:"money",target:"money",shown:"bar"},
+  h:{ar:"سعادة",en:"happiness",target:"morale",shown:"bar"}
+};
 const DEC_LABELS={m:"دقائق",t:"ثقة المدرب",f:"لياقة",r:"سمعة",k:"سوق","$":"فلوس",h:"سعادة"};
 const DEC_LABELS_EN={m:"minutes",t:"coach's trust",f:"fitness",r:"reputation",k:"market","$":"money",h:"happiness"};
 /* فلوس القرارات: الرقم مكتوب على مقياس مرتب مرجعي (٢٥٠ ألف في السنة)،
@@ -3781,6 +3803,10 @@ function healSavedClub(s){
   const here=String(clubName(s.club.league,s.club.idx)||"").trim();
   const hereFull=String(clubFull(s.club.league,s.club.idx)||"").trim();
   if(want&&(here===want||hereFull===want))return false;
+  /* السيف اللي شايل اسم ناديه الحالي متسق ومش محتاج إصلاح: الانتقال اللي اللاعب
+     عمله في نص الموسم بيسيب التاريخ على نادي الموسم اللي فات، فالمقارنة لوحدها
+     كانت بتمسح الانتقال وترجّعه لناديه القديم (وبتغيّر الفلوس والأجر معاه). */
+  if(s.clubName&&(s.clubName===here||s.clubName===hereFull))return false;
   const hit=findClubByName(h.club,h.clubEn);
   if(!hit)return false;
   const wasLeague=s.club.league,wasIdx=s.club.idx;
@@ -3953,16 +3979,23 @@ function decisionNode(s){
     title:d.titleEn?{__l:[d.title,d.titleEn]}:d.title,
     sub:{__l:["قرار","Decision"]},
     text:d.textEn?{__l:[d.text,d.textEn]}:d.text,
-    choices:d.options.slice(0,4).map(o=>{const cost=(o.d&&o.d.$<0)?Math.abs(decMoney(s,o.d.$)):0;
+    choices:decisionChoices(s,d)};
+}
+/* خيارات كارت القرار — برة decisionNode عشان البوابة تقدر تمشي على كل خيار
+   في كل قرار من غير ما تحتاج حالة تفتح الكارت. */
+function decisionChoices(s,d){
+  return d.options.slice(0,4).map(o=>{const cost=(o.d&&o.d.$<0)?Math.abs(decMoney(s,o.d.$)):0;
       /* طلب الإعارة مش شرا: ما ينفعش يقول «فلوسك مش كفية» على إعارة */
       const short=o.noShort?0:(cost>s.money?(cost-s.money):0);
       const dd=o.d||{};
       /* الأرقام الأول: كل خيار بيوري كسبه وخسارته بأرقام بإشارة، مش جملة.
          الترتيب: فلوس، لياقة، شهرة، سعادة — وبعدهم دقايق وسمعة وانضباط لو موجودين. */
-      const deltas=["$","f","k","h","m","r","t"].filter(k=>dd[k]).map(k=>({k,v:dd[k],money:k==="$"?Math.round(decMoney(s,dd[k])):null}));
+      /* الفلوس بتتخزن بالمليون زي ما هي (0.05 مليون = 40 ألف) — التقريب لرقم صحيح
+         كان بيصفّر كل مبلغ تحت نص مليون، والشيب كان بيتشال واللاعب بيدفع أعمى. */
+      const deltas=["$","f","k","h","m","r","t"].filter(k=>dd[k]).map(k=>({k,v:dd[k],money:k==="$"?decMoney(s,dd[k]):null}));
       /* مخاطرة حقيقية: الخيار بيزود خطر الإصابة أو بيقلل اللياقة اللي بتحميك */
       const risk=(dd.f||0)<0||dd.risky===true;
-      return {label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d,s),short,deltas,risk,riskPct:(typeof o.risk==="number"?o.risk:null)};})};
+      return {label:o.labelEn?{__l:[o.label,o.labelEn]}:o.label,sub:decDeltaText(o.d,s),short,deltas,risk,riskPct:(typeof o.risk==="number"?o.risk:null)};});
 }
 const SELF_PER_PERIOD=2;
 
@@ -4197,13 +4230,33 @@ function advance(s){
   s.usedEvents=s.usedEvents||[];
   let cand=pool.filter(e=>!s.usedEvents.includes(e.id));
   if(!cand.length){s.usedEvents=[];cand=pool;}
-  const dec=pickDecision(s);
-  if(dec&&chance(.62)){
+  /* الموسم مينفعش يعدي من غير قرار واحد وهو فيه كروت متاحة */
+  const seasonEnd=(s.period||1)>=2;
+  const mustDecide=seasonEnd&&s.decSeason!==s.season;
+  const dec=pickDecision(s,mustDecide);
+  if(dec&&(mustDecide||chance(.62))){
+    s.decSeason=s.season;
     s.pending={kind:"decision",decisionId:dec.id};
     return node(s);
   }
   if(cand.length&&chance(.7)){
-    const ev=pick(cand);s.usedEvents.push(ev.id);
+    /* الكارت اللي واقف على حالة في عالمك بياخد الأولوية على كارت الحشو العام،
+       واللي لسه مطلعش في المسيرة دي بياخد الأولوية على اللي اتكرر:
+       كارت شرطه بيحصل ومبيطلعش أبدًا = محتوى ميت. */
+    const seen=s.cardSeen||(s.cardSeen={});
+    const age=s.condAge||(s.condAge={});
+    /* كل فترة الكارت واقف فيها على شرطه من غير ما يطلع، وزنه بيزيد.
+       الكارت النادر اللي شرطه بيحصل ويفضل مستخبي بيطلع أول ما حالته تتحقق. */
+    pool.forEach(e=>{if(e.cond&&cand.includes(e))age[e.id]=(age[e.id]||0)+1;});
+    const spec=cand.filter(e=>e.cond);
+    let ev;
+    if(spec.length&&chance(.55)){
+      const score=e=>(age[e.id]||0)/(1+(seen[e.id]||0));
+      const top=Math.max.apply(null,spec.map(score));
+      ev=pick(spec.filter(e=>score(e)>=top-1e-9));
+    }else ev=pick(cand);
+    seen[ev.id]=(seen[ev.id]||0)+1;
+    s.usedEvents.push(ev.id);
     s.pending={kind:"event",eventId:ev.id};s.afterEvent="period";
     return node(s);
   }
@@ -5283,7 +5336,7 @@ function nationalRead(s,current){
   if(score<line||ovr<line-12)issues.push("depth");
   if(s.energy<41||(s.injuryRisk||0)>=.62)issues.push("fitness");
   if(s.age<18)issues.push("age");
-  return {selected:!issues.length,score,line,issues,preference:pref,seed:profile.seed};
+  return {selected:!issues.length,score,line,issues,preference:pref,seed:profile.seed,credit:clubCredit};
 }
 function ntInSquad(s,current){
   return s.nt?.stage==="senior"&&nationalRead(s,current).selected;
@@ -6127,14 +6180,14 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,retireCard,retireState,ntCampaignLines,retireLineFor,contractOfferLineFor,swapDivisions,findClubByName,healSavedClub,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,retireCard,retireState,ntCampaignLines,retireLineFor,contractOfferLineFor,swapDivisions,findClubByName,healSavedClub,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCheapest,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,SOURCED,storyWatch,previewAcademy:pickAcademy,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,
   DEV_FOCUS,developmentPreview,setDevelopment,setTrainer,matchTools,managerRead,scoutRead,nationalRead,worldBallot,worldField,worldCandidateSeason,ballotCriteria,runBallot,ballotLine,ballotBlock,BALLOT_JURY,BALLOT_VOTERS,BALLOT_SHORTLIST,BALLOT_FIELD,BALLOT_POOL,
   CONF,confOf,confField,contCampaign,playerLevel,poisson,grow,ability,ordinal,ORD,
   SELF,selfNode,selfAct,SELF_PER_PERIOD,PURCHASES,SOCIAL,POSTS,buy,socialDo,postNow,meetPartner,marry,haveKid,familyTime,freeNode,
-  DECISIONS:DECISIONS_LIST(),decisionNode,decDeltaText,pickDecision,applyDecision,inGulf,inEurope,GULF_CODES,clubCountryOf:clubCountry,wcField,ntTourField,ntTourOpponent,NT_WC_SLOTS,NT_WC_POOL,NT_WC_HOSTS,NT_CAF_POOL,
+  DECISIONS:DECISIONS_LIST(),decisionNode,decisionChoices,CHIP_EFFECT,decDeltaText,pickDecision,applyDecision,inGulf,inEurope,GULF_CODES,clubCountryOf:clubCountry,wcField,ntTourField,ntTourOpponent,NT_WC_SLOTS,NT_WC_POOL,NT_WC_HOSTS,NT_CAF_POOL,
   SHIRT_OPTIONS,shirtNode,shirtWeight,SHIRT_OPTIONS_LEN:SHIRT_OPTIONS.length,effectText,seasonPair,
   decOpen,pickVariant,MOMENT_SCENES,momentScene,momentScenes,requestNode,resolveRequest,ntTourStart,ntTourNode,ntTourChoose,ntFinals,ntCampaign,injuryChance,
   CUR_OF,CUR_NAME,FX,clubCountry,curFor,ntExitStage};

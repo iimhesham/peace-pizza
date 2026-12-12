@@ -70,7 +70,11 @@ const gk=player('GK');gk.attrs.reflex=86;gk.attrs.handle=86;
 assert(CS.matchTools(gk).saves>CS.matchTools(player('GK')).saves+.25);
 const veteran=player();veteran.age=33;veteran.attrs.pace=95;
 assert(CS.setDevelopment(veteran,'pace'));advance(veteran);
-assert.equal(veteran.attrs.pace,95);
+/* السقف بيتقاس على مكسب التمرين نفسه: القدرة 95 والسقف 84، فالمساحة صفر
+   والتمرين مبيضيفش ولا نقطة. الرقم الصافي بعد كده بينزل شوية من منحنى العمر
+   (career-engine.js:5038) اللي فيه عشوائية R(.72,1.28)، فمش هو المقاس هنا. */
+assert.equal(veteran.development.gains.pace||0,0,'pace training above the talent cap must add nothing');
+assert(veteran.attrs.pace<=95,'pace must not rise above the cap');
 for(const [id,r] of Object.entries(out))console.log(id, JSON.stringify(r.seasonGain),'| finish',r.tools.finish.toFixed(3),'| create',r.tools.create.toFixed(3),'| club rating',r.form.rating);
 console.log('PASS persistent focus, real seasonal specialization, age ceiling, load trade-off, trainer gain and budget');
 const star=player('ST');star.age=26;star.rep=90;star.pot=98;

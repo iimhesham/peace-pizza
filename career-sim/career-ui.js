@@ -63,6 +63,9 @@ function save(){
     /* حركات الصعود والهبوط بتتحفظ مع المسيرة، عشان بعد إعادة التحميل
        النادي يتفتح بنفس الاسم والجداول تفضل زي ما هي. */
     if(state&&CS.worldMoves)state.worldMoves=CS.worldMoves();
+    /* اسم النادي وقت الحفظ: بيثبت إن الفهرسة متسقة، وإصلاح السيف القديم
+       بيستخدمه عشان ما يمسحش انتقال حقيقي في نص الموسم. */
+    if(state&&state.club&&CS.clubName)state.clubName=CS.clubName(state.club.league,state.club.idx);
     localStorage.setItem(KEY,JSON.stringify(state));
   }catch(e){}
 }
@@ -878,14 +881,20 @@ function closeModal(){$("csModal").classList.remove("open");}
 
 const num=i=>`<span class="n">${i+1}</span>`;
 
-const DELTA_AR={ "$":"فلوس", f:"لياقة", k:"شهرة", h:"سعادة", m:"دقايق", r:"سمعة", t:"انضباط" };
-const DELTA_EN={ "$":"money", f:"fitness", k:"fame", h:"happiness", m:"minutes", r:"standing", t:"trust" };
+/* اللابلات من المحرك (CHIP_EFFECT) عشان اللي بيتكتب على الشيب هو اللي بيتحرك
+   فعلًا — «لياقة» كانت بتقول بار واللي بيتحرك خطر الإصابة، و«شهرة» كانت بتقول
+   بار واللي بيتحرك قيمة السوق. */
+const CHIP=(globalThis.CS&&globalThis.CS.CHIP_EFFECT)||{};
+const DELTA_AR=Object.fromEntries(Object.keys(CHIP).map(k=>[k,CHIP[k].ar]));
+const DELTA_EN=Object.fromEntries(Object.keys(CHIP).map(k=>[k,CHIP[k].en]));
 function deltaChips(c){
   if(!c.deltas||!c.deltas.length)return c.sub?`<span class="sub">${esc(c.sub)}</span>`:"";
   const isEn=CS_LANG.get()==="en";
   const N=isEn?DELTA_EN:DELTA_AR;
   const unit=k=>(k==="m")?"%":"";
-  const shown=c.deltas.filter(d=>!(d.k==="$"&&Math.abs(d.money||0)<1));
+  /* مفيش شيب فلوس بيتشال غير لو المبلغ صفر بالظبط: أي خيار فيه فلوس لازم
+     يقول رقمها، وإلا اللاعب بيدفع من جيبه وهو مش شايف. */
+  const shown=c.deltas.filter(d=>!(d.k==="$"&&!d.money));
   if(!shown.length)return c.sub?`<span class="sub">${esc(c.sub)}</span>`:"";
   return `<span class="cs-deltas">`+shown.map(d=>{
     const up=d.v>0;
@@ -1395,12 +1404,14 @@ function haggleParts(id,step){
     const h=step&&step.last;
     return {
       html:`<p class="cs-hint"><b>${esc(name)}</b> · ${esc(P("اكتب الميزانية اللي حاططها، واللعبة هتقولك الرقم ده بيجيب إيه.","Type the budget you have in mind; the game will tell you what it buys."))}</p>
-        <div class="cs-num"><input id="csHagNum" type="number" inputmode="numeric" min="0" step="1000" value="${h&&h.budget?toLocal(h.budget):""}" placeholder="${esc(P("مثلاً 350000","e.g. 350000"))}"></div>
+        <div class="cs-num"><input id="csHagNum" type="number" inputmode="numeric" min="0" step="1000" value="${h&&h.budget?toLocal(h.budget):(CS.haggleCheapest&&CS.haggleCheapest(id)?toLocal(CS.haggleCheapest(id)):"")}" placeholder="${esc(P("مثلاً 350000","e.g. 350000"))}"></div>
         ${h?`<p class="cs-short">${esc(h.msg)}</p>`:""}
         <div class="cs-choices"><button class="cs-choice primary" id="csHagGo"><span class="lbl">${esc(P("شوف بيجيب إيه","See what it buys"))}</span></button>
         <button class="cs-choice" id="csHagWalk"><span class="lbl">${esc(P("امشي","Walk away"))}</span></button></div>`,
       bind:box=>{
-        const go=()=>{const v=+(box.querySelector("#csHagNum").value||0);const r=CS.haggleOpen(state,id,toInt(v));save();
+        const go=()=>{const raw=box.querySelector("#csHagNum").value;const v=+(raw||0);
+          /* الخانة فاضية أو صفر: منسألش «مفيش حاجة بالسعر ده» على ميزانية مكتبتهاش */
+          const r=CS.haggleOpen(state,id,toInt(v>0?v:0));save();
           if(!r.ok){buyModal({id,step:{kind:"budget",last:{msg:r.msg,budget:0}}});return;}
           buyModal({id,step:{kind:"offer",info:r}});};
         box.querySelector("#csHagGo").onclick=go;
@@ -1582,7 +1593,13 @@ function render(){
       if(bd)bd.onclick=()=>openCareerBoard();
       const sh=box.querySelector("#csShare");
       if(sh)sh.onclick=()=>shareCareer();
-    },{closable:false});
+    },{closable:n.kind==="req"});
+    /* شيت «تطلب تنتقل؟» شيت فرعي اتفتح من شيت السوق، فبيتقفل زي أي شيت فرعي:
+       القفل بيرجّعك للفترة من غير ما تطلب انتقال. باقي الكروت لسه لازم تتجاوب. */
+    if(n.kind==="req"){
+      const x=document.getElementById("csSheetX");
+      if(x)x.onclick=()=>{state.pending={kind:"period"};save();closeModal();render();};
+    }
   }
 }
 
