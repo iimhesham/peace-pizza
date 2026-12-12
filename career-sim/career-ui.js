@@ -713,7 +713,7 @@ function layoutGame(){
   if(cardH+feedNatural>avail){
     /* الكارت بياخد ارتفاعه الكامل لو اللوج يقدر يفضل واخد ٣ صفوف تقريبًا؛
        اللوج بياخد اللي فاضل وبيسكرول جوه نفسه. */
-    let actH=Math.min(cardH,Math.max(88,avail-96));
+    let actH=Math.min(cardH,Math.max(88,avail-72));
     let feedH=avail-actH;
     if(feedH<64){feedH=Math.max(0,Math.min(64,avail-88));actH=avail-feedH;}
     feed.style.flex="0 0 auto";feed.style.height=feedH+"px";feed.style.maxHeight="none";feed.style.minHeight="0";feed.style.overflowY="auto";
