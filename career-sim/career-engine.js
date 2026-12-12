@@ -5510,6 +5510,7 @@ function ntTourPlayRound(s){
   const last=t.i===t.stages.length-1;
   if(!win){
     t.out=true;t.done=true;
+    s.ntTourLast={season:s.season,ed:t.ed,comp:t.comp,won:false,stage:st};
     if(t.blame){
       s.rep=clamp(s.rep-2,0,100);
       pushLog(s,LB2(()=>"خرجنا، والصحافة حطّت الخروج على طلبك الكورة.",()=>"You went out, and the press put the exit on your demand for the ball."),"bad");
@@ -5521,6 +5522,7 @@ function ntTourPlayRound(s){
   }
   if(last){
     t.won=true;t.done=true;
+    s.ntTourLast={season:s.season,ed:t.ed,comp:t.comp,won:true,stage:st};
     const n=nationalSide(s);
     s.trophies.push({t:t.comp,club:n.name,season:t.ed,nat:true});
     s.fame=clamp(s.fame+8,0,100);s.rep=clamp(s.rep+4,0,100);
@@ -5546,7 +5548,9 @@ function ntFinals(s,ed,current){
   if(!c.qualified)return null;
   const comp=ed.comp==="wc"?"كأس العالم":"كأس أمم إفريقيا";
   const compEd=comp+" "+ed.ed;
-  s.nt.comps.push(compEd);
+  /* ntFinals بيتنادى مع كل بناء لتقرير الموسم، فالسطر كان بيتكرر مرتين
+     لنفس البطولة. البطولة بتتسجل مرة واحدة. */
+  if(s.nt.comps.indexOf(compEd)<0)s.nt.comps.push(compEd);
   const inSquad=ntInSquad(s,current);
   if(!inSquad){
     // مش في القائمة: البطولة بتتلعب من غيرك، والنتيجة سطر في التقرير
@@ -5556,6 +5560,15 @@ function ntFinals(s,ed,current){
     if(run.won)pushLog(s,LB2(()=>"كسبوا "+compEd+" من غيرك.",()=>"They won the "+compEnRaw(comp)+" "+ed.ed+" without you."),"info");
     else if(run.reached>=2)pushLog(s,LB2(()=>compEd+": وصلوا "+exitS+" وخرجوا.",()=>compEnRaw(comp)+": out in the "+stageEn(exitS)+"."),"info");
     return LB2(()=>compEd+" — "+exitS,()=>compEnRaw(comp)+" "+ed.ed+" · "+stageEn(exitS));
+  }
+  /* بطولة خلصت في نفس الموسم: التقرير بيقول اللي حصل، مش حالة عدّت.
+     قبل كده كان بيكتب «الأدوار جاية» بعد ما اللاعب خرج من نصف النهائي. */
+  const done=s.ntTourLast&&s.ntTourLast.season===s.season&&s.ntTourLast.ed===ed.ed?s.ntTourLast:null;
+  if(done){
+    if(done.won)return LB2(()=>compEd+" — كسبناها. البطولة خلصت لصالحنا.",()=>
+      compEnRaw(comp)+" "+ed.ed+" — you won it.");
+    return LB2(()=>compEd+" — خرجنا من "+done.stage+".",()=>
+      compEnRaw(comp)+" "+ed.ed+" — out in the "+stageEn(done.stage)+".");
   }
   // انت في القائمة: البطولة بقت أدوار بتمشي فيها
   ntTourStart(s,ed);
@@ -6114,7 +6127,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,retireCard,retireState,retireLineFor,contractOfferLineFor,swapDivisions,findClubByName,healSavedClub,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,retireCard,retireState,ntCampaignLines,retireLineFor,contractOfferLineFor,swapDivisions,findClubByName,healSavedClub,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,SOURCED,storyWatch,previewAcademy:pickAcademy,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,

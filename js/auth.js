@@ -45,7 +45,7 @@
   function render(){
     if(!chip)return;
     if(!user){
-      chip.className="acc-chip";chip.innerHTML=G+'<span>Sign in</span>';chip.setAttribute("aria-label","Sign in with Google");
+      chip.className="acc-chip";chip.innerHTML=G+'<span>دخول</span>';chip.setAttribute("aria-label","الدخول بحساب جوجل");
       pop.classList.add("hidden");return;
     }
     chip.className="acc-chip in";

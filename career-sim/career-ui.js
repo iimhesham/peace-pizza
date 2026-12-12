@@ -1045,7 +1045,10 @@ async function saveCareerResult(){
     careerState(onlineWhy("signin"));
     openModal(`<h3>${esc(P("الحفظ في الترتيب","Saving to the ranking"))}</h3>
       <p>${esc(onlineWhy("signin"))}</p>
-      ${signInButton("csSaveSignIn")}`,box=>{wireSignIn(box,"csSaveSignIn");});
+      ${signInButton("csSaveSignIn")}
+      <div class="cs-sheet-footer"><button class="cs-big" id="csSaveDone" style="background:var(--paper-deep);color:var(--ink);border:1px solid var(--line)">${esc(P("تمام","Done"))}</button></div>`,box=>{wireSignIn(box,"csSaveSignIn");
+      const d=box.querySelector("#csSaveDone");
+      if(d)d.onclick=()=>{closeModal();render();};});
   }else{
     careerState(onlineWhy(a&&a.why));
   }
