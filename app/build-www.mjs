@@ -6,7 +6,7 @@ import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
 const out = path.join(import.meta.dirname, "www");
 
-const TOP = ["index.html", "manifest.json", "sw.js", "css", "js", "fonts", "icons", "img", "career-sim", "pwa"];
+const TOP = ["index.html", "manifest.json", "sw.js", "css", "js", "fonts", "icons", "img", "career-sim"];
 const SKIP = [
   /^test_.*\.js$/, /\.test\.js$/, /^audit_.*\.js$/, /^check_.*\.js$/,
   /^run_all\.sh$/, /^gate_files\.js$/, /^NOTES\.md$/, /^\./,
@@ -32,4 +32,7 @@ for (const name of TOP) {
   if (s.isDirectory()) await copyDir(a, path.join(out, name));
   else await cp(a, path.join(out, name));
 }
+// ملف الـprecache بس، مش سكربتات التوليد
+await mkdir(path.join(out, "pwa"), { recursive: true });
+await cp(path.join(root, "pwa/precache.json"), path.join(out, "pwa/precache.json"));
 console.log("www built at", out);
