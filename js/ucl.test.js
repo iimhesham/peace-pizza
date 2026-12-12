@@ -227,5 +227,35 @@ if(process.argv.includes("--calib")){
   ok(U.poolFor(D.seasons,"all",[]).length===D.seasons.length,"empty comps = all");
   ok(U.oppTeam(D.seasons.find(s=>s.comp==="uel")).comp==="uel","oppTeam keeps comp");
 }
+
+/* --- الكيمياء: الفرق اللي بيجي من نقلة واحدة --- */
+(function(){
+  const sl=U.slotsFor("4-3-3");
+  const mk=(n,ab,ss,r)=>({n,ab,ss,r,pos:"CM",c:["#111","#222"],club:ab+" FC",cp:"ucl"});
+  const picks={};
+  sl.forEach((s,i)=>{picks[s.i]=mk("P"+i,"CLUB"+i,"S"+i,80);});
+  const base=U.chemistry(sl,picks).bonus;
+  const twin=mk("TWIN","CLUB0","S0",80);            /* نفس نادي وموسم صاحب المركز صفر */
+  const up=U.chemDelta(sl,picks,1,twin);
+  ok(up>0,"moving a same-season player next to his team-mate adds chemistry");
+  ok(Math.abs(U.chemistry(sl,Object.assign({},picks,{[1]:twin})).bonus-(base+up))<1e-9,"the delta matches the rebuilt chemistry");
+  const stranger=mk("LONE","ZZZ","S99",80);
+  const flat=U.chemDelta(sl,picks,1,stranger);
+  ok(flat<=0,"a player with no links does not add chemistry");
+})();
+
+/* --- الدرجة الأعلى: إيه اللي ناقص بالظبط --- */
+(function(){
+  const r=(o)=>Object.assign({champion:false,wins:5,losses:1,draws:0,conceded:6,played:7,outAt:2},o);
+  ok(U.tierNext(r({outAt:2})).id==="semi","quarter-final exit points at the semi-final");
+  ok(U.tierNext(r({outAt:0})).id==="r16","play-off exit points at the last 16");
+  ok(U.tierNext(r({outAt:4,champion:false})).id==="champions","a lost final points at the trophy");
+  const ch=U.tierNext(r({champion:true,wins:8,losses:1,conceded:5}));
+  ok(ch.id==="unbeaten"&&/lost 1/.test(ch.gap),"a champion with a defeat is told about the defeat");
+  const fl=U.tierNext(r({champion:true,wins:9,losses:0,conceded:5}));
+  ok(fl.id==="legendary"&&/conceded 5/.test(fl.gap),"a flawless champion is told about the goals conceded");
+  ok(U.tierNext(r({champion:true,wins:9,losses:0,conceded:2}))===null,"legendary is the top");
+})();
+
 console.log("UCL tests: "+pass+" passed, "+fail+" failed");
 process.exit(fail?1:0);

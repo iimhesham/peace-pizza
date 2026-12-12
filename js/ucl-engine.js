@@ -159,6 +159,13 @@ function chemistry(slots,picks){
   var frac=n?tot/(n*CFG.chemCap):0;
   return{frac:frac,bonus:frac*CFG.chemMax,per:per,max:CFG.chemCap,linked:linked,strong:strong,n:n};
 }
+/* لو اللاعب ده اتحرك للمركز ده، الكيمياء بتتغيّر بكام */
+function chemDelta(slots,picks,i,cand){
+  var before=chemistry(slots,picks).bonus;
+  var p2={},k;for(k in picks)p2[k]=picks[k];
+  p2[i]=cand;
+  return chemistry(slots,p2).bonus-before;
+}
 function makeTeam(slots,picks,style){
   var xi=[],a=0,aw=0,d=0,dw=0,sum=0;
   slots.forEach(function(s){
@@ -489,6 +496,21 @@ function tierOf(r){
   if(s.id==="R16")return{id:"r16",label:"LAST 16",sub:"Out in the Round of 16"};
   return{id:"po",label:"KNOCKED OUT",sub:"Out in the Knockout Play-off"};
 }
+/* اللي بعده: أقرب درجة أعلى، وإيه الناقص فيها */
+function tierNext(r){
+  var cur=tierOf(r).id;
+  if(cur==="legendary")return null;
+  if(!r.champion){
+    if(cur==="finalist")return{id:"champions",label:"CHAMPIONS OF EUROPE",need:"Win the final",gap:"you lost it"};
+    if(cur==="semi")return{id:"finalist",label:"FINALIST",need:"Reach the final",gap:"you went out in the semi-final"};
+    if(cur==="quarter")return{id:"semi",label:"SEMI-FINALIST",need:"Reach the semi-final",gap:"you went out in the quarter-final"};
+    if(cur==="r16")return{id:"quarter",label:"QUARTER-FINALIST",need:"Reach the quarter-final",gap:"you went out in the last 16"};
+    return{id:"r16",label:"LAST 16",need:"Win a knockout tie",gap:"you went out in the play-off"};
+  }
+  if(r.losses>0)return{id:"unbeaten",label:"UNBEATEN CHAMPIONS",need:"Win it without losing a match",gap:"you lost "+r.losses};
+  if(r.wins<TOTAL_MATCHES)return{id:"flawless",label:"FLAWLESS",need:"Win all "+TOTAL_MATCHES+" matches",gap:"you won "+r.wins};
+  return{id:"legendary",label:"LEGENDARY",need:TOTAL_MATCHES+" wins and "+CFG.legendConceded+" or fewer conceded",gap:"you conceded "+r.conceded};
+}
 function tally(res){
   var tot={wins:0,draws:0,losses:0,scored:0,conceded:0,played:0};
   res.stages.forEach(function(r){var t=r.tie;tot.wins+=t.wins;tot.draws+=t.draws;tot.losses+=t.losses;tot.scored+=t.scored;tot.conceded+=t.conceded;tot.played+=r.stage.legs;});
@@ -692,10 +714,10 @@ function autoResolvePens(m,rnd){
 var API={CFG:CFG,PEN:PEN,penShot:penShot,penSpread:penSpread,penResolve:penResolve,penDuel:penDuel,penDuelVs:penDuelVs,penAutoShot:penAutoShot,penAutoDive:penAutoDive,aiDive:aiDive,aiShot:aiShot,
   applyPen:applyPen,autoPen:autoPen,openPens:openPens,autoResolvePens:autoResolvePens,STYLE_EV:STYLE_EV,styleMu:styleMu,linkedSeason:linkedSeason,POS:POS,WATT:WATT,WDEF:WDEF,FORMATIONS:FORMATIONS,FORMATION_IDS:FORMATION_IDS,STYLES:STYLES,
   STAGES:STAGES,TOTAL_MATCHES:TOTAL_MATCHES,slotsFor:slotsFor,fits:fits,fitKind:fitKind,altsOf:altsOf,relocations:relocations,pickable:pickable,rngFrom:rngFrom,
-  poisson:poisson,lambda:lambda,makeTeam:makeTeam,chemistry:chemistry,seasonStrength:seasonStrength,oppTeam:oppTeam,
+  poisson:poisson,lambda:lambda,makeTeam:makeTeam,chemistry:chemistry,chemDelta:chemDelta,seasonStrength:seasonStrength,oppTeam:oppTeam,
   lateOptions:lateOptions,redOptions:redOptions,penWinProb:penWinProb,buildLadder:buildLadder,buildRandom:buildRandom,eraPool:eraPool,poolFor:poolFor,compOf:compOf,COMP_IDS:COMP_IDS,
   createCup:createCup,createVs:createVs,buildVs:buildVs,pvpOpp:pvpOpp,beginLeg:beginLeg,finishLeg:finishLeg,settleTie:settleTie,htOptions:htOptions,finishCup:finishCup,
-  runCup:runCup,tierOf:tierOf,tally:tally,
+  runCup:runCup,tierOf:tierOf,tierNext:tierNext,tally:tally,
   drawSeason:drawSeason,rerollTeam:rerollTeam,rerollSeason:rerollSeason,seasonAlternatives:seasonAlternatives};
 g.UCL=API;
 if(typeof module!=="undefined"&&module.exports)module.exports=API;

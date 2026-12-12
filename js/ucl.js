@@ -568,6 +568,8 @@ function verdict(){
   var pb='';
   if(F.newBest)pb='<p class="u-pbn is-new">★ New personal best</p>';
   else if(F.prevBest)pb='<p class="u-pbn">Personal best: '+esc(TIER_NAME[F.prevBest]||F.prevBest.toUpperCase())+'</p>';
+  var nx=U.tierNext(r);
+  var nextUp=nx?'<p class="u-next">Next up: <b>'+esc(nx.label)+'</b> \u00b7 '+esc(nx.need)+' <span>('+esc(nx.gap)+')</span></p>':'';
   var ach='';
   if(F.newAch&&F.newAch.length){
     ach='<div class="u-panel u-newach"><h2 class="u-label">Achievement unlocked</h2><ul class="u-ach">';
@@ -575,7 +577,7 @@ function verdict(){
     ach+='</ul></div>';
   }
   return '<div class="u-verdict t-'+tr.id+'"><small>FINAL VERDICT</small>'+medal(tr.id)+starsRow(TIER_STARS[tr.id]||0,TIER_RANK[tr.id]>=8)+
-    '<h2>'+esc(tr.label)+'</h2><p>'+esc(tr.sub)+'</p>'+pb+
+    '<h2>'+esc(tr.label)+'</h2><p>'+esc(tr.sub)+'</p>'+pb+nextUp+
     '<div class="u-rec"><small>RECORD</small><strong>'+r.wins+'–'+r.losses+'</strong><span>'+r.wins+' won · '+r.draws+' drawn · '+r.losses+' lost</span></div>'+
     '<div class="u-vstats"><div><b>'+r.scored+'</b><span>goals for</span></div><div><b>'+r.conceded+'</b><span>against</span></div><div><b>'+Math.round(tm.ovr)+'</b><span>overall</span></div><div><b>'+r.played+'</b><span>matches</span></div></div>'+
     bpHtml+boot+'</div>'+ach+
@@ -703,7 +705,7 @@ function pathTab(){
 }
 function xiTab(){
   var t=S.team||U.makeTeam(S.slots,S.picks,S.style);
-  return '<div class="u-panel">'+pitch(null,canMoveNow())+bars(t,hideRatings())+'</div>';
+  return '<div class="u-panel">'+pitch(null,canMoveNow())+bars(t,hideRatings())+chemLine(t)+'</div>';
 }
 function viewSim(){
   var over=!!S.res&&!S.live,L=S.live,tabs,body="";
@@ -768,7 +770,10 @@ function playerSheet(i){
     rls.forEach(function(rl){
       var tgt=S.slots[rl.j],lab=rl.kind==="move"?'Move to <b>'+tgt.pos+'</b>':'Swap with <b>'+esc(rl.with)+'</b> <small>('+tgt.pos+')</small>';
       var d="";
-      if(full&&!hide){var t2=teamIfMoved(i,rl);d='<em class="u-dl">ATT '+sgn(t2.A-base.A)+' · DEF '+sgn(t2.D-base.D)+'</em>';}
+      if(full&&!hide){
+        var t2=teamIfMoved(i,rl),dc=U.chemDelta(S.slots,S.picks,rl.j,S.picks[i]);
+        d='<em class="u-dl">ATT '+sgn(t2.A-base.A)+' · DEF '+sgn(t2.D-base.D)+(Math.abs(dc)>=0.05?' · CHEM '+sgn(dc):'')+'</em>';
+      }
       o+='<button type="button" class="u-mvb" data-act="move" data-i="'+i+'" data-j="'+rl.j+'"><span>'+lab+'</span>'+d+'<em class="u-fit '+(rl.fit===2?'f-main':'f-alt')+'">'+(rl.fit===2?'NATURAL':'ALT ROLE')+'</em></button>';
     });
     o+='</div>';
