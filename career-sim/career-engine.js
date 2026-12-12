@@ -3996,7 +3996,10 @@ const COND_GROUPS=[
   {id:"exit",after:"disc",label:LB2(()=>"المسيرة",()=>"Your career"),legend:LB2(()=>"القرار اللي بيمشي في إيدك لوحدك",()=>"The one call that is yours alone"),
    when:s=>!s.retired&&s.age>=20,
    opts:[
-    {id:"ex1",label:LB2(()=>"أفكر في الاعتزال",()=>"Think about retiring"),sub:LB2(()=>"تشوف الصورة كلها قبل ما تقرر",()=>"You see the whole picture before deciding"),e:{},log:LB2(()=>"قعدت لوحدك تفكر في آخر المسيرة.",()=>"You sat alone and thought about the end of it.")}
+    {id:"ex1",label:LB2(()=>"أفكر في الاعتزال",()=>"Think about retiring"),sub:LB2(()=>"تشوف الصورة كلها قبل ما تقرر",()=>"You see the whole picture before deciding"),e:{},log:LB2(()=>"قعدت لوحدك تفكر في آخر المسيرة.",()=>"You sat alone and thought about the end of it.")},
+    /* مجموعة بقرار واحد مش قرار — الخيار التاني حقيقي: تعلن إنك مكمّل،
+       فالضجة بتيجي عليك، والنادي بيسمعها. */
+    {id:"ex2",label:LB2(()=>"أعلن إني مكمّل",()=>"Say you are carrying on"),sub:LB2(()=>"شهرة تزيد 1 · علاقتك بالنادي تزيد · ضغط أعلى",()=>"Fame +1 · the club hears it · more pressure"),e:{fame:1,rel:.3,morale:-1},log:LB2(()=>"قلت في تصريح إنك مكمّل، ومفيش كلام عن الاعتزال.",()=>"You said on the record that you are carrying on, and there is no talk of retiring.")}
   ]},
   {id:"market",after:"disc",label:LB2(()=>"السوق",()=>"The market"),legend:LB2(()=>"عقدك قرّب يخلص — العروض بتيجي من هنا",()=>"Your deal is running out — offers come from here"),
    when:s=>!!(s.contract&&s.contract.years<=1),
@@ -5387,11 +5390,14 @@ function ntTourOpponent(s,comp,round,ed){
   if(s.ntTour){s.ntTour.faced=s.ntTour.faced||[];s.ntTour.faced.push(opp);}
   return opp;
 }
+/* النتيجة في سطر عربي بتتقري صح من غير أي عزل: «مصر 2 – 1 إيطاليا» نص عادي
+   بيرسم الأرقام بالترتيب اللي بيتقري بيه. العزل اللي اتضاف هنا في v247 هو اللي
+   قلب الترتيب (اتقاس: نص عادي = 1 ثم 2، معزول = 2 ثم 1). بنشيل أي علامة عزل
+   جاية من اللي بينادي، عشان السطر يطلع نص عادي بالكامل. */
+const stripIso=x=>String(x==null?"":x).replace(/[\u2066-\u2069\u202A-\u202E\u200E\u200F]/g,"");
 function ntTourScore(s,opp,gf,ga,st){
-  // الدور مكتوب على النتيجة: "دور ١٦: مصر ٣ – ٢ غينيا" — مش رقم سايح
-  // النتيجة لازم تتلف بـ LRI/PDI: في سطر عربي الأرقام العكسية بتتقلب بصريًا (١–٠ تظهر ٠–١)
-  return LB2(()=>st+": "+ntNameOf(s,"ME")+" "+LRI+gf+" – "+ga+PDI+" "+ntNameOf(s,opp),
-             ()=>{const q=stageEn(st);return q.charAt(0).toUpperCase()+q.slice(1)+": "+ntNameEn(s,"ME")+" "+LRI+gf+" – "+ga+PDI+" "+ntNameEn(s,opp);});
+  return LB2(()=>st+": "+ntNameOf(s,"ME")+" "+stripIso(gf)+" – "+stripIso(ga)+" "+ntNameOf(s,opp),
+             ()=>{const q=stageEn(st);return q.charAt(0).toUpperCase()+q.slice(1)+": "+ntNameEn(s,"ME")+" "+stripIso(gf)+" – "+stripIso(ga)+" "+ntNameEn(s,opp);});
 }
 function ntTourStart(s,ed){
   const comp=ed.comp==="wc"?"كأس العالم":"كأس أمم إفريقيا";
@@ -5443,7 +5449,13 @@ function ntTourNode(s){
     return {kind:"nt",title:t.dec.title,sub:t.dec.text,lines:t.lines.slice(-4),
       choices:t.dec.opts.map(o=>({label:o.label,sub:o.fx,riskPct:(typeof o.risk==="number"?o.risk:null)}))};
   }
-  return {kind:"nt",title:t.title||LB2(()=>t.compEd,()=>compEnRaw(t.comp)+" "+t.ed),sub:t.sub||"",lines:t.lines.slice(-5),
+  /* أول كارت في البطولة بييجي قبل أي دور، فالسطور فاضية — الكارت كان بيطلع
+     عنوان و«كمّل» وبس. بنحط طريق البطولة نفسه: أدوار لازم تعديها. */
+  let lines=t.lines.slice(-5);
+  if(!lines.length&&t.stages&&t.stages.length){
+    lines=[LB2(()=>"طريق البطولة: "+t.stages.join(" · "),()=>"The road: "+t.stages.map(x=>stageEn(x)).join(" · "))];
+  }
+  return {kind:"nt",title:t.title||LB2(()=>t.compEd,()=>compEnRaw(t.comp)+" "+t.ed),sub:t.sub||"",lines,
     choices:[{label:LB2(()=>"كمّل",()=>"Continue")}]};
 }
 function ntTourChoose(s,i){
@@ -5987,8 +5999,8 @@ function openOffers(s,force){
       release:releaseFor(c.league,valueFor(c.st,ovr,s.age)),
       comm:null,
       lang:lang,langName:(CO[clubCountry(c.league)].langName),knows:know,
-      note:lang!=="ar"&&!know?LB2(()=>"مستواك في "+CO[clubCountry(c.league)].langName+" ضعيف — هتلعب بـ4 نقاط قدرة أقل لحد ما تتعلمها",()=>
-        "Your "+langEn(CO[clubCountry(c.league)].lang)+" is weak — you play with 4 fewer ability points until you learn it"):""
+      note:lang!=="ar"&&!know?LB2(()=>"مستواك في "+CO[clubCountry(c.league)].langName+" ضعيف. هتلعب بـ4 نقاط قدرة أقل لحد ما تتعلمها.",()=>
+        "Your "+langEn(CO[clubCountry(c.league)].lang)+" is weak. You play with 4 fewer ability points until you learn it."):""
     });
   }
   offers.forEach(o=>{o.comm=agentCommission(o.wage,o.years);markMarket(s,o.leagueId,o.idx,"offer");});

@@ -13,7 +13,16 @@ const body=document.body;
 // عزل الأرقام في RTL عشان الإشارات ما تتقلبش
 /* الأرقام بتتعزل كوحدة واحدة عشان RTL ما يقلبهاش. المدى (16-18) و(4/5)
    والكسر العشري (99.5) كلهم وحدة واحدة، مش رقمين حوالين فاصل. */
-const isoNum=t=>String(t==null?"":t).replace(/[+\u2212-]?\d+(?:[.,]\d+)?(?:[-\u2013\/]\d+)?%?/g,m=>"\u2066"+m+"\u2069");
+/* عزل الأرقام مرة واحدة بس: الشارة والسطر اللي جايين من المحرك معزولين خلاص،
+   فلو عزلناهم تاني بيطلع «⁦⁦2034/35⁩⁩» — علامتين على نفس الرقم. */
+const isoNum=t=>{
+  const src=String(t==null?"":t);
+  return src.replace(/[+\u2212-]?\d+(?:[.,]\d+)?(?:[-\u2013\/]\d+)?%?/g,(m,off,whole)=>{
+    const before=whole.charCodeAt(off-1),after=whole.charCodeAt(off+m.length);
+    if((before===0x2066||before===0x2067||before===0x2068)&&after===0x2069)return m;
+    return "\u2066"+m+"\u2069";
+  });
+};
 /* مراجع القرارات متخزنة كـ [اسم المصدر](لينك) — الشاشة بتعرض اسم المصدر بس */
 const stripMd=t=>String(t==null?"":t).replace(/\[([^\]]+)\]\([^)]*\)?/g,"$1").replace(/\*\*/g,"");
 /* أرقام عربية-هندية (٣) بتتحول لاتينية (3) عشان الصفحة كلها رقم واحد */
@@ -368,7 +377,9 @@ function honoursModal(){
     ${any?sec(P("بطولات الأندية","Club trophies"),h.club,"trophy")+sec(P("بطولات المنتخب","National trophies"),h.nat,"trophy")+sec(P("الجوايز الفردية","Individual awards"),h.awards,"award"):empty}</div>
     <div class="cs-sheet-footer"><button class="cs-big" id="csHonBack">${esc(P("رجوع لملفك","Back to your file"))}</button></div>`,box=>{
     const b=box.querySelector("#csHonBack");
-    if(b)b.onclick=()=>closeModal();
+    /* الرجوع من الخزنة لازم يرسم الشاشة من الحالة: من كارت نهاية الموسم كان
+       بيرجع على شاشة مش مرسومة — صف الأزرار مش موجود وزر الفترة مقفول. */
+    if(b)b.onclick=()=>{closeModal();render();};
   });
 }
 function profileHTML(){
@@ -412,7 +423,7 @@ function profileHTML(){
       return out.join("");
     })()}
     ${(()=>{const pd=(s.delayed||[]).filter(x=>x.at>s.season);
-      return pd.length?`<div class="cs-line">${esc(P("قرارات لسه بترجع:","Decisions still coming back:"))} ${esc(pd.map(x=>P(x.title,x.titleEn||x.title)+" · "+P("موسم","season ")+x.at).join(" · "))}</div>`:"";})()}
+      return pd.length?`<div class="cs-line">${esc(P("قرارات لسه بترجع:","Decisions still coming back:"))} ${esc(pd.map(x=>P(x.title,x.titleEn||x.title)+" · "+P("موسم ","season ")+x.at).join(" · "))}</div>`:"";})()}
     ${hist?`<table class="cs-hist"><thead><tr><th>${esc(CS_T("profile.season"))}</th><th>${esc(CS_T("profile.club"))}</th><th>${esc(CS_T("profile.apps"))}</th><th>${esc(CS_T("profile.goals"))}</th><th>${esc(CS_T("profile.rating"))}</th></tr></thead><tbody>${hist}</tbody></table>`:""}
     ${(()=>{const h=CS.honours(s);
       const line=h.total?[h.club.length?CS.cnt(h.club.length,"trophy"):"",h.nat.length?CS.cnt(h.nat.length,"trophy"):"",h.awards.length?CS.cnt(h.awards.length,"award"):""].filter(Boolean).join(" · "):P("لسه فاضية","Empty so far");
@@ -1142,7 +1153,7 @@ function modalForCard(n){
     return {html:`<h3>${esc(n.title)}</h3><div class="cs-report">`+
       (n.lines||[]).map(l=>`<div>${esc(l)}</div>`).join("")+
       (()=>{const pd=(state.delayed||[]).filter(x=>x.at>state.season);
-        return pd.length?`<div><b>${esc(P("لسه بيرجع:","Still coming back:"))}</b> ${esc(pd.map(x=>P(x.title,x.titleEn||x.title)+" · "+P("موسم","season ")+x.at).join(" · "))}</div>`:"";})()+`</div>`+
+        return pd.length?`<div><b>${esc(P("لسه بيرجع:","Still coming back:"))}</b> ${esc(pd.map(x=>P(x.title,x.titleEn||x.title)+" · "+P("موسم ","season ")+x.at).join(" · "))}</div>`:"";})()+`</div>`+
       (st.apps!=null?`<div class="cs-stats">
         <div><b>${st.apps}</b><span>${esc("المباريات")}</span></div>
         <div><b>${st.goals}</b><span>${esc("الأهداف")}</span></div>

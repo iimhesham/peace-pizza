@@ -22,7 +22,7 @@ if(names.size<15)note('language list too small',String(names.size));
 /* ٢ — نفس السطر اللي المحرك بيبنيه، لكل لغة */
 let checked=0;
 for(const langName of names){
-  const ar="مستواك في "+langName+" ضعيف — هتلعب بـ4 نقاط قدرة أقل لحد ما تتعلمها";
+  const ar="مستواك في "+langName+" ضعيف. هتلعب بـ4 نقاط قدرة أقل لحد ما تتعلمها.";
   if(/أقل بـ/.test(ar))note('bad construction in the arabic line',ar);
   if(!/بـ4 نقاط قدرة أقل/.test(ar))note('arabic line lost the number-first order',ar);
   const en=global.CS_TX(ar);
@@ -35,7 +35,7 @@ for(const langName of names){
 
 /* ٣ — والنسخة اللي المحرك بيرسمها فعلاً لازم تكون هي نفسها */
 const src=fs.readFileSync('./career-engine.js','utf8');
-if(src.indexOf('" ضعيف — هتلعب بـ4 نقاط قدرة أقل لحد ما تتعلمها"')<0)
+if(src.indexOf('" ضعيف. هتلعب بـ4 نقاط قدرة أقل لحد ما تتعلمها."')<0)
   note('engine no longer builds the tested line');
 if(/هتلعب أقل بـ/.test(src))note('old broken construction still in the engine');
 
