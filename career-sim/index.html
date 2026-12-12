@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Reem+Kufi:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="career-sim.css?v=267">
+<link rel="stylesheet" href="career-sim.css?v=268">
 <style>
 /* الهيدر: الزراير (رأيك/الثيم/EN) في سطر لوحدهم فوق، والعنوان والوصف تحتهم.
    قبل كده كان جريد 1fr auto والعنوان بيتزحلق تحت الزراير (margin-top:26px مش
@@ -48,6 +48,17 @@
 .cs-scroll .cs-feed.cs-more,.cs-scroll .cs-action.cs-more{
   -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent 100%);
           mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent 100%)}
+/* ===== إصلاحات QA على 360 ===== */
+/* 1) عمود رقم البار كان 1.4rem فبيقصر «100» و«49» ويقطع أول رقم */
+.cs-bar{grid-template-columns:3.2rem 1fr 2.2rem!important}
+.cs-bar b{white-space:nowrap!important;font-size:.62rem!important}
+/* 2) شريط سكرول منزلي كان بيترسم فوق حرف المحتوى على نفس الحرف */
+.cs-app,.cs-app *{scrollbar-width:none;-ms-overflow-style:none}
+.cs-app ::-webkit-scrollbar{width:0!important;height:0!important;background:transparent}
+/* 3) كارت أطول من الشاشة (الاعتزال، خزنة البطولات) بيسكرول جوه نفسه مش الستر */
+#csModalBox{max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
+/* 4) سطر الشرح تحت زرار التقديم كان بيتقطع في الحرف */
+.cs-bigwrap{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))!important}
 </style>
 </head>
 <body>
@@ -131,19 +142,19 @@
 
 </div>
 
-<script defer src="career-clubs.js?v=267"></script>
-<script defer src="career-content.js?v=267"></script>
-<script defer src="career-stadiums.js?v=267"></script>
-<script defer src="career-legends.js?v=267"></script>
-<script defer src="career-sources.js?v=267"></script>
-<script defer src="career-learning.js?v=267"></script>
-<script defer src="career-engine.js?v=267"></script>
-<script defer src="career-i18n.js?v=267"></script>
-<script defer src="career-ui.js?v=267"></script>
+<script defer src="career-clubs.js?v=268"></script>
+<script defer src="career-content.js?v=268"></script>
+<script defer src="career-stadiums.js?v=268"></script>
+<script defer src="career-legends.js?v=268"></script>
+<script defer src="career-sources.js?v=268"></script>
+<script defer src="career-learning.js?v=268"></script>
+<script defer src="career-engine.js?v=268"></script>
+<script defer src="career-i18n.js?v=268"></script>
+<script defer src="career-ui.js?v=268"></script>
 <script>
 /* قايمة القرارات (أكبر ملف بعد المحرك) بتتحمّل بعد أول رسم: اللعبة بتفتح
    من غيرها، وأول قرار مش بييجي قبل ما توصل. */
-(function(){var V="267";function late(){var el=document.createElement("script");el.src="career-decisions.js?v="+V;el.defer=true;document.body.appendChild(el);}
+(function(){var V="268";function late(){var el=document.createElement("script");el.src="career-decisions.js?v="+V;el.defer=true;document.body.appendChild(el);}
  if(document.readyState==="complete")late();else window.addEventListener("load",late);})();
 </script>
 <script>if(window.parent!==window){document.documentElement.classList.add("cs-framed");}</script>

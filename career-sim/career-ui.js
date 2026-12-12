@@ -114,10 +114,11 @@ function renderStart(){
   /* الشاشة الأولى لازم تسع زر «ابدأ المسيرة» كامل على ٣٩٠×٨٤٤ و٣٦٠×٦٤٠ */
   try{
     const sc=document.querySelector(".cs-start");
-    if(sc)sc.style.paddingBottom="58px";   /* مساحة للزر الثابت تحت آخر عنصر */
+    if(sc)sc.style.paddingBottom="8px";   /* الزر بقى في التدفق، مفيش مساحة لعايم */
     document.querySelectorAll(".cs-start .cs-field").forEach(f=>{f.style.marginTop="2px";f.style.marginBottom="2px";});
     const st=document.getElementById("csStartBtn");
-    if(st){st.style.marginTop="4px";st.style.position="sticky";st.style.bottom="0";st.style.zIndex="3";}
+    /* الزر في آخر المحتوى مش عايم فوقه: كان sticky فبيغطي آخر صفوف البلدان */
+    if(st){st.style.marginTop="10px";st.style.position="static";st.style.bottom="auto";st.style.zIndex="1";}
   }catch(e){}
   body.classList.remove("in-game");
   $("csGame").classList.add("hidden");
@@ -1263,7 +1264,7 @@ function modalForCard(n){
     /* الشيڤرون ٣٠×٢٦ بصريًا، وهدف اللمس ٤٨×٤٤ بمساحة شفافة حواليهم */
     const pager=N>1?`<div class="cs-pager">
         <button data-pg="-1" aria-label="${esc(P("السابق","Previous"))}" style="position:relative">‹<span aria-hidden="true" style="position:absolute;inset:-12px"></span></button>
-        <span><b>${offerIdx+1}</b> / ${N}</span>
+        <span dir="ltr" style="unicode-bidi:isolate"><b>${offerIdx+1}</b> / ${N}</span>
         <button data-pg="1" aria-label="${esc(P("التالي","Next"))}" style="position:relative">›<span aria-hidden="true" style="position:absolute;inset:-12px"></span></button>
       </div>`:"";
     const extras=[];
