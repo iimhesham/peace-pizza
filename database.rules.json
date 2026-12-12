@@ -1,0 +1,150 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sessions": {
+      ".read": true,
+      ".write": true
+    },
+    "admins": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+      }
+    },
+    "badges": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "profile": {
+          ".validate": "!newData.exists() || !newData.child('email').exists() || newData.child('email').val() === '' || newData.child('email').val() === auth.token.email"
+        }
+      }
+    },
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || (data.child('host').val() === auth.uid) || (data.child('created').val() + 43200000 < now && newData.child('host').val() === auth.uid))",
+        "players": {
+          "$slot": {
+            ".write": "auth != null && (newData.child('uid').val() === auth.uid || (!newData.exists() && data.child('uid').val() === auth.uid)) && (data.exists() || (root.child('rooms').child($code).child('status').val() === 'lobby' && ($slot=='a'||newData.parent().child('a/uid').val()!=auth.uid) && ($slot=='b'||newData.parent().child('b/uid').val()!=auth.uid) && ($slot=='c'||newData.parent().child('c/uid').val()!=auth.uid) && ($slot=='d'||newData.parent().child('d/uid').val()!=auth.uid) && ($slot=='e'||newData.parent().child('e/uid').val()!=auth.uid) && ($slot=='f'||newData.parent().child('f/uid').val()!=auth.uid) && ($slot=='s1'||newData.parent().child('s1/uid').val()!=auth.uid) && ($slot=='s2'||newData.parent().child('s2/uid').val()!=auth.uid) && ($slot=='s3'||newData.parent().child('s3/uid').val()!=auth.uid) && ($slot=='s4'||newData.parent().child('s4/uid').val()!=auth.uid) && ($slot=='s5'||newData.parent().child('s5/uid').val()!=auth.uid)))"
+          }
+        },
+        "crew": {
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && (data.exists() || root.child('rooms').child($code).child('status').val() === 'lobby')"
+          }
+        },
+        "buzz": {
+          ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid"
+        },
+        "pdt": {
+          "$id": {
+            ".write": "auth != null && root.child('rooms').child($code).exists()"
+          }
+        }
+      }
+    },
+    "secrets": {
+      "$code": {
+        ".read": "auth != null && root.child('rooms').child($code).child('host').val() === auth.uid",
+        ".write": "auth != null && (root.child('rooms').child($code).child('host').val() === auth.uid || !root.child('rooms').child($code).exists())",
+        "$child": {
+          ".read": "auth != null && $child === auth.uid"
+        }
+      }
+    },
+    "votes": {
+      "$code": {
+        ".write": "auth != null && root.child('rooms').child($code).child('host').val() === auth.uid",
+        "$vkey": {
+          ".read": "auth != null && root.child('rooms').child($code).child('host').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && !data.exists() && root.child('rooms').child($code).child('vote').val() === $vkey && root.child('rooms').child($code).child('cast').child(auth.uid).child('alive').val() === true"
+          }
+        }
+      }
+    },
+    "inbox": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$key": {
+          ".write": "auth != null && ((auth.uid === $uid && !newData.exists()) || (newData.exists() && newData.child('f').val() === auth.uid && newData.child('a').isNumber() && newData.child('a').val() >= 0 && newData.child('a').val() <= 1000000000))"
+        }
+      }
+    },
+    "lb": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)"
+      }
+    },
+    "qok": {
+      ".read": "auth != null",
+      "$game": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+      }
+    },
+    "qreq": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || root.child('admins').child(auth.uid).val() === true)"
+      }
+    },
+    "qres": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        "$id": {
+          ".write": "auth != null && ((auth.uid === $uid && !data.exists()) || root.child('admins').child(auth.uid).val() === true)"
+        }
+      }
+    },
+    "fr": {
+      "$uid": {
+        "$from": {
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === $from)",
+          ".write": "auth != null && (auth.uid === $uid || auth.uid === $from)"
+        }
+      }
+    },
+    "fl": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$friend": {
+          ".write": "auth != null && (auth.uid === $uid || auth.uid === $friend)"
+        }
+      }
+    },
+    "floans": {
+      "$id": {
+        ".read": "auth != null && (data.child('b').val() === auth.uid || data.child('l').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('b').val() === auth.uid) || (data.exists() && (data.child('b').val() === auth.uid || data.child('l').val() === auth.uid)))"
+      }
+    },
+    "fli": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && (auth.uid === $uid || root.child('floans').child($id).child('b').val() === auth.uid || root.child('floans').child($id).child('l').val() === auth.uid)"
+        }
+      }
+    },
+    "masirti": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "feedback": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$id": {
+        ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid"
+      }
+    }
+  }
+}
