@@ -63,7 +63,11 @@ function load(){
     if(!raw)return null;
     const st=JSON.parse(raw);
     if(st&&CS.applyWorldMoves)CS.applyWorldMoves(st.worldMoves||[]);
-    return migrate(st);
+    const out=migrate(st);
+    /* سيف قديم من بناء فيه باج الصعود والهبوط: المؤشر بيشاور على نادي تاني.
+       بنصلحه بالاسم من السجل مرة واحدة، من غير ما نلمس أي حاجة اللاعب عملها. */
+    if(out&&CS.healSavedClub)CS.healSavedClub(out);
+    return out;
   }catch(e){return null;}
 }
 /* مسيرات قديمة: نكمّلها بالناقص، ولو مش قابلة للإصلاح نرجّع null ونقول للاعب يبدأ من جديد */

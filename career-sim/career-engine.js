@@ -3690,6 +3690,36 @@ function applyDecision(s,opt,dec){
   // مكانته في غرفة الملابس: رقم مخفي بيتحرك مع كل قرار، ومحدش بيشوفه غير وقت التصويت على الكابتن وعند الاعتزال
   s.room=clamp((s.room==null?50:s.room)+k(d.t||0)*2+k(d.r||0)*1.2,0,100);
 }
+/* البحث عن نادي باسمه في العالم كله: بعد الصعود والهبوط النادي بيبقى في درجة
+   تانية، فالدوري اللي في السطر مش مكانه بالضرورة. */
+function findClubByName(name,nameEn){
+  const want=String(name||"").replace(/^أكاديمية\s+/,"").trim();
+  const wantEn=String(nameEn||"").replace(/^Academy\s+/,"").trim();
+  if(!want&&!wantEn)return null;
+  for(const pool of L){
+    for(let i=0;i<pool.clubs.length;i++){
+      const full=String(clubFull(pool.id,i)).trim(),fullEn=String(clubFullEn(pool.id,i)).trim();
+      if((want&&full===want)||(wantEn&&fullEn===wantEn))return {league:pool.id,idx:i};
+    }
+  }
+  return null;
+}
+/* إصلاح سيف قديم اتكتب بالباج القديم: المؤشر بيسيبه على نادي تاني، والسجل بيقول
+   النادي الحقيقي. بنصلح المؤشر وقت التحميل — مرة واحدة، وأول ما المسيرة تتفتح. */
+function healSavedClub(s){
+  if(!s||!s.club)return false;
+  const h=(s.history||[])[s.history.length-1];
+  if(!h||!h.club)return false;
+  const want=String(h.club||"").replace(/^أكاديمية\s+/,"").trim();
+  const here=String(clubName(s.club.league,s.club.idx)||"").trim();
+  const hereFull=String(clubFull(s.club.league,s.club.idx)||"").trim();
+  if(want&&(here===want||hereFull===want))return false;
+  const hit=findClubByName(h.club,h.clubEn);
+  if(!hit)return false;
+  s.club={league:hit.league,idx:hit.idx};
+  if(h.leagueId&&(String(h.club||"").indexOf("أكاديمية")===0))s.academy=true;
+  return true;
+}
 function retireState(s,reason){
   /* النادي في الهيدر لازم يبقى آخر نادي لعب فيه فعلًا: بعد كتابة تاريخ الموسم
      ممكن s.club يتغيّر، وبعد إعادة التحميل بيعرض نادي عمره ما لعب فيه. */
@@ -3701,15 +3731,7 @@ function retireState(s,reason){
     const wantEn=String(h.clubEn||"").replace(/^Academy\s+/,"").trim();
     /* البحث في العالم كله مش في دوري السطر بس: النادي ممكن يكون اتحرك للدرجة
        التانية بعد ما الموسم اتسجل، فاسمه مش هيتلاقى في دوريه القديم. */
-    let hit=null;
-    const pools=[lg].concat(L.filter(x=>x!==lg));
-    for(const pool of pools){
-      for(let i=0;i<pool.clubs.length;i++){
-        const full=String(clubFull(pool.id,i)).trim(),fullEn=String(clubFullEn(pool.id,i)).trim();
-        if((want&&full===want)||(wantEn&&fullEn===wantEn)){hit={league:pool.id,idx:i};break;}
-      }
-      if(hit)break;
-    }
+    const hit=findClubByName(want,wantEn);
     if(hit&&(!s.club||s.club.league!==hit.league||s.club.idx!==hit.idx)){s.club={league:hit.league,idx:hit.idx};s.academy=false;}
   })();
   // آخر المسيرة: البيت بيتفضّى من كائن الشريك، والحالة بتفضل مسجلة
@@ -6012,7 +6034,7 @@ function afterReport(s){
   startSeason(s);
 }
 
-const API={newGame,node,choose,act,advance,retireCard,swapDivisions,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
+const API={newGame,node,choose,act,advance,retireCard,swapDivisions,findClubByName,healSavedClub,resolveRetire,setCur,rebaseWage,legendFor,legendEcho,LEGENDS,LEAGUE_WAGE,DIV_WAGE,leagueTableRows,leagues:()=>L,stadiumOf,derbyOf,leagueIn,applyDecision,worldMoves,resetWorld,applyWorldMoves,langNeed,langFactor,decMoney,haggleOpen,haggleCounter,haggleClose,haggleTierOf,curRate,loanReturn,loanChoose,loanTermsNode,ticker,pppOf,pppNow,PPP,PPP_CUR,ability,overall,clubStrength,clubName,clubNameEn,clubLabel,honours,compEnRaw,topScorerBar,legacyLabel,leagueName,leagueNameEn,money,priceOf,keepOf,wageFor,valueFor,releaseFor,signFor,agentCommission,cnt,arCount,clubFull,cupName,stLabel,clubRawStrength,STATUS_BAND,leagueTitle,leagueById,clubName,clubStrength,NOUNS,
   POSITIONS,ATTR_NAMES,ATTR_EN,AGENTS,agentDraw,agentsFor,AGENT_BY_ID,SOURCED,storyWatch,previewAcademy:pickAcademy,goalId,seasonGoalPick,seasonGoalText,seasonGoalMet,seasonGoalResult,LANG_AR,langEn,homeLeague,leagueById,NATION,L,CO,POSITIONS_LIST:Object.keys(POSITIONS),
   storyPreview,chooseStory,momentRead,LIFE_PLAN,lifePreview,setLifePlan,scars,scarLabels,
   TACTICS,tacticsPreview,setTactic,requestPosition,tacticalImpact,marketPreview,promiseAvailable,setPromiseAsk,

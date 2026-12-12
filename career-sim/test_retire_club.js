@@ -45,6 +45,26 @@ for(const lg of LEAGUES){
 if(shapes<5)note('الشكل المباشر اتجرب '+shapes+' مرة بس — الجيت مش بيغطي الحالة');
 }
 
+/* ---- ١ب: سيف قديم من بناء فيه الباج — بيتصلح وقت التحميل ---- */
+{
+  CS.resetWorld();
+  const s=CS.newGame({nat:'ES',pos:'CB',name:'T'});
+  s.club={league:'esp_laliga',idx:18};                       // المكان اللي الباج سابه
+  s.history=[{season:2049,club:'جيرونا · إسبانيا',clubEn:'Girona · Spain',leagueId:'esp_laliga'}];
+  const wrong=CS.clubName(s.club.league,s.club.idx);
+  if(wrong===bare(s.history[0].club))note('الحالة الصناعية مش بتعمل الخطأ أصلًا');
+  if(!CS.healSavedClub(s))note('السيف القديم ماتصلحش');
+  const got=CS.clubName(s.club.league,s.club.idx);
+  if(got!==bare(s.history[0].club))note('بعد الإصلاح لسه غلط: '+got+' ≠ '+bare(s.history[0].club));
+  if(CS.healSavedClub(s))note('الإصلاح بيتنفذ كل تحميل — لازم يبقى مرة واحدة');
+  /* سيف سليم ميتلمسش */
+  const ok=CS.newGame({nat:'ES',pos:'CB',name:'T'});
+  ok.history=[{season:2049,club:CS.clubFull(ok.club.league,ok.club.idx),leagueId:ok.club.league}];
+  const before=JSON.stringify(ok.club);
+  if(CS.healSavedClub(ok))note('سيف سليم اتغيّر من غير سبب');
+  if(JSON.stringify(ok.club)!==before)note('مؤشر السيف السليم اتحرك');
+}
+
 /* ---- ٢: ٣٠ مسيرة كاملة، ونادي الاعتزال ---- */
 const POS=['ST','CM','CB','GK','W'],NAT=['EG','EN','BR','SA','MA'];
 let careers=0,retired=0;
@@ -70,4 +90,4 @@ for(let c=0;c<30;c++){
 }
 if(retired<25)note('مسيرات اعتزلت قليلة: '+retired+' من '+careers);
 if(bad.length){console.log('FAIL test_retire_club');bad.slice(0,10).forEach(b=>console.log('  - '+b));process.exit(1);}
-console.log('ok test_retire_club — '+shapes+' شكل هبوط/صعود مباشر + '+retired+' مسيرة: نادي الاعتزال = آخر نادي لعب فيه');
+console.log('ok test_retire_club — '+shapes+' شكل هبوط/صعود مباشر + إصلاح سيف قديم + '+retired+' مسيرة: نادي الاعتزال = آخر نادي لعب فيه');
