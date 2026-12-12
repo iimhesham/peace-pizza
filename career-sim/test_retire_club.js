@@ -4,9 +4,9 @@
    الموسم في نادي هبط بترتيب القوة (مش بمركزه هو)، والكود كان بيسيبه على مؤشره
    القديم — فالنادي اللي بيتعرض في شاشة الاعتزال نادي عمره ما لعب له.
 
-   ١. ٣٠ مسيرة كاملة بالمحرك، وفي الاعتزال: clubFull(s.club) = نادي آخر سطر تاريخ.
-   ٢. الجرّبنا فيه النقلة الصامتة فعلًا (نادي اتحرك واللاعب مش هو اللي هبط/صعد)
-      — من غير كده الجيت فاضي ومش بيثبت حاجة. */
+   ١. الحالة نفسها بالشكل المباشر: نادي في آخر ٣ بالقوة، واللاعب مش آخر ٣ —
+      النادي بيتحرك واللاعب بيمشي معاه، والمؤشر الجديد بيشاور على نفس النادي.
+   ٢. ٣٠ مسيرة كاملة بالمحرك، وفي الاعتزال: clubFull(s.club) = نادي آخر سطر تاريخ. */
 global.window=global;
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const DIR=process.env.CS_DIR||__dirname;
@@ -20,27 +20,42 @@ ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
   .forEach(f=>vm.runInContext(fs.readFileSync(path.join(DIR,f),'utf8'),ctx,{filename:f}));
 const CS=ctx.CS;
 const bare=x=>String(x||'').split(' · ')[0];
+
+/* ---- ١: الشكل المباشر، من غير ما نستنى مسيرة كاملة تجيبه ---- */
+let shapes=0;
+if(typeof CS.swapDivisions==='function'){
+CS.resetWorld();
+const LEAGUES=CS.leagues();
+for(const lg of LEAGUES){
+  if((lg.tier||1)!==1)continue;                 // الهبوط من الدرجة الأولى بس
+  const sibs=LEAGUES.filter(x=>x.id!==lg.id&&(x.code||x.id)===(lg.code||lg.id)&&(x.tier||1)===2);
+  if(!sibs.length)continue;
+  const ranks=lg.clubs.map((c,i)=>({i,st:CS.clubStrength(lg.id,i)})).sort((a,b)=>a.st-b.st);
+  const victim=ranks[0].i;                       // أضعف نادي = في آخر ٣ بالقوة
+  const nm=CS.clubName(lg.id,victim);
+  const pos=1;                                  // مركز اللاعب مش في منطقة الهبوط
+  const sw=CS.swapDivisions({league:lg.id,idx:victim},pos);
+  if(!sw||!sw.moved){note('النادي الأضعف مش اتحرك: '+nm+' ('+lg.id+')');continue;}
+  shapes++;
+  if(sw.playerDir)note('اللاعب اتحسب هابط/صاعد وهو مش كده: '+nm);
+  const got=CS.clubName(sw.newLeague,sw.newIdx);
+  if(got!==nm)note('المؤشر الجديد بيشاور على نادي تاني: '+nm+' → '+got+' ('+sw.newLeague+'#'+sw.newIdx+')');
+  CS.resetWorld();
+}
+if(shapes<5)note('الشكل المباشر اتجرب '+shapes+' مرة بس — الجيت مش بيغطي الحالة');
+}
+
+/* ---- ٢: ٣٠ مسيرة كاملة، ونادي الاعتزال ---- */
 const POS=['ST','CM','CB','GK','W'],NAT=['EG','EN','BR','SA','MA'];
-let silent=0,careers=0,retired=0;
+let careers=0,retired=0;
 for(let c=0;c<30;c++){
   const s=CS.newGame({name:'محمد',pos:POS[c%5],nat:NAT[c%5]});
   careers++;
-  let g=0,lastLen=0;
+  let g=0;
   while(g++<5000){
     const nd=CS.node(s);if(!nd)break;
     if(nd.kind==='retired'||s.retired)break;
-    if(nd.kind==='period'){
-      const preL=s.club.league,preI=s.club.idx;
-      CS.advance(s);
-      const h=s.history[s.history.length-1];
-      if(s.history.length>lastLen&&h){
-        /* النقلة الصامتة: النادي ساب دوريه واللاعب مش هو اللي هبط/صعد */
-        const dl=(s.divLog||[]).filter(x=>x.season===h.season);
-        if(s.club.league!==preL&&!dl.length)silent++;
-        lastLen=s.history.length;
-      }
-      continue;
-    }
+    if(nd.kind==='period'){CS.advance(s);continue;}
     try{CS.choose(s,nd.best!=null?nd.best:0);}catch(e){break;}
   }
   const h=(s.history||[])[s.history.length-1];
@@ -54,6 +69,5 @@ for(let c=0;c<30;c++){
   }
 }
 if(retired<25)note('مسيرات اعتزلت قليلة: '+retired+' من '+careers);
-if(!silent)note('مفيش نقلة صامتة في الـ٣٠ مسيرة — الجيت مش بيغطي الحالة');
 if(bad.length){console.log('FAIL test_retire_club');bad.slice(0,10).forEach(b=>console.log('  - '+b));process.exit(1);}
-console.log('ok test_retire_club — '+retired+' مسيرة، نقلة صامتة '+silent+': نادي الاعتزال = آخر نادي لعب فيه');
+console.log('ok test_retire_club — '+shapes+' شكل هبوط/صعود مباشر + '+retired+' مسيرة: نادي الاعتزال = آخر نادي لعب فيه');
