@@ -1000,10 +1000,25 @@ function onlineWhy(why){
   if(why==="timeout")return P("ماعرفناش نتأكد إنها وصلت. جرّب تاني.","We could not confirm it arrived. Try again.");
   return P("ماعرفناش نحفظ. جرّب تاني.","Could not save. Try again.");
 }
+/* اللعبة بتتفتح لوحدها كمان (لينك مباشر). ساعتها الحفظ والترتيب محتاجين الصفحة
+   الأم، فبنعطي اللاعب زرار حقيقي يفتح peace-pizza — مش سطر كلام بس. */
+const SITE_URL="https://iimhesham.github.io/peace-pizza/";
+function openSiteButton(id){
+  return `<div class="cs-sheet-footer"><button class="cs-big" id="${id}">${esc(P("افتح peace-pizza","Open peace-pizza"))}</button></div>`;
+}
+function wireOpenSite(box,id){
+  const b=box.querySelector("#"+id);
+  if(b)b.onclick=()=>{try{window.open(SITE_URL,"_blank","noopener");}catch(e){window.location.href=SITE_URL;}};
+}
 async function saveCareerResult(){
   const btn=document.getElementById("csSaveCareer");
   if(window.parent===window){
-    careerState(P("اللعبة مفتوحة في تبة لوحدها، مفيش اتصال بالصفحة الأم — الحفظ محتاج تفتح اللعبة من peace-pizza.","This game is open in its own tab with no page around it, so there is nothing to save to. Open it from peace-pizza."));
+    /* اللعبة برّه صفحة الموقع: الحفظ مابيوصلش لحاجة، فالضغطة لازم ترد بحاجة
+       ظاهرة كل مرة — شيت فيه الشرح وتحته زرار يفتح الموقع. */
+    openModal(`<h3>${esc(P("الحفظ في الترتيب","Saving to the ranking"))}</h3>
+      <p>${esc(P("اللعبة مفتوحة برّه صفحة الموقع. الحفظ في الترتيب بيتم من جوه peace-pizza، لأن الترتيب محتاج الصفحة اللي حوالين اللعبة.","The game is open outside the site page. Saving to the ranking happens from inside peace-pizza, because the ranking needs the page around the game."))}</p>
+      ${openSiteButton("csSaveOpenSite")}`,box=>{wireOpenSite(box,"csSaveOpenSite");});
+    careerState(P("افتح اللعبة من peace-pizza والترتيب هيشتغل.","Open the game from peace-pizza and the ranking works."));
     return;
   }
   careerState(P("بيتحفظ…","Saving…"));
@@ -1019,11 +1034,13 @@ const BOARD_METRICS=[["goals","الأهداف","Goals"],["trophies","البطو�
 async function openCareerBoard(metric){
   metric=metric||"goals";
   if(window.parent===window){
-    /* الشيت ده كان طريق مسدود: مفيش قفل ولا تبة. وبيقول حاجة مش دقيقة —
-       هو فعلًا على الموقع، بس اللعبة مفتوحة في تبة لوحدها. */
+    /* الشيت ده كان طريق مسدود: مفيش قفل ولا طريق للموقع. وبيقول حاجة مش دقيقة —
+       هو فعلًا على الموقع، بس اللعبة مفتوحة برّه صفحة الموقع. */
     openModal(`<h3>${esc(P("الترتيب","The ranking"))}</h3>
-      <p>${esc(P("اللعبة مفتوحة في تبة لوحدها دلوقتي، مش جوه صفحة الموقع — والترتيب محتاج اتصال بالصفحة الأم. افتح اللعبة من peace-pizza والترتيب هيشتغل.","This game is open in its own tab, not inside the site page, and the ranking needs the page around it. Open the game from peace-pizza and the ranking works."))}</p>
-      <div class="cs-sheet-footer"><button class="cs-big" id="csBoardClose">${esc(P("تمام","Done"))}</button></div>`,box=>{
+      ${openSiteButton("csBoardOpenSite")}
+      <p style="margin-top:10px">${esc(P("الترتيب بيفتح من جوه صفحة الموقع: اللعبة دلوقتي مفتوحة برّه الصفحة، فمفيش ترتيب يتحمّل هنا. الزرار فوق بيفتح peace-pizza، واللعبة جواها هي اللي بتعرض الترتيب.","The ranking opens inside the site page. The game is open outside it right now, so there is no ranking to load here. The button above opens peace-pizza, where the game runs and the ranking works."))}</p>
+      <div class="cs-sheet-footer"><button class="cs-big" id="csBoardClose" style="background:var(--paper-deep);color:var(--ink);border:1px solid var(--line)">${esc(P("تمام","Done"))}</button></div>`,box=>{
+      wireOpenSite(box,"csBoardOpenSite");
       const c=box.querySelector("#csBoardClose");
       if(c)c.onclick=()=>{closeModal();render();};
     });
@@ -1238,7 +1255,7 @@ function modalForCard(n){
           <button class="cs-choice" id="csShare" type="button" style="padding-inline:14px"><span class="lbl" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"><span class="cs-ctitle" style="padding-inline-end:2px">${esc(P("شارك مسيرتك","Share your career"))}</span><span class="sub">${esc(P("بينسخ ملخص ولينك اللعبة","Copies a summary and the game link"))}</span></span></button>
         </div>
         <p class="sub" id="csCareerState" style="margin:6px 2px 0;min-height:1.1em"></p>
-        ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:18px;background:var(--paper-deep);color:var(--ink);border:1px solid var(--line)">${esc(P("مسيرة جديدة","New career"))}</button>`:choiceList([{label:"كمّل"}],0)}
+        ${r.after?`<button class="cs-big" id="csNewCareer" style="margin-top:18px;background:var(--paper-deep);color:var(--ink);border:1px solid var(--line)">${esc(P("مسيرة جديدة","New career"))}</button>`:`<button class="cs-big" id="csRetireDone" style="margin-top:18px">${esc(P("كمّل","Continue"))}</button>`}
       </div>`};
   }
   return {html:`<h3>...</h3>`};
@@ -1514,6 +1531,10 @@ function render(){
           if(back)back.onclick=()=>{render();};
         });
       };
+      /* كارت الاعتزال كان بيبعت «كمّل» لـCS.choose، والمحرك مالوش فرع للاعتزال
+         بيرجع نفس الكارت — الضغط كان بيقف مكانه للأبد. دلوقتي بينزّل للبداية. */
+      const rd=box.querySelector("#csRetireDone");
+      if(rd)rd.onclick=()=>{try{state.retireSeen=true;save();}catch(e){}closeModal();state=null;render();};
       const nb=box.querySelector("#csNewCareer");
       if(nb)nb.onclick=()=>{
         /* مسيرة جديدة بتمسح اللي بيلعبه — خطوة تأكيد، مش ضغطة واحدة */
