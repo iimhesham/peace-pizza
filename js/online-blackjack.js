@@ -120,7 +120,7 @@ function controls(S,B,slot,isHost,hv){
     else if(ph==="WAITING")h+='<div class="bj-ctl"><div class="bj-warn">Waiting for players to sit down. Share the room code.</div></div>';
   }
   if(!slot){ // مش قاعد (دلر بشري أو متفرج)
-    if(!(isHost&&modeOf(S)==="human"))h+='<div class="bj-ctl"><div class="bj-warn">You are not seated.</div></div>';
+    if(!(isHost&&modeOf(S)==="human"))h+='<div class="bj-ctl"><div class="bj-warn">'+(ctx().role==="watch"?"You are watching this table.":"You are not seated.")+'</div></div>';
     return h;
   }
   var bets=(B&&B.bets)||{},mine=bets[slot],inRound=B&&B.pub&&seatIndex(B,slot)>=0;

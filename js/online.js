@@ -180,6 +180,11 @@ CSS+=`
 .ol-x .ol-i{width:18px;height:18px}
 .ol-gone{opacity:.5;border-style:dashed}
 .ol-gone .ol-av,.ol-gone .ol-ph{filter:grayscale(1)}
+.ol-rowb{display:flex;align-items:center;gap:6px;flex:none}
+.ol-mm{flex:none;height:40px;padding:0 9px;border-radius:11px;border:1px solid var(--ln2);background:rgba(0,0,0,.25);color:var(--mu);font:700 11px "IBM Plex Sans Arabic",sans-serif;letter-spacing:.06em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ol-mm.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.ol-mt{color:#ff9a8f;border-color:rgba(160,43,43,.6)}
+.ol-wp{color:var(--mu);border-style:solid;font-size:15px;letter-spacing:2px}
 .ol-note{display:flex;align-items:center;justify-content:center;gap:8px;margin:9px 0 0;color:var(--ac);font-size:13px}
 /* طول اللعبة: كروت جاهزة */
 .ol-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
@@ -258,7 +263,7 @@ function patchKids(a,b){var bc=b.childNodes,i=0,x,y;
     patchKids(x,y);}
   while(a.childNodes.length>bc.length)a.removeChild(a.lastChild);}
 function shell(h,o){o=o||{};root();var top=ov.scrollTop;ov.setAttribute("data-g",o.g||(o.room&&S&&G[S.game||"flags"]?(S.game||"flags"):(vw==="menu"&&mk?mk:"base")));if(o.c)ov.setAttribute("data-c",o.c);else ov.removeAttribute("data-c");inRoom=!!o.room;playing=!!o.playing;var c=o.code||(o.room?code:"");
-  var html='<div class="ol-c"><div class="ol-bar"><button type="button" class="ol-back" onclick="OL.up()" aria-label="Back">'+CHEV+'</button><div class="ol-ttl">'+e(o.t||"Online")+'</div>'+(c?'<div class="ol-pill" dir="ltr">'+e(c)+'</div>':'')+'</div>'+h+'</div>';
+  var html='<div class="ol-c"><div class="ol-bar"><button type="button" class="ol-back" onclick="OL.up()" aria-label="Back">'+CHEV+'</button><div class="ol-ttl">'+e(o.t||"Online")+'</div>'+(inRoom&&watching()?'<div class="ol-pill ol-wp" dir="ltr">'+watching()+' watching</div>':'')+(c?'<div class="ol-pill" dir="ltr">'+e(c)+'</div>':'')+'</div>'+h+'</div>';
   var heavy=o.g==="tawla"||o.g==="blackjack";
   /* الطاولة والبلاك جاك: لو الشاشة هي هي بالحرف، مفيش داعي نعمل أي حاجة */
   if(heavy&&html===lastHTML&&ov.firstChild&&lastT===o.t)return;
@@ -313,10 +318,11 @@ function gone(p){var seen=+((p||{}).seen)||0;return!!(seen&&Date.now()-seen>PRES
 function seatRows(){var P=(S&&S.players)||{},sl=seats(),host=role==="host",me=U()?U().uid:"";
   return sl.map(function(s,i){var p=P[s];
     if(!p)return'<div class="ol-t empty ol-seat" onclick="OL.invite()"><b>'+IX("user")+'<span>'+e(seatName(s,i))+' · open</span></b><small>Tap to invite</small></div>';
-    var out=gone(p);
+    var out=gone(p),mu=isMuted(p.uid),bg=buzzGame();
     return'<div class="ol-t '+(out?'ol-gone':'ol-ck')+'"'+(out?'':' onclick="OL.prof(\''+e(p.uid)+'\')"')+'><b>'+av(p)+nm(p)+
-      (p.uid===S.host?' <small class="ol-host">HOST</small>':'')+(out?' <small class="ol-host">LEFT</small>':'')+'</b>'+
-      (host&&p.uid!==me?'<button type="button" class="ol-x" aria-label="Remove '+e(p.name||"player")+'" onclick="event.stopPropagation();OL.kick(\''+s+'\')">'+IX("close")+'</button>':'')+'</div>';}).join("");}
+      (p.uid===S.host?' <small class="ol-host">HOST</small>':'')+(out?' <small class="ol-host">LEFT</small>':'')+(mu?' <small class="ol-host ol-mt">MUTED</small>':'')+'</b>'+
+      (host&&p.uid!==me?'<span class="ol-rowb">'+(bg?'<button type="button" class="ol-mm'+(mu?' on':'')+'" onclick="event.stopPropagation();OL.mute(\''+s+'\')">'+(mu?'UNMUTE':'MUTE')+'</button>':'')+
+        '<button type="button" class="ol-x" aria-label="Remove '+e(p.name||"player")+'" onclick="event.stopPropagation();OL.kick(\''+s+'\')">'+IX("close")+'</button></span>':'')+'</div>';}).join("");}
 /* ---------- طول اللعبة: كروت جاهزة بدل أرقام 5/10/15 وسويتش ---------- */
 var PRESETS=[{k:"quick",n:"Quick",tg:5,neg:0,d:"No penalty for a wrong answer"},
  {k:"classic",n:"Classic",tg:10,neg:1,d:"A wrong answer costs 1 point"},
@@ -331,7 +337,11 @@ var PRES_TTL=120000,pres={},presInit=false,presBusy=false,hbT=null,hbAt=0,lastNo
 function mySlot(){var P=(S&&S.players)||{},u=U();if(!u)return"";var sl=seats();for(var i=0;i<sl.length;i++){if(P[sl[i]]&&P[sl[i]].uid===u.uid)return sl[i];}return"";}
 function beat(force){if(!db||!code||!U())return;var now=Date.now();if(!force&&now-hbAt<18000)return;hbAt=now;
   if(role==="host")db.ref("rooms/"+code+"/hb").set(now).catch(function(){});
-  var sl=mySlot();if(sl)db.ref("rooms/"+code+"/players/"+sl+"/seen").set(now).catch(function(){});}
+  var sl=mySlot();if(sl)db.ref("rooms/"+code+"/players/"+sl+"/seen").set(now).catch(function(){});
+  if(role==="watch")db.ref("rooms/"+code+"/pdt/w_"+U().uid).set({t:now,n:U().displayName||"Player"}).catch(function(){});}
+/* اللي بيتفرج: بيسجل نفسه في pdt (الحاجة الوحيدة اللي أي حساب مسجّل يقدر يكتبها)، والمضيف بيعدّهم */
+function watching(){var p=(S&&S.pdt)||{},n=0,now=Date.now();Object.keys(p).forEach(function(k){
+  if(k.indexOf("w_")!==0)return;var t=+((p[k]||{}).t||0);if(now-t<70000)n++;});return n;}
 function note(t){lastNote={t:t,at:Date.now()};noteAt=Date.now();T(t);}
 function noteLine(){return(lastNote&&Date.now()-noteAt<25000)?'<div class="ol-note">'+IC("bell",1)+' '+e(lastNote.t)+'</div>':"";}
 function presCheck(){if(!S||!code)return;
@@ -367,6 +377,13 @@ function roomsHtml(L){if(vw!=="rooms")return;var h;
   else h=L.map(function(r){var gm=(window.META&&META[r.g]&&META[r.g].n)||(G[r.g]&&G[r.g].n)||r.g;
     return'<button type="button" class="ol-t ol-room" onclick="OL.join(\''+e(r.c)+'\')"><b><span class="ol-rg">'+e(gm)+'</span><span class="ol-rc" dir="ltr">'+e(r.c)+'</span></b><small>'+(r.n>=r.cap?'Ready · '+r.n+'/'+r.cap:'Waiting · '+r.n+'/'+r.cap)+'</small></button>';}).join("");
   shell('<div class="ol-sec">Join a room</div>'+h+'<button type="button" class="ol-s" onclick="OL.rooms()">Refresh</button>'+joinBox(),{t:"Open rooms",g:"base"});}
+/* كتم: المضيف بيمنع اللاعب من زرار ANSWER! لآخر الجيم. بيبان في اللوبي */
+function buzzGame(){var k=(S&&S.game)||"flags";return k==="flags"||k==="story"||k==="career";}
+function isMuted(id){return!!((S&&S.muted||{})[id]);}
+function mutedMe(){var u=U();return!!(u&&isMuted(u.uid));}
+function mute(slot){if(role!=="host"||!S||!buzzGame())return;var p=(S.players||{})[slot];if(!p)return;
+  var u={};u["muted/"+p.uid]=isMuted(p.uid)?null:Date.now();
+  db.ref("rooms/"+code).update(u).catch(function(){T("Couldn't change that");});}
 function kick(slot){if(role!=="host"||!S||S.status!=="lobby")return;var p=(S.players||{})[slot];if(!p)return;
   if(!confirm("Remove "+(p.name||"this player")+" from the room?"))return;
   var u={};u["kicked/"+p.uid]=Date.now();
@@ -398,9 +415,12 @@ function draw(){
     if(host){var out=pl().filter(function(p){return lockedFor(p.uid);}).map(function(p){return e(p.name);});
       shell(head+'<div class="ol-a">Answer: <b>'+e(gm.ans(it))+'</b></div>'+lastLine()+(b?'<div class="ol-bz">'+IC('bell',1)+' '+e(b.name)+' buzzed first!</div><div class="ol-r"><button type="button" class="ol-b" onclick="OL.mark(1)">'+IC('check')+' Correct</button><button type="button" class="ol-b r" onclick="OL.mark(0)">'+IC('x')+' Wrong'+(op.neg?' (−1)':'')+'</button></div>':'<div class="ol-w">'+(out.length?out.join(", ")+' out of tries · ':'')+'Waiting for a buzz...</div>')+
         '<div class="ol-acts">'+(gm.steps>1&&st<gm.steps-1?'<button type="button" class="ol-b o ol-full" onclick="OL.hint()">'+IC('eye')+' Next Clue</button>':'')+'<button type="button" class="ol-b o" onclick="OL.shuffle()">'+IC('shuffle')+' Shuffle</button><button type="button" class="ol-b o" onclick="OL.next()">'+IC('skip')+' Skip</button></div><div class="ol-hint2">Shuffle: another question, the answer stays hidden · Skip: reveals the answer and moves on</div><button type="button" class="ol-s" onclick="OL.fin()">End Game</button>',o);}
+    else if(role==="watch"){
+      shell(head+lastLine()+'<div class="ol-bz">'+(b?e(b.name)+' buzzed first':'Watching · '+pl().length+' playing')+'</div><div class="ol-w">You are watching this room. The answer is revealed when the host moves on.</div>',o);}
     else{var lk=lockedFor(me),tr=(S.tries||{})[me]||0,left=gm.tries?gm.tries-tr:0,
         msg=b?(b.uid===me?IC('bell',1)+' You buzzed first! Answer out loud':e(b.name)+' buzzed first'):lk?'You are out of tries on this question':(tr&&gm.tries?left+(left===1?' try left':' tries left'):'');
-      shell(head+lastLine()+'<div class="ol-bz">'+msg+'</div><button type="button" class="ol-buzz" '+(b||lk?'disabled':'')+' onclick="OL.buzz()">ANSWER!</button>',o);}
+      var mu=mutedMe();
+      shell(head+lastLine()+'<div class="ol-bz">'+(mu?'The host muted you for this game':msg)+'</div><button type="button" class="ol-buzz" '+((b||lk||mu)?'disabled':'')+' onclick="OL.buzz()">'+(mu?'MUTED':'ANSWER!')+'</button>',o);}
   }else{
     var sc=S.scores||{},best=pl().sort(function(a,c){return((sc[c.uid]||{}).pts||0)-((sc[a.uid]||{}).pts||0);}),w=best[0],wp=w?((sc[w.uid]||{}).pts||0):0;
     shell('<div class="ol-fin">'+(w&&wp>0?'<div class="ol-winner">'+IC('trophy',1)+'<small class="ol-kick">WINNER</small>'+av(w)+'<b>'+nm(w)+'</b><span>'+wp+' pts</span></div>':'<div class="ol-w">Game over · nobody scored</div>')+'</div>'+board()+
@@ -510,7 +530,9 @@ function join(c0){if(busy)return;var u=U(),c=String(c0||(document.getElementById
     var SL=slotsOf(r),v=r.players||{},mine=(r.game==="ludo"?["a","b","c","d","e","f"]:SL).filter(function(x){return v[x]&&v[x].uid===u.uid;})[0];
     if(mine){busy=false;return listen();}
     if(r.kicked&&+r.kicked[u.uid]&&Date.now()-(+r.kicked[u.uid])<600000)return bail("The host removed you from this room");
-    if(r.status&&r.status!=="lobby"&&r.game!=="blackjack")return bail("The game already started, you cannot join now");
+    if(r.status&&r.status!=="lobby"&&r.game!=="blackjack"){
+      if(confirm("The game already started. Watch instead?")){code=c;role="watch";busy=false;return listen();}
+      return bail("The game already started, you cannot join now");}
     var me={uid:u.uid,name:u.displayName||"Player",photo:u.photoURL||""};
     (function claim(i){var k=SL[i];if(!k)return bail("The room is full");
       db.ref("rooms/"+c+"/players/"+k).transaction(function(x){return x&&x.uid!==u.uid?undefined:me;},function(err,ok){
@@ -539,7 +561,7 @@ function shuffle(){var d=(S.deck||[]).slice(),i=S.i,n=d.length;if(n-i<2){T("No m
   push({deck:d,ord:ordFor(ent(d[i])),step:0,buzz:null,tries:null,last:null});}
 function endNow(){if(confirm("End the game now?"))push({status:"end",buzz:null,fin:null});}
 function opt(k,v){if(role!=="host"||!S||S.status!=="lobby")return;var u={};u["opts/"+k]=v;push(u);}
-function buzz(){var u=U();db.ref("rooms/"+code+"/buzz").transaction(function(c){return c?undefined:{uid:u.uid,name:u.displayName||"Player",t:Date.now()};});}
+function buzz(){var u=U();if(mutedMe())return;db.ref("rooms/"+code+"/buzz").transaction(function(c){return c?undefined:{uid:u.uid,name:u.displayName||"Player",t:Date.now()};});}
 /* ---------- مشاركة الغرفة: كود + لينك بيدخل الغرفة على طول ----------
    مكان واحد للشير في كل الموقع: navigator.share الأول، وبعده wa.me (واتساب)، وبعده نسخ. */
 function roomLink(c){return location.origin+location.pathname+"?room="+c;}
@@ -569,6 +591,7 @@ function ticket(o){o=o||{};var c=String(o.code||code||"");
 function exit(){var sh0=document.getElementById("olSheet");if(sh0)sh0.remove();
   try{if(S&&S.status==="lobby"){var sl0=mySlot(),c0=code,uu0=U();
     if(sl0&&db&&c0&&uu0)db.ref("rooms/"+c0+"/players/"+sl0+"/uid").once("value").then(function(sn){if(sn.val()===uu0.uid)db.ref("rooms/"+c0+"/players/"+sl0).remove().catch(function(){});}).catch(function(){});}}catch(x){}
+  try{if(role==="watch"&&db&&code&&U())db.ref("rooms/"+code+"/pdt/w_"+U().uid).remove().catch(function(){});}catch(x){}
   unpub();try{if(S&&S.game==="blackjack"&&window.OLBJ)OLBJ.leave(code,role,S);}catch(x){}try{localStorage.removeItem("pp_room");}catch(x){}if(off)off();off=null;if(hbT){clearInterval(hbT);hbT=null;}pres={};presInit=false;lastNote=null;pubSig="";code=role=S=null;vw=null;inRoom=playing=busy=false;if(ov){ov.remove();ov=null;}
   if(document.body.classList.contains("ol-open")){document.body.classList.remove("ol-open");try{window.scrollTo(0,sy);}catch(x){}}
   if(hist){hist=false;try{history.back();}catch(x){}}}
@@ -597,7 +620,7 @@ function ensure(go,nowait){
 }
 function open(k){mk=k||"flags";ensure(function(){menu(mk);});}
 function account(){mk=null;ensure(function(){vw="stats";shell('<div class="ol-w ol-skel">Loading...</div>',{t:"Account",g:"base"});stats();},true);}
-window.OL={kick:kick,preset:preset,rooms:rooms,seats:function(){return seats();},test:function(){if(window.OLT)return OLT.run();var s=document.createElement("script");s.src="js/online-test.js?v=2";s.onload=function(){OLT.run();};s.onerror=function(){T("Could not load the system check");};document.head.appendChild(s);},mk:mkRoom,nmu:nmu,bdg:bdg,badge:setBadge,uq:function(v){uq=v;un=30;uDraw();},us:function(v){us=v;un=30;uDraw();},uf:function(v){uf=v;un=30;uDraw();},ut:function(v){ut=v;un=30;uDraw();},um:function(){un+=30;uDraw();},uo:function(id){uo=(uo===id?null:id);uDraw();var el=document.getElementById("us_"+id);if(uo&&el&&el.scrollIntoView)el.scrollIntoView({block:"nearest",behavior:"smooth"});},gp:function(id,n){var el=document.getElementById("gc_"+id);if(el)el.value=n;grantCoins(id);},ucp:function(id){try{navigator.clipboard.writeText(id).then(function(){T("ID copied");});}catch(x){T(id);}},grant:grantCoins,shell:shell,users:users,syncAll:syncAll,claim:claim,open:open,account:account,wallet:function(){ensure(function(){loadWallet(function(){SHKUI.render();});});},create:create,join:join,start:start,mark:mark,hint:hint,next:next,buzz:buzz,copy:copy,invite:invite,ticket:ticket,exit:exit,up:up,back:up,stats:stats,opt:opt,shuffle:shuffle,fin:endNow,
+window.OL={kick:kick,mute:mute,preset:preset,rooms:rooms,seats:function(){return seats();},watching:watching,test:function(){if(window.OLT)return OLT.run();var s=document.createElement("script");s.src="js/online-test.js?v=2";s.onload=function(){OLT.run();};s.onerror=function(){T("Could not load the system check");};document.head.appendChild(s);},mk:mkRoom,nmu:nmu,bdg:bdg,badge:setBadge,uq:function(v){uq=v;un=30;uDraw();},us:function(v){us=v;un=30;uDraw();},uf:function(v){uf=v;un=30;uDraw();},ut:function(v){ut=v;un=30;uDraw();},um:function(){un+=30;uDraw();},uo:function(id){uo=(uo===id?null:id);uDraw();var el=document.getElementById("us_"+id);if(uo&&el&&el.scrollIntoView)el.scrollIntoView({block:"nearest",behavior:"smooth"});},gp:function(id,n){var el=document.getElementById("gc_"+id);if(el)el.value=n;grantCoins(id);},ucp:function(id){try{navigator.clipboard.writeText(id).then(function(){T("ID copied");});}catch(x){T(id);}},grant:grantCoins,shell:shell,users:users,syncAll:syncAll,claim:claim,open:open,account:account,wallet:function(){ensure(function(){loadWallet(function(){SHKUI.render();});});},create:create,join:join,start:start,mark:mark,hint:hint,next:next,buzz:buzz,copy:copy,invite:invite,ticket:ticket,exit:exit,up:up,back:up,stats:stats,opt:opt,shuffle:shuffle,fin:endNow,
   prof:function(id,fb){if(!fb&&S){var P=S.players||{};Object.keys(P).forEach(function(k){if(P[k].uid===id)fb={name:P[k].name,photo:P[k].photo};});}if(window.OLX)OLX.prof(id,fb);},rank:function(){if(window.OLX)OLX.go("rank");},queue:function(){if(window.OLX)OLX.queue();},
   sug:function(k){if(!U()){T("ادخل بحساب جوجل الأول");return;}if(window.OLX)OLX.sug(k,k?function(){OL.open(k);}:null);},
   rejoin:function(c){ensure(function(){OL.join(c);});},

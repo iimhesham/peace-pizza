@@ -72,7 +72,7 @@ function draw(){
       '<div class="xo2-wait sm"><div class="xo2-dots"><i></i><i></i><i></i></div>Waiting for your friend to join...</div>'+
       '<div class="xo2-rules">Win a game and get <b>+3</b> points in your stats. Draws give nothing.</div>'+
       (host?'<button type="button" class="ol-b r" onclick="OL.close()">Close Room</button>':''),o);return;}
-  if(c.over)record(c,ctx);
+  if(c.over&&c.my)record(c,ctx);
   var winSym=c.w?c.w.w:"",iWon=c.over&&!c.draw&&winSym===c.my;
   var status;
   if(!c.my)status='<span>Spectating</span>';
@@ -83,7 +83,8 @@ function draw(){
   var b='';for(var i=0;i<9;i++){var v=c.bd[i],win=c.w&&c.w.line.indexOf(i)>=0;
     b+='<button type="button" class="xo2-cell'+(v?' is-'+v:'')+(win?' is-win':'')+(c.w&&!win?' is-dim':'')+'" '+((v||c.over||c.turn!==c.my)?'disabled ':'')+'onclick="OLXO.play('+i+')" aria-label="Cell '+(i+1)+'">'+(v?MARK[v]:'')+'</button>';}
   var foot='';
-  if(c.over){foot=c.myRd>c.R?'<div class="xo2-wait sm">Waiting for '+e((c.my==="x"?c.b:c.a).name)+' to start the next game...</div>':'<button type="button" class="xo2-next" onclick="OLXO.next()">Next Game</button>';}
+  if(!c.my){foot='<div class="xo2-wait sm">You are watching this room.</div>';}
+  else if(c.over){foot=c.myRd>c.R?'<div class="xo2-wait sm">Waiting for '+e((c.my==="x"?c.b:c.a).name)+' to start the next game...</div>':'<button type="button" class="xo2-next" onclick="OLXO.next()">Next Game</button>';}
   I.shell('<div class="xo2-score">'+pcard(c.a,"x",c,!c.over&&c.turn==="x")+'<div class="xo2-mid"><small>Game</small><em>'+c.R+'</em></div>'+pcard(c.b,"o",c,!c.over&&c.turn==="o")+'</div>'+
     '<p class="xo2-status" role="status" aria-live="polite">'+status+'</p><div class="xo2-board'+(c.draw?' is-draw':'')+'">'+b+'</div>'+
     '<div class="xo2-foot">'+foot+'<div class="xo2-rules">Winner of each game gets <b>+3</b> points in stats.</div>'+

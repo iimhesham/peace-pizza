@@ -105,6 +105,7 @@ function calc(S,uid){
 
 /* ---------- الإحصائيات: فوز الجيم +10، فوز المباراة +30 ---------- */
 function record(c,ctx){
+  if(!c.mySlot||!c.both||!c.rp)return;
   var u=U(),key="oltw_"+ctx.code+"_"+(ctx.S.created||0)+"_"+c.R;
   if(done[key])return;done[key]=1;
   var db=I.db();

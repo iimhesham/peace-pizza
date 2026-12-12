@@ -236,7 +236,7 @@ function controls(){
   var rb=$("oluRoll");
   rb.disabled=!(mine&&w.need==="roll"&&!view.lock);
   rb.classList.toggle("is-go",!rb.disabled);
-  rb.textContent=!rb.disabled?"Roll Dice":(mine&&w.need==="move"?"Pick a piece":(over?"Game over":"Waiting..."));
+  rb.textContent=!rb.disabled?"Roll Dice":(mine&&w.need==="move"?"Pick a piece":(over?"Game over":(mine?"Waiting...":"Watching")));
   UI.autoPaint($("oluAuto"));
   // Auto roll: if it is my turn to roll and auto is on, roll after a short pause
   if(!rb.disabled&&UI.autoGet()&&!view.anim&&!over){
