@@ -604,6 +604,23 @@ function priorAgg(L){
   var pu=0,pt=0;S.tieLegs.forEach(function(m){pu+=m.us;pt+=m.them;});
   return[pu,pt];
 }
+function redDueOffline(L,hit){return !!L&&L.state==="play"&&L.si>=2&&!L.redDone&&!!L.m&&!P.on&&(hit||[]).some(function(e){return e.t==="red"&&e.us;});}
+function redPanel(L){
+  var D=L.red||{opt:"shape"},o='<div class="u-ht u-call u-red"><div class="u-ht-h"><small>SENT OFF \u00b7 '+L.min+'\u2019</small><b>'+esc(D.n||"Your man")+' is off</b><span>Ten men, '+Math.max(1,90-L.min)+' minutes left</span></div><div class="u-opts">';
+  U.redOptions().opts.forEach(function(x){
+    o+='<button type="button" class="u-opt'+(D.opt===x.id?' is-on':'')+'" data-act="redcall" data-v="'+x.id+'"><b>'+esc(x.name)+'</b><span>'+esc(x.note)+'</span></button>';
+  });
+  o+='</div><p class="u-hint">The clock is stopped until you decide how you play the rest with ten.</p>'+
+    '<button type="button" class="u-btn u-play2" data-act="redgo">Play on with ten</button></div>';
+  return o;
+}
+function redGo(){
+  var L=S.live;if(!L||L.state!=="red")return;
+  click();
+  var id=(L.red&&L.red.opt)||"shape",o=U.redOptions().opts.filter(function(x){return x.id===id;})[0];
+  if(o){L.m.mu*=o.us;L.m.mt*=o.them;L.m.redCall={opt:o.id,name:o.name};}
+  L.redDone=1;L.state="play";render(true);later(tick,msTick());
+}
 function lateCallDue(L){
   return !!L&&L.state==="play"&&!!L.m&&L.si>=2&&L.min>=75&&!L.called&&!P.on;
 }
@@ -658,7 +675,7 @@ function liveCard(){
     (P.on?penPanel():'')+
     '<ul class="u-feed" id="uFeed">'+(L.m?feedHtml(L,L.min,opp):'')+'</ul>'+
     (wait?'<button type="button" class="u-btn u-play" data-act="kick">▶ Kick off '+(two?(L.k?'2nd leg':'1st leg'):'the final')+'</button>':'')+
-    (ht?htPanel(L):'')+(L.state==="call"?latePanel(L):'')+'</article>';
+    (ht?htPanel(L):'')+(L.state==="call"?latePanel(L):'')+(L.state==="red"?redPanel(L):'')+'</article>';
 }
 function controls(){
   function sp(v,l){return '<button type="button" class="u-seg-b'+(S.speed===v?' is-on':'')+'" data-act="speed" data-v="'+v+'">'+l+'</button>';}
@@ -710,7 +727,7 @@ function viewSim(){
 /* أزرار التخطي: بتختفي طول ما لوحة الجزاء مفتوحة، عشان ضغطة بالغلط ما تلعبش الركلة بدالك */
 function skipRowHtml(){
   if(P.on)return"";
-  if(S.live&&S.live.state==="call")return"";
+  if(S.live&&(S.live.state==="call"||S.live.state==="red"))return"";
   return '<div class="u-rrow u-skips"><button type="button" class="u-btn u-ghostb" data-act="skipm">Skip match</button><button type="button" class="u-btn u-ghostb" data-act="skip">Skip to result</button></div>';
 }
 
@@ -939,6 +956,10 @@ function tick(){
   if(ag){var pg=priorAgg(L);ag.textContent="AGG "+(pg[0]+sc[0])+"–"+(pg[1]+sc[1]);}
   var op=hit.filter(function(e){return e.open;})[0];
   if(op&&!P.on){L.state="pen";penOpen(op);return;}
+  if(redDueOffline(L,hit)){
+    var redEv=hit.filter(function(e){return e.t==="red"&&e.us;})[0];
+    var c3=liveScore(L,L.min);L.state="red";L.red={n:redEv.n,opt:"shape",cur:{us:c3[0],them:c3[1]}};render(true);return;
+  }
   var gl=hit.filter(function(e){return e.t==="goal"||e.t==="og";});
   if(gl.length&&led){
     led.classList.remove("is-g","is-c");void led.offsetWidth;
@@ -1210,9 +1231,11 @@ root.addEventListener("click",function(e){
     case"squad":click();S.sheet={squad:true};render(true);break;
     case"xitog":click();S.xiOpen=!S.xiOpen;render(true);break;
     case"sim":doSim();break;
-    case"skip":if(P.on||(S.live&&S.live.state==="call"))break;click();skipAll();break;
-    case"skipm":if(P.on||(S.live&&S.live.state==="call"))break;click();skipMatch();break;
+    case"skip":if(P.on||(S.live&&(S.live.state==="call"||S.live.state==="red")))break;click();skipAll();break;
+    case"skipm":if(P.on||(S.live&&(S.live.state==="call"||S.live.state==="red")))break;click();skipMatch();break;
     case"kick":click();startLeg();break;
+    case"redcall":if(S.live&&S.live.state==="red"){S.live.red.opt=v;click();render(true);}break;
+    case"redgo":redGo();break;
     case"call":if(S.live&&S.live.state==="call"){S.live.call.opt=v;click();render(true);}break;
     case"callgo":lateGo();break;
     case"dec":if(S.live&&S.live.dec){S.live.dec.opt=v;click();render(true);}break;
@@ -1233,6 +1256,9 @@ root.addEventListener("click",function(e){
     case"olockdec":doLockDec();break;
     case"ocall":if(S.on&&S.on.pb&&S.on.pb.state==="call"){S.on.call.opt=v;click();render(true);}break;
     case"ocallgo":doLockCall();break;
+    case"ored":if(S.on&&S.on.pb&&S.on.pb.state==="red"){S.on.red.opt=v;click();render(true);}break;
+    case"oredgo":doLockRed();break;
+    case"oforcered":doForceRed();break;
     case"oforcecall":doForceCall();break;
     case"oforce":doForce();break;
     case"oskip":click();skipPb();break;
@@ -1401,6 +1427,8 @@ function pbTick(){
   if(opn&&pb.state==="play"){openOPen(opn,pb);return;}
   pb.min++;
   var hit=updateLive();
+  var redO=(O.vs.legs[pb.k].ev||[]).filter(function(e){return e.t==="red"&&e.us&&e.min===nxt;})[0];
+  if(redO&&!pb.redDone){pb.min=nxt;pb.state="red";O.red={n:redO.n,opt:"shape"};O.waitSince=0;render(true);return;}
   if(callDueOnline(pb)){
     var c2=oScore(pbEvs(),pb.min);
     pb.state="call";O.call={R:O.snap.R,k:pb.k,opt:"stay",cur:{us:c2[0],them:c2[1]}};O.waitSince=0;render(true);return;
@@ -1445,6 +1473,7 @@ function softMatch(){
     return;
   }
   if(pb.state==="call"){callResume();return;}
+  if(pb.state==="red"){redResume();return;}
   if(pb.state==="done")render(true);
 }
 function skipPb(){
@@ -1455,8 +1484,55 @@ function skipPb(){
 }
 
 /* ---------- الكارت الأخير (أونلاين): نفس القرار، بس الاتنين بيختاروا من غير ما يشوفوا ---------- */
-var CALL_IDX=100;                       /* الفهرس اللي بيميّز الكارت الأخير في سجل القرارات */
+var CALL_IDX=100,RED_IDX=200;                       /* الفهرس اللي بيميّز الكارت الأخير في سجل القرارات */
 function callKey(k){return CALL_IDX+k;}
+function redKey(k){return RED_IDX+k;}
+function redDueOnline(pb,hasRed){return !!pb&&pb.state==="play"&&!pb.redDone&&!!hasRed;}
+function myRed(){var O=S.on,pb=O&&O.pb;if(!pb)return null;return (O.hd[O.snap.me]||{})[redKey(pb.k)]||null;}
+function theirRed(){var O=S.on,pb=O&&O.pb;if(!pb)return null;var op=O.snap.me==="a"?"b":"a";return (O.hd[op]||{})[redKey(pb.k)]||null;}
+function applyRedCalls(m,aId,bId){
+  var o=U.redOptions().opts.filter(function(x){return x.id===aId;})[0];
+  if(o){m.mu*=o.us;m.mt*=o.them;m.redCall={opt:o.id,name:o.name};}
+  var ob=U.redOptions().opts.filter(function(x){return x.id===bId;})[0];
+  if(ob){m.mt*=ob.us;m.mu*=ob.them;m.redCallB={opt:ob.id,name:ob.name};}
+  return m;
+}
+function redPanelOn(){
+  var O=S.on,sn=O.snap,pb=O.pb,k=pb.k,D=O.red||{opt:"shape"},mine=myRed();
+  var o='<div class="u-ht u-call u-red"><div class="u-ht-h"><small>SENT OFF \u00b7 '+pb.min+'\u2019</small><b>'+esc(D.n||"Your man")+' is off</b><span>Ten men, '+Math.max(1,90-pb.min)+' minutes left</span></div>';
+  if(mine){
+    var nm=(U.redOptions().opts.filter(function(x){return x.id===mine.opt;})[0]||{name:"Keep the shape"}).name;
+    var long=O.waitSince&&Date.now()-O.waitSince>30000;
+    o+='<div class="u-lock"><b>Call locked</b><span>'+esc(nm)+'</span></div><p class="u-wait2"><i></i><i></i><i></i> Waiting for '+esc(opName())+'\u2026</p><p class="u-hint">He cannot see your call until both are in.</p>';
+    if(long)o+='<button type="button" class="u-btn u-alt" data-act="oforcered">Continue without him</button>';
+    return o+'</div>';
+  }
+  o+='<div class="u-opts">';
+  U.redOptions().opts.forEach(function(x){o+='<button type="button" class="u-opt'+(D.opt===x.id?' is-on':'')+'" data-act="ored" data-v="'+x.id+'"><b>'+esc(x.name)+'</b><span>'+esc(x.note)+'</span></button>';});
+  o+='</div><p class="u-hint">Both managers reorganise in secret. The clock stays stopped.</p><button type="button" class="u-btn u-play2" data-act="oredgo">Lock the call</button></div>';
+  return o;
+}
+function doLockRed(){
+  var O=S.on,pb=O&&O.pb;if(!pb||pb.state!=="red")return;
+  var D=O.red||{opt:"shape"},k=pb.k,me=O.snap.me;
+  click();O.hd[me][redKey(k)]={opt:D.opt,key:null};O.waitSince=Date.now();
+  try{O.cfg.onDecide(O.snap.R,redKey(k),D.opt,"");}catch(e){}
+  render(true);
+  later(function(){if(S.on&&S.on.pb&&S.on.pb.state==="red")render(true);},30600);
+}
+function doForceRed(){
+  var O=S.on,pb=O&&O.pb;if(!pb||pb.state!=="red")return;
+  click();try{O.cfg.onForce(O.snap.R,redKey(pb.k));}catch(e){}
+}
+function redResume(){
+  var O=S.on,pb=O&&O.pb;if(!pb||pb.state!=="red")return false;
+  var mine=myRed(),theirs=theirRed(),forced=!!(O.fw[O.snap.me]||{})[redKey(pb.k)];
+  if(!mine)return false;if(!theirs&&!forced)return false;
+  var m=O.vs.legs[pb.k],mineId=mine.opt,theirsId=(theirs&&theirs.opt)||"shape";
+  applyRedCalls(m,O.snap.me==="a"?mineId:theirsId,O.snap.me==="a"?theirsId:mineId);
+  pb.redDone=1;pb.state="play";render(true);later(pbTick,msTick());
+  return true;
+}
 function callDueOnline(pb){return !!pb&&pb.state==="play"&&pb.min>=75&&!pb.called;}
 function callOpt(m,side,id,cur){
   var list=U.lateOptions(m,side,cur).opts;
@@ -1651,7 +1727,7 @@ function viewOMatch(){
   var ctl='<div class="u-ctl u-ctl-c"><div class="u-seg u-spd">'+["normal","fast","ultra"].map(function(v){return'<button type="button" class="u-seg-b'+(S.speed===v?' is-on':'')+'" data-act="speed" data-v="'+v+'">'+({normal:"Normal",fast:"Fast",ultra:"Ultra"})[v]+'</button>';}).join("")+'</div></div>';
   var tabs=mtabs([["live","Live","play",pb.state==="ht"],["xi","Both XIs","pitch"]],S.mtab);
   var body=S.mtab==="live"?
-    roster(O.snap)+ctl+onCard()+(pb.state==="pen"&&P.on?penPanel():"")+(pb.state==="call"?callPanelOn():"")+(pb.state==="play"||pb.state==="et"?'<button type="button" class="u-btn u-ghostb u-wide" data-act="oskip">Skip ahead</button>':''):
+    roster(O.snap)+ctl+onCard()+(pb.state==="pen"&&P.on?penPanel():"")+(pb.state==="call"?callPanelOn():"")+(pb.state==="red"?redPanelOn():"")+(pb.state==="play"||pb.state==="et"?'<button type="button" class="u-btn u-ghostb u-wide" data-act="oskip">Skip ahead</button>':''):
     lineups();
   return tabs+'<div class="u-mp">'+body+'</div>';
 }
@@ -2085,6 +2161,10 @@ window.UCLUI={
   lateGo:lateGo,
   callDueOnline:callDueOnline,
   callPanel:callPanelOn,
+  redDueOnline:redDueOnline,
+  redDueOffline:redDueOffline,
+  redPanel:redPanelOn,
+  applyRedCalls:applyRedCalls,
   applyLateCalls:applyLateCalls,
   open:function(ev){penOpen(ev);},
   close:function(){clearOpn();P={on:0};},

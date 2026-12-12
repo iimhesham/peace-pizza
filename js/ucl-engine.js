@@ -354,6 +354,14 @@ function htOptions(m,side,cur){
     .sort(function(a,b){return WATT[b.pos]*b.r-WATT[a.pos]*a.r;}).slice(0,3);
   return{ctx:ctx,diff:ad,md:md,two:m.legs>1,opts:o,keys:keys};
 }
+/* الطرد: قرار إعادة التنظيم بعد ما تنقص واحد */
+function redOptions(side){
+  return{opts:[
+    {id:"shape",name:"Keep the shape",note:"Same system with ten. Everyone does a bit more.",us:1,them:1.08},
+    {id:"shore",name:"Shore it up",note:"Drop into a block and protect the middle.",us:0.85,them:0.72},
+    {id:"push",name:"Push higher anyway",note:"Ten men, same ambition. Space at the back.",us:1.28,them:1.32}
+  ]};
+}
 /* الكارت الأخير: قرار في آخر ربع ساعة، بيقلب الماتش بس مش بيغيّر اللي فات */
 function lateOptions(m,side,cur){
   var b=side==="b",sg=b?-1:1;
@@ -685,7 +693,7 @@ var API={CFG:CFG,PEN:PEN,penShot:penShot,penSpread:penSpread,penResolve:penResol
   applyPen:applyPen,autoPen:autoPen,openPens:openPens,autoResolvePens:autoResolvePens,STYLE_EV:STYLE_EV,styleMu:styleMu,linkedSeason:linkedSeason,POS:POS,WATT:WATT,WDEF:WDEF,FORMATIONS:FORMATIONS,FORMATION_IDS:FORMATION_IDS,STYLES:STYLES,
   STAGES:STAGES,TOTAL_MATCHES:TOTAL_MATCHES,slotsFor:slotsFor,fits:fits,fitKind:fitKind,altsOf:altsOf,relocations:relocations,pickable:pickable,rngFrom:rngFrom,
   poisson:poisson,lambda:lambda,makeTeam:makeTeam,chemistry:chemistry,seasonStrength:seasonStrength,oppTeam:oppTeam,
-  lateOptions:lateOptions,penWinProb:penWinProb,buildLadder:buildLadder,buildRandom:buildRandom,eraPool:eraPool,poolFor:poolFor,compOf:compOf,COMP_IDS:COMP_IDS,
+  lateOptions:lateOptions,redOptions:redOptions,penWinProb:penWinProb,buildLadder:buildLadder,buildRandom:buildRandom,eraPool:eraPool,poolFor:poolFor,compOf:compOf,COMP_IDS:COMP_IDS,
   createCup:createCup,createVs:createVs,buildVs:buildVs,pvpOpp:pvpOpp,beginLeg:beginLeg,finishLeg:finishLeg,settleTie:settleTie,htOptions:htOptions,finishCup:finishCup,
   runCup:runCup,tierOf:tierOf,tally:tally,
   drawSeason:drawSeason,rerollTeam:rerollTeam,rerollSeason:rerollSeason,seasonAlternatives:seasonAlternatives};

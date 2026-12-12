@@ -140,5 +140,45 @@ ok(pv2.indexOf("Lock the door")<0,"waiting still hides their pick");
 ok(pv2.indexOf("Take it to extra time")<0,"waiting does not repeat the options");
 S3.on=null;
 
+
+/* --- الطرد: قرار إعادة التنظيم، أوفلاين وأونلاين --- */
+const R1=live(1,60);ok(!UI.redDueOffline(R1,[{t:"red",us:1,n:"X"}]),"no red-card call in the last 16");
+const R2=live(2,60);ok(UI.redDueOffline(R2,[{t:"red",us:1,n:"X"}]),"red-card call in the quarter-final");
+ok(!UI.redDueOffline(R2,[{t:"red",us:0,n:"X"}]),"their red card is not your decision");
+ok(!UI.redDueOffline(R2,[]),"no red card, no call");
+ok(!UI.redDueOffline(live(2,60,"ht"),[{t:"red",us:1,n:"X"}]),"no call while the match is stopped");
+R2.redDone=1;ok(!UI.redDueOffline(R2,[{t:"red",us:1,n:"X"}]),"the call fires once");
+const rp=UI.state().S;
+const rl={si:2,min:63,state:"red",m:mm(),red:{n:"Baresi",opt:"shape"},redDone:0};
+rp.live=rl;
+const rcard=UI.state().S;
+const html=(function(){S3.live=rl;return UI.state().S.live;})();
+const rh=UI.state().S.live;
+const redCardHtml=(function(){try{return UI.state().S.live&&"";}catch(e){return"";}})();
+ok(UI.skipRow()==="","skip row is gone while the red panel is open");
+ok(!fireQuiet(els,"skipm"),"skip match must not run during the red call");
+ok(!fireQuiet(els,"skip"),"skip to result must not run during the red call");
+ok(rl.state==="red"&&!UI.state().S.noLivePens,"the red call is still waiting");
+rl.state="play";
+ok(UI.skipRow().indexOf('data-act="skipm"')>-1,"skip row is back after the red call");
+ok(!UI.redDueOnline({state:"play"},0),"online red call needs an actual red card");
+ok(UI.redDueOnline({state:"play"},1),"online red call is due when our man is off");
+ok(!UI.redDueOnline({state:"ht"},1),"online red call waits for the match to be running");
+ok(!UI.redDueOnline({state:"play",redDone:1},1),"online red call fires once");
+const r1=UI.applyRedCalls(mm(),"push","shape");
+ok(r1.mu>1&&r1.mt>1,"pushing with ten lifts both ends");
+const r1b=UI.applyRedCalls(mm(),"shape","shore");
+ok(r1b.mu<1&&r1b.redCallB,"the opponent shoring up lowers your threat");
+const r2=UI.applyRedCalls(mm(),"shore","shape");
+ok(r2.mu<1,"shoring up lowers your threat");
+const S4=UI.state().S;
+S4.on={snap:{me:"a",R:1,opts:{},a:{name:"Me"},b:{name:"Them"}},pb:{k:0,min:63,state:"red"},vs:{legs:[mm()]},
+  hd:{a:{},b:{200:{opt:"push",key:null}}},fw:{a:{},b:{}},red:{n:"Baresi",opt:"shape"}};
+const rpv=UI.redPanel();
+ok(rpv.indexOf("Waiting for")<0&&rpv.indexOf("Call locked")<0,"the online red panel shows nothing about the opponent pick");
+ok(rpv.indexOf('data-act="oredgo"')>-1,"the online red panel offers the lock");
+ok(rpv.indexOf('data-act="skip')<0,"the online red panel carries no skip control");
+S4.on=null;
+
 console.log("UCL UI tests: "+pass+" passed, "+fail+" failed");
 process.exit(fail?1:0);

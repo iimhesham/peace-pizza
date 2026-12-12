@@ -988,3 +988,5 @@ body.ol-open.ucl-online>#ucl#ucl#ucl{display:block!important;position:fixed;top:
 .u-call .u-opts{display:flex;flex-direction:column;gap:6px}
 .u-call .u-opt{width:100%}
 .u-callnote b,.u-callnote span{color:#ffb020}
+.u-red .u-ht-h small{color:#ff5a5a}
+.u-red .u-ht-h b{color:#ffe3e3}
