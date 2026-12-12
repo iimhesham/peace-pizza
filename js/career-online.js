@@ -74,9 +74,13 @@
     if(d.type==="pp-masirti-board")return board(d,e.source);
     /* اللعبة جوه الموقع: زرار الدخول بيطلب من هنا، والحساب بيتفتح على حسابي */
     if(d.type==="pp-masirti-signin"){
+      /* الدخول الحقيقي على الموقع هو زرار الحساب (accChip): بيفتح اختيار حساب
+         جوجل لما يكون اللاعب مش داخل. أي طريق تاني كان بيطلع رسالة إنجليزي
+         ويفتح تاب جديد بدل ما يدخّل حد. */
       try{
+        var chip=document.getElementById("accChip");
+        if(chip){chip.click();return;}
         if(window.OL&&OL.account)return OL.account();
-        if(typeof show==="function")return show("profile");
       }catch(x){}
       return;
     }

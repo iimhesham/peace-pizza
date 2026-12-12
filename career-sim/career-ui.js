@@ -839,11 +839,13 @@ function sendFeedback(){
 function touchFix(box){
   try{box.querySelectorAll(".cs-choice").forEach(b=>{b.style.minHeight="44px";});}catch(e){}
 }
-function openModal(html,bind){
+function openModal(html,bind,opts){
   const box=$("csModalBox");
-  /* كل شيت بيقفل من زرار ظاهر جوه الشيت، ومن Escape — مش من الدوسة على
-     الخلفية بس (الخلفية مش حاجة اللاعب بيدوّر عليها). */
-  box.innerHTML=`<button class="cs-sheet-x" id="csSheetX" type="button" aria-label="قفل" title="قفل" style="position:absolute;top:6px;inset-inline-end:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;z-index:3">✕</button>`+html;
+  /* زرار القفل بيظهر في الشيتات اللي ليها قفل. كارت لازم يتجاوب (اعتزال،
+     بطولة، عرض) مالوش قفل، فمفيش زرار بيعمل حاجة — الزرار اللي مش بيعمل
+     حاجة أوحش من مفيش زرار. */
+  const closable=!(opts&&opts.closable===false);
+  box.innerHTML=(closable?`<button class="cs-sheet-x" id="csSheetX" type="button" aria-label="قفل" title="قفل" style="position:absolute;top:6px;inset-inline-end:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;z-index:3">✕</button>`:"")+html;
   /* الفوتر اللازق (زر «خلصت») بيقعد فوق آخر صف لو المحتوى طويل. القياس
      scrollHeight==clientHeight مابيشوفش ده، لأن الصندوق نفسه مش السكرولر.
      فبندي الصندوق سكرول خاص بيه وحشوة سفلية بقدر الفوتر + ٨. */
@@ -1523,6 +1525,7 @@ function render(){
     setBig(n,true);
     layoutGame();
     const m=modalFor(n);
+    /* كارت لازم يتجاوب: مفيش ✕ عليه، لأن القفل بيسيب اللاعب من غير كارت */
     openModal(m.html,box=>{
       box.querySelectorAll(".cs-choice,.cs-agent").forEach(el=>{
         el.onclick=()=>{CS.choose(state,+el.dataset.i);save();render();};
@@ -1576,7 +1579,7 @@ function render(){
       if(bd)bd.onclick=()=>openCareerBoard();
       const sh=box.querySelector("#csShare");
       if(sh)sh.onclick=()=>shareCareer();
-    });
+    },{closable:false});
   }
 }
 
