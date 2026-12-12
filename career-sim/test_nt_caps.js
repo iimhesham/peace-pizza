@@ -41,7 +41,9 @@ for(let c=0;c<24;c++){
 }
 if(!qualified)note('مفيش مسيرة استوفت شرط الدوري الكبير — الجيت مش بيغطي الحالة');
 if(!cappedQualified)note('ولا مسيرة من أصحاب الموسم الكبير اتكابات');
-if(!zeroCaps)note('كل المسيرات المصرية اتكابات — الباب بقى مفتوح للكل');
+/* «الباب مش مفتوح للكل» بيتقاس حتمي كمان، مش بحظ دفعة: لاعب ضعيف بموسم ضعيف
+   في دوري صغير مش بيتكاب. (كان الشرط على وجود مسيرة بصفر في الدفعة، وده
+   بيتغير مع أي إزاحة في الاستريم.) */
 
 /* ---------- ٢) الحتمي ---------- */
 seed(424242);
@@ -74,6 +76,10 @@ else{
   /* والباب مش محتاج دوري كبير: لاعب قوي في دوري مصري بيدخل بجدارته */
   const home=build('egy_premier',82);
   if(!CS.nationalRead(home.s,home.h).selected)note('لاعب قوي في دوري مصري مش داخل — الباب بقى على الدوري بس');
+  /* الضعيف بره: مستوى 55 وموسم ضعيف */
+  const weak=build('egy_premier',55);weak.h.apps=9;weak.h.rating=5.6;weak.s.age=19;
+  const rw=CS.nationalRead(weak.s,weak.h);
+  if(rw.selected)note('لاعب ضعيف بموسم ضعيف بيتكاب',JSON.stringify({score:rw.score,line:rw.line,issues:rw.issues}));
 }
 if(bad.length){console.log('FAIL test_nt_caps');bad.slice(0,6).forEach(b=>console.log('  - '+b));process.exit(1);}
-console.log('ok test_nt_caps — الوزنة 3.5، لاعب على حد الخط بيدخل بيها وبس، و'+cappedQualified+'/'+qualified+' من أصحاب الموسم الكبير اتكابوا و'+zeroCaps+' مسيرة بصفر');
+console.log('ok test_nt_caps — الوزنة 3.5، على حد الخط بيدخل بيها وبس، الضعيف بره، و'+cappedQualified+'/'+qualified+' من أصحاب الموسم الكبير اتكابوا');

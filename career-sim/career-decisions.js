@@ -446,6 +446,7 @@ const decisions=[
    "maxAge": 18,
    "where": "any",
    "need": "",
+   "needPos": ["W"],
    "chance": 1.0,
    "once": true
   }

@@ -675,13 +675,14 @@ function showMarket(){
    للسجل والكارت بالحساب. مفيش صفحة بتسكرول، فاللي يطول بيتقصّ جوه صندوقه. */
 function layoutGame(){
   const g=$("csGame");if(!g||!state)return;
+  const sc=$("csScroll")||g;
   const hud=$("csHud"),feed=$("csFeed"),prof=$("csProfile"),act=$("csAction");
   const big=document.querySelector(".cs-bigwrap"),lt=document.querySelector(".cs-logtitle");
   if(!hud||!feed||!act||!big)return;
-  const gh=g.clientHeight;if(!gh)return;
-  const kids=[...g.children].filter(k=>getComputedStyle(k).display!=="none");
+  const gh=sc.clientHeight;if(!gh)return;
+  const kids=[...sc.children].filter(k=>getComputedStyle(k).display!=="none");
   const gaps=5*Math.max(0,kids.length-1);
-  const fixed=(hud.offsetHeight||0)+(lt?lt.offsetHeight:0)+(prof?prof.offsetHeight:0)+(big.offsetHeight||0);
+  const fixed=(hud.offsetHeight||0)+(lt?lt.offsetHeight:0)+(prof?prof.offsetHeight||0:0);
   const avail=Math.max(0,gh-fixed-gaps);
   /* الارتفاع الطبيعي للكارت */
   act.style.flex="0 0 auto";act.style.height="auto";act.style.overflowY="auto";act.style.minHeight="0";
@@ -690,6 +691,14 @@ function layoutGame(){
   let feedH=Math.max(feedMin,avail-cardH);
   let cardH2=avail-feedH;
   if(cardH2<40){cardH2=Math.min(cardH,40);feedH=Math.max(0,avail-cardH2);}
+  /* لو الكارت كامل + اللوج مش داخلين في الشاشة، منسحقش حاجة: الكارت بطوله
+     الطبيعي واللوج بطوله الطبيعي، والمنطقة كلها بتسكرول. الزرار بره السكرول. */
+  const feedNatural=Math.max(48,feed.scrollHeight||0);
+  if(cardH+feedNatural>avail){
+    feed.style.flex="0 0 auto";feed.style.height=feedNatural+"px";feed.style.maxHeight="none";feed.style.minHeight="0";
+    act.style.height="auto";act.style.overflowY="visible";
+    return;
+  }
   feed.style.flex="0 0 auto";feed.style.height=feedH+"px";feed.style.maxHeight="none";feed.style.minHeight="0";
   act.style.height=(cardH>cardH2?cardH2:cardH)+"px";
 }

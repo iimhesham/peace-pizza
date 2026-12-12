@@ -336,7 +336,22 @@ function ar2en(x){
     CLUB_AR2EN={};
     try{for(const lg of CS_LEAGUES){for(const c of (lg.clubs||[])){if(c&&c[0]&&c[1])CLUB_AR2EN[c[0]]=c[1];}}}catch(e){}
   }
-  return CLUB_AR2EN[x]||x;
+  const raw=String(x==null?"":x).trim();
+  if(CLUB_AR2EN[raw])return CLUB_AR2EN[raw];
+  /* «منتخب السويس (بتروجت)»: الاسم في الداتا «منتخب السويس بتروجت» من غير قوس،
+     فلما القوس يتكتب في اللوج الاسم مابقاش يلاقي نفسه ويفضل عربي في السطر
+     الإنجليزي. بنجرّب الاسم مفروش، وبعدين كل جزء لوحده. */
+  const flat=raw.replace(/\s*\(([^()]+)\)\s*$/," $1").replace(/\s+/g," ").trim();
+  if(CLUB_AR2EN[flat])return CLUB_AR2EN[flat];
+  const m=raw.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+  if(m){
+    const o=CLUB_AR2EN[m[1].trim()],i=CLUB_AR2EN[m[2].trim()];
+    if(o&&i)return o+" ("+i+")";
+    if(o)return o;
+  }
+  const bare=raw.replace(/^أكاديمية\s+/,"");
+  if(CLUB_AR2EN[bare])return CLUB_AR2EN[bare];
+  return raw;
 }
 function clubFullEn(leagueId,idx){
   const c=clubAt(leagueId,idx);if(!c)return leagueNameEn(leagueId);
@@ -3587,6 +3602,8 @@ function decOpen(s,d){
   const t=d.trig||{};
   if(s.age<t.minAge||s.age>t.maxAge)return false;
   if(!decWhereOk(s,t.where))return false;
+  /* كارت بيسمّي مركز في نصه ما ينفعش يفتح لمركز تاني */
+  if(t.needPos&&t.needPos.length&&t.needPos.indexOf(s.pos)<0)return false;
   if(t.need==="agent"&&!s.agent)return false;
   if(t.need==="nt"&&!ntInSquad(s))return false;
   /* v178: البطاقة اللي بتقول "في المنتخب" أو "قعدت موسمين" أو "آخر سنة في عقدك"
