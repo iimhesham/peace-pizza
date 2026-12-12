@@ -3875,8 +3875,8 @@ const decisions=[
   "doc": "",
   "trig": {
    "maxSeasons": 1,
-   "minAge": 19,
-   "maxAge": 22,
+   "minAge": 17,
+   "maxAge": 18,
    "where": "any",
    "need": "",
    "chance": 1.0,
@@ -9057,8 +9057,8 @@ const decisions=[
   "sec": "end",
   "title": "آخر موسم",
   "titleEn": "The last season",
-  "text": "عندك ٤٠ سنة، ودي السنة الأخيرة بالrules: بعدها المسيرة بتقفل. السؤال مش إذا كنت هتعتزل، السؤال إزاي تقضيها.",
-  "textEn": "You are 40, and this is the last season by the rules: after it the career closes. The question is not whether you retire, but how you spend it.",
+  "text": "عندك ٣٩ سنة، ودي السنة الأخيرة بالقواعد: بعدها المسيرة بتقفل. السؤال مش إذا كنت هتعتزل، السؤال إزاي تقضيها.",
+  "textEn": "You are 39, and this is the last season by the rules: after it the career closes. The question is not whether you retire, but how you spend it.",
   "options": [
    {
     "label": "ألعب كل دقيقة أقدر عليها",
@@ -9108,8 +9108,8 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
-   "minAge": 40,
-   "maxAge": 40,
+   "minAge": 39,
+   "maxAge": 39,
    "where": "any",
    "need": "",
    "chance": 1,
