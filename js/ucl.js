@@ -1231,6 +1231,9 @@ root.addEventListener("click",function(e){
     case"odec":if(S.on&&S.on.dec){S.on.dec.opt=v;click();render(true);}break;
     case"okey":if(S.on&&S.on.dec){S.on.dec.key=v||null;click();render(true);}break;
     case"olockdec":doLockDec();break;
+    case"ocall":if(S.on&&S.on.pb&&S.on.pb.state==="call"){S.on.call.opt=v;click();render(true);}break;
+    case"ocallgo":doLockCall();break;
+    case"oforcecall":doForceCall();break;
     case"oforce":doForce();break;
     case"oskip":click();skipPb();break;
     case"olineups":if(S.on){S.on.showXI=S.on.showXI?"":"1";click();render(true);}break;
@@ -1398,6 +1401,10 @@ function pbTick(){
   if(opn&&pb.state==="play"){openOPen(opn,pb);return;}
   pb.min++;
   var hit=updateLive();
+  if(callDueOnline(pb)){
+    var c2=oScore(pbEvs(),pb.min);
+    pb.state="call";O.call={R:O.snap.R,k:pb.k,opt:"stay",cur:{us:c2[0],them:c2[1]}};O.waitSince=0;render(true);return;
+  }
   if(pb.state==="play"&&pb.min===45&&O.vs.pending===pb.k){
     pb.state="ht";if(!O.dec||O.dec.k!==pb.k||O.dec.R!==O.snap.R)O.dec={R:O.snap.R,k:pb.k,opt:"stay",key:null};
     O.waitSince=0;render(true);return;
@@ -1437,6 +1444,7 @@ function softMatch(){
     else render(true);
     return;
   }
+  if(pb.state==="call"){callResume();return;}
   if(pb.state==="done")render(true);
 }
 function skipPb(){
@@ -1444,6 +1452,67 @@ function skipPb(){
   if(pb.state==="wait"){clearTimers();pb.state="play";pb.min=0;render(true);}
   if(pb.state==="play"){clearTimers();if(pb.min<45&&O.vs.pending===pb.k)pb.min=44;else pb.min=89;later(pbTick,10);}
   else if(pb.state==="et"){clearTimers();pb.min=119;later(pbTick,10);}
+}
+
+/* ---------- الكارت الأخير (أونلاين): نفس القرار، بس الاتنين بيختاروا من غير ما يشوفوا ---------- */
+var CALL_IDX=100;                       /* الفهرس اللي بيميّز الكارت الأخير في سجل القرارات */
+function callKey(k){return CALL_IDX+k;}
+function callDueOnline(pb){return !!pb&&pb.state==="play"&&pb.min>=75&&!pb.called;}
+function callOpt(m,side,id,cur){
+  var list=U.lateOptions(m,side,cur).opts;
+  return list.filter(function(x){return x.id===id;})[0]||null;
+}
+/* نفس التطبيق على التليفونين: a بياخد us/them، b بياخد them/us */
+function applyLateCalls(m,aId,bId,cur){
+  var idA=aId||"stay",idB=bId||"stay",o,ob;
+  if(idA!=="stay"){o=callOpt(m,null,idA,cur);if(o){m.mu*=o.us;m.mt*=o.them;m.late={opt:o.id,name:o.name};}}
+  if(idB!=="stay"){ob=callOpt(m,"b",idB,cur?{us:cur.them,them:cur.us}:null);if(ob){m.mt*=ob.us;m.mu*=ob.them;m.lateB={opt:ob.id,name:ob.name};}}
+  return m;
+}
+function myCall(){var O=S.on,pb=O&&O.pb;if(!pb)return null;return (O.hd[O.snap.me]||{})[callKey(pb.k)]||null;}
+function theirCall(){var O=S.on,pb=O&&O.pb;if(!pb)return null;var op=O.snap.me==="a"?"b":"a";return (O.hd[op]||{})[callKey(pb.k)]||null;}
+function callPanelOn(){
+  var O=S.on,sn=O.snap,me=sn.me,pb=O.pb,k=pb.k,m=O.vs.legs[k],D=O.call||{opt:"stay"};
+  var cur=D.cur||{us:0,them:0},h=U.lateOptions(m,me,cur),mine=myCall();
+  var head=h.ctx==="trailing"?"You need a goal":h.ctx==="leading"?"Fifteen minutes left":"One goal decides it";
+  var o='<div class="u-ht u-call"><div class="u-ht-h"><small>THE FINAL CALL \u00b7 75\u2019</small><b>'+head+'</b><span>Score '+cur.us+'\u2013'+cur.them+'</span></div>';
+  if(mine){
+    var nm=(h.opts.filter(function(x){return x.id===mine.opt;})[0]||{name:"Hold what you have"}).name;
+    var long=O.waitSince&&Date.now()-O.waitSince>30000;
+    o+='<div class="u-lock"><b>Call locked</b><span>'+esc(nm)+'</span></div>'+
+      '<p class="u-wait2"><i></i><i></i><i></i> Waiting for '+esc(opName())+'\u2026</p>'+
+      '<p class="u-hint">He cannot see your call until both are in.</p>'+
+      (long?'<button type="button" class="u-btn u-alt" data-act="oforcecall">Continue without him</button><p class="u-hint">His call is counted as \u201chold what you have\u201d.</p>':'');
+    return o+'</div>';
+  }
+  o+='<div class="u-opts">';
+  h.opts.forEach(function(x){o+='<button type="button" class="u-opt'+(D.opt===x.id?' is-on':'')+'" data-act="ocall" data-v="'+x.id+'"><b>'+esc(x.name)+'</b><span>'+esc(x.note)+'</span></button>';});
+  o+='</div><p class="u-hint">Both managers call it in secret. The clock stays stopped until you lock.</p>'+
+    '<button type="button" class="u-btn u-play2" data-act="ocallgo">Lock the call</button></div>';
+  return o;
+}
+function doLockCall(){
+  var O=S.on,pb=O&&O.pb;if(!pb||pb.state!=="call")return;
+  var D=O.call||{opt:"stay"},k=pb.k,me=O.snap.me;
+  click();
+  O.hd[me][callKey(k)]={opt:D.opt,key:null};O.waitSince=Date.now();
+  try{O.cfg.onDecide(O.snap.R,callKey(k),D.opt,"");}catch(e){}
+  render(true);
+  later(function(){if(S.on&&S.on.pb&&S.on.pb.state==="call")render(true);},30600);
+}
+function doForceCall(){
+  var O=S.on,pb=O&&O.pb;if(!pb||pb.state!=="call")return;
+  click();try{O.cfg.onForce(O.snap.R,callKey(pb.k));}catch(e){}
+}
+function callResume(){
+  var O=S.on,pb=O&&O.pb;if(!pb||pb.state!=="call")return false;
+  var mine=myCall(),theirs=theirCall(),forced=!!(O.fw[O.snap.me]||{})[callKey(pb.k)];
+  if(!mine)return false;
+  if(!theirs&&!forced)return false;
+  var m=O.vs.legs[pb.k],mineId=mine.opt,theirsId=(theirs&&theirs.opt)||"stay";
+  applyLateCalls(m,O.snap.me==="a"?mineId:theirsId,O.snap.me==="a"?theirsId:mineId,O.call&&O.call.cur);
+  pb.called=1;pb.state="play";render(true);later(pbTick,msTick());
+  return true;
 }
 
 /* ---------- قرار الاستراحة (أونلاين) ---------- */
@@ -1582,7 +1651,7 @@ function viewOMatch(){
   var ctl='<div class="u-ctl u-ctl-c"><div class="u-seg u-spd">'+["normal","fast","ultra"].map(function(v){return'<button type="button" class="u-seg-b'+(S.speed===v?' is-on':'')+'" data-act="speed" data-v="'+v+'">'+({normal:"Normal",fast:"Fast",ultra:"Ultra"})[v]+'</button>';}).join("")+'</div></div>';
   var tabs=mtabs([["live","Live","play",pb.state==="ht"],["xi","Both XIs","pitch"]],S.mtab);
   var body=S.mtab==="live"?
-    roster(O.snap)+ctl+onCard()+(pb.state==="pen"&&P.on?penPanel():"")+(pb.state==="play"||pb.state==="et"?'<button type="button" class="u-btn u-ghostb u-wide" data-act="oskip">Skip ahead</button>':''):
+    roster(O.snap)+ctl+onCard()+(pb.state==="pen"&&P.on?penPanel():"")+(pb.state==="call"?callPanelOn():"")+(pb.state==="play"||pb.state==="et"?'<button type="button" class="u-btn u-ghostb u-wide" data-act="oskip">Skip ahead</button>':''):
     lineups();
   return tabs+'<div class="u-mp">'+body+'</div>';
 }
@@ -2014,6 +2083,9 @@ window.UCLUI={
   lateDue:function(L){return lateCallDue(L);},
   latePanel:function(L){return latePanel(L);},
   lateGo:lateGo,
+  callDueOnline:callDueOnline,
+  callPanel:callPanelOn,
+  applyLateCalls:applyLateCalls,
   open:function(ev){penOpen(ev);},
   close:function(){clearOpn();P={on:0};},
   state:function(){return{P:P,S:S};}

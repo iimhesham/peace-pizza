@@ -106,5 +106,39 @@ ok(Lc.state==="play","the call hands the match back");
 ok(!!Lc.m.late,"the choice is recorded on the match");
 ok(UI.skipRow().indexOf('data-act="skipm"')>-1,"skip row is back after the call");
 
+
+/* --- الكارت الأخير أونلاين: نفس القرار، بس مختوم قبل ما الاتنين يشوفوا --- */
+ok(!UI.callDueOnline({state:"play",min:74}),"no online call before the 75th");
+ok(UI.callDueOnline({state:"play",min:75}),"online call at 75");
+ok(!UI.callDueOnline({state:"ht",min:75}),"no online call while the match is stopped");
+ok(!UI.callDueOnline({state:"play",min:80,called:1}),"the call fires once per match");
+
+function mm(){return{us:0,them:0,mu:1,mt:1,pre:{us:0,them:0},ev:[],legs:2,team:{xi:[]},opp:{xi:[]}};}
+const a1=UI.applyLateCalls(mm(),"now","stay",{us:0,them:0});
+ok(a1.mu>1&&a1.mt>1,"an attacking call lifts both sides of the game");
+ok(a1.late&&a1.late.opt==="now","the call is recorded on the match");
+ok(!a1.lateB,"the opponent holding means no second change");
+const a2=UI.applyLateCalls(mm(),"stay","et",{us:0,them:0});
+ok(a2.mu<1&&a2.mt<1,"the opponent parking the bus lowers both");
+ok(a2.lateB&&a2.lateB.opt==="et","the opponent call is applied too");
+const a3=UI.applyLateCalls(mm(),"stay","stay",{us:0,them:0});
+ok(a3.mu===1&&a3.mt===1,"two holds change nothing");
+
+/* اللوحة ما بتكشفش اختيار الخصم قبل ما تقفل انت */
+const S3=UI.state().S;
+const match={us:0,them:0,mu:1,mt:1,pre:{us:0,them:0},ev:[],legs:2,team:{xi:[]},opp:{xi:[]}};
+S3.on={snap:{me:"a",R:1,opts:{},a:{name:"Me"},b:{name:"Them"}},pb:{k:0,min:75,state:"call"},vs:{legs:[match]},
+  hd:{a:{},b:{100:{opt:"lock",key:null}}},fw:{a:{},b:{}},call:{opt:"stay",cur:{us:0,them:0}}};
+const pv=UI.callPanel();
+ok(pv.indexOf("Lock the door")<0,"the panel never shows the opponent pick");
+ok(pv.indexOf('data-act="ocallgo"')>-1,"the panel offers the lock");
+ok(pv.indexOf('data-act="skip')<0,"the panel carries no skip control");
+S3.on.hd.a={100:{opt:"now",key:null}};
+const pv2=UI.callPanel();
+ok(pv2.indexOf("Waiting for")>-1,"after locking it waits for the other side");
+ok(pv2.indexOf("Lock the door")<0,"waiting still hides their pick");
+ok(pv2.indexOf("Take it to extra time")<0,"waiting does not repeat the options");
+S3.on=null;
+
 console.log("UCL UI tests: "+pass+" passed, "+fail+" failed");
 process.exit(fail?1:0);
