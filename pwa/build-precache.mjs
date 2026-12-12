@@ -11,12 +11,16 @@ const urls = new Set();
 for (const page of PAGES) {
   const html = await readFile(path.join(ROOT, page), "utf8");
   const dir = page.includes("/") ? page.slice(0, page.lastIndexOf("/") + 1) : "";
+  /* ملفات بتتحمّل متأخر بـ src="x.js?v="+V — الرقم V متعرّف في نفس الصفحة،
+     من غيره السطر بيتحفظ بـ?v= فاضي والملف مايتحمّلش أوفلاين. */
+  const vconst = html.match(/var\s+V\s*=\s*"(\d+)"/);
   for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     let u = m[1].trim();
     if (!u || /^(https?:|data:|mailto:|tel:|javascript:|#|\/\/)/i.test(u)) continue;
     if (u.startsWith("/")) continue;
     u = u.split("#")[0];
     if (!u) continue;
+    if (/\?v=$/.test(u)) { if (!vconst) continue; u += vconst[1]; }
     const rel = path.posix.normalize(dir + u);
     urls.add(rel === "." || rel === ".." || rel === "./" || rel === "../" ? "index.html" : rel.replace(/^\.\//, ""));
   }

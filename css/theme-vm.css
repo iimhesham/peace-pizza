@@ -21,7 +21,7 @@ html.vm-anim body,html.vm-anim body *{transition:background-color .35s ease,colo
 /* =========================================================
    السويتش المنحوت (موجود في الكلاسيك والفانيليا)
 ========================================================= */
-.vm-sw{all:unset;box-sizing:border-box;display:inline-block;cursor:pointer;-webkit-tap-highlight-color:transparent;direction:ltr}
+.vm-sw{all:unset;box-sizing:border-box;display:inline-block;cursor:pointer;-webkit-tap-highlight-color:transparent;direction:ltr;padding-block:9px}   /* الحاوية بتتصغّر .82، فالـ44 بتطلع 44 فعلي لمصبع الإيد */
 .vm-sw:focus-visible .vm-sw-track{outline:2px solid #d4b675;outline-offset:3px}
 .vm-sw-track{
   position:relative;display:block;width:72px;height:36px;border-radius:99px;

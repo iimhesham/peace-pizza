@@ -111,7 +111,7 @@ function icoBack(){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentCo
 function walChip(){
   var real=window.SHK&&SHK.wallet&&SHK.wallet();
   var wb='<button type="button" class="wl-ico sm" onclick="bjWallet()" aria-label="Wallet">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a1 1 0 0 1 1 1v2"/><path d="M3 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3"/><path d="M21 9H16a2.5 2.5 0 0 0 0 5h5a0 0 0 0 0 0 0V9z"/><circle cx="16.6" cy="11.5" r=".6" fill="currentColor"/></svg>'+'</button>';
-  if(view==="table")return'<button type="button" class="bj-wal" onclick="bjPracticeInfo()">'+coin(P.bank)+fmt(P.bank)+'<small>PRACTICE</small></button>'+wb+'<button type="button" class="wl-ico sm bj-rotbtn" onclick="bjRotate()" aria-label="Rotate screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(0)"/><path d="M4 9a8 8 0 0 1 3-4M20 15a8 8 0 0 1-3 4"/><path d="M4 5v4h4M20 19v-4h-4"/></svg></button>';
+  if(view==="table")return'<button type="button" class="bj-wal" onclick="bjPracticeInfo()" aria-label="رصيد التدريب">'+coin(P.bank)+fmt(P.bank)+'</button>'+wb+'<button type="button" class="wl-ico sm bj-rotbtn" onclick="bjRotate()" aria-label="Rotate screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(0)"/><path d="M4 9a8 8 0 0 1 3-4M20 15a8 8 0 0 1-3 4"/><path d="M4 5v4h4M20 19v-4h-4"/></svg></button>';
   return'<button type="button" class="bj-wal" onclick="bjWallet()">'+coin(real?real.b:0)+(real?fmt(real.b):"—")+'<small>WALLET</small></button>';
 }
 var view="start";
@@ -119,10 +119,13 @@ function shellTop(){return'<div class="bj-top"><button type="button" class="bj-b
 
 function drawStart(){
   var s=$("blackjack");if(!s)return;
+  /* لو مش داخل بحساب، وضع الأونلاين ميتعلمش عليه كأنه الاختيار الجاهز:
+     أول ضغطة تبقى تدريب شغال على طول، والأونلاين بيقول إنه محتاج تسجيل دخول */
+  var signed=!!window.ppUser;
   s.innerHTML=shellTop()+'<div class="bj-wrap"><div class="bj-hero">'+heroSvg()+'</div>'+
    '<div class="bj-modes">'+
-   '<button type="button" class="bj-mode" onclick="bjPractice()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h.01M15 16h.01M12 12h.01"/></svg></i><span><b>Practice (Offline)</b><small>Play against the CPU dealer with a separate 10,000 practice bankroll. No real Shankalolo.</small></span></button>'+
-   '<button type="button" class="bj-mode on" onclick="bjOnline()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></i><span><b>Play Online</b><small>Real tables with real Shankalolo. Human dealer or CPU dealer, up to 5 players.</small></span></button>'+
+   '<button type="button" class="bj-mode'+(signed?'':' on')+'" onclick="bjPractice()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h.01M15 16h.01M12 12h.01"/></svg></i><span><b>Practice (Offline)</b><small>Play against the CPU dealer with a separate 10,000 practice bankroll. No real Shankalolo.</small></span></button>'+
+   '<button type="button" class="bj-mode'+(signed?' on':'')+'" onclick="bjOnline()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></i><span><b>Play Online</b><small>Real tables with real Shankalolo. Human dealer or CPU dealer, up to 5 players.'+(signed?'':' <b class="bj-need">Sign in with Google to play.</b>')+'</small></span></button>'+
    '</div><button type="button" class="bj-link" onclick="bjHelp()">How the table works</button>'+
    '<p class="bj-note">Shankalolo is a virtual coin for fun. It has no cash value.</p></div>';
 }

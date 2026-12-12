@@ -282,7 +282,13 @@
     return '<button type="button" class="pp-tile pp-s" data-g="'+esc(c.g)+'" style="'+gr(c.g)+';--i:'+i+'" aria-label="'+esc(c.ar)+'">'+
       '<span class="wm" aria-hidden="true">'+c.art+'</span><span class="ic" aria-hidden="true">'+c.art+'</span>'+
       '<span class="t">'+esc(c.ar)+'</span>'+(c.en?'<span class="e" dir="ltr">'+esc(c.en)+'</span>':'')+
-      '<span class="st">'+(note?esc(note):(c.online?'<i class="pp-dot"></i>أونلاين':'أوفلاين'))+'</span></button>';
+      '<span class="st">'+(note?esc(note):(c.online?'<i class="pp-dot"></i>':'')+esc(tagText(c)))+'</span></button>';
+  }
+  /* الوسم بيعرض كل اللي اللعبة بتقدر عليه، زي لستة كورة بالظبط:
+     لعبة أونلاين وأوفلاين متكتبش «أونلاين» لوحدها عشان محدش يفتكرها محتاجة حساب. */
+  function tagText(c){
+    var t=[c.online?'أونلاين':'',c.off?'أوفلاين':'',c.pc?'كمبيوتر':''].filter(Boolean);
+    return t.length?t.join(' · '):'أوفلاين';
   }
   function row(title,go,list,start){
     return '<div class="pp-s pp-rh" style="--i:'+start+'"><h3>'+title+'</h3>'+(go?'<a type="button" data-go="'+go+'">عرض الكل</a>':'')+'</div>'+

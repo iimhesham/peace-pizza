@@ -248,7 +248,7 @@ body.mode-blackjack #toast{background:#4F9DFF!important;color:#031226!important}
 .wl-app[data-tab="loans"] .wl-pane[data-p="loans"],.wl-app[data-tab="friends"] .wl-pane[data-p="friends"],.wl-app[data-tab="stats"] .wl-pane[data-p="stats"],.wl-app[data-tab="activity"] .wl-pane[data-p="activity"]{display:block}
 
 .bj-top{gap:8px;padding:10px 12px}
-.bj-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;letter-spacing:.16em}
+.bj-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;letter-spacing:.1em}
 .bj-wal{padding:5px 10px 5px 6px;font-size:13px;flex:none}
 .bj-wal small{font-size:9.5px;letter-spacing:.1em}
 
@@ -388,3 +388,6 @@ html.bj-rot body{min-height:0!important;max-height:none!important;box-sizing:bor
 html.bj-rot .app>.footer{display:none!important}
 html.bj-rot .app{min-height:0!important;padding-bottom:0!important}
 html.bj-rot #blackjack{min-height:100%}
+
+/* ملاحظة «محتاج تسجيل دخول» على كارت الأونلاين وانت مش داخل بحساب */
+.bj-mode .bj-need{color:#F0C25A;font-weight:700}
