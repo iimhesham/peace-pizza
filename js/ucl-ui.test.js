@@ -77,5 +77,34 @@ const row=UI.skipRow();
 ok(row.indexOf('data-act="skipm"')>-1,"skip match is back after the panel closes");
 ok(row.indexOf('data-act="skip"')>-1,"skip to result is back after the panel closes");
 
+
+/* --- الكارت الأخير: قرار آخر ربع ساعة في الأدوار الكبيرة بس --- */
+const S2=UI.state().S;
+function live(si,min,state,extra){
+  const L={si,min,state:state||"play",m:Object.assign({us:1,them:1,mu:1,mt:1,ev:[],out:{},team:{xi:[]},opp:{xi:[]}},extra||{})};
+  S2.live=L;return L;
+}
+ok(!UI.lateDue(live(1,75)),"no late call in the last 16");
+ok(!UI.lateDue(live(0,80)),"no late call in the play-off");
+ok(!UI.lateDue(live(2,74)),"no late call before the 75th minute");
+ok(UI.lateDue(live(2,75)),"late call fires at 75 in the quarter-final");
+ok(UI.lateDue(live(3,88)),"late call fires in the semi-final");
+ok(UI.lateDue(live(4,90)),"late call fires in the final");
+ok(!UI.lateDue(live(2,75,"ht")),"no late call while the match is stopped");
+const Lc=live(2,75);
+const card=UI.latePanel({si:2,min:75,state:"call",call:{opt:"stay"},m:Lc.m});
+ok(card.indexOf("THE FINAL CALL")>-1,"card carries its own header");
+ok(card.indexOf('data-act="callgo"')>-1,"card has its own action");
+ok(card.indexOf('data-act="skip')<0,"card carries no skip control");
+Lc.state="call";
+ok(UI.skipRow()==="","skip row is gone while the call is open");
+ok(!fireQuiet(els,"skipm"),"skip match must not run while the call is open");
+ok(!fireQuiet(els,"skip"),"skip to result must not run while the call is open");
+ok(Lc.state==="call"&&!UI.state().S.noLivePens,"the call is still waiting and nothing was skipped");
+UI.lateGo();
+ok(Lc.state==="play","the call hands the match back");
+ok(!!Lc.m.late,"the choice is recorded on the match");
+ok(UI.skipRow().indexOf('data-act="skipm"')>-1,"skip row is back after the call");
+
 console.log("UCL UI tests: "+pass+" passed, "+fail+" failed");
 process.exit(fail?1:0);

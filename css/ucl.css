@@ -982,3 +982,9 @@ body.ol-open.ucl-online>#ucl#ucl#ucl{display:block!important;position:fixed;top:
 #ucl .u-xi li em{flex:0 3 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ucl .u-xi li .u-ct{margin-left:5px}
 #ucl .u-xi li .u-altp{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.06em;line-height:1.5;padding:0 4px;border-radius:5px;border:1px solid var(--ln);color:var(--mu);background:rgba(255,255,255,.04)}
+
+/* الكارت الأخير: نفس لغة لوحة بين الشوطين، بلمسة خاصة ونفس الترتيب على الموبايل */
+.u-call .u-ht-h small{color:#ffb020}
+.u-call .u-opts{display:flex;flex-direction:column;gap:6px}
+.u-call .u-opt{width:100%}
+.u-callnote b,.u-callnote span{color:#ffb020}

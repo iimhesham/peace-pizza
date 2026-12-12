@@ -335,9 +335,10 @@ function beginLeg(cup,si,k,prior){
 }
 
 /* ---------- قرارات بين الشوطين ---------- */
-function htOptions(m,side){
+function htOptions(m,side,cur){
   var b=side==="b",sg=b?-1:1;
-  var md=sg*(m.us-m.them),ad=sg*(m.pre?m.pre.us-m.pre.them:0)+md;
+  var cu=cur?cur.us:m.us,ct=cur?cur.them:m.them;
+  var md=sg*(cu-ct),ad=sg*(m.pre?m.pre.us-m.pre.them:0)+md;
   var ctx=ad<0?"trailing":ad>0?"leading":"level",o;
   var stay={id:"stay",name:"Stay the course",note:"Trust the XI. No change.",us:1,them:1};
   if(ctx==="trailing")o=[
@@ -353,17 +354,35 @@ function htOptions(m,side){
     .sort(function(a,b){return WATT[b.pos]*b.r-WATT[a.pos]*a.r;}).slice(0,3);
   return{ctx:ctx,diff:ad,md:md,two:m.legs>1,opts:o,keys:keys};
 }
+/* الكارت الأخير: قرار في آخر ربع ساعة، بيقلب الماتش بس مش بيغيّر اللي فات */
+function lateOptions(m,side,cur){
+  var b=side==="b",sg=b?-1:1;
+  var cu=cur?cur.us:m.us,ct=cur?cur.them:m.them;
+  var ad=sg*(cu-ct)+(m.pre?sg*(m.pre.us-m.pre.them):0);
+  var ctx=ad<0?"trailing":ad>0?"leading":"level",o;
+  var stay={id:"stay",name:"Hold what you have",note:"No change. Same shape to the whistle.",us:1,them:1};
+  if(ctx==="trailing")o=[
+    {id:"flood",name:"Flood the box",note:"Everyone forward. You will give chances away too.",us:1.45,them:1.40},
+    {id:"direct",name:"Direct and early",note:"Long balls and second balls, no build-up.",us:1.12,them:0.86},stay];
+  else if(ctx==="leading")o=[
+    {id:"lock",name:"Lock the door",note:"Ten behind the ball. Nothing clever.",us:0.70,them:0.55},
+    {id:"second",name:"Kill it off",note:"Hunt the second. It leaves space behind.",us:1.20,them:1.15},stay];
+  else o=[
+    {id:"now",name:"Win it in ninety",note:"Push for it. Extra time is a coin toss.",us:1.35,them:1.30},
+    {id:"et",name:"Take it to extra time",note:"No risks. Settle it later.",us:0.85,them:0.70},stay];
+  return{ctx:ctx,opts:o};
+}
 function finishLeg(cup,m,dec,decB){
   var rnd=cup.rnd;
   if(dec&&dec.opt){
-    var o=htOptions(m).opts.filter(function(x){return x.id===dec.opt;})[0];
+    var o=htOptions(m,null,dec.cur).opts.filter(function(x){return x.id===dec.opt;})[0];
     if(o){m.mu*=o.us;m.mt*=o.them;m.decision={opt:o.id,name:o.name};}
   }
   if(dec&&dec.key){m.focus=dec.key;m.mu*=1.04;if(m.decision)m.decision.key=dec.key;else m.decision={opt:"stay",name:"Stay the course",key:dec.key};}
   if(m.decision)cup.decisions.push({si:m.si,k:m.k,opt:m.decision.opt,key:m.decision.key||null});
   /* المنافس (أونلاين): نفس القرارات بس من وجهة نظره، يعني us/them معكوسين */
   if(decB&&decB.opt){
-    var ob=htOptions(m,"b").opts.filter(function(x){return x.id===decB.opt;})[0];
+    var ob=htOptions(m,"b",decB.cur).opts.filter(function(x){return x.id===decB.opt;})[0];
     if(ob){m.mt*=ob.us;m.mu*=ob.them;m.decisionB={opt:ob.id,name:ob.name};}
   }
   if(decB&&decB.key){m.focusB=decB.key;m.mt*=1.04;if(m.decisionB)m.decisionB.key=decB.key;else m.decisionB={opt:"stay",name:"Stay the course",key:decB.key};}
@@ -666,7 +685,7 @@ var API={CFG:CFG,PEN:PEN,penShot:penShot,penSpread:penSpread,penResolve:penResol
   applyPen:applyPen,autoPen:autoPen,openPens:openPens,autoResolvePens:autoResolvePens,STYLE_EV:STYLE_EV,styleMu:styleMu,linkedSeason:linkedSeason,POS:POS,WATT:WATT,WDEF:WDEF,FORMATIONS:FORMATIONS,FORMATION_IDS:FORMATION_IDS,STYLES:STYLES,
   STAGES:STAGES,TOTAL_MATCHES:TOTAL_MATCHES,slotsFor:slotsFor,fits:fits,fitKind:fitKind,altsOf:altsOf,relocations:relocations,pickable:pickable,rngFrom:rngFrom,
   poisson:poisson,lambda:lambda,makeTeam:makeTeam,chemistry:chemistry,seasonStrength:seasonStrength,oppTeam:oppTeam,
-  penWinProb:penWinProb,buildLadder:buildLadder,buildRandom:buildRandom,eraPool:eraPool,poolFor:poolFor,compOf:compOf,COMP_IDS:COMP_IDS,
+  lateOptions:lateOptions,penWinProb:penWinProb,buildLadder:buildLadder,buildRandom:buildRandom,eraPool:eraPool,poolFor:poolFor,compOf:compOf,COMP_IDS:COMP_IDS,
   createCup:createCup,createVs:createVs,buildVs:buildVs,pvpOpp:pvpOpp,beginLeg:beginLeg,finishLeg:finishLeg,settleTie:settleTie,htOptions:htOptions,finishCup:finishCup,
   runCup:runCup,tierOf:tierOf,tally:tally,
   drawSeason:drawSeason,rerollTeam:rerollTeam,rerollSeason:rerollSeason,seasonAlternatives:seasonAlternatives};

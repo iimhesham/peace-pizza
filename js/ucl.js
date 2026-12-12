@@ -604,8 +604,30 @@ function priorAgg(L){
   var pu=0,pt=0;S.tieLegs.forEach(function(m){pu+=m.us;pt+=m.them;});
   return[pu,pt];
 }
+function lateCallDue(L){
+  return !!L&&L.state==="play"&&!!L.m&&L.si>=2&&L.min>=75&&!L.called&&!P.on;
+}
+function lateGo(){
+  var L=S.live;if(!L||L.state!=="call")return;
+  click();
+  var h=U.lateOptions(L.m,null,L.call&&L.call.cur),id=(L.call&&L.call.opt)||"stay";
+  var o=h.opts.filter(function(x){return x.id===id;})[0];
+  if(o){L.m.mu*=o.us;L.m.mt*=o.them;L.m.late={opt:o.id,name:o.name};}
+  L.called=1;L.state="play";render(true);later(tick,msTick());
+}
+function latePanel(L){
+  var m=L.m,D=L.call||{opt:"stay"},h=U.lateOptions(m,null,D.cur);
+  var head=h.ctx==="trailing"?"You need a goal":h.ctx==="leading"?"Fifteen minutes left":"One goal decides it";
+  var o='<div class="u-ht u-call"><div class="u-ht-h"><small>THE FINAL CALL \u00b7 75\u2019</small><b>'+head+'</b><span>Score '+m.us+'\u2013'+m.them+'</span></div><div class="u-opts">';
+  h.opts.forEach(function(x){
+    o+='<button type="button" class="u-opt'+(D.opt===x.id?' is-on':'')+'" data-act="call" data-v="'+x.id+'"><b>'+esc(x.name)+'</b><span>'+esc(x.note)+'</span></button>';
+  });
+  o+='</div><p class="u-hint">This only shapes the last fifteen minutes. The clock is stopped until you pick.</p>'+
+    '<button type="button" class="u-btn u-play2" data-act="callgo">Play the last fifteen</button></div>';
+  return o;
+}
 function htPanel(L){
-  var m=L.m,h=U.htOptions(m),D=L.dec||{opt:"stay",key:null};
+  var m=L.m,cur=liveScore(L,L.min),h=U.htOptions(m,null,{us:cur[0],them:cur[1]}),D=L.dec||{opt:"stay",key:null};
   var head=h.ctx==="trailing"?"You're behind":h.ctx==="leading"?"You're in front":"All square";
   var sub=h.two?'Aggregate '+(S.tieLegs.reduce(function(a,x){return a+x.us;},0)+m.us)+'–'+(S.tieLegs.reduce(function(a,x){return a+x.them;},0)+m.them):'Score '+m.us+'–'+m.them;
   var o='<div class="u-ht"><div class="u-ht-h"><small>HALF-TIME DECISION</small><b>'+head+'</b><span>'+sub+'</span></div><div class="u-opts">';
@@ -631,11 +653,12 @@ function liveCard(){
     '<div class="u-side">'+crest(opp.c,opp.ab,44,compOf(opp))+'<b>'+esc(opp.club)+'</b><small>'+compTag(compOf(opp))+esc(opp.ss)+(S.mode==="memory"?'':' · '+Math.round(opp.O))+'</small></div></div>'+
     (two&&L.k?'<p class="u-agg" id="uAgg">AGG '+(pg[0]+sc[0])+'–'+(pg[1]+sc[1])+'</p>':'')+
     (prev?'<ul class="u-legs">'+prev+'</ul>':'')+
+    (L.m&&L.m.late?'<p class="u-tnote u-callnote"><span>75\u2019 '+esc(L.m.late.name)+'</span></p>':'')+
     (L.state==="pens"&&L.etTie&&L.etTie.pens?'<p class="u-tnote"><span>Penalties '+L.etTie.pens.us+'–'+L.etTie.pens.them+'</span></p>':'')+
     (P.on?penPanel():'')+
     '<ul class="u-feed" id="uFeed">'+(L.m?feedHtml(L,L.min,opp):'')+'</ul>'+
     (wait?'<button type="button" class="u-btn u-play" data-act="kick">▶ Kick off '+(two?(L.k?'2nd leg':'1st leg'):'the final')+'</button>':'')+
-    (ht?htPanel(L):'')+'</article>';
+    (ht?htPanel(L):'')+(L.state==="call"?latePanel(L):'')+'</article>';
 }
 function controls(){
   function sp(v,l){return '<button type="button" class="u-seg-b'+(S.speed===v?' is-on':'')+'" data-act="speed" data-v="'+v+'">'+l+'</button>';}
@@ -687,6 +710,7 @@ function viewSim(){
 /* أزرار التخطي: بتختفي طول ما لوحة الجزاء مفتوحة، عشان ضغطة بالغلط ما تلعبش الركلة بدالك */
 function skipRowHtml(){
   if(P.on)return"";
+  if(S.live&&S.live.state==="call")return"";
   return '<div class="u-rrow u-skips"><button type="button" class="u-btn u-ghostb" data-act="skipm">Skip match</button><button type="button" class="u-btn u-ghostb" data-act="skip">Skip to result</button></div>';
 }
 
@@ -925,11 +949,13 @@ function tick(){
   /* بين الشوطين */
   if(L.state==="play"&&L.min===45&&!L.h2){
     if(S.pres==="cinematic"&&S.manage){
-      L.state="ht";L.dec={opt:"stay",key:null};render(true);return;
+      L.state="ht";var c0=liveScore(L,L.min);L.dec={opt:"stay",key:null,cur:{us:c0[0],them:c0[1]}};render(true);return;
     }
     if(clk)clk.textContent="HALF-TIME";
     later(function(){secondHalf(null);tick();},msGoal()+300);return;
   }
+  /* الكارت الأخير: 75 دقيقة، من ربع النهائي وطالع */
+  if(lateCallDue(L)){L.state="call";var c1=liveScore(L,L.min);L.call={opt:"stay",cur:{us:c1[0],them:c1[1]}};render(true);return;}
   var pause=(hit.length?msGoal():0);
   if(L.state==="play"&&L.min>=90){later(endLeg,msGoal()+200);return;}
   if(L.state==="et"&&L.min>=120){later(endEt,msGoal()+200);return;}
@@ -1184,9 +1210,11 @@ root.addEventListener("click",function(e){
     case"squad":click();S.sheet={squad:true};render(true);break;
     case"xitog":click();S.xiOpen=!S.xiOpen;render(true);break;
     case"sim":doSim();break;
-    case"skip":if(P.on)break;click();skipAll();break;
-    case"skipm":if(P.on)break;click();skipMatch();break;
+    case"skip":if(P.on||(S.live&&S.live.state==="call"))break;click();skipAll();break;
+    case"skipm":if(P.on||(S.live&&S.live.state==="call"))break;click();skipMatch();break;
     case"kick":click();startLeg();break;
+    case"call":if(S.live&&S.live.state==="call"){S.live.call.opt=v;click();render(true);}break;
+    case"callgo":lateGo();break;
     case"dec":if(S.live&&S.live.dec){S.live.dec.opt=v;click();render(true);}break;
     case"key":if(S.live&&S.live.dec){S.live.dec.key=v||null;click();render(true);}break;
     case"resume":resume();break;
@@ -1983,6 +2011,9 @@ window.UCLO={
 window.UCLUI={
   panel:function(){return penPanel();},
   skipRow:function(){return skipRowHtml();},
+  lateDue:function(L){return lateCallDue(L);},
+  latePanel:function(L){return latePanel(L);},
+  lateGo:lateGo,
   open:function(ev){penOpen(ev);},
   close:function(){clearOpn();P={on:0};},
   state:function(){return{P:P,S:S};}
