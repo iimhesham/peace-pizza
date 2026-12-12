@@ -1138,6 +1138,7 @@ const decisions=[
    "maxAge": 34,
    "where": "eg",
    "need": "",
+   "maxApps": 20,
    "chance": 1.0,
    "once": true
   }
@@ -1554,7 +1555,7 @@ const decisions=[
   "trig": {
    "minAge": 18,
    "maxAge": 35,
-   "where": "abroad",
+   "where": "europe",
    "need": "",
    "chance": 1.0,
    "once": true
@@ -1679,9 +1680,10 @@ const decisions=[
   "doc": "",
   "trig": {
    "minAge": 18,
-   "maxAge": 35,
-   "where": "abroad",
+   "maxAge": 30,
+   "where": "europe",
    "need": "",
+   "maxApps": 20,
    "chance": 1.0,
    "once": true
   }
@@ -2508,6 +2510,7 @@ const decisions=[
    "maxAge": 36,
    "where": "any",
    "need": "",
+   "minApps": 15,
    "chance": 1.0,
    "once": true
   }
@@ -2984,9 +2987,11 @@ const decisions=[
   "doc": "",
   "trig": {
    "minAge": 18,
-   "maxAge": 36,
+   "maxAge": 26,
    "where": "any",
    "need": "",
+   "maxApps": 18,
+   "maxFame": 45,
    "chance": 1.0,
    "once": true
   }
@@ -3139,6 +3144,7 @@ const decisions=[
    "maxAge": 36,
    "where": "any",
    "need": "",
+   "maxYears": 1,
    "chance": 1.0,
    "once": true
   }
@@ -3202,8 +3208,9 @@ const decisions=[
   "trig": {
    "minAge": 18,
    "maxAge": 36,
-   "where": "any",
+   "where": "eg",
    "need": "",
+   "minApps": 12,
    "chance": 1.0,
    "once": true
   }
@@ -3594,6 +3601,7 @@ const decisions=[
    "maxAge": 40,
    "where": "any",
    "need": "",
+   "minMoney": 0.15,
    "chance": 1.0,
    "once": true
   }
@@ -3659,6 +3667,7 @@ const decisions=[
    "maxAge": 40,
    "where": "any",
    "need": "",
+   "minMoney": 0.3,
    "chance": 1.0,
    "once": true
   }
@@ -3789,6 +3798,7 @@ const decisions=[
    "maxAge": 40,
    "where": "any",
    "need": "",
+   "minFame": 25,
    "chance": 1.0,
    "once": true
   }
@@ -3859,7 +3869,7 @@ const decisions=[
   "doc": "",
   "trig": {
    "minAge": 19,
-   "maxAge": 40,
+   "maxAge": 22,
    "where": "any",
    "need": "",
    "chance": 1.0,
@@ -3927,6 +3937,7 @@ const decisions=[
    "maxAge": 40,
    "where": "any",
    "need": "",
+   "minRep": 25,
    "chance": 1.0,
    "once": true
   }
@@ -3992,6 +4003,7 @@ const decisions=[
    "maxAge": 40,
    "where": "any",
    "need": "",
+   "minMoney": 0.06,
    "chance": 1.0,
    "once": true
   }
@@ -6401,6 +6413,9 @@ const decisions=[
    "maxAge": 35,
    "where": "any",
    "need": "",
+   "goal": [
+    "title"
+   ],
    "chance": 0.4,
    "once": true
   }
@@ -6635,6 +6650,7 @@ const decisions=[
    "maxAge": 34,
    "where": "any",
    "need": "",
+   "minFame": 30,
    "chance": 0.4,
    "once": true
   }
@@ -7036,7 +7052,7 @@ const decisions=[
   ],
   "trig": {
    "minAge": 21,
-   "maxAge": 36,
+   "maxAge": 30,
    "where": "any",
    "need": "",
    "chance": 0.35,
@@ -7354,6 +7370,7 @@ const decisions=[
    "maxAge": 34,
    "where": "any",
    "need": "",
+   "minFame": 25,
    "chance": 0.35,
    "once": true
   }
@@ -7441,6 +7458,7 @@ const decisions=[
    "maxAge": 34,
    "where": "any",
    "need": "",
+   "minFame": 25,
    "chance": 0.35,
    "once": true
   }

@@ -3573,9 +3573,13 @@ function inEurope(s){return confOf(s.club.league)==="UEFA";}
    لازم يطابق النادي اللي اللاعب فيه دلوقتي — مش أي حتة بره مصر */
 function decWhereOk(s,w){
   if(!w||w==="any")return true;
-  const abroad=clubCountry(s.club.league)!=="EG";
+  /* "برّه" نسبةً لبلد اللاعب نفسه مش لمصر: المغربي في المغرب مش في غربة.
+     "eg" لسه معناها مصر بالحرف (كروت الأهلي والزمالك). "home" = في بلده. */
+  const here=clubCountry(s.club.league),natHome=homeLeague(s.nat)||"EG";
+  const abroad=here!==natHome;
   if(w==="abroad")return abroad;
-  if(w==="eg")return !abroad;
+  if(w==="home")return !abroad;
+  if(w==="eg")return here==="EG";
   if(w==="gulf")return inGulf(s);
   if(w==="europe")return inEurope(s);
   if(w==="notgulf")return !inGulf(s);
@@ -3601,6 +3605,16 @@ function decOpen(s,d){
     if(!lastH||(lastH.apps||0)<t.minApps)return false;
   }
   if(t.maxYears!=null&&(s.contract.years||0)>t.maxYears)return false;
+  /* v262: الكارت بيقول حاجة عن حالتك (أساسي/مشهور/معاك فلوس/عقدك) — الحالة نفسها لازم تطابق */
+  if(t.maxApps!=null){
+    const lh=(s.history||[])[(s.history||[]).length-1]||null;
+    if(lh&&(lh.apps||0)>t.maxApps)return false;
+  }
+  if(t.minFame!=null&&(s.fame||0)<t.minFame)return false;
+  if(t.maxFame!=null&&(s.fame||0)>t.maxFame)return false;
+  if(t.minRep!=null&&(s.rep||0)<t.minRep)return false;
+  if(t.maxRep!=null&&(s.rep||0)>t.maxRep)return false;
+  if(t.minMoney!=null&&(s.money||0)<t.minMoney)return false;
   if(t.inCountry&&t.inCountry.indexOf(clubCountry(s.club.league))<0)return false;
   /* v197: كارت بيتكلم عن مصر بالاسم (الأهلي، رمضان) ماينفعش يطلع لغير المصري،
      وكارت الديربي ماينفعش يطلع لنادي مش طرف فيه */

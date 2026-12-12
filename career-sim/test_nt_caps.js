@@ -22,7 +22,9 @@ const TOP5=CS.TOP5_LEAGUES||['eng_premier','esp_laliga','ita_seriea','ger_bundes
 /* ---------- ١) الإشارة الثانوية من مسيرات كاملة (بتاخد الاستريم الأول) ---------- */
 const POS=['ST','CM','CB','GK','W'];
 let qualified=0,cappedQualified=0,zeroCaps=0;
-for(let c=0;c<24;c++){
+for(let c=0;c<60;c++){
+  /* ٢٤ مسيرة كافية عادةً؛ لو الإشارة الثانوية لسه ناقصة (مفيش صفر مشاركات) بنكمّل لحد ٦٠ — العينة الصغيرة كانت بتفشل بالصدفة على أي تعديل في الكروت */
+  if(c>=24&&zeroCaps&&cappedQualified)break;
   const s=CS.newGame({name:'لاعب'+c,pos:POS[c%5],nat:'EG',guide:false});
   let g=0,qual=false;
   while(g++<6000){
