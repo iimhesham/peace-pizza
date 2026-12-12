@@ -531,6 +531,8 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
+   "minApps": 22,
+   "minStrength": 58,
    "minAge": 16,
    "maxAge": 34,
    "where": "eg",
@@ -918,7 +920,7 @@ const decisions=[
    "minAge": 16,
    "maxAge": 34,
    "where": "eg",
-   "need": "",
+   "need": "married",
    "chance": 0.5,
    "once": true
   }
@@ -2225,6 +2227,7 @@ const decisions=[
   ],
   "doc": "حالات الاعتزال في مصر موثقة (أبو تريكة ٣٥ سنة ورفض موسم إضافي، وليد سليمان ٣٧، الحضري كمل لسن كبير جداً)، لكن مفيش دراسة بتقول \"إمتى المفروض تعتزل\". التقديرات هنا منطقية مش مقاسة.",
   "trig": {
+   "maxApps": 20,
    "minAge": 35,
    "maxAge": 35,
    "where": "any",
@@ -2507,6 +2510,7 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
+   
    "minAge": 18,
    "maxAge": 36,
    "where": "any",
@@ -3207,6 +3211,7 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
+   "minStrength": 58,
    "minAge": 18,
    "maxAge": 36,
    "where": "eg",
@@ -3341,7 +3346,7 @@ const decisions=[
    "minAge": 21,
    "maxAge": 21,
    "where": "any",
-   "need": "single",
+   "need": "dating",
    "chance": 1.0,
    "once": true
   }
@@ -3406,7 +3411,7 @@ const decisions=[
    "minAge": 19,
    "maxAge": 40,
    "where": "any",
-   "need": "",
+   "need": "partner",
    "chance": 1.0,
    "once": true
   }
@@ -3869,6 +3874,7 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
+   "maxSeasons": 1,
    "minAge": 19,
    "maxAge": 22,
    "where": "any",
@@ -4140,6 +4146,7 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
+   "needAll": ["married", "kids"],
    "minAge": 19,
    "maxAge": 40,
    "where": "gulf",
@@ -4985,6 +4992,7 @@ const decisions=[
    }
   ],
   "trig": {
+   "needPos": ["ST", "W", "AM"],
    "minAge": 20,
    "maxAge": 32,
    "where": "any",
@@ -5671,6 +5679,7 @@ const decisions=[
    }
   ],
   "trig": {
+   "maxMoney": 3,
    "minAge": 21,
    "maxAge": 34,
    "where": "any",
@@ -6509,6 +6518,7 @@ const decisions=[
    }
   ],
   "trig": {
+   "injured": true,
    "minAge": 19,
    "maxAge": 35,
    "where": "any",
@@ -6555,6 +6565,7 @@ const decisions=[
    }
   ],
   "trig": {
+   "maxYears": 1,
    "minAge": 20,
    "maxAge": 34,
    "where": "any",
@@ -6964,10 +6975,11 @@ const decisions=[
    }
   ],
   "trig": {
+   "maxKids": 0,
    "minAge": 24,
    "maxAge": 38,
    "where": "any",
-   "need": "",
+   "need": "married",
    "chance": 0.4,
    "once": true
   }
@@ -7098,6 +7110,7 @@ const decisions=[
    }
   ],
   "trig": {
+   "injured": true,
    "minAge": 19,
    "maxAge": 34,
    "where": "any",
@@ -7143,6 +7156,7 @@ const decisions=[
    }
   ],
   "trig": {
+   "injured": true,
    "minAge": 19,
    "maxAge": 34,
    "where": "any",
@@ -7187,6 +7201,7 @@ const decisions=[
    }
   ],
   "trig": {
+   "injured": true,
    "minAge": 21,
    "maxAge": 34,
    "where": "any",
@@ -7917,6 +7932,7 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
+   "injured": true,
    "minAge": 31,
    "maxAge": 31,
    "where": "any",
@@ -8047,6 +8063,7 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
+   "maxApps": 20,
    "minAge": 33,
    "maxAge": 33,
    "where": "any",
@@ -8372,6 +8389,8 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
+   "maxApps": 20,
+   "minStrength": 53,
    "minAge": 25,
    "maxAge": 25,
    "where": "any",
@@ -8502,6 +8521,7 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
+   "injured": true,
    "minAge": 29,
    "maxAge": 29,
    "where": "any",
@@ -8632,6 +8652,7 @@ const decisions=[
   ],
   "doc": "",
   "trig": {
+   "maxCaps": 5,
    "minAge": 24,
    "maxAge": 24,
    "where": "any",
@@ -8895,7 +8916,7 @@ const decisions=[
    "minAge": 38,
    "maxAge": 38,
    "where": "any",
-   "need": "",
+   "need": "kids",
    "chance": 1,
    "once": true
   }

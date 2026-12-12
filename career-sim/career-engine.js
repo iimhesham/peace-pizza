@@ -2267,6 +2267,13 @@ function applyLifePlan(s){
   if(l.id==='community')applyEffects(s,{morale:1,rep:.5});
 }
 function scars(s){if(!s.scars)s.scars=[];return s.scars;}
+/* اللاعب شايل إصابة دلوقتي؟ إصابة قديمة لسه بتتأهل (موسم ورا موسم) أو خطر إصابة
+   عالي جداً. ده اللي كروت التأهيل ("شهرين علاج لوحدك") بتفترضه في نصها. */
+function carryingInjury(s){
+  const last=scars(s).slice(-1)[0]||null;
+  if(last&&last.severity>0&&last.season>=(s.season||0)-1)return true;
+  return (s.injuryRisk||0)>=.5;
+}
 function recordScar(s,kind,cause,severity){
   scars(s).push({kind,cause,severity,original:severity,season:s.season});
   if(s.scars.length>10)s.scars.shift();
@@ -2423,6 +2430,9 @@ function familyGate(s,need){
   if(need==="married")return wed;
   if(need==="single")return !wed&&!s.partner;
   if(need==="partner")return !!s.partner;
+  /* عنده حد بس لسه مش متجوز: كارت "تتجوز بدري ولا تستنى؟" بيتكلم عن الحالة دي
+     بالظبط، ومش ينفع يطلع لمتجوز (need:"partner" لوحدها كانت بتسمح بكده). */
+  if(need==="dating")return !!s.partner&&!wed;
   if(need==="kids")return (s.kids||[]).length>0;
   if(need==="family")return wed||(s.kids||[]).length>0;
   return true;
@@ -3590,7 +3600,10 @@ function decWhereOk(s,w){
   if(!w||w==="any")return true;
   /* "برّه" نسبةً لبلد اللاعب نفسه مش لمصر: المغربي في المغرب مش في غربة.
      "eg" لسه معناها مصر بالحرف (كروت الأهلي والزمالك). "home" = في بلده. */
-  const here=clubCountry(s.club.league),natHome=homeLeague(s.nat)||"EG";
+  /* v264: بلد ضد بلد. قبل كده كانت بتقارن بلد النادي (EG) بمعرّف دوري البلد
+     (egy_premier)، فالمقارنة كانت true للكل و"برّه" كانت شغالة على لاعب في بلده. */
+  const here=clubCountry(s.club.league);
+  const natHome=clubCountry(homeLeague(s.nat)||"EG");
   const abroad=here!==natHome;
   if(w==="abroad")return abroad;
   if(w==="home")return !abroad;
@@ -3601,7 +3614,7 @@ function decWhereOk(s,w){
   if(w==="noteurope")return !inEurope(s);
   return !abroad;
 }
-const FAMILY_NEEDS=["married","single","partner","kids","family"];
+const FAMILY_NEEDS=["married","single","partner","dating","kids","family"];
 function decOpen(s,d){
   const t=d.trig||{};
   if(s.age<t.minAge||s.age>t.maxAge)return false;
@@ -3632,6 +3645,22 @@ function decOpen(s,d){
   if(t.minRep!=null&&(s.rep||0)<t.minRep)return false;
   if(t.maxRep!=null&&(s.rep||0)>t.maxRep)return false;
   if(t.minMoney!=null&&(s.money||0)<t.minMoney)return false;
+  if(t.maxMoney!=null&&(s.money||0)>t.maxMoney)return false;
+  /* v264: الحالة اللي الكارت بيتكلم عنها — مش بس السن والبلد.
+     كارت بيقول "قاعد على الدكة" أو "شايل إصابة" أو "نادي كبير" لازم يتحقق. */
+  if(t.injured!=null){
+    const hurt=carryingInjury(s);
+    if(t.injured===true&&!hurt)return false;
+    if(t.injured===false&&hurt)return false;
+  }
+  if(t.minStrength!=null||t.maxStrength!=null){
+    const st=clubStrength(s.club.league,s.club.idx);
+    if(t.minStrength!=null&&st<t.minStrength)return false;
+    if(t.maxStrength!=null&&st>t.maxStrength)return false;
+  }
+  if(t.maxSeasons!=null&&(s.history||[]).length>t.maxSeasons)return false;
+  if(t.maxKids!=null&&(s.kids||[]).length>t.maxKids)return false;
+  if(t.maxCaps!=null&&((s.nt&&s.nt.caps)||0)>t.maxCaps)return false;
   if(t.inCountry&&t.inCountry.indexOf(clubCountry(s.club.league))<0)return false;
   /* v197: كارت بيتكلم عن مصر بالاسم (الأهلي، رمضان) ماينفعش يطلع لغير المصري،
      وكارت الديربي ماينفعش يطلع لنادي مش طرف فيه */
@@ -3641,7 +3670,10 @@ function decOpen(s,d){
   if(t.clubs&&!clubAliases(s.club.league,s.club.idx).some(n=>t.clubs.indexOf(n)>=0))return false;
   // العيلة: البوابة بتقرا الحالة نفسها، ومفيش قرارين بيت ورا بعض
   if(!familyGate(s,t.need))return false;
-  if(FAMILY_NEEDS.indexOf(t.need)>=0&&(s.familyCooldown||0)>s.season)return false;
+  /* كارت بيحتاج حالتين مع بعض (متجوز وعنده عيال) — needAll بيسأل عن كلهم */
+  if(t.needAll&&t.needAll.length&&!t.needAll.every(n=>familyGate(s,n)))return false;
+  const famNeeds=[].concat(t.need||[],t.needAll||[]).filter(n=>FAMILY_NEEDS.indexOf(n)>=0);
+  if(famNeeds.length&&(s.familyCooldown||0)>s.season)return false;
   // الطلاق محتاج موسم كامل بعد الجواز، مش أسبوع
   if(t.sinceMarriage&&s.marriedSeason!=null&&(s.season-s.marriedSeason)<t.sinceMarriage)return false;
   /* v205: الكارت بيفتكر اللي اخترته قبل كده — أي واحد من usedOption لازم يكون اتاخد،

@@ -22,7 +22,28 @@ const CLAIMS=[
 for(const d of DEC){const body=(d.title||'')+' '+(d.text||'');
   for(const c of CLAIMS)if(c.re.test(body)&&!c.need(d.trig||{}))note('a card claims a state its trigger does not check ('+c.why+')',d.id);}
 
-/* ٢ — لعب فعلي */
+/* ٢ — بوابة المكان نفسها: لاعب في بلده مش "برّه" */
+{
+  const ABROAD=DEC.filter(d=>(d.trig||{}).where==='abroad');
+  if(!ABROAD.length)note('no card is gated where:"abroad" — this check proves nothing','-');
+  const homeCountry=CS.homeLeague('EG')?CS.clubCountry(CS.homeLeague('EG')):null;
+  const home=CS.newGame({name:'x',pos:'CM',nat:'EG'});
+  if(CS.clubCountry(home.club.league)!==homeCountry)note('the home test player is not in his own country','-');
+  for(const d of ABROAD){
+    const t2=d.trig||{};
+    home.age=Math.max(t2.minAge,Math.min(t2.maxAge,25));
+    if(CS.decOpen(home,d))note('an abroad card is open for a player in his own country',d.id);
+  }
+  const foreign=(CS.leagues()||[]).map(l=>l.id).find(id=>CS.clubCountry(id)!==homeCountry);
+  if(foreign){
+    const away=CS.newGame({name:'x',pos:'CM',nat:'EG',club:{league:foreign,idx:0}});
+    const d=ABROAD.find(x=>{const t3=x.trig||{};return t3.minAge<=25&&t3.maxAge>=25;});
+    if(d){away.age=25;if(!CS.decOpen(away,d))note('an abroad card does not open for a player who is abroad',d.id);}
+    else note('no abroad card covers age 25 — the reverse check is skipped','-');
+  }else note('no foreign league found to test the reverse direction','-');
+}
+
+/* ٣ — لعب فعلي */
 const nats=['EG','EG','MA','BR','PT','SA'],poss=['ST','CM','CB','GK','W','FB'];
 const seen={};
 for(let c=0;c<70;c++){
@@ -33,7 +54,11 @@ for(let c=0;c<70;c++){
     if(n.kind==='decision'&&s.pending&&s.pending.decisionId){
       const d=BY[s.pending.decisionId];if(d){seen[d.id]=(seen[d.id]||0)+1;
         const t=d.trig||{},h=(s.history||[]).slice(-1)[0]||null;
-        const here=CS.clubCountry?CS.clubCountry(s.club.league):null,home=CS.homeLeague(s.nat);
+        /* بلد اللاعب = بلد دوريه الأصلي، مش معرّف الدوري نفسه: homeLeague() بترجّع
+           دوري (egy_premier) وclubCountry() بترجّع بلد (EG) — المقارنة الغلط دي
+           كانت بتخلّي كل لاعب "برّه" والجيت مايشوفش حاجة. */
+        const here=CS.clubCountry?CS.clubCountry(s.club.league):null;
+        const home=CS.homeLeague(s.nat)?CS.clubCountry(CS.homeLeague(s.nat)):null;
         const tag=d.id+' '+s.nat+'@'+s.club.league;
         if(t.where==='abroad'&&here&&home&&here===home)note('an abroad card fired for a player at home',tag);
         if(t.maxYears!=null&&(s.contract.years||0)>t.maxYears)note('contract has more years than the card allows',tag);
