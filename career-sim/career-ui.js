@@ -673,6 +673,15 @@ function showMarket(){
    زر «الفترة اللي بعدها» لازم يفضل جوّه الشاشة مهما كبر الكارت: بنقيس
    الأجزاء الثابتة (الهيدر، سطر السجل، ملف اللاعب، صف الزر) وندّي الباقي
    للسجل والكارت بالحساب. مفيش صفحة بتسكرول، فاللي يطول بيتقصّ جوه صندوقه. */
+/* فيد «فيه تاني تحت»: بيتحسب من أرقام السكرول نفسه، مش من ارتفاع ثابت */
+function updateScrollFade(){
+  const g=$("csGame"),sc=$("csScroll");
+  if(!g||!sc)return;
+  const big=document.querySelector(".cs-bigwrap");
+  if(big)g.style.setProperty("--bigH",big.offsetHeight+"px");
+  const more=(sc.scrollHeight-sc.scrollTop-sc.clientHeight)>2;
+  g.classList.toggle("cs-more",more);
+}
 function layoutGame(){
   const g=$("csGame");if(!g||!state)return;
   const sc=$("csScroll")||g;
@@ -697,10 +706,12 @@ function layoutGame(){
   if(cardH+feedNatural>avail){
     feed.style.flex="0 0 auto";feed.style.height=feedNatural+"px";feed.style.maxHeight="none";feed.style.minHeight="0";
     act.style.height="auto";act.style.overflowY="visible";
+    updateScrollFade();
     return;
   }
   feed.style.flex="0 0 auto";feed.style.height=feedH+"px";feed.style.maxHeight="none";feed.style.minHeight="0";
   act.style.height=(cardH>cardH2?cardH2:cardH)+"px";
+  updateScrollFade();
 }
 function renderPeriod(n){
   const box=$("csAction");
@@ -1614,6 +1625,8 @@ function render(){
 
 /* ---------- أحداث الصفحة ---------- */
 addEventListener("resize",()=>{try{layoutGame();}catch(e){}});
+{const sc0=document.getElementById("csScroll");
+ if(sc0)sc0.addEventListener("scroll",()=>{try{updateScrollFade();}catch(e){}},{passive:true});}
 /* خروج عام من أي شيت: Escape، أو دوسة على الخلفية المعتمة */
 /* الإسكيب ممكن ييجي من الصفحة الأم (الفوكس على الموقع مش على الإطار) */
 window.addEventListener("message",e=>{
