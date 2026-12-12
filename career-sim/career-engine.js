@@ -3650,8 +3650,10 @@ const CHIP_EFFECT={
   "$":{ar:"فلوس",en:"money",target:"money",shown:"bar"},
   h:{ar:"سعادة",en:"happiness",target:"morale",shown:"bar"}
 };
-const DEC_LABELS={m:"دقائق",t:"ثقة المدرب",f:"لياقة",r:"سمعة",k:"سوق","$":"فلوس",h:"سعادة"};
-const DEC_LABELS_EN={m:"minutes",t:"coach's trust",f:"fitness",r:"reputation",k:"market","$":"money",h:"happiness"};
+/* الجملة الاحتياطية (كارت من غير شيبات) بتقرا من نفس جدول CHIP_EFFECT —
+   كانت لسه بتقول «لياقة» و«سوق» وهما مش اللي بيتحرك. */
+const DEC_LABELS=Object.fromEntries(Object.keys(CHIP_EFFECT).map(k=>[k,CHIP_EFFECT[k].ar]));
+const DEC_LABELS_EN=Object.fromEntries(Object.keys(CHIP_EFFECT).map(k=>[k,CHIP_EFFECT[k].en]));
 /* فلوس القرارات: الرقم مكتوب على مقياس مرتب مرجعي (٢٥٠ ألف في السنة)،
    وبيتحول لنسبة من مرتبه هو — نفس القرار بيكلف نفس الحصة من دخله في أي بلد. */
 const DEC_WAGE_REF=0.25;

@@ -31,5 +31,18 @@ const s=CS.newGame({nat:'EG',pos:'ST',name:'T'});
 const ch=CS.decisionChoices(s,CS.DECISIONS.find(d=>d.options.some(o=>o.d&&o.d.f))||CS.DECISIONS[0]);
 const d2=CS.DECISIONS.find(d=>d.options.some(o=>o.d&&o.d.f&&o.d.h));
 if(d2){const c=CS.decisionChoices(s,d2).find(x=>(x.deltas||[]).some(y=>y.k==='f'));const fd=c&&c.deltas.find(y=>y.k==='f');if(fd&&fd.k!=='f')note('شيب f مش ظاهر');}
+/* ٤) الجملة الاحتياطية (كارت من غير شيبات) بتقرا من نفس الجدول */
+const s2=CS.newGame({nat:'EG',pos:'ST',name:'T'});
+const dd={f:2,k:-1,t:1,r:1,m:5,h:1,"$":-50};
+const line=CS.decDeltaText(dd,s2);
+const arTxt=(line&&line.__l)?line.__l[0]:String(line);
+const enTxt=(line&&line.__l)?line.__l[1]:String(line);
+Object.keys(dd).forEach(k=>{
+  const lab=T[k]&&T[k].ar, labEn=T[k]&&T[k].en;
+  if(lab&&arTxt.indexOf(lab)<0)note('الجملة الاحتياطية مش بتستخدم لابل الشيب: '+k+' ('+lab+')',arTxt);
+  if(labEn&&enTxt.indexOf(labEn)<0)note('الجملة الاحتياطية الإنجليزية مش بتستخدم لابل الشيب: '+k+' ('+labEn+')',enTxt);
+});
+/* والأسماء القديمة اللي كانت بتوعد بارات تانية ممنوعة في الجملة */
+['لياقة','انضباط','سوق'].forEach(w=>{if(new RegExp('(^|[ ·])'+w+' ').test(arTxt))note('الجملة الاحتياطية لسه بتقول الاسم القديم: '+w,arTxt);});
 if(bad.length){console.log('FAIL test_chip_targets');bad.forEach(b=>console.log('  - '+b));process.exit(1);}
 console.log('ok test_chip_targets — '+Object.keys(used).length+' مفتاح مستخدم، كلهم متخرّطين على أهداف applyDecision');
