@@ -4257,6 +4257,38 @@ function act(s,g,id){
   }else pushLog(s,o.log,"choice");
   return node(s);
 }
+/* سحب كارت حدث واحد: الكروت اللي حالتها قايمة ولسه ما طلعتش في المسيرة دي
+   بتاخد دورها بالطابور قبل أي حاجة تانية — في الفترة وفي انتقال الموسم. */
+function pickEventCard(s,cand,pool){
+  const seen=s.cardSeen||(s.cardSeen={});
+  const age=s.condAge||(s.condAge={});
+  pool.forEach(e=>{if(e.cond&&cand.includes(e))age[e.id]=(age[e.id]||0)+1;});
+  const spec=cand.filter(e=>e.cond);
+  const q=s.condQueue||(s.condQueue=[]);
+  /* الدخول للطابور بترتيب عشوائي مش بترتيب الملف: كل مسيرة بتشوف ~١٢ كارت،
+     فلو الترتيب ثابت كل المسيرات بتشوف نفس الـ١٢ والباقي يبقى محتوى ميت. */
+  const fresh=spec.filter(e=>!seen[e.id]&&q.indexOf(e.id)<0);
+  for(let i=fresh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=fresh[i];fresh[i]=fresh[j];fresh[j]=t;}
+  fresh.forEach(e=>q.push(e.id));
+  let ev=null;
+  /* سحب عشوائي بين اللي حالتهم قايمة دلوقتي، مش أول واحد في الطابور: أول
+     واحد بيفضل ياخد كل الفترات واللي وراه ما بيوصلش. */
+  const avail=q.filter(id=>cand.some(e=>e.id===id));
+  if(avail.length){
+    const id=pick(avail);
+    ev=cand.find(e=>e.id===id);
+    q.splice(q.indexOf(id),1);
+  }
+  if(!ev&&spec.length&&chance(.55)){
+    const score=e=>(age[e.id]||0)/(1+(seen[e.id]||0));
+    const top=Math.max.apply(null,spec.map(score));
+    ev=pick(spec.filter(e=>score(e)>=top-1e-9));
+  }
+  if(!ev)ev=pick(cand);
+  seen[ev.id]=(seen[ev.id]||0)+1;
+  if(age[ev.id]!=null)age[ev.id]=0;
+  return ev;
+}
 function advance(s){
   if(s.actionsLeft>0)pushLog(s,LB2(()=>"ما استخدمتش كل قراراتك في الفترة.",()=>"You did not use all your actions this period."),"info");
   const pool=EVENTS.filter(e=>!e.cond||e.cond(s));
@@ -4272,23 +4304,11 @@ function advance(s){
     s.pending={kind:"decision",decisionId:dec.id};
     return node(s);
   }
-  if(cand.length&&chance(.7)){
-    /* الكارت اللي واقف على حالة في عالمك بياخد الأولوية على كارت الحشو العام،
-       واللي لسه مطلعش في المسيرة دي بياخد الأولوية على اللي اتكرر:
-       كارت شرطه بيحصل ومبيطلعش أبدًا = محتوى ميت. */
-    const seen=s.cardSeen||(s.cardSeen={});
-    const age=s.condAge||(s.condAge={});
-    /* كل فترة الكارت واقف فيها على شرطه من غير ما يطلع، وزنه بيزيد.
-       الكارت النادر اللي شرطه بيحصل ويفضل مستخبي بيطلع أول ما حالته تتحقق. */
-    pool.forEach(e=>{if(e.cond&&cand.includes(e))age[e.id]=(age[e.id]||0)+1;});
-    const spec=cand.filter(e=>e.cond);
-    let ev;
-    if(spec.length&&chance(.55)){
-      const score=e=>(age[e.id]||0)/(1+(seen[e.id]||0));
-      const top=Math.max.apply(null,spec.map(score));
-      ev=pick(spec.filter(e=>score(e)>=top-1e-9));
-    }else ev=pick(cand);
-    seen[ev.id]=(seen[ev.id]||0)+1;
+  /* كارت مستني دوره في الطابور بياخد الفترة من غير رمية: مسيرة كاملة بتشوف
+     ~١١ كارت حدث بس، فكارت حالته قايمة وواقف في الطابور مش هيلاقي فرصة. */
+  const waiting=(s.condQueue||[]).some(id=>cand.some(e=>e.id===id));
+  if(cand.length&&(waiting||chance(.7))){
+    const ev=pickEventCard(s,cand,pool);
     s.usedEvents.push(ev.id);
     s.pending={kind:"event",eventId:ev.id};s.afterEvent="period";
     return node(s);
@@ -4632,7 +4652,7 @@ function nextSeasonStep(s){
     s.usedEvents=s.usedEvents||[];
     let cand=pool.filter(e=>!s.usedEvents.includes(e.id));
     if(!cand.length){s.usedEvents=[];cand=pool;}
-    const ev=pick(cand);
+    const ev=pickEventCard(s,cand,pool);
     s.usedEvents.push(ev.id);
     s.pending={kind:"event",eventId:ev.id};
     return;
