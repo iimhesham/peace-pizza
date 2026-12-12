@@ -123,7 +123,7 @@
       a_daily_t:"Player of the day",a_daily_d:"Solve the Daily puzzle.",
       a_best_t:"Record breaker",a_best_d:"Beat your best time on any level.",
       a_days_t:"Regular",a_days_d:"Play on 5 different days.",
-      signin:"Sign in with Google first",
+      signin:"ادخل بحساب جوجل الأول",
       done:"OK",
       aria_cell:"Row {r}, column {c}"
     }

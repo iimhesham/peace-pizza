@@ -214,7 +214,7 @@ function awards(){I.sv("stats");curTab="awards";
 /* ---------- Profile (sheet over any screen) ---------- */
 function sheet(h){var s=document.getElementById("olSheet");if(!s){s=document.createElement("div");s.id="olSheet";s.onclick=function(ev){if(ev.target===s)close();};document.body.appendChild(s);}s.innerHTML=h;}
 function close(){var s=document.getElementById("olSheet");if(s)s.remove();profId=null;}
-function prof(id,fb){var u=U();if(!u){T("Sign in with Google first");return;}fb=fb||FB[id];profId=id;
+function prof(id,fb){var u=U();if(!u){T("ادخل بحساب جوجل الأول");return;}fb=fb||FB[id];profId=id;
   sheet('<div class="ox-sh"><div class="ox-ld">Loading...</div></div>');
   load(function(){if(profId!==id)return;
     if(id===u.uid)return pview(id,fb,{});

@@ -23,7 +23,7 @@ if(c){var n=0,t=setInterval(function(){
   if(++n>150){clearInterval(t);return;}
   if(!window.ppUser||!window.OL||!OL.rejoin)return;
   clearInterval(t);if(!inRoom())OL.rejoin(c);},700);
-  if(fromLink)setTimeout(function(){if(!window.ppUser)try{toast("Sign in with Google and you will join the room automatically");}catch(x){}},2500);}
+  if(fromLink)setTimeout(function(){if(!window.ppUser)try{toast("ادخل بحساب جوجل وهتنضم للأوضة أوتوماتيك");}catch(x){}},2500);}
 
 /* Vibration on "Answer!" + auto-join as soon as the code reaches 4 digits */
 var n2=0,t2=setInterval(function(){if(++n2>120){clearInterval(t2);return;}if(!window.OL||!OL.buzz)return;clearInterval(t2);var ob=OL.buzz;

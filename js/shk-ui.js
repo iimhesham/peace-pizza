@@ -30,7 +30,7 @@ function fillMini(){
 
 /* ---------- الصفحة الكاملة ---------- */
 function render(){
-  if(!U()){T("Sign in with Google first");return;}
+  if(!U()){T("ادخل بحساب جوجل الأول");return;}
   I.sv("stats");
   I.shell('<div class="bj-app"><div class="bj-wrap"><div class="bj-card2"><h3>Wallet</h3><p class="bj-note">Loading...</p></div></div></div>',{t:"Wallet",g:"blackjack"});
   S.attach(D(),U()).then(function(){
