@@ -230,7 +230,7 @@ function draw(){
       return'<button type="button" class="sdo-chip'+(c.diff===d?' on':'')+'"'+(host?' onclick="OLSD.diff(\''+d+'\')"':' disabled')+'><span>'+lvl(d)+'</span><b dir="ltr">+'+C.onlinePoints(d)+'</b></button>';}).join("")+'</div>';
     var ps='<div class="sdo-score">'+pcard(c.a,"a",c)+'<div class="sdo-mid"><small>'+t("round")+'</small><em>'+(c.R||1)+'</em></div>'+pcard(c.b,"b",c)+'</div>';
     var h=langBtn()+I.tk({code:ctx.code,small:t("code"),sub:t("send")});
-    if(!c.both)h+='<div class="sdo-wait"><div class="sdo-dots"><i></i><i></i><i></i></div>'+t("wait")+'</div>';
+    if(!c.both)h+=ps+'<div class="sdo-wait"><div class="sdo-dots"><i></i><i></i><i></i></div>'+t("wait")+'</div>';
     else h+=ps;
     h+=chips+'<p class="sdo-rules">'+(host?t("rules"):t("hostPicks")+' '+t("rules"))+'</p>';
     if(host&&c.both)h+='<button type="button" class="sdo-go" onclick="OLSD.start()">'+t("start")+'</button>';

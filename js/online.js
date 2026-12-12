@@ -169,6 +169,32 @@ CSS+=`
 .ol-loan{flex:none;padding:1px 9px;border-radius:2px;font-size:11.5px;font-weight:700;background:rgba(var(--acr),.14);color:var(--ac);border:1px solid var(--ac)}
 .ol-q{font-size:20px;font-weight:700;color:rgba(var(--acr),.5)}
 `;
+CSS+=`
+/* المقاعد الفاضية بالاسم */
+.ol-seat{justify-content:flex-start;gap:10px;cursor:pointer}
+.ol-seat b{display:flex;align-items:center;gap:9px;color:var(--mu);font-weight:600;min-width:0}
+.ol-seat small{margin-inline-start:auto;color:var(--mu2);font-size:12px}
+.ol-seat:active{transform:scale(.99)}
+.ol-host{font:400 11px Anton,Impact,sans-serif;letter-spacing:2px;color:var(--mu2);border:1px solid var(--ln2);border-radius:6px;padding:1px 6px}
+.ol-x{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-6px -8px -6px 0;border-radius:11px;border:1px solid rgba(160,43,43,.5);background:rgba(160,43,43,.18);color:#ff9a8f;cursor:pointer}
+.ol-x .ol-i{width:18px;height:18px}
+.ol-gone{opacity:.5;border-style:dashed}
+.ol-gone .ol-av,.ol-gone .ol-ph{filter:grayscale(1)}
+.ol-note{display:flex;align-items:center;justify-content:center;gap:8px;margin:9px 0 0;color:var(--ac);font-size:13px}
+/* طول اللعبة: كروت جاهزة */
+.ol-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ol-ps{display:grid;gap:2px;justify-items:center;width:100%;padding:9px 4px 8px;border-radius:13px;border:1px dashed var(--ln2);background:rgba(0,0,0,.25);color:var(--ink);text-align:center;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ol-ps b{font-size:14px;font-weight:700}
+.ol-ps span{color:var(--ac);font:400 19px/1.2 Anton,Impact,sans-serif;letter-spacing:.03em}
+.ol-ps.on{border:1px solid var(--ac);background:linear-gradient(160deg,var(--h1),var(--h2));box-shadow:0 0 14px rgba(var(--acr),.25)}
+.ol-ps:active{transform:scale(.98)}
+/* قايمة الغرف المفتوحة */
+.ol-room{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:start;font:inherit;color:var(--ink);cursor:pointer}
+.ol-room b{display:flex;align-items:center;gap:10px;min-width:0}
+.ol-rg{font:400 12px Anton,Impact,sans-serif;letter-spacing:2px;color:var(--mu2);text-transform:uppercase}
+.ol-rc{font:400 27px/1 Anton,Impact,sans-serif;letter-spacing:5px;color:var(--ac);direction:ltr}
+.ol-room small{color:var(--mu);font-size:12.5px;flex:none}
+`;
 CSS+=':root{--x-user:'+SV("<circle cx='12' cy='8' r='3.6'/><path d='M5 20c0-4 3-6 7-6s7 2 7 6'/>")+';--x-users:'+SV("<circle cx='9' cy='8' r='3.2'/><path d='M3 20c0-3.6 2.7-5.5 6-5.5s6 1.9 6 5.5'/><circle cx='17' cy='9' r='2.6'/><path d='M17 14.5c2.6 0 4.5 1.6 4.5 4.5'/>")+';--x-plus:'+SV("<circle cx='10' cy='8' r='3.6'/><path d='M3 20c0-4 3-6 7-6 2 0 3.6.5 4.8 1.4M19 9v6M16 12h6'/>")+';--x-pencil:'+SV("<path d='M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'/>")+';--x-send:'+SV("<path d='M22 2L11 13M22 2l-7 20-4-9-9-4z'/>")+';--x-crown:'+SV("<path d='M3 8l4 4 5-7 5 7 4-4-2 11H5z'/>")+';--x-close:'+SV("<path d='M6 6l12 12M18 6L6 18'/>")+'}';
 CSS+=`
 .ol-meta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 10px}
@@ -242,7 +268,8 @@ function shell(h,o){o=o||{};root();var top=ov.scrollTop;ov.setAttribute("data-g"
   ov.scrollTop=(lastT===o.t)?top:0;lastT=o.t;}
 function menu(k){if(k)mk=k;k=mk||"flags";vw="menu";var m=META[k],crime=k==="crime";
   shell('<div class="ol-pass"><div class="ol-pass-top"><span class="ol-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+m.ic+'</svg></span><div><b>'+e(m.n)+'</b><small>'+e(m.d)+'</small></div></div><div class="ol-perf"></div><div class="ol-pass-bot"><button type="button" class="ol-b" onclick="'+(crime?'OLS.open()':k==="blackjack"?'OL.create(\'blackjack\',\'cpu\')':'OL.create(\''+k+'\')')+'">'+(crime?'Pick a story and open the room':k==="blackjack"?'Open a table: CPU dealer':'Open a new room')+'</button>'+(k==="blackjack"?'<button type="button" class="ol-b g" style="margin-top:8px" onclick="OL.create(\'blackjack\',\'human\')">Open a table: I am the dealer</button>':'')+'<p class="ol-hint">'+e(m.who)+((k==="xo"||k==="ludo"||k==="snake"||k==="sudoku"||k==="blackjack"||k==="tawla"||k==="ucl")?'.':'. You run the room.')+'</p></div></div>'+
-   '<div class="ol-join"><label for="olCode">Have a room code?</label><div class="ol-join-row"><input id="olCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" onkeydown="if(event.key===\'Enter\')OL.join()"><button type="button" class="ol-b g" onclick="OL.join()">Join</button></div></div>'+((k==="xo"||k==="ludo"||k==="snake"||k==="sudoku"||k==="blackjack"||k==="tawla"||k==="ucl")?'':'<button type="button" class="ol-s" onclick="OL.sug(\''+k+'\')">'+IX('pencil')+' Suggest a question for this game</button>'),{t:m.n+" Online",g:k});}
+   joinBox()+'<button type="button" class="ol-s" onclick="OL.rooms()">'+IX('users')+' Open rooms right now</button>'+((k==="xo"||k==="ludo"||k==="snake"||k==="sudoku"||k==="blackjack"||k==="tawla"||k==="ucl")?'':'<button type="button" class="ol-s" onclick="OL.sug(\''+k+'\')">'+IX('pencil')+' Suggest a question for this game</button>'),{t:m.n+" Online",g:k});}
+function joinBox(){return'<div class="ol-join"><label for="olCode">Have a room code?</label><div class="ol-join-row"><input id="olCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" onkeydown="if(event.key===\'Enter\')OL.join()"><button type="button" class="ol-b g" onclick="OL.join()">Join</button></div></div>';}
 var BD={},BK=[];window.PPB.TIERS.forEach(function(t){BD[t.k]=t.n;BK.push(t.k);});
 function bk(id){return BD[BDG[id]]?BDG[id]:"";}
 function bdg(id){var k=bk(id);return k?window.PPB.pill(k):"";}
@@ -270,9 +297,87 @@ function IX(n){return'<i class="ol-i" style="--ic:var(--x-'+n+')"></i>';}
 function X(n,a){return window.OLX&&OLX[n]?OLX[n](a):"";}
 function lastLine(){var l=S.last;if(!l)return"";return'<div class="ol-l">'+(l.w?IC('x')+' '+e(l.who)+' answered wrong'+(l.m?' <b class="ol-neg">−'+l.m+'</b>':''):l.skip?'Skipped: '+e(l.name):IC('check')+' '+e(l.who)+' got '+l.p+' · '+e(l.name))+'</div>';}
 function chips(){var o=opts(),m=g().tries;return'<div class="ol-meta"><span>First to <b>'+o.tg+'</b> pts</span><span>'+(o.neg?'Wrong <b class="ol-neg">−1</b>':'No penalty')+'</span><span>'+(m?'<b>'+m+'</b> tries per question':'Unlimited tries')+'</span></div>';}
+/* ---------- المقاعد: نفس ترتيب الانضمام اللي في join() ---------- */
+function slotsOf(r){r=r||{};
+  if(r.game==="blackjack")return["s1","s2","s3","s4","s5"].slice(0,(r.bj&&r.bj.max)||5);
+  if(r.game==="ludo")return(r.opts&&r.opts.six)?["a","b","c","d","e","f"]:["a","b","c","d"];
+  if(r.game==="snake")return["a","b","c","d"];
+  return["a","b"];}
+function seats(){return slotsOf(S||{});}
+function seatName(slot,i){var k=(S&&S.game)||"flags";
+  if(k==="xo")return slot==="a"?"X":"O";
+  if(k==="blackjack")return"Seat "+(i+1);
+  return"Player "+(i+1);}
+/* كل المقاعد، الفاضي منها باسمه، والضغط على الفاضي بيعزم صاحبك */
+function gone(p){var seen=+((p||{}).seen)||0;return!!(seen&&Date.now()-seen>PRES_TTL);}
+function seatRows(){var P=(S&&S.players)||{},sl=seats(),host=role==="host",me=U()?U().uid:"";
+  return sl.map(function(s,i){var p=P[s];
+    if(!p)return'<div class="ol-t empty ol-seat" onclick="OL.invite()"><b>'+IX("user")+'<span>'+e(seatName(s,i))+' · open</span></b><small>Tap to invite</small></div>';
+    var out=gone(p);
+    return'<div class="ol-t '+(out?'ol-gone':'ol-ck')+'"'+(out?'':' onclick="OL.prof(\''+e(p.uid)+'\')"')+'><b>'+av(p)+nm(p)+
+      (p.uid===S.host?' <small class="ol-host">HOST</small>':'')+(out?' <small class="ol-host">LEFT</small>':'')+'</b>'+
+      (host&&p.uid!==me?'<button type="button" class="ol-x" aria-label="Remove '+e(p.name||"player")+'" onclick="event.stopPropagation();OL.kick(\''+s+'\')">'+IX("close")+'</button>':'')+'</div>';}).join("");}
+/* ---------- طول اللعبة: كروت جاهزة بدل أرقام 5/10/15 وسويتش ---------- */
+var PRESETS=[{k:"quick",n:"Quick",tg:5,neg:0,d:"No penalty for a wrong answer"},
+ {k:"classic",n:"Classic",tg:10,neg:1,d:"A wrong answer costs 1 point"},
+ {k:"long",n:"Long",tg:20,neg:1,d:"A wrong answer costs 1 point"}];
+function presetCur(){var o=opts();return PRESETS.filter(function(p){return p.tg===o.tg&&p.neg===o.neg;})[0]||null;}
+function presetCards(){var c=presetCur(),o=opts();
+  return'<div class="ol-sec">Game length</div><div class="ol-presets">'+PRESETS.map(function(p){
+    return'<button type="button" class="ol-ps'+(c&&c.k===p.k?' on':'')+'" onclick="OL.preset(\''+p.k+'\')"><b>'+p.n+'</b><span>'+p.tg+' pts</span></button>';}).join("")+'</div>'+
+    '<div class="ol-hint2">'+(c?c.n+' · first to '+c.tg+' · '+c.d:'Custom: first to '+o.tg+' · '+(o.neg?'penalty on':'no penalty'))+'<br>'+(g().tries?'Each player gets '+g().tries+' tries per question':'Unlimited tries: a wrong answer can be retried')+'</div>';}
+/* ---------- الحضور: مين لسه في الغرفة ---------- */
+var PRES_TTL=120000,pres={},presInit=false,presBusy=false,hbT=null,hbAt=0,lastNote=null,noteAt=0;
+function mySlot(){var P=(S&&S.players)||{},u=U();if(!u)return"";var sl=seats();for(var i=0;i<sl.length;i++){if(P[sl[i]]&&P[sl[i]].uid===u.uid)return sl[i];}return"";}
+function beat(force){if(!db||!code||!U())return;var now=Date.now();if(!force&&now-hbAt<18000)return;hbAt=now;
+  if(role==="host")db.ref("rooms/"+code+"/hb").set(now).catch(function(){});
+  var sl=mySlot();if(sl)db.ref("rooms/"+code+"/players/"+sl+"/seen").set(now).catch(function(){});}
+function note(t){lastNote={t:t,at:Date.now()};noteAt=Date.now();T(t);}
+function noteLine(){return(lastNote&&Date.now()-noteAt<25000)?'<div class="ol-note">'+IC("bell",1)+' '+e(lastNote.t)+'</div>':"";}
+function presCheck(){if(!S||!code)return;
+  var P=S.players||{},now=Date.now(),next={},add=[],del=[];
+  Object.keys(P).forEach(function(s){var p=P[s];if(!p||!p.uid)return;var seen=+p.seen||0;if(seen&&now-seen>PRES_TTL)return;next[p.uid]=p.name||"Player";});
+  if(presInit){Object.keys(next).forEach(function(id){if(!pres[id])add.push(next[id]);});
+    Object.keys(pres).forEach(function(id){if(!next[id])del.push(pres[id]);});}
+  pres=next;presInit=true;
+  add.forEach(function(n){note(n+" joined the room");});
+  del.forEach(function(n){note(n+" left the room");});
+  if((add.length||del.length)&&S.status==="lobby"&&ov&&!presBusy){presBusy=true;setTimeout(function(){presBusy=false;draw();},0);}}
+/* ---------- الغرف المفتوحة: المضيف بينشر غرفته في lb/<uid>/r ---------- */
+var pubSig="",pubT=0;
+function pub(){if(role!=="host"||!S||!code||!db||!U())return;
+  var r={c:code,g:S.game||"flags",n:Object.keys(S.players||{}).length,s:S.status||"lobby",t:Date.now()},sig=r.n+"|"+r.s;
+  if(sig===pubSig&&Date.now()-pubT<60000)return;pubSig=sig;pubT=Date.now();
+  db.ref("lb/"+U().uid+"/r").set(r).catch(function(){});}
+function unpub(){if(role!=="host"||!U()||!db)return;try{db.ref("lb/"+U().uid+"/r").remove().catch(function(){});}catch(x){}}
+function rooms(){ensure(function(){vw="rooms";shell('<div class="ol-w">Looking for open rooms...</div>',{t:"Open rooms",g:"base"});loadRooms();});}
+function loadRooms(){
+  if(!db)return;
+  db.ref("lb").once("value").then(function(s){var v=s.val()||{},cand=[];
+    Object.keys(v).forEach(function(id){var r=(v[id]||{}).r;if(r&&r.c&&r.g)cand.push({id:id,c:String(r.c),g:r.g,t:+r.t||0});});
+    cand=cand.filter(function(x){return Date.now()-x.t<3*3600*1000;}).sort(function(a,b){return b.t-a.t;}).slice(0,12);
+    if(!cand.length)return roomsHtml([]);
+    Promise.all(cand.map(function(x){return db.ref("rooms/"+x.c).once("value").then(function(sn){var r=sn.val();
+      return(r&&r.host===x.id)?{c:x.c,g:r.game||x.g,n:Object.keys(r.players||{}).length,cap:slotsOf(r).length,t:x.t}:null;},function(){return null;});}))
+      .then(function(L){roomsHtml(L.filter(Boolean));});
+  },function(){roomsHtml(null);});}
+function roomsHtml(L){if(vw!=="rooms")return;var h;
+  if(L===null)h='<div class="ol-w">Couldn\'t load the open rooms. Check your connection and try again.</div>';
+  else if(!L.length)h='<div class="ol-w">No open rooms right now.<br>Open a room and share the code, or join with a code.</div>';
+  else h=L.map(function(r){var gm=(window.META&&META[r.g]&&META[r.g].n)||(G[r.g]&&G[r.g].n)||r.g;
+    return'<button type="button" class="ol-t ol-room" onclick="OL.join(\''+e(r.c)+'\')"><b><span class="ol-rg">'+e(gm)+'</span><span class="ol-rc" dir="ltr">'+e(r.c)+'</span></b><small>'+(r.n>=r.cap?'Ready · '+r.n+'/'+r.cap:'Waiting · '+r.n+'/'+r.cap)+'</small></button>';}).join("");
+  shell('<div class="ol-sec">Join a room</div>'+h+'<button type="button" class="ol-s" onclick="OL.rooms()">Refresh</button>'+joinBox(),{t:"Open rooms",g:"base"});}
+function kick(slot){if(role!=="host"||!S||S.status!=="lobby")return;var p=(S.players||{})[slot];if(!p)return;
+  if(!confirm("Remove "+(p.name||"this player")+" from the room?"))return;
+  var u={};u["kicked/"+p.uid]=Date.now();
+  db.ref("rooms/"+code).update(u).then(function(){return db.ref("rooms/"+code+"/players/"+slot).remove();}).then(function(){T((p.name||"Player")+" was removed");},function(){T("Couldn't remove the player");});}
+function preset(k){var p=PRESETS.filter(function(x){return x.k===k;})[0];if(!p)return;if(role!=="host"||!S||S.status!=="lobby")return;
+  var u={};u["opts/tg"]=p.tg;u["opts/neg"]=p.neg;push(u);}
+
 function draw(){
   if(!ov)return;
   if(!S){if(code){T("The room was closed");OL.exit();}return;}
+  if(code&&role!=="host"&&S.kicked&&U()&&S.kicked[U().uid]){T("The host removed you from the room");OL.exit();return;}
   if(S.game==="xo"){if(window.OLXO)return OLXO.draw();shell('<div class="ol-w">Loading...</div>',{room:true,t:"XO",g:"xo"});setTimeout(draw,300);return;}
   if(S.game==="ucl"){if(window.OLUCL)return OLUCL.draw();shell('<div class="ol-w">Loading...</div>',{room:true,t:"EUROPE XI",g:"ucl"});setTimeout(draw,300);return;}
   if(S.game==="ludo"){if(window.OLLUDO)return OLLUDO.draw();shell('<div class="ol-w">Loading...</div>',{room:true,t:"LUDO",g:"ludo"});setTimeout(draw,300);return;}
@@ -282,9 +387,8 @@ function draw(){
   if(S.game==="tawla"){if(window.OLTW)return OLTW.draw();shell('<div class="ol-w">Loading...</div>',{room:true,t:"Tawla",g:"tawla"});setTimeout(draw,300);return;}
   var host=role==="host",me=U().uid,b=S.buzz,gm=g(),st=S.step||0,op=opts(),o={room:true,t:gm.n+" Room"};vw="room";
   if(S.status==="lobby"){
-    var ps=pl(),rows=ps.map(function(p){return'<div class="ol-t ol-ck" onclick="OL.prof(\''+e(p.uid)+'\')"><b>'+av(p)+nm(p)+'</b>'+IX('user')+'</div>';}).join("")+(ps.length<2?'<div class="ol-t empty">Waiting for a player...</div>':"");
-    var set=host?'<div class="ol-sec">First to how many points?</div><div class="ol-chips">'+[5,10,15,20,30,50].map(function(n){return'<button type="button" class="ol-chip'+(op.tg===n?' on':'')+'" onclick="OL.opt(\'tg\','+n+')">'+n+'</button>';}).join("")+'</div><button type="button" class="ol-sw'+(op.neg?' on':'')+'" onclick="OL.opt(\'neg\','+(op.neg?0:1)+')"><span><b>Wrong answers cost 1 point</b><small>'+(op.neg?'A wrong answer takes −1 and the player can try again':'No penalty for wrong answers, but they still count in stats')+'</small></span><i></i></button><div class="ol-hint2">'+(gm.tries?'Each player gets '+gm.tries+' tries per question':'Unlimited tries: a wrong answer can be retried')+'</div>':chips();
-    shell(ticket({small:"Room code · tap to copy",sub:"Send the code to the players"})+'<div class="ol-sec">Players ('+ps.length+'/2)</div>'+rows+set+
+    var ps=pl(),sl=seats(),here=ps.filter(function(p){return!gone(p);}).length,set=host?presetCards():chips();
+    shell(ticket({small:"Room code · tap to copy",sub:"Send the code to the players"})+'<div class="ol-sec">Players ('+here+'/'+sl.length+')</div>'+seatRows()+noteLine()+set+
       (host?'<button type="button" class="ol-b" onclick="OL.start()">Start Game</button>':'<div class="ol-w">Waiting for the host to start...</div>'),o);
   }else if(S.status==="play"){
     o.playing=true;
@@ -374,7 +478,8 @@ function uDraw(full){if(vw!=="users"||!UD)return;var R=uRows(),L=R.L,r=R.r,st=PP
   if(!full&&document.getElementById("usL")){document.getElementById("usS").innerHTML=sum;document.getElementById("usF").innerHTML=chips;document.getElementById("usC").textContent=c;document.getElementById("usL").innerHTML=list;return;}
   shell('<div class="us-top"><div class="us-sr">'+PPB.ic("search")+'<input class="us-q" type="search" id="usQ" placeholder="Search name, email or ID" autocomplete="off" value="'+e(uq)+'" oninput="OL.uq(this.value)"></div><div id="usF">'+chips+'</div></div><div id="usS">'+sum+'</div><div class="us-cnt" id="usC">'+c+'</div><div id="usL">'+list+'</div>',{t:"Users"});}
 function push(u){db.ref("rooms/"+code).update(u);}
-function listen(){try{localStorage.setItem("pp_room",JSON.stringify({c:code,t:Date.now()}));}catch(x){}var r=db.ref("rooms/"+code),raf=0,f=r.on("value",function(s){S=s.val();if(raf)return;var go=function(){raf=0;draw();};raf=window.requestAnimationFrame?requestAnimationFrame(go):setTimeout(go,16);});off=function(){r.off("value",f);if(raf&&window.cancelAnimationFrame)cancelAnimationFrame(raf);raf=0;};}
+function listen(){try{localStorage.setItem("pp_room",JSON.stringify({c:code,t:Date.now()}));}catch(x){}var r=db.ref("rooms/"+code),raf=0,f=r.on("value",function(s){S=s.val();if(raf)return;var go=function(){raf=0;draw();pub();presCheck();};raf=window.requestAnimationFrame?requestAnimationFrame(go):setTimeout(go,16);});off=function(){r.off("value",f);if(raf&&window.cancelAnimationFrame)cancelAnimationFrame(raf);raf=0;if(hbT){clearInterval(hbT);hbT=null;}};
+  beat(true);if(hbT)clearInterval(hbT);hbT=setInterval(function(){beat();presCheck();},20000);}
 function bail(m){busy=false;code=role=null;T(m);if(!vw)OL.exit();}
 function mkRoom(pay,cb,ns){var u=U(),n=0;(function go(){var c=String(1000+Math.floor(Math.random()*9000));
   db.ref("rooms/"+c).transaction(function(x){if(x&&Date.now()-(x.created||0)<43200000)return;return pay;},function(err,ok){
@@ -402,8 +507,9 @@ function join(c0){if(busy)return;var u=U(),c=String(c0||(document.getElementById
     if(!r){try{localStorage.removeItem("pp_room");}catch(x){}return bail("Room not found");}
     code=c;role=r.host===u.uid?"host":"player";
     if(role==="host"){busy=false;return listen();}
-    var SL=r.game==="blackjack"?["s1","s2","s3","s4","s5"].slice(0,(r.bj&&r.bj.max)||5):r.game==="ludo"?(r.opts&&r.opts.six?["a","b","c","d","e","f"]:["a","b","c","d"]):r.game==="snake"?["a","b","c","d"]:["a","b"],v=r.players||{},mine=(r.game==="ludo"?["a","b","c","d","e","f"]:SL).filter(function(x){return v[x]&&v[x].uid===u.uid;})[0];
+    var SL=slotsOf(r),v=r.players||{},mine=(r.game==="ludo"?["a","b","c","d","e","f"]:SL).filter(function(x){return v[x]&&v[x].uid===u.uid;})[0];
     if(mine){busy=false;return listen();}
+    if(r.kicked&&+r.kicked[u.uid]&&Date.now()-(+r.kicked[u.uid])<600000)return bail("The host removed you from this room");
     if(r.status&&r.status!=="lobby"&&r.game!=="blackjack")return bail("The game already started, you cannot join now");
     var me={uid:u.uid,name:u.displayName||"Player",photo:u.photoURL||""};
     (function claim(i){var k=SL[i];if(!k)return bail("The room is full");
@@ -460,7 +566,10 @@ function ticket(o){o=o||{};var c=String(o.code||code||"");
   return'<div class="ol-ticket" onclick="OL.copy()"><small>'+e(o.small||"كود الغرفة · دوس عشان تشاركه")+'</small>'+
     '<div class="ol-code"'+(o.dir?' dir="'+o.dir+'"':'')+'>'+e(c)+'</div><span>'+e(o.sub||"ابعت الكود لصحابك")+'</span>'+
     '<button type="button" class="ol-inv" onclick="event.stopPropagation();OL.invite(\''+e(c)+'\')">'+SENDIC+'<b>اعزم صاحبك</b></button></div>';}
-function exit(){var sh0=document.getElementById("olSheet");if(sh0)sh0.remove();try{if(S&&S.game==="blackjack"&&window.OLBJ)OLBJ.leave(code,role,S);}catch(x){}try{localStorage.removeItem("pp_room");}catch(x){}if(off)off();off=null;code=role=S=null;vw=null;inRoom=playing=busy=false;if(ov){ov.remove();ov=null;}
+function exit(){var sh0=document.getElementById("olSheet");if(sh0)sh0.remove();
+  try{if(S&&S.status==="lobby"){var sl0=mySlot(),c0=code,uu0=U();
+    if(sl0&&db&&c0&&uu0)db.ref("rooms/"+c0+"/players/"+sl0+"/uid").once("value").then(function(sn){if(sn.val()===uu0.uid)db.ref("rooms/"+c0+"/players/"+sl0).remove().catch(function(){});}).catch(function(){});}}catch(x){}
+  unpub();try{if(S&&S.game==="blackjack"&&window.OLBJ)OLBJ.leave(code,role,S);}catch(x){}try{localStorage.removeItem("pp_room");}catch(x){}if(off)off();off=null;if(hbT){clearInterval(hbT);hbT=null;}pres={};presInit=false;lastNote=null;pubSig="";code=role=S=null;vw=null;inRoom=playing=busy=false;if(ov){ov.remove();ov=null;}
   if(document.body.classList.contains("ol-open")){document.body.classList.remove("ol-open");try{window.scrollTo(0,sy);}catch(x){}}
   if(hist){hist=false;try{history.back();}catch(x){}}}
 /* Back from inside a screen: one level up */
@@ -488,7 +597,7 @@ function ensure(go,nowait){
 }
 function open(k){mk=k||"flags";ensure(function(){menu(mk);});}
 function account(){mk=null;ensure(function(){vw="stats";shell('<div class="ol-w ol-skel">Loading...</div>',{t:"Account",g:"base"});stats();},true);}
-window.OL={test:function(){if(window.OLT)return OLT.run();var s=document.createElement("script");s.src="js/online-test.js?v=2";s.onload=function(){OLT.run();};s.onerror=function(){T("Could not load the system check");};document.head.appendChild(s);},mk:mkRoom,nmu:nmu,bdg:bdg,badge:setBadge,uq:function(v){uq=v;un=30;uDraw();},us:function(v){us=v;un=30;uDraw();},uf:function(v){uf=v;un=30;uDraw();},ut:function(v){ut=v;un=30;uDraw();},um:function(){un+=30;uDraw();},uo:function(id){uo=(uo===id?null:id);uDraw();var el=document.getElementById("us_"+id);if(uo&&el&&el.scrollIntoView)el.scrollIntoView({block:"nearest",behavior:"smooth"});},gp:function(id,n){var el=document.getElementById("gc_"+id);if(el)el.value=n;grantCoins(id);},ucp:function(id){try{navigator.clipboard.writeText(id).then(function(){T("ID copied");});}catch(x){T(id);}},grant:grantCoins,shell:shell,users:users,syncAll:syncAll,claim:claim,open:open,account:account,wallet:function(){ensure(function(){loadWallet(function(){SHKUI.render();});});},create:create,join:join,start:start,mark:mark,hint:hint,next:next,buzz:buzz,copy:copy,invite:invite,ticket:ticket,exit:exit,up:up,back:up,stats:stats,opt:opt,shuffle:shuffle,fin:endNow,
+window.OL={kick:kick,preset:preset,rooms:rooms,seats:function(){return seats();},test:function(){if(window.OLT)return OLT.run();var s=document.createElement("script");s.src="js/online-test.js?v=2";s.onload=function(){OLT.run();};s.onerror=function(){T("Could not load the system check");};document.head.appendChild(s);},mk:mkRoom,nmu:nmu,bdg:bdg,badge:setBadge,uq:function(v){uq=v;un=30;uDraw();},us:function(v){us=v;un=30;uDraw();},uf:function(v){uf=v;un=30;uDraw();},ut:function(v){ut=v;un=30;uDraw();},um:function(){un+=30;uDraw();},uo:function(id){uo=(uo===id?null:id);uDraw();var el=document.getElementById("us_"+id);if(uo&&el&&el.scrollIntoView)el.scrollIntoView({block:"nearest",behavior:"smooth"});},gp:function(id,n){var el=document.getElementById("gc_"+id);if(el)el.value=n;grantCoins(id);},ucp:function(id){try{navigator.clipboard.writeText(id).then(function(){T("ID copied");});}catch(x){T(id);}},grant:grantCoins,shell:shell,users:users,syncAll:syncAll,claim:claim,open:open,account:account,wallet:function(){ensure(function(){loadWallet(function(){SHKUI.render();});});},create:create,join:join,start:start,mark:mark,hint:hint,next:next,buzz:buzz,copy:copy,invite:invite,ticket:ticket,exit:exit,up:up,back:up,stats:stats,opt:opt,shuffle:shuffle,fin:endNow,
   prof:function(id,fb){if(!fb&&S){var P=S.players||{};Object.keys(P).forEach(function(k){if(P[k].uid===id)fb={name:P[k].name,photo:P[k].photo};});}if(window.OLX)OLX.prof(id,fb);},rank:function(){if(window.OLX)OLX.go("rank");},queue:function(){if(window.OLX)OLX.queue();},
   sug:function(k){if(!U()){T("ادخل بحساب جوجل الأول");return;}if(window.OLX)OLX.sug(k,k?function(){OL.open(k);}:null);},
   rejoin:function(c){ensure(function(){OL.join(c);});},

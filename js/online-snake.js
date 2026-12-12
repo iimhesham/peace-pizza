@@ -107,9 +107,9 @@ function record(R,ctx){
 function dot(c){return'<span class="sn-dot c-'+c+'"></span>';}
 function lobby(ctx,S){
   view=null;
-  var host=ctx.role==="host",sl=present(S),P=S.players||{},o=S.opts||{cls:0,surv:0,full:0},n=sl.length,lay=seatsFor(n);
+  var host=ctx.role==="host",sl=present(S),P=S.players||{},o=S.opts||{cls:0,surv:0,full:0},n=sl.length,lay=seatsFor(n),layAll=seatsFor(4);
   var rows=SLOTS.map(function(s,i){
-    var p=P[s];if(!p)return'<div class="ol-t empty olsn-row">مستني لاعب...</div>';
+    var p=P[s];if(!p)return'<div class="ol-t empty olsn-row" onclick="OL.invite()"><b>'+dot(layAll[i])+'<span>مقعد فاضي</span></b><small>دوس عشان تعزم صاحبك</small></div>';
     var k=sl.indexOf(s),c=lay[k];
     return'<div class="ol-t ol-ck olsn-row c-'+c+'" onclick="OL.prof(\''+e(p.uid)+'\')"><b>'+dot(c)+I.nmu(p.uid,p.name)+(p.uid===S.host?' <small class="olsn-tag">المضيف</small>':'')+'</b></div>';}).join("");
   var set=host?'<div class="ol-sec">القواعد</div>'+

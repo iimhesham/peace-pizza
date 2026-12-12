@@ -59,7 +59,7 @@ function leave(){if(confirm("Leave this room?"))OL.exit();}
 
 /* ---------- screen ---------- */
 function pcard(p,sym,c,turnNow){
-  var name=p?p.name:"Waiting...",wins=p?(p.w||0):0,me=p&&p.uid===U().uid;
+  var name=p?p.name:"Open seat",wins=p?(p.w||0):0,me=p&&p.uid===U().uid;
   return'<div class="xo2-pl '+sym+(turnNow?' is-turn':'')+(p?'':' empty')+'"'+(p?' onclick="OL.prof(\''+e(p.uid)+'\')"':'')+'><span class="xo2-pm">'+MARK[sym]+'</span><b dir="auto">'+e(name)+(me?' (you)':'')+'</b><em>'+wins+'</em></div>';}
 function draw(){
   var ctx=I.ctx(),S=ctx.S,u=U();if(!S)return;
@@ -68,7 +68,8 @@ function draw(){
   var o={room:true,t:"XO",g:"xo",playing:c.both&&!c.over};
   if(!c.both){
     I.shell(I.tk({code:ctx.code,small:"Room code · tap to share",sub:"Send this code to a friend"})+
-      '<div class="xo2-wait"><div class="xo2-dots"><i></i><i></i><i></i></div>Waiting for your friend to join...</div>'+
+      '<div class="xo2-score">'+pcard(c.a,"x",c,false)+'<div class="xo2-mid"><small>Game</small><em>0</em></div>'+pcard(c.b,"o",c,false)+'</div>'+
+      '<div class="xo2-wait sm"><div class="xo2-dots"><i></i><i></i><i></i></div>Waiting for your friend to join...</div>'+
       '<div class="xo2-rules">Win a game and get <b>+3</b> points in your stats. Draws give nothing.</div>'+
       (host?'<button type="button" class="ol-b r" onclick="OL.close()">Close Room</button>':''),o);return;}
   if(c.over)record(c,ctx);

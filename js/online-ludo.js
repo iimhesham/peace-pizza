@@ -137,9 +137,9 @@ function dot(c){return'<span class="lu-dot c-'+c+'"></span>';}
 
 function lobby(ctx,S){
   view=null;
-  var host=ctx.role==="host",sl=present(S),P=S.players||{},o=S.opts||{three:1,full:0},n=sl.length,six=isSix(S),cap=capOf(S),lay=seatsFor(six,n);
+  var host=ctx.role==="host",sl=present(S),P=S.players||{},o=S.opts||{three:1,full:0},n=sl.length,six=isSix(S),cap=capOf(S),lay=seatsFor(six,n),layAll=seatsFor(six,cap);
   var rows=SLOTS.slice(0,Math.max(cap,n)).map(function(s,i){
-    var p=P[s];if(!p)return'<div class="ol-t empty olu-row">Waiting for a player...</div>';
+    var p=P[s];if(!p)return'<div class="ol-t empty olu-row" onclick="OL.invite()"><b>'+dot(layAll[i]||"red")+'<span>'+(CN[layAll[i]]||"Open")+' seat · open</span></b><small>Tap to invite</small></div>';
     var k=sl.indexOf(s),c=lay[k];
     return'<div class="ol-t ol-ck olu-row c-'+c+'" onclick="OL.prof(\''+e(p.uid)+'\')"><b>'+dot(c)+I.nmu(p.uid,p.name)+(p.uid===S.host?' <small class="olu-tag">HOST</small>':'')+'</b></div>';}).join("");
   var set=host?'<div class="ol-sec">Rules</div>'+

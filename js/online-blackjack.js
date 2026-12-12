@@ -78,9 +78,9 @@ function timerBar(B){
 }
 function seatsHtml(S,B,me){
   var P=S.players||{},max=(S.bj&&S.bj.max)||5,h="";
-  SL.slice(0,max).forEach(function(k){
+  SL.slice(0,max).forEach(function(k,i){
     var p=P[k];
-    if(!p||!p.uid){h+='<div class="bj-seat empty"><b>Empty seat</b></div>';return;}
+    if(!p||!p.uid){h+='<div class="bj-seat empty"><b>Seat '+(i+1)+' · empty</b></div>';return;}
     var bet=B&&B.bets&&B.bets[k],inRound=B&&B.pub&&seatIndex(B,k)>=0&&B.pub.seats[seatIndex(B,k)].uid===p.uid;
     var st=inRound?"In the round":(B&&B.ph==="BETTING"?(bet?"Bet placed":"Choosing a bet..."):"Waiting for next round");
     h+='<div class="bj-seat'+(p.uid===me?" me":"")+'">'+(p.photo?'<img referrerpolicy="no-referrer" alt="" src="'+e(p.photo)+'">':"")+'<div><b>'+e(p.name||"Player")+(p.uid===me?" (you)":"")+'</b><small>'+st+'</small></div><span class="sp"></span>'+(bet&&B.ph==="BETTING"?'<span class="bj-chip">'+UI.COIN+UI.fmt(bet)+'</span>':"")+'</div>';
