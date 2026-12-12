@@ -859,7 +859,7 @@ function msGoal(){return{normal:700,fast:260,ultra:50}[S.speed]||700;}
 function startSim(seed){
   clearTimers();
   S.team=U.makeTeam(S.slots,S.picks,S.style);
-  S.cup=U.createCup(S.team,seed||newSeed(),pool(),{bracket:S.bracket});
+  S.cup=U.createCup(S.team,seed||newSeed(),pool(),{bracket:S.bracket,pens:"live"});
   S.stages=[];S.tieLegs=[];S.reveal=0;S.res=null;S.live=null;S.counted=false;S.sheet=null;S.fin=null;S.xiOpen=false;S.mtab="live";
   S.view="sim";
   if(S.pres==="fast"){
