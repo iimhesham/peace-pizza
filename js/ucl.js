@@ -44,7 +44,19 @@ function say(m){if(typeof toast==="function")toast(m);}
 function lum(hex){var n=parseInt(hex.slice(1),16);return(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255;}
 function ink(hex){return lum(hex)>0.6?"#0a0f2a":"#ffffff";}
 function clearTimers(){S.timers.forEach(function(t){clearTimeout(t);clearInterval(t);});S.timers=[];}
-function later(fn,ms){var t=setTimeout(fn,ms);S.timers.push(t);return t;}
+function later(fn,ms){var t=setTimeout(function(){try{fn();}catch(err){uclErr("timer",err);}},ms);S.timers.push(t);return t;}
+/* لو أي حاجة رمت خطأ: نسجله ونعرض شريط صغير جدًا بدل ما الشاشة تبقى ميتة في صمت */
+function uclErr(tag,err){
+  try{
+    var msg=err&&(err.message||err.stack)?String(err.message||err.stack):String(err);
+    S.lastErr={tag:tag,msg:msg.slice(0,300),view:S.view,state:S.live?S.live.state:"-",si:S.live?S.live.si:null,min:S.live?S.live.min:null,at:Date.now()};
+    if(window.console&&console.error)console.error("[ucl]",tag,msg,S.lastErr);
+    var el=document.getElementById("uclErr");
+    if(!el){el=document.createElement("div");el.id="uclErr";document.body.appendChild(el);}
+    el.textContent=tag+" · "+msg.slice(0,140);
+    el.setAttribute("data-on","1");
+  }catch(e){}
+}
 function pool(){return U.poolFor(SEASONS,S.on?S.on.era:S.era,S.on?S.on.cups:S.comps);}
 var scEl=document.getElementById("ucl");
 function getY(){return S.on&&scEl?scEl.scrollTop:window.scrollY;}
@@ -989,11 +1001,11 @@ function tick(){
 }
 function resume(){
   var L=S.live;if(!L||L.state!=="ht")return;
-  click();
-  secondHalf(L.dec);
   L.state="play";
+  try{secondHalf(L.dec);}catch(err){uclErr("resume",err);}
   render(true);
   later(tick,msGoal());
+  click();
 }
 function pushTie(tie,si){
   S.stages.push({stage:STAGES[si],opp:S.cup.ladder[si],tie:tie});
@@ -1202,7 +1214,7 @@ function onlineCard(){
   cardSave(c,"europe-xi-vs.png");
 }
 
-root.addEventListener("click",function(e){
+function uclClick(e){
   var b=e.target.closest("[data-act]");if(!b||b.disabled)return;
   var a=b.getAttribute("data-act"),v=b.getAttribute("data-v");
   /* الخلفية بتقفل النافذة، بس الضغط جوه الكارت لأ */
@@ -1236,8 +1248,8 @@ root.addEventListener("click",function(e){
     case"squad":click();S.sheet={squad:true};render(true);break;
     case"xitog":click();S.xiOpen=!S.xiOpen;render(true);break;
     case"sim":doSim();break;
-    case"skip":if(P.on||(S.live&&(S.live.state==="call"||S.live.state==="red")))break;click();skipAll();break;
-    case"skipm":if(P.on||(S.live&&(S.live.state==="call"||S.live.state==="red")))break;click();skipMatch();break;
+    case"skip":if(P.on||(S.live&&(S.live.state==="call"||S.live.state==="red")))break;try{skipAll();}catch(err){uclErr("skip",err);render(true);}click();break;
+    case"skipm":if(P.on||(S.live&&(S.live.state==="call"||S.live.state==="red")))break;try{skipMatch();}catch(err){uclErr("skipm",err);render(true);}click();break;
     case"kick":click();startLeg();break;
     case"redcall":if(S.live&&S.live.state==="red"){S.live.red.opt=v;click();render(true);}break;
     case"redgo":redGo();break;
@@ -1273,7 +1285,8 @@ root.addEventListener("click",function(e){
     case"penlock":doPenLock();break;
     case"pennext":penNext();break;
   }
-});
+}
+root.addEventListener("click",function(e){try{uclClick(e);}catch(err){uclErr("click",err);try{render(true);}catch(x){uclErr("repaint",x);}}});
 /* معاينة حية للخانات (ماوس/كيبورد) */
 root.addEventListener("mouseover",function(e){var r=e.target.closest(".u-row[data-n]");if(r&&!r.disabled&&!S.sel)previewFor(r.getAttribute("data-n"));});
 root.addEventListener("mouseout",function(e){if(e.target.closest(".u-row[data-n]")&&!S.sel)clearPreview();});
@@ -2173,7 +2186,8 @@ window.UCLUI={
   applyLateCalls:applyLateCalls,
   open:function(ev){penOpen(ev);},
   close:function(){clearOpn();P={on:0};},
-  state:function(){return{P:P,S:S};}
+  state:function(){return{P:P,S:S};},
+  lastErr:function(){return S.lastErr||null;}
 };
 
 /* ---------- نقاط الدخول (من كارت الشاشة الرئيسية) ---------- */
