@@ -94,22 +94,11 @@
 
   const qOf=UI.qOf;
 
-  /* كل الأماكن الممكنة لكل الحركات، مش للمصدر المختار بس:
-     q -> قيم النرد اللي توصلها. مثال نرد 5 و2: خانة بـ"2" وخانة بـ"5" وخانة بـ"7" (المجموع).
+  /* مفيش أرقام على اللوحة قبل ما تختار القشاطة: الخانات اللي ينفع تلعب منها
+     بتتوهّج بس (src)، وأرقام الوجهات بتظهر أول ما تدوس على القشاطة (dst).
      الأرقام كلها جاية من movesFor — قواعد المحرك زي ما هي. */
-  function allDests(){
-    const map={},vals={};
-    if(S.phase!=="move"||isCpu(S.turn))return map;
-    E.movesFor(S.g,S.turn,S.dice).forEach(m=>{
-      const v=vals[m.to]||(vals[m.to]=[]);
-      if(v.indexOf(m.die)<0)v.push(m.die);
-    });
-    Object.keys(vals).forEach(k=>{map[k]=vals[k].sort((a,b)=>a-b).join("·");});
-    return map;
-  }
-
-  function renderBoard(src,dst,hint){
-    const v=UI.boardHTML({g:S.g,view:S.view,turn:S.turn,sel:S.sel,src:src,dst:dst,hint:hint,tray:S.tray,
+  function renderBoard(src,dst){
+    const v=UI.boardHTML({g:S.g,view:S.view,turn:S.turn,sel:S.sel,src:src,dst:dst,tray:S.tray,
       trayMine:p=>S.turn===p&&S.phase==="move"&&!isCpu(p)});
     $("twBoard").innerHTML=v.board;
     $("twTray").innerHTML=v.tray;
@@ -160,8 +149,8 @@
 
   function render(){
     if(!S.g)return;
-    const src=sources(),dst=dests(),hint=allDests();
-    renderBoard(src,dst,hint);
+    const src=sources(),dst=dests();
+    renderBoard(src,dst);
     renderPlayer(B,src,dst);
     renderPlayer(W,src,dst);
     const rb=$("twRoll");
