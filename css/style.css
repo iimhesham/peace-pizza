@@ -537,12 +537,12 @@ body.credits-open .credits-toggle{position:fixed;z-index:9500}
 }
 .credits-main{
   align-self:center;justify-self:center;width:100%;max-width:520px;
-  padding:28px 0;
+  padding:14px 0;
 }
 .legends-title{
-  margin:0 0 30px;
+  margin:0 0 18px;
   font-family:'GTA Arabic','Aref Ruqaa Ink','Amiri',serif;font-weight:400;
-  font-size:clamp(40px,12.5vw,74px);line-height:1.2;
+  font-size:clamp(38px,11vw,64px);line-height:1.15;
   background:linear-gradient(90deg,#e8c87a 0%,#d9b45a 45%,#7ea898 100%);
   -webkit-background-clip:text;background-clip:text;
   color:transparent;-webkit-text-fill-color:transparent;
@@ -550,17 +550,17 @@ body.credits-open .credits-toggle{position:fixed;z-index:9500}
 }
 .legends-names{
   list-style:none;margin:0;padding:0;
-  display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;
+  display:grid;grid-template-columns:1fr 1fr;gap:11px 18px;
   justify-items:center;
 }
 .legends-names li{
   font-family:'Kasem Display','Amiri',serif;
-  font-size:clamp(16px,4.4vw,21px);letter-spacing:.01em;
+  font-size:clamp(16px,4.2vw,20px);letter-spacing:.01em;
   color:#dfe6df;
   text-shadow:0 1px 0 rgba(0,0,0,.7);
 }
 .legends-names li:last-child{grid-column:1/-1;color:#e8c87a}
-.credits-foot{padding-top:12px}
+.credits-foot{padding-top:8px}
 .credits-foot p{
   margin:3px 0;
   font-family:'Cormorant Garamond','Playfair Display',serif;font-style:italic;font-weight:500;

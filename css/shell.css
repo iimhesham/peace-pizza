@@ -80,7 +80,7 @@ html:not([data-theme="vm"]) #hub .hm-wallet.__old:active,html:not([data-theme="v
 
 /* ---------- الصفحات ---------- */
 #ppShell{position:relative;z-index:1}
-.pp-pages{position:relative;z-index:2;padding:2px 0 128px}
+.pp-pages{position:relative;z-index:2;padding:2px 0 156px}
 #ppShell[data-page="home"] .pp-pages{padding-bottom:0}
 html:not([data-theme="vm"]) body.mode-home #toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 .pp-page[hidden]{display:none!important}
