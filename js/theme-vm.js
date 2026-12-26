@@ -255,7 +255,7 @@
     lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg>'
   };
   var GRAD={password:["#1b2263","#0a0e2a","255,170,0"],story:["#5c0507","#2b0203","116,165,190"],career:["#1d4560","#0b2233","212,182,117"],masirti:["#1d3f2a","#0b1a12","233,201,122"],flags:["#4a2f22","#28160f","248,165,125"],xo:["#36434A","#1d262b","255,71,119"],
-    ludo:["#2b3038","#14171c","204,146,68"],sudoku:["#b3004b","#6b002b","244,240,168"],tawla:["#3a2216","#1c110a","227,177,92"],blackjack:["#314B6E","#0E141C","91,136,178"],snake:["#1a2e55","#111f3a","240,194,90"]};
+    ludo:["#2b3038","#14171c","204,146,68"],sudoku:["#b3004b","#6b002b","244,240,168"],tawla:["#3a2216","#1c110a","227,177,92"],blackjack:["#314B6E","#0E141C","91,136,178"],snake:["#1a2e55","#111f3a","240,194,90"],c4:["#183459","#0b1626","255,209,102"]};
 
   /* ---------- نقرا الألعاب من الكروت ---------- */
   function readCards(){
@@ -327,7 +327,7 @@
   var SHELVES=[
     {t:"طاولة وورق",s:"كلاسيكيات القعدة",gs:["tawla","blackjack"],lay:"big"},
     {t:"حظ وسباق",s:"كل رمية ممكن تقلب اللعبة",gs:["ludo","snake"],lay:"wide"},
-    {t:"تفكير وألغاز",s:"ركّز وفكّر",gs:["xo","sudoku","flags"],lay:"trio"}
+    {t:"تفكير وألغاز",s:"ركّز وفكّر",gs:["xo","c4","sudoku","flags"],lay:"big"}
   ];
   var placed={};SHELVES.forEach(function(sh){sh.list=sh.gs.map(byG).filter(Boolean);sh.list.forEach(function(c){placed[c.g]=1;});});
   var rest=funs.filter(function(c){return!placed[c.g];});

@@ -43,6 +43,7 @@
 <link rel="stylesheet" href="css/account.css?v=1">
 <link rel="stylesheet" href="css/hubx.css?v=10">
 <link rel="stylesheet" href="css/xo.css?v=2">
+<link rel="stylesheet" href="css/c4.css?v=1">
 <link rel="stylesheet" href="css/ludo.css?v=5">
 <link rel="stylesheet" href="css/snake.css?v=3">
 <link rel="stylesheet" href="css/tawla.css?v=11">
@@ -391,6 +392,24 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
         <b class="hx-ar">إكس أو</b>
         <span class="hx-desc">على اللوح، ضد صاحبك أو الكمبيوتر.</span>
         <span class="hx-tags"><i class="on">أونلاين</i><i>أوفلاين</i><i>كمبيوتر</i></span>
+      </span>
+    </button>
+
+    <button type="button" class="hx-card hx-c4" data-g="c4" data-name="كونكت فور" onclick="playClickSound();c4Open()" aria-label="Connect Four - كونكت فور">
+      <span class="hx-tab" dir="ltr">GRID 7×6</span>
+      <span class="hx-art" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+          <rect x="4" y="8" width="56" height="48" rx="9" fill="#183459" stroke="#FFD166" stroke-width="2.4"/>
+          <circle cx="17" cy="21" r="5" fill="#091322"/><circle cx="32" cy="21" r="5" fill="#091322"/><circle cx="47" cy="21" r="5" fill="#FF5D5D"/>
+          <circle cx="17" cy="34" r="5" fill="#FFD166"/><circle cx="32" cy="34" r="5" fill="#FF5D5D"/><circle cx="47" cy="34" r="5" fill="#FFD166"/>
+          <circle cx="17" cy="47" r="5" fill="#FF5D5D"/><circle cx="32" cy="47" r="5" fill="#FFD166"/><circle cx="47" cy="47" r="5" fill="#FF5D5D"/>
+        </svg>
+      </span>
+      <span class="hx-body">
+        <small class="hx-en" dir="ltr">CONNECT 4</small>
+        <b class="hx-ar">كونكت فور</b>
+        <span class="hx-desc">4 ورا بعض، ضد صاحبك أو الكمبيوتر.</span>
+        <span class="hx-tags"><i>أوفلاين</i><i>كمبيوتر</i></span>
       </span>
     </button>
 
@@ -2757,6 +2776,7 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
      المنطق: js/sudoku-core.js · الواجهة واللعب الأوفلاين: js/sudoku.js · الشكل: css/sudoku.css
      الواجهة بتتبني من JS (عربي/English)، فالـ section مجرد حاوية.
 ======================================================== -->
+<section id="c4" class="hidden c4-app" lang="ar" dir="rtl"><div id="c4Root"></div></section>
 <section id="sudoku" class="hidden sd-app" lang="ar" dir="rtl"><div id="sdRoot"></div></section>
 <section id="ucl" class="hidden" data-th="b" lang="en" dir="ltr"><div id="uclRoot"></div></section>
 
@@ -2775,7 +2795,7 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
   <iframe id="msFrame" title="مسيرتي — محاكي مسيرة لاعب كورة" loading="lazy" referrerpolicy="same-origin"></iframe>
 </section>
 <script src="js/rand.js?v=1"></script>
-<script src="js/core.js"></script>
+<script src="js/core.js?v=1"></script>
 <script src="js/fame.js"></script>
 <script src="js/games-engine.js"></script>
 <script src="js/live-status.js"></script>
@@ -2786,8 +2806,9 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
 <script src="js/career-data.js"></script>
 <script src="js/career.js"></script>
 <script src="js/hub.js"></script>
-<script src="js/theme-vm.js?v=17"></script>
+<script src="js/theme-vm.js?v=18"></script>
 <script src="js/xo.js"></script>
+<script src="js/c4.js?v=1"></script>
 <script src="js/ludo-engine.js?v=6"></script>
 <script src="js/ludo.js?v=6"></script>
 <script src="js/snake-engine.js?v=1"></script>
