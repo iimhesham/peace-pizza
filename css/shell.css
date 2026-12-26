@@ -11,7 +11,7 @@ html:not([data-theme="vm"]){
   --f-deep:#000;                   /* «سُمك» القطعة */
   --f-well:#030504;                   /* حفرة (إدخال) */
   --f-moss:#0f6b4c;--f-olive:#10b981;--f-clay:#74431f;
-  --pp-van:#EDF5F0;--pp-sand:#8fdcb9;--pp-mut:#8aa89b;--pp-ink:#050706;
+  --pp-van:#EDF5F0;--pp-sand:#9be2c2;--pp-mut:#a4bfb3;--pp-ink:#050706;
   --pp-line:#16372c;--pp-ease:cubic-bezier(.16,1,.3,1);
   --pp-gold:linear-gradient(180deg,#2b8a6c,#165f4a);--pp-gold-s:#5cc3a2;--pp-gold-d:#062f24;--pp-on:#e9f8f1;
   --w1:#040605;--w2:#07100c;--w3:#0a1b14;--w4:#0d2e22;--w5:#0f5a41;--w6:#020403;--w7:#06140e;--wc:#0e6a4b;--wl:#6fe0b3;--wk:#052d21;
@@ -219,6 +219,15 @@ html:not([data-theme="vm"]) body.mode-home #toast{bottom:calc(96px + env(safe-ar
 /* ---------- النافبار: بار منحوت بفتحة + دايرة دهبي ---------- */
 .pp-nav{position:fixed;z-index:60;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100% - 24px),440px);height:70px;
   display:flex;align-items:stretch;padding:0 20px;direction:rtl}
+.pp-nav::before{content:"";position:fixed;left:50%;bottom:calc(-14px - env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:100vw;height:110px;pointer-events:none;z-index:-1;background:linear-gradient(to top,rgba(5,7,6,.92) 32%,rgba(5,7,6,.55) 68%,transparent)}
+.pp-auth-backdrop{position:fixed;inset:0;z-index:9500;background:rgba(2,5,4,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));opacity:0;transition:opacity .2s ease}
+.pp-auth-backdrop.show{opacity:1}
+.pp-auth-sheet{width:min(100%,420px);background:var(--plate);border-radius:24px;padding:16px 20px 20px;text-align:center;color:var(--pp-van);box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 2px 0 rgba(190,255,230,.16),inset 0 0 0 2px var(--f-edge);transform:translateY(24px);transition:transform .24s var(--pp-ease);direction:rtl}
+.pp-auth-backdrop.show .pp-auth-sheet{transform:none}
+.pp-auth-grab{width:42px;height:4px;border-radius:4px;background:rgba(190,255,230,.28);margin:0 auto 14px}
+.pp-auth-sheet h3{margin:0;font:800 22px/1.2 'Tajawal','IBM Plex Sans Arabic',sans-serif;color:var(--pp-van)}
+.pp-auth-sheet p{margin:8px 0 18px;font:500 13px/1.6 'IBM Plex Sans Arabic','Tajawal',sans-serif;color:var(--pp-mut)}
+.pp-auth-actions{display:flex;flex-direction:column;gap:10px}
 .pp-navbg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
 .pp-navsh{fill:#000;transform:translateY(6px)}
 .pp-navpath{fill:#0a0f0c;stroke:var(--f-edge);stroke-width:2}

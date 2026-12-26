@@ -437,11 +437,11 @@
       if(done)return;done=true;
       try{src.click();}catch(e){}
       setTimeout(function(){
-        var f=w.animate([{opacity:1},{opacity:0}],{duration:320,easing:"ease-out",fill:"forwards"});
+        var f=w.animate([{opacity:1},{opacity:0}],{duration:260,easing:"ease-out",fill:"forwards"});
         f.onfinish=function(){w.remove();};
-      },380);
+      },240);
     }
-    a.onfinish=fin;setTimeout(fin,700);
+    a.onfinish=fin;setTimeout(fin,550);
   }
 
   /* ---------- حالة الصفحة الرئيسية: أرقام صغيرة + صورة الحساب ---------- */
@@ -458,11 +458,31 @@
     moveInd(cur);
   }
 
+  function openAuthSheet(accChip){
+    var old=document.getElementById("ppAuthSheet");if(old)old.remove();
+    var bd=document.createElement("div");bd.id="ppAuthSheet";bd.className="pp-auth-backdrop";
+    bd.innerHTML='<div class="pp-auth-sheet" role="dialog" aria-modal="true" aria-label="تسجيل الدخول">'+
+      '<div class="pp-auth-grab"></div>'+
+      '<h3>حسابك في Peace Pizza</h3>'+
+      '<p>ادخل بحساب جوجل عشان تفتح الغرف الأونلاين وتلعب مع صحابك وتحفظ نتايجك.</p>'+
+      '<div class="pp-auth-actions">'+
+        '<button type="button" class="pp-btn p" data-pp-login="1">دخول بحساب جوجل</button>'+
+        '<button type="button" class="pp-btn g" data-pp-close="1">مش دلوقتي</button>'+
+      '</div></div>';
+    document.body.appendChild(bd);
+    requestAnimationFrame(function(){bd.classList.add("show");});
+    function close(){bd.classList.remove("show");setTimeout(function(){bd.remove();},220);}
+    bd.addEventListener("click",function(ev){
+      if(ev.target===bd||ev.target.closest("[data-pp-close]")){close();return;}
+      if(ev.target.closest("[data-pp-login]")){close();if(accChip)accChip.click();}
+    });
+  }
+
   /* ---------- الأحداث ---------- */
   shell.addEventListener("click",function(e){
     var t=e.target;if(!t.closest)return;
     var tb=t.closest("[data-tab]");
-    if(tb){click();var n=tb.getAttribute("data-tab");if(n==="me"){var c=document.getElementById("accChip");if(c)c.click();}else go(n);return;}
+    if(tb){click();var n=tb.getAttribute("data-tab");if(n==="me"){var c=document.getElementById("accChip");if(c){if(c.classList.contains("in"))c.click();else openAuthSheet(c);}}else go(n);return;}
     var gb=t.closest("[data-go]");if(gb){click();go(gb.getAttribute("data-go"));return;}
     var of=t.closest("[data-off]");if(of){click();if(typeof hxOff==="function")hxOff();return;}
     var gm2=t.closest("[data-g]");if(gm2&&(gm2.classList.contains("pp-tile")||gm2.classList.contains("pp-frow")||gm2.classList.contains("pp-play"))){launch(gm2,gm2.getAttribute("data-g"));}
