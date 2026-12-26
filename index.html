@@ -54,8 +54,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 <link rel="stylesheet" href="css/ucl.css?v=22">
 <link href="https://fonts.googleapis.com/css2?family=Blaka&family=Lalezar&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/theme-vm.css?v=12">
-<link rel="stylesheet" href="css/shell.css?v=7">
+<link rel="stylesheet" href="css/theme-vm.css?v=13">
+<link rel="stylesheet" href="css/shell.css?v=8">
 <link rel="stylesheet" href="css/account-forest.css?v=2">
 <link rel="stylesheet" href="css/blackjack-light.css?v=2">
 <link rel="stylesheet" href="css/ludo-light.css?v=1">
@@ -69,7 +69,6 @@
 <!-- باقي خطوط الألعاب: بتتحمّل في الخلفية من غير ما توقّف عرض الصفحة -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=JetBrains+Mono:wght@400;500;700;800&family=Amiri:wght@400;700&family=Playfair+Display:wght@700;800&family=Teko:wght@500;600;700&family=Aref+Ruqaa:wght@400;700&family=Aref+Ruqaa+Ink&family=Cairo:wght@400;600;700;900&family=Almarai:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=JetBrains+Mono:wght@400;500;700;800&family=Amiri:wght@400;700&family=Playfair+Display:wght@700;800&family=Teko:wght@500;600;700&family=Aref+Ruqaa:wght@400;700&family=Aref+Ruqaa+Ink&family=Cairo:wght@400;600;700;900&family=Almarai:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/twemoji.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <style>
 /* hub header: medallion + GAME + subtitle */
 .hm-head.hm-head-c{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px 2px}
@@ -142,7 +141,7 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
   <span class="vmt-label">تبديل شكل العرض</span>
 </button>
 
-<button id="creditsToggle" class="credits-toggle" type="button" aria-label="القائمة" title="...">
+<button id="creditsToggle" class="credits-toggle" type="button" aria-label="الإهداءات" title="الإهداءات">
   <svg viewBox="0 0 36 36" width="30" height="30" fill="none">
     <path d="M4 24C10 23.6 15 21.3 18.2 17.5S22.5 8.8 22.8 4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>
     <path d="M5.5 18.6C9 18.3 12 16.7 14 14.2S16.6 8.9 16.9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" opacity=".5"/>
@@ -467,7 +466,7 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
       <span class="hx-body">
         <small class="hx-en" dir="ltr">CARDS · 21</small>
         <b class="hx-ar">Blackjack</b>
-        <span class="hx-desc">Beat the dealer. Real tables, real Shankalolo.</span>
+        <span class="hx-desc" dir="ltr">Beat the dealer. Real tables, real Shankalolo.</span>
         <span class="hx-tags"><i class="on">أونلاين</i><i>أوفلاين</i></span>
       </span>
     </button>
@@ -2758,7 +2757,7 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
 
 
 <div class="hm-signature" aria-hidden="true"><img src="img/signature.webp" alt="" width="900" height="434" loading="lazy" decoding="async"></div>
-<div class="footer">GAME • INVESTIGATION NIGHT</div>
+<div class="footer">PEACE PIZZA • GAME NIGHT</div>
 </div>
 
 <section id="masirti" class="hidden" aria-label="مسيرتي - محاكي مسيرة لاعب كورة">
@@ -2817,7 +2816,7 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
 <script src="js/career-online.js?v=4"></script>
 <script>
 /* مسيرتي: بتفتح جوه الموقع، والإطار بيتحمّل أول مرة بس، والنسخة ?v= بتتغير مع كل نشر */
-var MS_V="263";
+var MS_V="269";
 function msOpen(){
   var f=document.getElementById("msFrame");
   if(f&&!f.getAttribute("src"))f.setAttribute("src","career-sim/?v="+MS_V);

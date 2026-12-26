@@ -136,6 +136,7 @@ html[data-theme="vm"] #vmMenu{display:block;margin-top:6px;padding-bottom:30px}
 .vm-row:hover .vm-ar,.vm-row:active .vm-ar{color:var(--vm-van)}
 .vm-row:hover .vm-en,.vm-row:active .vm-en{color:var(--vm-moon-l)}
 .vm-row:hover .vm-ds,.vm-row:active .vm-ds{color:rgba(255,235,175,.82)}
+.vm-ds{unicode-bidi:plaintext}
 .vm-row:hover .vm-ds b,.vm-row:active .vm-ds b{color:var(--vm-moon-l)}
 .vm-row:hover .vm-no,.vm-row:active .vm-no,.vm-row:hover .vm-go,.vm-row:active .vm-go{color:var(--vm-moon)}
 .vm-row:hover .vm-plate,.vm-row:active .vm-plate{background:var(--vm-van);color:var(--vm-ink);box-shadow:0 3px 0 var(--vm-moon)}

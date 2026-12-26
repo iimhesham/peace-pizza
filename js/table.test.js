@@ -15,7 +15,7 @@ async function setup(opts){
   db.set("rooms/"+code,{host:"H",game:"blackjack",status:"lobby",created:Date.now(),bj:{dealer:opts.mode||"cpu",max:5},players:P});
   const W={};for(const u of players){W[u]=shk();await W[u].attach(db,{uid:u,displayName:u});}
   let clock=1000000;
-  const host=BJHOST.create({db,code,hostUid:"H",getRoom:()=>db.get("rooms/"+code),now:()=>clock,times:opts.times,onError:e=>{throw e;}});
+  const host=BJHOST.create({db,code,hostUid:"H",getRoom:()=>db.get("rooms/"+code),now:()=>clock,times:opts.times,fixedShoe:true,onError:e=>{throw e;}});
   await host.ready;
   const api={db,code,W,host,P,
     async run(ms,step){step=step||500;for(let i=0;i<ms/step;i++){clock+=step;host.tick();await sleep(6);}},
