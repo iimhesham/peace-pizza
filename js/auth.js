@@ -141,7 +141,7 @@
         walletSync(user);
       });
       auth.getRedirectResult().catch(function(){});
-      loadScript("js/badges.js?v=4").then(function(){return loadScript("js/online.js?v=27");}).catch(function(){});
+      loadScript("js/badges.js?v=4").then(function(){return loadScript("js/online.js?v=28");}).catch(function(){});
     }).catch(function(){if(chip)chip.style.display="none";});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();

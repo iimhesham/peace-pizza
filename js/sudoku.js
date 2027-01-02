@@ -50,7 +50,7 @@
       h_cands:"الخانة اللي في الصف {r} والعمود {c} ممكن تكون: {l}.",
       u_row:"الصف {i}",u_col:"العمود {i}",u_box:"المربع {i}",
       revealed:"كشفنا لك خانة.",mistakes:"الشبكة اتملت بس فيها أخطاء، راجعها.",
-      allGood:"كل اللي كتبته لحد دلوقتي صح.",wrongNum:"الرقم {n} غلط في الخانة دي، مش هينفع يتحط.",scoreInfo:"النقاط دي اللي هتاخدها لو خلصت دلوقتي. بتنزل مع الوقت (نقطتين كل ثانية)، والتلميح بـ −150 والغلطة بـ −100. من غير تلميحات +200، ومن غير أخطاء +300.",foundWrong:"لقينا {n} خانة غلط.",
+      allGood:"كل اللي كتبته لحد دلوقتي صح.",scoreInfo:"النقاط دي اللي هتاخدها لو خلصت دلوقتي. بتنزل مع الوقت (نقطتين كل ثانية)، والتلميح بـ −150 والغلطة بـ −100. من غير تلميحات +200، ومن غير أخطاء +300.",foundWrong:"لقينا {n} خانة غلط.",
       w_title:"برافو، حليتها!",l_title:"الجولة خلصت",l_sub:"وصلت لـ {n} أخطاء.",
       sol_shown:"ده الحل الكامل. الجولة خلصت ومتحسبتش فوز.",
       newbest:"رقم قياسي جديد!",unl:"إنجاز جديد",
@@ -107,7 +107,7 @@
       h_cands:"The cell in row {r}, column {c} can be: {l}.",
       u_row:"row {i}",u_col:"column {i}",u_box:"box {i}",
       revealed:"We revealed a cell for you.",mistakes:"The grid is full but has mistakes. Check it.",
-      allGood:"Everything you've entered so far is correct.",wrongNum:"{n} is wrong for this cell, so it was not placed.",scoreInfo:"This is the score you get if you finish right now. It drops over time (2 points per second); a hint costs 150 and a mistake 100. No hints +200, no mistakes +300.",foundWrong:"Found {n} wrong cell(s).",
+      allGood:"Everything you've entered so far is correct.",scoreInfo:"This is the score you get if you finish right now. It drops over time (2 points per second); a hint costs 150 and a mistake 100. No hints +200, no mistakes +300.",foundWrong:"Found {n} wrong cell(s).",
       w_title:"Solved!",l_title:"Round over",l_sub:"You reached {n} mistakes.",
       sol_shown:"This is the full solution. The round is over and doesn't count as a win.",
       newbest:"New personal best!",unl:"New achievement",
@@ -406,7 +406,7 @@
       if(G.given[i])cls+=" g";else if(G.rev[i])cls+=" rv";
       if(i===sel)cls+=" sel";else if(peers[i])cls+=" pr";
       if(sv0&&v===sv0&&i!==sel)cls+=" sm";
-      if(G.flag[i])cls+=" bad";
+      if(G.flag[i]||(!G.given[i]&&!G.rev[i]&&dup(G.val,i)))cls+=" bad";
       if((m.instant||solved)&&!bad[boxOf(i)])cls+=" bx";
       if(v&&G.val.filter(function(x){return x===v;}).length===9)cls+=" done";
       if(G.hl[i])cls+=" hl";
@@ -451,6 +451,7 @@
     if(Object.keys(G.hl).length)G.hl={};
     paint();
   }
+  function dup(val,i){return !!val[i]&&C.PEERS[i].some(function(p){return val[p]===val[i];});}
   function editable(i){return i>=0&&!G.over&&!G.given[i]&&!G.rev[i];}
   function dropNote(i,n){C.PEERS[i].forEach(function(p){G.notes[p]&=~C.BIT[n];});}
   function enter(n){
@@ -463,27 +464,16 @@
       pushHist(i);G.notes[i]^=C.BIT[n];save();paint();return;
     }
     if(G.val[i]===n)return;
-    if(m.instant&&n!==G.sol[i]){
-      /* رقم غلط: ما بيتحطش، بنقول إنه غلط وبنعدّ الغلطة (لو الوضع بيعدّ) */
-      if(m.errorsOn)G.errors++;
-      var wm=t("wrongNum",{n:n});G.msg=wm;
-      flashCell(i);
-      setTimeout(function(){if(G&&G.msg===wm){G.msg="";paint();}},2800);
-      save();paint();
-      return;
-    }
     pushHist(i);
     G.val[i]=n;G.notes[i]=0;dropNote(i,n);delete G.flag[i];G.msg="";
+    if(m.errorsOn&&dup(G.val,i)){
+      G.errors++;
+      if(m.max&&G.errors>=m.max){save();paint();finish("lose");return;}
+    }
+    save();paint();
     if(m.instant)setTimeout(function(){if(G&&G.val[i]===n)ripple(i);},0);
     save();paint();
     afterMove();
-  }
-  function flashCell(i){
-    var b=document.getElementById("sdBoard"),el=b&&b.children[i];
-    if(!el)return;
-    el.classList.remove("shk");void el.offsetWidth;el.classList.add("shk");
-    setTimeout(function(){el.classList.remove("shk");},520);
-    try{if(navigator.vibrate)navigator.vibrate(60);}catch(e){}
   }
   function afterMove(){
     if(!C.isComplete(G.val))return;
@@ -502,8 +492,7 @@
     var h=G.hist.pop(),m=MODES[G.mode];
     G.val[h.i]=h.v;G.notes=h.notes;
     if(h.flag)G.flag[h.i]=1;else delete G.flag[h.i];
-    if(m.instant&&G.val[h.i]&&G.val[h.i]!==G.sol[h.i])G.flag[h.i]=1;
-    G.sel=h.i;G.hl={};save();paint();
+        G.sel=h.i;G.hl={};save();paint();
   }
   function toggleNotes(){if(!G||G.over)return;G.notesOn=!G.notesOn;paint();}
   function check(auto){

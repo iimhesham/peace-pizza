@@ -140,17 +140,17 @@ t("online UI: labels, level chips, points copy",function(){
   ok(/خبير \+20/.test(onlineSd),"Arabic online rules do not mention expert points");
   ok(/Expert \+20/.test(onlineSd),"English online rules do not mention expert points");
   ok(/20 for Expert/.test(online),"online game description does not mention expert points");
-  ok(/online-sudoku\.js\?v=3/.test(online),"online-sudoku.js cache version not bumped");
+  ok(/online-sudoku\.js\?v=4/.test(online),"online-sudoku.js cache version not bumped");
 });
 t("cache busting: index.html + precache + service worker",function(){
   const idx=read("../index.html"),pre=JSON.parse(read("../pwa/precache.json")),sw=read("../sw.js");
   ok(idx.indexOf('js/sudoku-core.js?v=2')>-1,"index.html sudoku-core version");
-  ok(idx.indexOf('js/sudoku.js?v=6')>-1,"index.html sudoku version");
+  ok(idx.indexOf('js/sudoku.js?v=7')>-1,"index.html sudoku version");
   ok(idx.indexOf('css/sudoku.css?v=7')>-1,"index.html sudoku css version");
-  ["js/sudoku-core.js?v=2","js/sudoku.js?v=6","css/sudoku.css?v=7"].forEach(function(f){
+  ["js/sudoku-core.js?v=2","js/sudoku.js?v=7","css/sudoku.css?v=7"].forEach(function(f){
     ok(pre.indexOf(f)>-1,"precache.json missing "+f);
   });
-  ok(/"pp-v51"/.test(sw),"service worker cache version not bumped");
+  ok(/"pp-v52"/.test(sw),"service worker cache version not bumped");
 });
 
 /* ---------- التقرير ---------- */

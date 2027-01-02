@@ -137,12 +137,6 @@ function num(n){
   var i=L.sel;if(L.given[i])return;
   if(L.notesOn){if(L.val[i])return;push(i);L.notes[i]^=C.BIT[n];persist();draw();return;}
   if(L.val[i]===n)return;
-  if(n!==L.sol[i]){
-    /* رقم غلط: ما بيتحطش */
-    try{toast(lang()==="ar"?"الرقم "+n+" غلط في الخانة دي، مش هينفع يتحط.":n+" is wrong for this cell, so it was not placed.");}catch(x){}
-    try{if(navigator.vibrate)navigator.vibrate(60);}catch(x){}
-    return;
-  }
   push(i);L.val[i]=n;L.notes[i]=0;dropNote(i,n);delete L.flag[i];
   persist();
   if(C.checkWin(L.val,L.sol)){pushProgress(true);draw();return;}
@@ -156,7 +150,7 @@ function erase(){
 function undo(){
   var c=mine();if(!c||!L.hist.length)return;
   var h=L.hist.pop();L.val[h.i]=h.v;L.notes=h.notes;delete L.flag[h.i];
-  if(L.val[h.i]&&L.val[h.i]!==L.sol[h.i])L.flag[h.i]=1;
+  
   L.sel=h.i;persist();pushProgress(false);draw();
 }
 function notes(){if(!mine())return;L.notesOn=!L.notesOn;draw();}
@@ -190,7 +184,7 @@ function boardHtml(canPlay){
     if(L.given[i])cls+=" g";
     if(i===sel)cls+=" sel";else if(peers[i])cls+=" pr";
     if(sv&&v===sv&&i!==sel)cls+=" sm";
-    if(L.flag[i])cls+=" bad";
+    if(!L.given[i]&&L.val[i]&&C.PEERS[i].some(function(p){return L.val[p]===L.val[i];}))cls+=" bad";
     h+='<button type="button" class="'+cls+'" '+(canPlay?'':'disabled ')+'onclick="OLSD.sel('+i+')" aria-label="Row '+(r+1)+', column '+(c+1)+'">'+(v?v:notesHtml(L.notes[i]))+'</button>';
   }
   return h;
