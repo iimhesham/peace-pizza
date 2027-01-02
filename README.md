@@ -56,10 +56,10 @@ A free Arabic browser party-games hub — open it on any phone or laptop and pla
 ## صور من الموقع
 
 <p align="center">
-  <img src="screenshots/home.webp" width="230" alt="الصفحة الرئيسية">
-  <img src="screenshots/football.webp" width="230" alt="قسم كورة">
-  <img src="screenshots/games.webp" width="230" alt="قسم الألعاب">
-  <img src="screenshots/career.webp" width="230" alt="مسيرتي — اختيار الوكيل">
+  <img src="screenshots/home.webp" width="260" alt="الصفحة الرئيسية">
+  <img src="screenshots/football.webp" width="260" alt="قسم كورة">
+  <img src="screenshots/games.webp" width="260" alt="قسم الألعاب">
+  <img src="screenshots/career.webp" width="260" alt="مسيرتي — اختيار الوكيل">
 </p>
 
 ## التقنية
