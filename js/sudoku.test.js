@@ -162,12 +162,12 @@ t("cache busting: index.html + precache + service worker",function(){
   ok(idx.indexOf('js/sudoku-core.js?v=4')>-1,"index.html sudoku-core version");
   ok(idx.indexOf('js/sudoku-mythic.js?v=1')>-1,"index.html mythic bank not loaded");
   ok(idx.indexOf('<script src="js/sudoku-mythic.js')<idx.indexOf('<script src="js/sudoku-core.js'),"mythic bank must load before the core");
-  ok(idx.indexOf('js/sudoku.js?v=11')>-1,"index.html sudoku version");
+  ok(idx.indexOf('js/sudoku.js?v=12')>-1,"index.html sudoku version");
   ok(idx.indexOf('css/sudoku.css?v=9')>-1,"index.html sudoku css version");
-  ["js/sudoku-mythic.js?v=1","js/sudoku-core.js?v=4","js/sudoku.js?v=11","css/sudoku.css?v=9"].forEach(function(f){
+  ["js/sudoku-mythic.js?v=1","js/sudoku-core.js?v=4","js/sudoku.js?v=12","css/sudoku.css?v=9"].forEach(function(f){
     ok(pre.indexOf(f)>-1,"precache.json missing "+f);
   });
-  ok(/"pp-v57"/.test(sw),"service worker cache version not bumped");
+  ok(/"pp-v58"/.test(sw),"service worker cache version not bumped");
 });
 
 
@@ -233,6 +233,13 @@ t("mythic: level numbers and UI wiring",function(){
   ok(/G\.name/.test(offline),"named puzzle is never shown in the round");
 });
 
+
+t("mythic: no correctness oracle in a mythic round",function(){
+  ok(/G\.mode!=="challenge"&&G\.diff!=="mythic"/.test(offline),"mythic still offers the per-cell wrong-number oracle");
+  ok(/G\.block&&G\.diff!=="mythic"&&n!==G\.sol\[i\]/.test(offline),"block branch still fires for mythic");
+  ok(/var aids=G\.diff!=="mythic"/.test(offline),"mythic still highlights correct boxes");
+  ok(/if\(aids&&\(m\.instant\|\|solved\)&&!bad\[boxOf\(i\)\]\)/.test(offline),"box highlight not gated on aids");
+});
 /* ---------- التقرير ---------- */
 if(failed.length){console.log("Sudoku tests: "+pass+" passed, "+fail+" failed");failed.forEach(f=>console.log(" FAIL "+f));process.exit(1);}
 console.log("Sudoku tests: "+pass+" passed, 0 failed");

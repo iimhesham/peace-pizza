@@ -247,7 +247,7 @@
   function startGame(mode,diff){
     snd();newGame(mode||PREF.mode,diff||PREF.diff);
     view="play";render();resume();
-    if(G.mode!=="challenge"){
+    if(G.mode!=="challenge"&&G.diff!=="mythic"){
       openDlg('<div class="sd-dlg"><h3>'+t("bk_t")+'</h3><p>'+t("bk_d")+'</p><button type="button" class="sd-btn" data-a="bk_on">'+t("bk_on")+'</button><button type="button" class="sd-btn alt" data-a="bk_off">'+t("bk_off")+'</button></div>');
       lockDlg();
     }
@@ -433,8 +433,9 @@
       if(G.given[i])cls+=" g";else if(G.rev[i])cls+=" rv";
       if(i===sel)cls+=" sel";else if(peers[i])cls+=" pr";
       if(sv0&&v===sv0&&i!==sel)cls+=" sm";
+      var aids=G.diff!=="mythic";
       if(G.flag[i]||(!G.given[i]&&!G.rev[i]&&dup(G.val,i)))cls+=" bad";
-      if((m.instant||solved)&&!bad[boxOf(i)])cls+=" bx";
+      if(aids&&(m.instant||solved)&&!bad[boxOf(i)])cls+=" bx";
       if(v&&G.val.filter(function(x){return x===v;}).length===9)cls+=" done";
       if(G.hl[i])cls+=" hl";
       var sig=cls+"|"+v+"|"+(v?0:G.notes[i]);
@@ -491,7 +492,7 @@
       pushHist(i);G.notes[i]^=C.BIT[n];save();paint();return;
     }
     if(G.val[i]===n)return;
-    if(G.block&&n!==G.sol[i]){
+    if(G.block&&G.diff!=="mythic"&&n!==G.sol[i]){
       if(m.errorsOn)G.errors++;
       var wm=t("wrongNum",{n:n});G.msg=wm;
       var el=document.getElementById("sdBoard").children[i];
