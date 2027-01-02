@@ -30,6 +30,8 @@ var META={
   ic:"<path d='M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z'/>"},
  xo:{n:"XO",d:"Tic-tac-toe against one friend. Win a game and earn 3 points in your stats.",who:"Two players. No host, no judge",
   ic:"<path d='M9 4v16M15 4v16M4 9h16M4 15h16'/>"},
+ c4:{n:"Connect 4",d:"Drop four in a row against a friend. Win a game and earn 5 points (+50 Shankalolo) in your stats.",who:"Two players. No host, no judge",
+  ic:"<rect x='3' y='5' width='18' height='14' rx='2.5'/><circle cx='8' cy='10' r='1.3'/><circle cx='12' cy='10' r='1.3'/><circle cx='16' cy='14' r='1.3'/>"},
  ludo:{n:"Ludo",d:"Roll, race and capture. Bring all four pieces home first. Finish 1st for 10 points, 2nd for 7, 3rd for 5. The host can switch on the big board for up to 6 players.",who:"2 to 6 players. The host starts the game",
   ic:"<rect x='4' y='4' width='16' height='16' rx='3.5'/><circle cx='9' cy='9' r='.9'/><circle cx='15' cy='15' r='.9'/><circle cx='12' cy='12' r='.9'/>"},
   snake:{n:"سلم وتعبان",d:"سباق لخانة 100، ولازم توصلها بالرقم بالظبط. وضع الفوضى فيه كروت وفخاخ مخفية وخانات خاصة وحدث عالمي كل 5 جولات. المركز الأول 10 نقاط، التاني 7، التالت 5. المضيف بيختار الفوضى أو الكلاسيك، والنجاة، واللعب لكل المراكز.",who:"من 2 لـ 4 لاعبين. المضيف هو اللي بيبدأ اللعبة",
@@ -272,8 +274,8 @@ function shell(h,o){o=o||{};root();var top=ov.scrollTop;ov.setAttribute("data-g"
   else{if(!tplEl)tplEl=document.createElement("template");tplEl.innerHTML=html;patchKids(ov,tplEl.content);}
   ov.scrollTop=(lastT===o.t)?top:0;lastT=o.t;}
 function menu(k){if(k)mk=k;k=mk||"flags";vw="menu";var m=META[k],crime=k==="crime";
-  shell('<div class="ol-pass"><div class="ol-pass-top"><span class="ol-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+m.ic+'</svg></span><div><b>'+e(m.n)+'</b><small>'+e(m.d)+'</small></div></div><div class="ol-perf"></div><div class="ol-pass-bot"><button type="button" class="ol-b" onclick="'+(crime?'OLS.open()':k==="blackjack"?'OL.create(\'blackjack\',\'cpu\')':'OL.create(\''+k+'\')')+'">'+(crime?'Pick a story and open the room':k==="blackjack"?'Open a table: CPU dealer':'Open a new room')+'</button>'+(k==="blackjack"?'<button type="button" class="ol-b g" style="margin-top:8px" onclick="OL.create(\'blackjack\',\'human\')">Open a table: I am the dealer</button>':'')+'<p class="ol-hint">'+e(m.who)+((k==="xo"||k==="ludo"||k==="snake"||k==="sudoku"||k==="blackjack"||k==="tawla"||k==="ucl")?'.':'. You run the room.')+'</p></div></div>'+
-   joinBox()+'<button type="button" class="ol-s" onclick="OL.rooms()">'+IX('users')+' Open rooms right now</button>'+((k==="xo"||k==="ludo"||k==="snake"||k==="sudoku"||k==="blackjack"||k==="tawla"||k==="ucl")?'':'<button type="button" class="ol-s" onclick="OL.sug(\''+k+'\')">'+IX('pencil')+' Suggest a question for this game</button>'),{t:m.n+" Online",g:k});}
+  shell('<div class="ol-pass"><div class="ol-pass-top"><span class="ol-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+m.ic+'</svg></span><div><b>'+e(m.n)+'</b><small>'+e(m.d)+'</small></div></div><div class="ol-perf"></div><div class="ol-pass-bot"><button type="button" class="ol-b" onclick="'+(crime?'OLS.open()':k==="blackjack"?'OL.create(\'blackjack\',\'cpu\')':'OL.create(\''+k+'\')')+'">'+(crime?'Pick a story and open the room':k==="blackjack"?'Open a table: CPU dealer':'Open a new room')+'</button>'+(k==="blackjack"?'<button type="button" class="ol-b g" style="margin-top:8px" onclick="OL.create(\'blackjack\',\'human\')">Open a table: I am the dealer</button>':'')+'<p class="ol-hint">'+e(m.who)+((k==="xo"||k==="c4"||k==="ludo"||k==="snake"||k==="sudoku"||k==="blackjack"||k==="tawla"||k==="ucl")?'.':'. You run the room.')+'</p></div></div>'+
+   joinBox()+'<button type="button" class="ol-s" onclick="OL.rooms()">'+IX('users')+' Open rooms right now</button>'+((k==="xo"||k==="c4"||k==="ludo"||k==="snake"||k==="sudoku"||k==="blackjack"||k==="tawla"||k==="ucl")?'':'<button type="button" class="ol-s" onclick="OL.sug(\''+k+'\')">'+IX('pencil')+' Suggest a question for this game</button>'),{t:m.n+" Online",g:k});}
 function joinBox(){return'<div class="ol-join"><label for="olCode">Have a room code?</label><div class="ol-join-row"><input id="olCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" onkeydown="if(event.key===\'Enter\')OL.join()"><button type="button" class="ol-b g" onclick="OL.join()">Join</button></div></div>';}
 var BD={},BK=[];window.PPB.TIERS.forEach(function(t){BD[t.k]=t.n;BK.push(t.k);});
 function bk(id){return BD[BDG[id]]?BDG[id]:"";}
@@ -311,6 +313,7 @@ function slotsOf(r){r=r||{};
 function seats(){return slotsOf(S||{});}
 function seatName(slot,i){var k=(S&&S.game)||"flags";
   if(k==="xo")return slot==="a"?"X":"O";
+  if(k==="c4")return slot==="a"?"Red":"Amber";
   if(k==="blackjack")return"Seat "+(i+1);
   return"Player "+(i+1);}
 /* كل المقاعد، الفاضي منها باسمه، والضغط على الفاضي بيعزم صاحبك */
@@ -396,6 +399,7 @@ function draw(){
   if(!S){if(code){T("The room was closed");OL.exit();}return;}
   if(code&&role!=="host"&&S.kicked&&U()&&S.kicked[U().uid]){T("The host removed you from the room");OL.exit();return;}
   if(S.game==="xo"){if(window.OLXO)return OLXO.draw();shell('<div class="ol-w">Loading...</div>',{room:true,t:"XO",g:"xo"});setTimeout(draw,300);return;}
+  if(S.game==="c4"){if(window.OLC4)return OLC4.draw();shell('<div class="ol-w">Loading...</div>',{room:true,t:"Connect 4",g:"c4"});setTimeout(draw,300);return;}
   if(S.game==="ucl"){if(window.OLUCL)return OLUCL.draw();shell('<div class="ol-w">Loading...</div>',{room:true,t:"EUROPE XI",g:"ucl"});setTimeout(draw,300);return;}
   if(S.game==="ludo"){if(window.OLLUDO)return OLLUDO.draw();shell('<div class="ol-w">Loading...</div>',{room:true,t:"LUDO",g:"ludo"});setTimeout(draw,300);return;}
   if(S.game==="snake"){if(window.OLSNK)return OLSNK.draw();shell('<div class="ol-w">Loading...</div>',{room:true,t:"سلم وتعبان",g:"snake"});setTimeout(draw,300);return;}
@@ -512,6 +516,7 @@ function sweep(id,keep){var L=[];try{L=JSON.parse(localStorage.getItem("pp_hoste
 function create(k,opt){if(busy)return;var u=U();busy=true;role="host";
   var pay={host:u.uid,hostName:u.displayName||"",game:k,status:"lobby",opts:{neg:1,tg:10},created:Date.now()};
   if(k==="xo")pay.players={a:{uid:u.uid,name:u.displayName||"Player",photo:u.photoURL||"",rd:1,mv:"",w:0}};
+  if(k==="c4")pay.players={a:{uid:u.uid,name:u.displayName||"Player",photo:u.photoURL||"",rd:1,mv:"",w:0}};
   if(k==="ucl"){pay.players={a:{uid:u.uid,name:u.displayName||"Player",photo:u.photoURL||"",rd:1,xi:"",hd:"",fw:"",w:0}};pay.opts={legs:2,era:"all"};}
   if(k==="ludo"){pay.players={a:{uid:u.uid,name:u.displayName||"Player",photo:u.photoURL||"",mv:""}};pay.opts={three:1,full:0,six:0};pay.gid=0;}
   if(k==="snake"){pay.players={a:{uid:u.uid,name:u.displayName||"Player",photo:u.photoURL||"",mv:""}};pay.opts={cls:0,surv:0,full:0};pay.gid=0;}
@@ -627,7 +632,7 @@ window.OL={kick:kick,mute:mute,preset:preset,rooms:rooms,seats:function(){return
   signOut:function(){OL.exit();if(window.ppSignOut)window.ppSignOut();},close:function(){if(confirm("Close the room for everyone?"))db.ref("rooms/"+code).remove();}};
 OL.i={db:function(){return db;},e:e,U:U,T:T,IC:IC,IX:IX,bk:bk,nmu:nmu,loadB:loadB,adm:isAdmin,BADGES:BADGES,G:G,META:META,shell:shell,syncLB:syncLB,mkey:mkey,MO:MO,ctx:function(){return{S:S,code:code,role:role};},sv:function(v){vw=v;},mail:mail,tk:ticket,inv:invite};
 var lx=document.createElement("script");lx.src="js/online-social.js?v=11";document.head.appendChild(lx);
-var ls=document.createElement("script");ls.src="js/online-story.js?v=9";document.head.appendChild(ls);var lp=document.createElement("script");lp.src="js/online-plus.js?v=9";document.head.appendChild(lp);var lo=document.createElement("script");lo.src="js/online-xo.js?v=2";document.head.appendChild(lo);var ll=document.createElement("script");ll.src="js/online-ludo.js?v=6";document.head.appendChild(ll);var lsd=document.createElement("script");lsd.src="js/online-sudoku.js?v=2";document.head.appendChild(lsd);var ltw=document.createElement("script");ltw.src="js/online-tawla.js?v=3";document.head.appendChild(ltw);var lsn=document.createElement("script");lsn.src="js/online-snake.js?v=2";document.head.appendChild(lsn);var luc=document.createElement("script");luc.src="js/online-ucl.js?v=4";document.head.appendChild(luc);
+var ls=document.createElement("script");ls.src="js/online-story.js?v=9";document.head.appendChild(ls);var lp=document.createElement("script");lp.src="js/online-plus.js?v=9";document.head.appendChild(lp);var lo=document.createElement("script");lo.src="js/online-xo.js?v=2";document.head.appendChild(lo);var lc4=document.createElement("script");lc4.src="js/online-c4.js?v=1";document.head.appendChild(lc4);var ll=document.createElement("script");ll.src="js/online-ludo.js?v=6";document.head.appendChild(ll);var lsd=document.createElement("script");lsd.src="js/online-sudoku.js?v=2";document.head.appendChild(lsd);var ltw=document.createElement("script");ltw.src="js/online-tawla.js?v=3";document.head.appendChild(ltw);var lsn=document.createElement("script");lsn.src="js/online-snake.js?v=2";document.head.appendChild(lsn);var luc=document.createElement("script");luc.src="js/online-ucl.js?v=4";document.head.appendChild(luc);
 var lbh=document.createElement("script");lbh.src="js/blackjack-host.js?v=1";lbh.onload=function(){var lbo=document.createElement("script");lbo.src="js/online-blackjack.js?v=8";document.head.appendChild(lbo);};document.head.appendChild(lbh);
 /* المحفظة (شنكلولو): بنحمّلها مرة واحدة بس، حتى لو auth.js سبقنا */
 function loadWallet(cb){if(window.SHKUI)return cb&&cb();var n=0;(function w(){if(window.SHK){if(!window.__shkuiP){window.__shkuiP=1;var s=document.createElement("script");s.src="js/shk-ui.js?v=4";s.onload=function(){if(cb)cb();};document.head.appendChild(s);}else if(++n<80)setTimeout(w,150);return;}

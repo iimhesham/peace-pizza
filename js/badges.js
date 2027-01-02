@@ -9,7 +9,7 @@
 ========================================================= */
 (function(){
 var P=window.PPB={};
-var GK=["flags","story","career","xo","ludo","sudoku","tawla","blackjack","snake"];
+var GK=["flags","story","career","xo","c4","ludo","sudoku","tawla","blackjack","snake"];
 
 /* ---------- icons (24x24 stroke paths, drawn with CSS mask so they take any color) ---------- */
 var ICONS={
@@ -96,7 +96,7 @@ P.level=function(pts,games){var xp=Math.max(0,Math.floor((pts||0)+(games||0)*2))
    [ name, description, unlocked(t,s), progress(t,s), target, {ic, tr (rarity 1-4), g (group)} ]
    t = totals {games,wins,right,wrong,pts}, s = per-game stats {flags:{games,wins,right,wrong,pts},...} */
 P.RAR={1:{n:"Common",c:"#d9a273",rgb:"217,162,115"},2:{n:"Rare",c:"#8dbdff",rgb:"141,189,255"},3:{n:"Epic",c:"#e6c25a",rgb:"230,194,90"},4:{n:"Legendary",c:"#c88cff",rgb:"200,140,255"}};
-P.GROUPS=[["all","Overall"],["flags","Flags"],["story","Who Am I"],["career","Transfers"],["xo","XO"],["ludo","Ludo"],["sudoku","Sudoku"],["tawla","Tawla"],["blackjack","Blackjack"],["snake","Snakes"],["masirti","My Career"],["mix","Mixed"]];
+P.GROUPS=[["all","Overall"],["flags","Flags"],["story","Who Am I"],["career","Transfers"],["xo","XO"],["c4","Connect 4"],["ludo","Ludo"],["sudoku","Sudoku"],["tawla","Tawla"],["blackjack","Blackjack"],["snake","Snakes"],["masirti","My Career"],["mix","Mixed"]];
 function X(s,k){return(s&&s[k])||{};}
 function A(n,d,ic,tr,g,pf,tg,ok){return[n,d,ok||function(t,s){return pf(t,s)>=tg;},pf,tg,{ic:ic,tr:tr,g:g}];}
 function pg(k,f){return function(t,s){return f(X(s,k))||0;};}
@@ -152,6 +152,13 @@ P.ACH=[
  A("XO Veteran","Win 25 XO games","medal",3,"xo",pg("xo",wins),25),
  AR("XO Strategist","Win 60% of your XO games (20+ played)","xo",20,.6),
  A("XO Legend","Win 50 XO games","crown",4,"xo",pg("xo",wins),50),
+ /* connect four */
+ A("Connect Rookie","Win 1 Connect 4 game online","grid",1,"c4",pg("c4",wins),1),
+ A("Connect Regular","Play 10 Connect 4 games online","clock",1,"c4",pg("c4",games),10),
+ A("Connect Ace","Win 10 Connect 4 games","star",2,"c4",pg("c4",wins),10),
+ A("Connect Veteran","Win 25 Connect 4 games","medal",3,"c4",pg("c4",wins),25),
+ AR("Connect Strategist","Win 60% of your Connect 4 games (15+ played)","c4",15,.6),
+ A("Connect Legend","Win 50 Connect 4 games","crown",4,"c4",pg("c4",wins),50),
  /* ludo */
  A("Ludo Rookie","Win 1 Ludo game","dice",1,"ludo",pg("ludo",wins),1),
  A("Ludo Regular","Play 10 Ludo games","clock",1,"ludo",pg("ludo",games),10),

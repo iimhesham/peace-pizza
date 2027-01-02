@@ -228,6 +228,7 @@
           '<div class="c4-name"><span class="c4-dot p2"></span><input id="c4N2" maxlength="14" value="'+esc(S.mode==="cpu"?"الكمبيوتر":S.name2)+'" placeholder="اللاعب ٢ (الأصفر)"'+(S.mode==="cpu"?" disabled":"")+'></div>'+
         '</div>'+
         '<button type="button" class="c4-start" data-c4-start="1">ابدأ اللعب</button>'+
+        '<button type="button" class="c4-btn" style="width:100%;margin-top:10px" data-c4-online="1">العب أونلاين · +5 نقاط وإنجازات</button>'+
       '</div>';
     bindSetup(root);
   }
@@ -236,6 +237,7 @@
     root.onclick=e=>{
       const t=e.target;if(!t.closest)return;
       if(t.closest("[data-c4-home]")){click();clearTimer();show("hub");return;}
+      if(t.closest("[data-c4-online]")){click();if(window.OL&&typeof OL.open==="function"){OL.open("c4");}else if(typeof toast==="function"){toast("ادخل بحساب جوجل الأول");}return;}
       const m=t.closest("[data-c4-mode]");if(m){click();S.mode=m.dataset.c4Mode;save();renderSetup();return;}
       const d=t.closest("[data-c4-diff]");if(d){click();S.diff=d.dataset.c4Diff;save();renderSetup();return;}
       const b=t.closest("[data-c4-best]");if(b){click();S.best=Number(b.dataset.c4Best);save();renderSetup();return;}
