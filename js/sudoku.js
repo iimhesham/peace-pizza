@@ -744,12 +744,18 @@
     }
   }
   /* ---------- الثيمات: كرز (الأساسي) · ورق فاتح · ورق ليلي ---------- */
-  var THEMES=["cherry","paper","night"],THEME="cherry";
-  var TN={ar:{cherry:"كرز",paper:"ورق",night:"ليلي"},en:{cherry:"Cherry",paper:"Paper",night:"Night"}};
+  var THEMES=["cherry","paper","night","blueberry","nanyang"],THEME="cherry";
+  var TN={ar:{cherry:"كرز",paper:"ورق",night:"ليلي",blueberry:"برقوق",nanyang:"نانجينغ"},
+          en:{cherry:"Cherry",paper:"Paper",night:"Night",blueberry:"Plum",nanyang:"Nanyang"}};
   try{var th=localStorage.getItem("sdTheme");if(THEMES.indexOf(th)>-1)THEME=th;}catch(e){}
   function applyTheme(){
-    var p=THEME!=="cherry";
-    [sec,document.body].forEach(function(el){el.classList.toggle("sd-paper",p);el.classList.toggle("sd-night",THEME==="night");});
+    var p=THEME==="paper"||THEME==="night";
+    [sec,document.body].forEach(function(el){
+      el.classList.toggle("sd-paper",p);
+      el.classList.toggle("sd-night",THEME==="night");
+      el.classList.toggle("sd-blue",THEME==="blueberry");
+      el.classList.toggle("sd-nanyang",THEME==="nanyang");
+    });
     var b=root.querySelector(".sd-theme");if(b)b.textContent=TN[LANG][THEME];
   }
   /* ضغطة مطولة أو كليك يمين على رقم = ملاحظة */
@@ -788,7 +794,7 @@
   root.addEventListener("click",function(e){
     if(lpDone&&e.target.closest(".sd-key")){lpDone=false;return;}
     if(e.target.closest(".sd-theme")){
-      THEME=THEMES[(THEMES.indexOf(THEME)+1)%3];
+      THEME=THEMES[(THEMES.indexOf(THEME)+1)%THEMES.length];
       try{localStorage.setItem("sdTheme",THEME);}catch(x){}
       applyTheme();return;
     }

@@ -40,11 +40,14 @@ body.mode-sudoku #toast{background:#f4f0a8!important;color:#a60043!important;fon
   transition:background .12s,transform .12s;
 }
 .sd-ib:active{background:var(--sd-cherry-4);transform:scale(.94)}
+/* زر الثيم بياخد عرض النص بتاعه (أسماء الثيمات مش كلها 3 حروف) من غير ما يزحم العنوان */
+.sd-ib.sd-theme{width:auto;min-width:46px;max-width:78px;padding:0 7px;font-size:12px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sd-ib svg{display:block}
 .sd-ib.ph{visibility:hidden}
 .sd-title{flex:1;min-width:0;text-align:center;line-height:1.1}
-.sd-title b{display:block;font-family:'Anton','Impact','Arial Black','Tajawal',sans-serif;font-weight:400;font-size:32px;letter-spacing:.12em;color:var(--sd-cream)}
+.sd-title b{display:block;font-family:'Anton','Impact','Arial Black','Tajawal',sans-serif;font-weight:400;font-size:32px;letter-spacing:.12em;color:var(--sd-cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sd-app[lang="ar"] .sd-title b{font-family:'Tajawal','Anton',sans-serif;font-weight:900;letter-spacing:0;font-size:30px}
+.sd-app[lang="en"] .sd-title b{font-size:clamp(19px,5.6vw,27px)}
 .sd-title span{display:block;margin-top:3px;font-size:12.5px;color:var(--sd-dim)}
 
 /* ---------- الإعدادات ---------- */
@@ -283,7 +286,6 @@ body.mode-sudoku #toast{background:#f4f0a8!important;color:#a60043!important;fon
 @media (prefers-reduced-motion:reduce){.sd-c.shk{animation:none}}
 
 /* ========== ثيم الورق: فاتح + ليلي (إضافي، الكرز زي ما هو) ========== */
-.sd-ib.sd-theme{width:auto;min-width:46px;padding:0 10px;font-size:13px}
 .sd-paper{--p-canvas:#F6F4EF;--p-board:#FFFDF9;--p-box:#2B2D31;--p-line:#D8D3C8;--p-ink:#1B1D21;--p-user:#1F5E8C;--p-note:#6E737B;--p-sel:#E8F1F8;--p-cross:#F1EFE9;--p-match:#DCE9F2;--p-err:#C64545;--p-errbg:#FCEAEA;--p-cta:#2B5B4A;--p-on:#FFFDF9}
 .sd-paper.sd-night{--p-canvas:#121417;--p-board:#1A1D22;--p-box:#8B909A;--p-line:#30343C;--p-ink:#E6E8EC;--p-user:#6EA8D6;--p-note:#9298A2;--p-sel:#24323F;--p-cross:#21252B;--p-match:#2B3D4D;--p-err:#F08080;--p-errbg:#3A2225;--p-cta:#3E7C66}
 body.mode-sudoku.sd-paper:has(#sudoku:not(.hidden)){background:var(--p-canvas)!important}
@@ -348,3 +350,77 @@ body.mode-sudoku.sd-paper:not(.sd-night):has(#sudoku:not(.hidden)){background:va
 .sd-app.sd-paper .sd-c.bx.sm{background-color:var(--p-done2)}
 .sd-app.sd-paper .sd-c.bx.sel{background-color:var(--p-done2);outline:3px solid var(--p-doneink);outline-offset:-3px}
 .sd-app.sd-paper .sd-c.bx.rv:after{background:var(--p-doneink)}
+
+/* =========================================================
+   ثيمين جداد: بلوبيري/برقوق ونانيانغ.
+   الألوان الأربعة اللي جوه كل ثيم هي اللي اتبعتت بالظبط، والباقي تدرجات
+   منها بس (نفس درجات الإضاءة) عشان يفضل نفس شكل الثيم الأساسي.
+   ========================================================= */
+
+/* ---------- بلوبيري / برقوق: #754A70 · #86A88E · #412B42 · #291E24 ---------- */
+.sd-app.sd-blue{
+  --sd-panel:#412B42;
+  --sd-accent:#754A70;
+  --sd-accent-ink:#F7F3F0;
+  --sd-cherry:#754A70;        /* أرقام اللاعب: البرقوق، واضح على اللوح */
+  --sd-cherry-2:#412B42;      /* نص الحوارات على اللوح */
+  --sd-cherry-3:#362534;      /* الحقول الغامقة: التابات والأزرار + الملاحظات */
+  --sd-cherry-4:#291E24;      /* الأرقام الثابتة + إطار اللوح */
+  --sd-cream:#A4BEAA;         /* سطح اللوح (تفتيح بسيط للـ#86A88E) */
+  --sd-cream-2:#B4CBB9;       /* خانات مماثلة / زر مضغوط */
+  --sd-cream-3:#93B199;       /* الخانة المختارة + ظل الزراير */
+  --sd-dim:#A0BCA7;
+}
+body.mode-sudoku.sd-blue{background:radial-gradient(ellipse at 50% -10%,rgba(117,74,112,.45),transparent 60%) #291E24!important}
+body.mode-sudoku.sd-blue #toast{background:#86A88E!important;color:#291E24!important}
+.sd-app.sd-blue .sd-ib{background:var(--sd-panel)}
+.sd-app.sd-blue .sd-ib:active{background:var(--sd-accent)}
+.sd-app.sd-blue .sd-start,
+.sd-app.sd-blue .sd-wide:not(.alt),
+.sd-app.sd-blue .sd-btn:not(.alt):not(.ghost),
+.sd-app.sd-blue .sd-seg button.on,
+.sd-app.sd-blue .sd-tool.on{background:var(--sd-accent);color:var(--sd-accent-ink);box-shadow:0 5px 0 #573753}
+.sd-app.sd-blue .sd-start:active,
+.sd-app.sd-blue .sd-wide:not(.alt):active{box-shadow:0 2px 0 #573753}
+.sd-app.sd-blue .sd-wide .sd-tag{background:var(--sd-cream);color:#291E24}
+.sd-app.sd-blue .sd-c{border-right-color:rgba(65,43,66,.28);border-bottom-color:rgba(65,43,66,.28)}
+.sd-app.sd-blue .sd-msg{border-color:rgba(134,168,142,.45)}
+.sd-app.sd-blue .sd-wide.alt{border-color:rgba(134,168,142,.55)}
+.sd-app.sd-blue .sd-wide.alt:active{background:rgba(134,168,142,.12)}
+.sd-app.sd-blue .sd-sheetbox:before{background:rgba(134,168,142,.35)}
+.sd-app.sd-blue .sd-prog{background:rgba(134,168,142,.2)}
+.sd-app.sd-blue .sd-dlg{box-shadow:0 14px 0 rgba(41,30,36,.55)}
+
+/* ---------- نانيانغ: #6D9B84 · #0B1D26 · #D3BC81 · #4F2E22 ---------- */
+.sd-app.sd-nanyang{
+  --sd-panel:#16303A;
+  --sd-accent:#6D9B84;
+  --sd-accent-ink:#0B1D26;
+  --sd-cherry:#0B1D26;        /* أرقام اللاعب + شبكة الخانات */
+  --sd-cherry-2:#16303A;
+  --sd-cherry-3:#10252F;      /* الحقول الغامقة */
+  --sd-cherry-4:#4F2E22;      /* الأرقام الثابتة + إطار اللوح */
+  --sd-cream:#D3BC81;         /* سطح اللوح + النص الأساسي */
+  --sd-cream-2:#DAC795;
+  --sd-cream-3:#C3AB76;
+  --sd-dim:#A7996D;
+}
+body.mode-sudoku.sd-nanyang{background:radial-gradient(ellipse at 50% -10%,rgba(109,155,132,.30),transparent 60%) #0B1D26!important}
+body.mode-sudoku.sd-nanyang #toast{background:#D3BC81!important;color:#0B1D26!important}
+.sd-app.sd-nanyang .sd-ib{background:var(--sd-panel)}
+.sd-app.sd-nanyang .sd-ib:active{background:var(--sd-accent);color:var(--sd-accent-ink)}
+.sd-app.sd-nanyang .sd-start,
+.sd-app.sd-nanyang .sd-wide:not(.alt),
+.sd-app.sd-nanyang .sd-btn:not(.alt):not(.ghost),
+.sd-app.sd-nanyang .sd-seg button.on,
+.sd-app.sd-nanyang .sd-tool.on{background:var(--sd-accent);color:var(--sd-accent-ink);box-shadow:0 5px 0 #4A6E5C}
+.sd-app.sd-nanyang .sd-start:active,
+.sd-app.sd-nanyang .sd-wide:not(.alt):active{box-shadow:0 2px 0 #4A6E5C}
+.sd-app.sd-nanyang .sd-wide .sd-tag{background:var(--sd-cream);color:#0B1D26}
+.sd-app.sd-nanyang .sd-c{border-right-color:rgba(11,29,38,.28);border-bottom-color:rgba(11,29,38,.28)}
+.sd-app.sd-nanyang .sd-msg{border-color:rgba(211,188,129,.45)}
+.sd-app.sd-nanyang .sd-wide.alt{border-color:rgba(211,188,129,.55)}
+.sd-app.sd-nanyang .sd-wide.alt:active{background:rgba(211,188,129,.12)}
+.sd-app.sd-nanyang .sd-sheetbox:before{background:rgba(211,188,129,.35)}
+.sd-app.sd-nanyang .sd-prog{background:rgba(211,188,129,.2)}
+.sd-app.sd-nanyang .sd-dlg{box-shadow:0 14px 0 rgba(11,29,38,.6)}
