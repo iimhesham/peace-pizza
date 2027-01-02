@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://iimhesham.github.io/peace-pizza/sitemap.xml
