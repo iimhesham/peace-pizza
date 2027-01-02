@@ -177,20 +177,21 @@ html:not([data-theme="vm"]) body.mode-home #toast{bottom:calc(96px + env(safe-ar
   transition:transform .12s,border-color .15s;-webkit-tap-highlight-color:transparent;contain:layout paint}
 .pp-frow:first-child{grid-column:1 / -1;flex-direction:row;align-items:center;min-height:112px;
   background:linear-gradient(135deg,#0f4030,#071c15 68%);border-color:rgba(52,211,153,.38);padding:16px}
+.pp-frow:not(:first-child){align-items:stretch}
 .pp-frow::before{display:none}
 .pp-frow:first-child::before{display:block;content:"";position:absolute;inset-block:18px;inset-inline-end:0;width:4px;border-radius:4px 0 0 4px;background:linear-gradient(180deg,#34d399,#059669)}
 .pp-frow:active{transform:scale(.97);border-color:rgba(110,231,183,.5)}
-.pp-frow .no{position:absolute;top:10px;inset-inline-end:12px;font:800 13px/1 'Bricolage Grotesque','Chakra Petch',sans-serif;
-  padding:4px 7px;border-radius:999px;background:rgba(16,185,129,.14);color:#6ee7b7;border:1px solid rgba(110,231,183,.22)}
+.pp-frow .no{position:absolute;top:14px;left:14px;right:auto;font:800 13px/1 'Bricolage Grotesque','Chakra Petch',sans-serif;
+  padding:5px 9px;border-radius:999px;background:rgba(16,185,129,.16);color:#6ee7b7;border:1px solid rgba(110,231,183,.28)}
 .pp-frow:first-child .no{position:static;font-size:38px;padding:0;background:none;border:0;color:transparent;-webkit-text-stroke:1.4px #6ee7b7;min-width:34px;text-align:center}
 .pp-frow .tx{display:flex;flex-direction:column;gap:3px;min-width:0;width:100%}
-.pp-frow .t{font:700 17.5px/1.2 'Tajarib Bold','Tajawal',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp-frow:first-child .t{font-size:21px}
+.pp-frow .t{font:700 17.5px/1.25 'Tajarib Bold','Tajawal',sans-serif;white-space:normal;overflow:visible;text-overflow:clip}
+.pp-frow:first-child .t{font-size:20px;line-height:1.25}
 .pp-frow .e{align-self:flex-start;font:700 9px/1.2 'Chakra Petch','Jost',sans-serif;letter-spacing:.18em;color:var(--pp-sand)}
 .pp-frow .d{font:500 11.5px/1.45 'Tajarib Medium','IBM Plex Sans Arabic',sans-serif;color:var(--pp-mut);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .pp-frow .m{display:flex;align-items:center;justify-content:flex-start;gap:5px;margin-top:4px;font:700 10px/1 'Tajarib Medium','IBM Plex Sans Arabic',sans-serif;color:var(--pp-sand)}
-.pp-frow .ic{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:#04120d;border:1px solid rgba(110,231,183,.2);color:var(--pp-van);order:-1}
-.pp-frow:first-child .ic{order:0;width:54px;height:54px;border-radius:16px}
+.pp-frow .ic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:#04120d;border:1px solid rgba(110,231,183,.2);color:var(--pp-van);order:-1;align-self:flex-start;margin:0}
+.pp-frow:first-child .ic{order:0;width:54px;height:54px;border-radius:16px;align-self:center}
 .pp-frow .ic svg{width:24px;height:24px}
 
 /* ---------- ألعاب: أرفف ---------- */
