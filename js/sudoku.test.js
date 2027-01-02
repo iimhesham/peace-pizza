@@ -146,11 +146,11 @@ t("cache busting: index.html + precache + service worker",function(){
   const idx=read("../index.html"),pre=JSON.parse(read("../pwa/precache.json")),sw=read("../sw.js");
   ok(idx.indexOf('js/sudoku-core.js?v=2')>-1,"index.html sudoku-core version");
   ok(idx.indexOf('js/sudoku.js?v=4')>-1,"index.html sudoku version");
-  ok(idx.indexOf('css/sudoku.css?v=3')>-1,"index.html sudoku css version");
-  ["js/sudoku-core.js?v=2","js/sudoku.js?v=4","css/sudoku.css?v=3"].forEach(function(f){
+  ok(idx.indexOf('css/sudoku.css?v=4')>-1,"index.html sudoku css version");
+  ["js/sudoku-core.js?v=2","js/sudoku.js?v=4","css/sudoku.css?v=4"].forEach(function(f){
     ok(pre.indexOf(f)>-1,"precache.json missing "+f);
   });
-  ok(/"pp-v47"/.test(sw),"service worker cache version not bumped");
+  ok(/"pp-v48"/.test(sw),"service worker cache version not bumped");
 });
 
 /* ---------- التقرير ---------- */
