@@ -46,7 +46,7 @@ body.mode-sudoku #toast{background:#f4f0a8!important;color:#a60043!important;fon
 .sd-ib.ph{visibility:hidden}
 .sd-title{flex:1;min-width:0;text-align:center;line-height:1.1}
 .sd-title b{display:block;font-family:'Anton','Impact','Arial Black','Tajawal',sans-serif;font-weight:400;font-size:32px;letter-spacing:.12em;color:var(--sd-cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sd-app[lang="ar"] .sd-title b{font-family:'Tajawal','Anton',sans-serif;font-weight:900;letter-spacing:0;font-size:30px}
+.sd-app[lang="ar"] .sd-title b{font-family:'Tajawal','Anton',sans-serif;font-weight:900;letter-spacing:0;font-size:clamp(22px,7vw,30px)}
 .sd-app[lang="en"] .sd-title b{font-size:clamp(19px,5.6vw,27px)}
 .sd-title span{display:block;margin-top:3px;font-size:12.5px;color:var(--sd-dim)}
 
