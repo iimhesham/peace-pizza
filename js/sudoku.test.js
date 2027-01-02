@@ -12,11 +12,14 @@ function t(n,fn){try{fn();pass++;}catch(e){fail++;failed.push(n+" -> "+e.message
 function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||"")+" expected "+JSON.stringify(b)+" got "+JSON.stringify(a));}
 function ok(c,m){if(!c)throw new Error(m||"not ok");}
 const SEEDS=[1,7,42,99,1234,55555,987654,31415926,2718281828,123456789];
+/* البنك لازم يتحمّل قبل أي generate("mythic") */
+const MYTHIC_BANK=require("./sudoku-mythic.js");
+C.setMythicBank(MYTHIC_BANK);
 const digits=s=>/^[0-9]{81}$/.test(s);
 
 /* ---------- 1) الأربع مستويات: لغز سليم + حل وحيد ---------- */
-eq(Object.keys(C.LEVELS).sort(),["easy","expert","hard","medium"],"levels");
-eq(C.LEVEL_IDS,["easy","medium","hard","expert"],"level order");
+eq(Object.keys(C.LEVELS).sort(),["easy","expert","hard","medium","mythic"],"levels");
+eq(C.LEVEL_IDS,["easy","medium","hard","expert","mythic"],"level order");
 
 C.LEVEL_IDS.forEach(function(diff){
   t("generate "+diff+": strings + clues range",function(){
@@ -156,13 +159,78 @@ t("online UI: labels, level chips, points copy",function(){
 });
 t("cache busting: index.html + precache + service worker",function(){
   const idx=read("../index.html"),pre=JSON.parse(read("../pwa/precache.json")),sw=read("../sw.js");
-  ok(idx.indexOf('js/sudoku-core.js?v=3')>-1,"index.html sudoku-core version");
-  ok(idx.indexOf('js/sudoku.js?v=10')>-1,"index.html sudoku version");
+  ok(idx.indexOf('js/sudoku-core.js?v=4')>-1,"index.html sudoku-core version");
+  ok(idx.indexOf('js/sudoku-mythic.js?v=1')>-1,"index.html mythic bank not loaded");
+  ok(idx.indexOf('<script src="js/sudoku-mythic.js')<idx.indexOf('<script src="js/sudoku-core.js'),"mythic bank must load before the core");
+  ok(idx.indexOf('js/sudoku.js?v=11')>-1,"index.html sudoku version");
   ok(idx.indexOf('css/sudoku.css?v=9')>-1,"index.html sudoku css version");
-  ["js/sudoku-core.js?v=3","js/sudoku.js?v=10","css/sudoku.css?v=9"].forEach(function(f){
+  ["js/sudoku-mythic.js?v=1","js/sudoku-core.js?v=4","js/sudoku.js?v=11","css/sudoku.css?v=9"].forEach(function(f){
     ok(pre.indexOf(f)>-1,"precache.json missing "+f);
   });
-  ok(/"pp-v55"/.test(sw),"service worker cache version not bumped");
+  ok(/"pp-v57"/.test(sw),"service worker cache version not bumped");
+});
+
+
+/* ---------- 5) المستوى الأسطوري: البنك + الحل المنطقي ---------- */
+const BANK=MYTHIC_BANK;
+t("mythic: bank is wired and big enough",function(){
+  ok(Array.isArray(BANK.puzzles)&&BANK.puzzles.length>=50,"bank has fewer than 50 puzzles: "+(BANK.puzzles&&BANK.puzzles.length));
+  ok(C.setMythicBank(BANK),"core refused the bank");
+  eq(C.mythicBankSize(),BANK.puzzles.length,"core bank size");
+  const named=BANK.puzzles.filter(function(p){return !!p.n;});
+  ok(named.length>=3,"named classics missing from the bank");
+  named.forEach(function(p){
+    ok(!!p.src&&/^https:\/\//.test(p.src),"named puzzle without a source: "+p.n);
+    ok(!!p.by,"named puzzle without a publisher: "+p.n);
+  });
+});
+t("mythic: every bank puzzle meets the bar",function(){
+  const slow=[];
+  BANK.puzzles.forEach(function(p,i){
+    ok(digits(p.q)&&digits(p.s),"entry "+i+": not 81 digits");
+    const puz=C.fromStr(p.q),sol=C.fromStr(p.s);
+    const clues=puz.filter(function(x){return x;}).length;
+    ok(clues>=17&&clues<=23,"entry "+i+": clues "+clues+" outside 17-23");
+    ok(C.validGrid(sol)&&C.isComplete(sol),"entry "+i+": stored solution invalid");
+    for(let k=0;k<81;k++)if(puz[k])ok(puz[k]===sol[k],"entry "+i+": clue "+k+" differs from the solution");
+    eq(C.countSolutions(puz,2),1,"entry "+i+": not a unique solution");
+    ok(!C.mythicSolve(puz,3).solved,"entry "+i+": solvable without the hard techniques");
+    const t5=C.mythicSolve(puz,5);
+    ok(t5.solved,"entry "+i+": the logic solver cannot finish it");
+    eq(C.toStr(t5.grid),p.s,"entry "+i+": logic solver reached a different grid");
+    if(i%10===0)slow.push(i);
+  });
+});
+t("mythic: generation is deterministic, named, unique and transformed",function(){
+  const a=C.generate("mythic",4242),b=C.generate("mythic",4242),c=C.generate("mythic",777);
+  eq(a.puzzle,b.puzzle,"same seed gave a different puzzle");
+  eq(a.solution,b.solution,"same seed gave a different solution");
+  ok(a.clues>=17&&a.clues<=23,"generated mythic clues "+a.clues);
+  const puz=C.fromStr(a.puzzle),sol=C.fromStr(a.solution);
+  eq(C.countSolutions(puz,2),1,"generated mythic is not unique");
+  ok(C.validGrid(sol)&&C.isComplete(sol),"generated mythic solution invalid");
+  ok(!C.mythicSolve(puz,3).solved,"generated mythic is solvable without the hard techniques");
+  const t5=C.mythicSolve(puz,5);
+  ok(t5.solved&&C.toStr(t5.grid)===a.solution,"generated mythic is not solvable by the logic solver");
+  ok(typeof c.puzzle==="string","second seed failed");
+  /* الألغاز المشهورة بتيجي بالاسم */
+  let namedSeen=null;
+  for(let s=1;s<400&&!namedSeen;s++){const g=C.generate("mythic",s);if(g.name)namedSeen=g;}
+  ok(namedSeen,"no named puzzle ever came out of the bank");
+  ok(namedSeen.clues>=17&&namedSeen.clues<=23,"named puzzle clues "+namedSeen.clues);
+});
+t("mythic: level numbers and UI wiring",function(){
+  const L=C.LEVELS.mythic;
+  ok(L.base>C.LEVELS.expert.base,"mythic base score must beat expert");
+  ok(L.online>C.LEVELS.expert.online,"mythic online points must beat expert");
+  ok(L.par>C.LEVELS.expert.par,"mythic par time must be longer than expert");
+  ok(/d_mythic:"أسطوري"/.test(offline),"Arabic mythic label missing");
+  ok(/d_mythic:"Mythic"/.test(offline),"English mythic label missing");
+  ok(/dd_mythic:/.test(offline),"mythic difficulty note missing");
+  ok(/a_mythic_t:/.test(offline),"mythic achievement strings missing");
+  ok(/id:"mythic"/.test(offline),"mythic achievement not registered");
+  ok(/ST\.flags\.mythic=1/.test(offline),"mythic win flag never set");
+  ok(/G\.name/.test(offline),"named puzzle is never shown in the round");
 });
 
 /* ---------- التقرير ---------- */

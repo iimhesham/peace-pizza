@@ -23,11 +23,12 @@
       md_relaxed:"من غير وقت ولا ضغط أخطاء، والتلميحات مفتوحة.",
       md_challenge:"من غير تلميحات. بتتأكد بزرار «تحقق»، و3 أخطاء وتخسر الجولة.",
       md_daily:"لغز واحد كل يوم، نفسه لكل اللاعبين.",
-      d_easy:"سهل",d_medium:"متوسط",d_hard:"صعب",d_expert:"خبير",
+      d_easy:"سهل",d_medium:"متوسط",d_hard:"صعب",d_expert:"خبير",d_mythic:"أسطوري",
       dd_easy:"Singles بس — مناسب للتسخين.",
       dd_medium:"محتاج Hidden Single في وسط اللغز.",
       dd_hard:"الSingles مش كفاية — محتاج تقنيات مساعدة.",
       dd_expert:"من 21 لـ 24 دليل · محتاج تقنيات متقدمة (قفل مرشّحين / أزواج / X-Wing) · بيتحل بالمنطق من غير تخمين.",
+      dd_mythic:"أصعب مستوى: ألغاز مشهورة ومولّدة، من 17 لـ 23 دليل · مش بتتحل بالتقنيات العادية خالص — محتاجة Colourings وسلاسل وForcing nets · حل واحد بس وبتتحل بالمنطق من غير تخمين.",
       daily_fixed:"صعوبة اللغز اليومي ثابتة: متوسط.",
       daily_date:"لغز يوم {d}",daily_done:"اتحل النهارده · أفضل وقت {t}",daily_todo:"لسه ماتحلش النهارده.",
       start:"ابدأ اللعب",cont:"كمّل اللغز اللي كنت فيه",online:"العب أونلاين",stats:"الإحصائيات",ach:"الإنجازات",
@@ -67,6 +68,7 @@
       a_ten_t:"عشرة ألغاز",a_ten_d:"حل 10 ألغاز.",
       a_hard_t:"قلب الأسد",a_hard_d:"حل لغز من المستوى الصعب.",
       a_expert_t:"عقل خارق",a_expert_d:"حل لغز من المستوى الخبير.",
+      a_mythic_t:"ما فوق الأسطورة",a_mythic_d:"حل لغز من المستوى الأسطوري.",
       a_nohint_t:"من دماغك",a_nohint_d:"حل لغز من غير ما تستخدم تلميح.",
       a_noerr_t:"ولا غلطة",a_noerr_d:"حل لغز من غير أي خطأ.",
       a_daily_t:"لاعب اليوم",a_daily_d:"حل اللغز اليومي.",
@@ -84,11 +86,12 @@
       md_relaxed:"No timer, no error pressure, hints always open.",
       md_challenge:"No hints. You verify with the Check button, and 3 mistakes end the round.",
       md_daily:"One puzzle a day, the same for every player.",
-      d_easy:"Easy",d_medium:"Medium",d_hard:"Hard",d_expert:"Expert",
+      d_easy:"Easy",d_medium:"Medium",d_hard:"Hard",d_expert:"Expert",d_mythic:"Mythic",
       dd_easy:"Naked singles only. A warm-up.",
       dd_medium:"Needs a hidden single somewhere.",
       dd_hard:"Singles are not enough: it needs technique.",
       dd_expert:"21-24 clues. Needs advanced techniques (locked candidates, subsets, X-Wing) and still solves by pure logic, no guessing.",
+      dd_mythic:"The top tier: famous and generated puzzles, 17-23 clues. Ordinary techniques get nowhere: it needs colouring, chains and forcing nets. One solution, and it still solves by logic, no guessing.",
       daily_fixed:"The daily puzzle is always Medium.",
       daily_date:"Puzzle of {d}",daily_done:"Solved today · best time {t}",daily_todo:"Not solved yet today.",
       start:"Start game",cont:"Continue your last puzzle",online:"Play online",stats:"Statistics",ach:"Achievements",
@@ -128,6 +131,7 @@
       a_ten_t:"Ten puzzles",a_ten_d:"Solve 10 puzzles.",
       a_hard_t:"Brave heart",a_hard_d:"Solve a Hard puzzle.",
       a_expert_t:"Mastermind",a_expert_d:"Solve an Expert puzzle.",
+      a_mythic_t:"Beyond myth",a_mythic_d:"Solve a Mythic puzzle.",
       a_nohint_t:"All in your head",a_nohint_d:"Solve a puzzle without using a hint.",
       a_noerr_t:"Flawless",a_noerr_d:"Solve a puzzle with zero errors.",
       a_daily_t:"Player of the day",a_daily_d:"Solve the Daily puzzle.",
@@ -171,6 +175,8 @@
 
   /* ---------- الأنماط ---------- */
   var MODE_IDS=["classic","relaxed","challenge","daily"],DIFF_IDS=C.LEVEL_IDS.slice();
+  /* بنك المستوى الأسطوري: لازم يكون متحمّل قبل أي لعبة */
+  try{if(typeof window!=="undefined"&&window.SD_MYTHIC)C.setMythicBank(window.SD_MYTHIC);}catch(e){}
   var MODES={
     classic:{timed:true,errorsOn:true,instant:true,hints:"lvl",max:0},
     relaxed:{timed:false,errorsOn:false,instant:true,hints:"inf",max:0},
@@ -210,7 +216,7 @@
   function pad2(n){return(n<10?"0":"")+n;}
   function fmt(s){s=Math.max(0,Math.round(s));return pad2(Math.floor(s/60))+":"+pad2(s%60);}
   function lvlName(d){return t("d_"+d);}
-  function modeLabel(){return t("m_"+G.mode)+" · "+lvlName(G.diff);}
+  function modeLabel(){return t("m_"+G.mode)+" · "+lvlName(G.diff)+(G.name?" · "+G.name:"");}
 
   /* ---------- لعبة جديدة / حفظ / استكمال ---------- */
   function noteDay(){
@@ -221,11 +227,18 @@
     var daily=null,seed,i;
     if(mode==="daily"){daily=C.dailyKey();seed=C.dailySeed(daily);diff="medium";}
     else seed=C.randSeed();
-    var gen=C.generate(diff,seed),puz=C.fromStr(gen.puzzle),sol=C.fromStr(gen.solution),given=[];
+    var gen=C.generate(diff,seed);
+    /* الأسطوري: مفيش نفس اللغز مرتين ورا بعض */
+    if(gen.diff==="mythic"){
+      var prevLast=null;try{prevLast=localStorage.getItem("sdMythicLast");}catch(e){}
+      for(var mt=0;mt<6&&prevLast&&gen.puzzle===prevLast;mt++){seed=(seed+1013904223)>>>0;gen=C.generate(diff,seed);}
+      try{localStorage.setItem("sdMythicLast",gen.puzzle);}catch(e){}
+    }
+    var puz=C.fromStr(gen.puzzle),sol=C.fromStr(gen.solution),given=[];
     for(i=0;i<81;i++)given[i]=puz[i]?1:0;
     G={mode:mode,diff:gen.diff,seed:seed,daily:daily,sol:sol,puz:puz,val:puz.slice(),given:given,
        rev:{},notes:zeros(),flag:{},sel:-1,notesOn:false,errors:0,hintsUsed:0,elapsed:0,seg:0,
-       hist:[],over:false,result:null,msg:"",hl:{},shown:false};
+       hist:[],over:false,result:null,msg:"",hl:{},shown:false,name:gen.name||"",by:gen.by||""};
     ST.games++;noteDay();
     var got=evalAch();saveStats();
     if(got.length)say(t("unl")+": "+t("a_"+got[0]+"_t"));
@@ -244,7 +257,7 @@
     jset(K_SAVE,{v:1,block:G.block?1:0,mode:G.mode,diff:G.diff,seed:G.seed,daily:G.daily,
       puz:C.toStr(G.puz),sol:C.toStr(G.sol),val:G.val.join(""),notes:G.notes.join(","),
       rev:Object.keys(G.rev).join(","),flag:Object.keys(G.flag).join(","),
-      errors:G.errors,hints:G.hintsUsed,el:Math.round(elapsedMs())});
+      errors:G.errors,hints:G.hintsUsed,el:Math.round(elapsedMs()),name:G.name||"",by:G.by||""});
   }
   function clearSave(){try{localStorage.removeItem(K_SAVE);}catch(e){}}
   function readSave(){
@@ -264,7 +277,8 @@
     String(o.flag||"").split(",").forEach(function(x){if(x!=="")flag[+x]=1;});
     G={block:!!o.block,mode:o.mode,diff:o.diff,seed:o.seed,daily:o.daily||null,sol:sol,puz:puz,val:val,given:given,
        rev:rev,notes:String(o.notes).split(",").map(function(x){return(+x||0)&511*2;}),flag:flag,sel:-1,notesOn:false,
-       errors:+o.errors||0,hintsUsed:+o.hints||0,elapsed:+o.el||0,seg:0,hist:[],over:false,result:null,msg:"",hl:{},shown:false};
+       errors:+o.errors||0,hintsUsed:+o.hints||0,elapsed:+o.el||0,seg:0,hist:[],over:false,result:null,msg:"",hl:{},shown:false,
+       name:o.name||"",by:o.by||""};
     view="play";render();resume();
   }
   function resetGame(){
@@ -573,6 +587,7 @@
     {id:"ten",test:function(s){return s.wins>=10;},prog:function(s){return s.wins;},max:10,ic:IC.star},
     {id:"hard",test:function(s){return!!s.flags.hard;},ic:IC.trophy},
     {id:"expert",test:function(s){return!!s.flags.expert;},ic:IC.trophy},
+    {id:"mythic",test:function(s){return!!s.flags.mythic;},ic:IC.trophy},
     {id:"nohint",test:function(s){return!!s.flags.nohint;},ic:IC.bulb},
     {id:"noerr",test:function(s){return!!s.flags.noerr;},ic:IC.check},
     {id:"daily",test:function(s){return!!s.flags.daily;},ic:IC.globe},
@@ -595,6 +610,7 @@
       }
       if(G.diff==="hard")ST.flags.hard=1;
       if(G.diff==="expert")ST.flags.expert=1;
+      if(G.diff==="mythic")ST.flags.mythic=1;
       if(G.mode!=="challenge"&&!G.hintsUsed)ST.flags.nohint=1;
       if(m.errorsOn&&!G.errors)ST.flags.noerr=1;
       if(G.mode==="daily"){
