@@ -332,3 +332,9 @@ body.mode-sudoku.sd-paper:has(#sudoku:not(.hidden)){background:var(--p-canvas)!i
 .sd-app.sd-paper .sd-st.hi{background:var(--p-sel)}
 @media (prefers-reduced-motion:reduce){.sd-app.sd-paper .sd-c.rip{animation:none}}
 .sd-paper .sd-ov{background:rgba(18,20,23,.6)}
+
+/* ورق بيج حقيقي + navy (الفاتح بس) */
+.sd-paper:not(.sd-night){--p-canvas:#E6D7B8;--p-board:#EFE3C8;--p-box:#1F2E4D;--p-line:#C6B28C;--p-ink:#1C2744;--p-user:#31589A;--p-note:#5F5A52;--p-sel:#C9D0DC;--p-cross:#E2D2AF;--p-match:#D3D1C8;--p-err:#A93434;--p-errbg:#EFCFC0;--p-cta:#1F2E4D;--p-on:#F3E9D2;--p-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .45' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .14 0 0 0 .36 -.13'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .14 0 0 0 .75 -.22'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E")}
+body.mode-sudoku.sd-paper:not(.sd-night):has(#sudoku:not(.hidden)){background:var(--p-tex),#E6D7B8!important}
+.sd-app.sd-paper:not(.sd-night) :is(.sd-board,.sd-panel,.sd-tool:not(.on),.sd-key,.sd-dlg,.sd-sheetbox,.sd-ib,.sd-st:not(.hi),.sd-ach){background-image:var(--p-tex)}
+.sd-app.sd-paper .sd-msg:empty{display:none}
