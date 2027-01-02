@@ -20,24 +20,24 @@ The offline games keep working without a connection after the first visit (it's 
 
 | Game | What it is | Modes |
 | --- | --- | --- |
-| **مسيرتي** · Career Sim | Arabic football career sim: you start in an academy at 16 and every decision changes your level, reputation and money until retirement | Offline |
-| **كؤوس أوروبا** · Europe XI | Draft a club that won the Champions League, Europa or Conference League, pick a player, build an XI, then play a knockout run | Offline |
-| **أنا مين** · Who Am I? | Footballer clues from hardest to easiest — guess who | Online · Offline |
-| **الانتقالات** · Transfer Contract | Missing stops from a player's or a manager's career, revealed one at a time | Online · Offline |
-| **باسورد** · Password | Password with footballers' names | Offline |
+| **Career Sim** (مسيرتي) | Arabic football career sim: you start in an academy at 16 and every decision changes your level, reputation and money until retirement | Offline |
+| **Europe XI** (كؤوس أوروبا) | Draft a club that won the Champions League, Europa or Conference League, pick a player, build an XI, then play a knockout run | Offline |
+| **Who Am I?** (أنا مين) | Footballer clues from hardest to easiest — guess who | Online · Offline |
+| **Transfer Contract** (الانتقالات) | Missing stops from a player's or a manager's career, revealed one at a time | Online · Offline |
+| **Password** (باسورد) | Password with footballers' names | Offline |
 
 ### Games — ألعاب
 
 | Game | What it is | Modes |
 | --- | --- | --- |
-| **الطاولة** · Backgammon | Backgammon to 31 | Online · Offline · vs computer |
+| **Backgammon** (الطاولة) | Backgammon to 31 | Online · Offline · vs computer |
 | **Blackjack** | Cards · 21 · Shankalolo | Online · Offline |
 | **Ludo** | 2–4 players | Online · Offline · vs computer |
-| **سلم وتعبان** · Snakes & Ladders | Any roll can flip the game | Online · Offline · vs computer |
-| **إكس أو** · XO | Tic-tac-toe | Online · Offline · vs computer |
-| **كونكت فور** · Connect 4 | Connect 4 | Online · Offline · vs computer |
-| **سودوكو** · Sudoku | Number puzzle | Online · Offline |
-| **خمّن العلم** · Flags | Guess the country from its flag | Online · Offline |
+| **Snakes & Ladders** (سلم وتعبان) | Any roll can flip the game | Online · Offline · vs computer |
+| **XO** (إكس أو) | Tic-tac-toe | Online · Offline · vs computer |
+| **Connect 4** (كونكت فور) | Connect 4 | Online · Offline · vs computer |
+| **Sudoku** (سودوكو) | Number puzzle | Online · Offline |
+| **Flags** (خمّن العلم) | Guess the country from its flag | Online · Offline |
 
 The **cases / investigation** section (القصص والتحقيق) is temporarily closed — you'll find it in the site's «قريباً» (coming soon) tab.
 
