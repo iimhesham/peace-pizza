@@ -303,6 +303,7 @@
     opt=opt||{};
     return'<header class="sd-bar"><button type="button" class="sd-ib" data-a="back" aria-label="'+t("back")+'">'+IC.back()+'</button>'+
       '<div class="sd-title"><b>'+t("title")+'</b><span>'+(opt.sub||t("sub"))+'</span></div>'+
+      '<button type="button" class="sd-ib sd-theme" aria-label="Theme"></button>'+
       '<button type="button" class="sd-ib" data-a="lang" aria-label="Language">'+t("lang")+'</button>'+
       (opt.menu?'<button type="button" class="sd-ib" data-a="menu" aria-label="'+t("menu")+'">'+IC.dots+'</button>':'')+'</header>';
   }
@@ -310,7 +311,7 @@
     return'<div class="sd-seg" role="group">'+ids.map(function(id){
       return'<button type="button" data-a="'+name+'" data-v="'+id+'" class="'+(cur===id?"on":"")+'">'+label(id)+'</button>';}).join("")+'</div>';
   }
-  function render(){
+  function render(){setTimeout(applyTheme,0);
     sec.setAttribute("dir",LANG==="ar"?"rtl":"ltr");sec.setAttribute("lang",LANG);
     closeDlg(true);
     if(view==="play"&&G)renderPlay();
@@ -403,6 +404,7 @@
       if(i===sel)cls+=" sel";else if(peers[i])cls+=" pr";
       if(sv0&&v===sv0&&i!==sel)cls+=" sm";
       if(G.flag[i])cls+=" bad";
+      if(v&&G.val.filter(function(x){return x===v;}).length===9)cls+=" done";
       if(G.hl[i])cls+=" hl";
       var sig=cls+"|"+v+"|"+(v?0:G.notes[i]);
       if(SIG[i]===sig)continue;
@@ -468,6 +470,7 @@
     }
     pushHist(i);
     G.val[i]=n;G.notes[i]=0;dropNote(i,n);delete G.flag[i];G.msg="";
+    if(m.instant)setTimeout(function(){if(G&&G.val[i]===n)ripple(i);},0);
     save();paint();
     afterMove();
   }
@@ -724,7 +727,55 @@
       case"l_sol":closeDlg(true);G.over=false;finish("solution");break;
     }
   }
+  /* ---------- الثيمات: كرز (الأساسي) · ورق فاتح · ورق ليلي ---------- */
+  var THEMES=["cherry","paper","night"],THEME="cherry";
+  var TN={ar:{cherry:"كرز",paper:"ورق",night:"ليلي"},en:{cherry:"Cherry",paper:"Paper",night:"Night"}};
+  try{var th=localStorage.getItem("sdTheme");if(THEMES.indexOf(th)>-1)THEME=th;}catch(e){}
+  function applyTheme(){
+    var p=THEME!=="cherry";
+    [sec,document.body].forEach(function(el){el.classList.toggle("sd-paper",p);el.classList.toggle("sd-night",THEME==="night");});
+    var b=root.querySelector(".sd-theme");if(b)b.textContent=TN[LANG][THEME];
+  }
+  /* ضغطة مطولة أو كليك يمين على رقم = ملاحظة */
+  var lpTimer=null,lpDone=false;
+  function noteKey(k){
+    if(lpDone||!G||k.disabled)return;
+    lpDone=true;var was=G.notesOn;G.notesOn=true;enter(+k.getAttribute("data-n"));G.notesOn=was;paint();
+  }
+  root.addEventListener("pointerdown",function(e){
+    lpDone=false;var k=e.target.closest(".sd-key");
+    if(k&&e.button===0)lpTimer=setTimeout(function(){noteKey(k);},450);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){root.addEventListener(ev,function(){clearTimeout(lpTimer);});});
+  root.addEventListener("contextmenu",function(e){
+    var k=e.target.closest(".sd-key"),c=e.target.closest(".sd-c");
+    if(!k&&!c)return;
+    e.preventDefault();clearTimeout(lpTimer);
+    if(k)noteKey(k);else if(G&&!dlg){selectCell(+c.getAttribute("data-i"));toggleNotes();}
+  });
+  /* موجة هادية لما صف أو عمود أو مربع يكمل صح */
+  function ripple(i){
+    var b=document.getElementById("sdBoard");if(!b)return;
+    [C.ROW,C.COL,C.BOX||null].forEach(function(map,u){
+      var ids=[],j;
+      for(j=0;j<81;j++){
+        var same=u<2?map[j]===map[i]:(Math.floor(C.ROW[j]/3)===Math.floor(C.ROW[i]/3)&&Math.floor(C.COL[j]/3)===Math.floor(C.COL[i]/3));
+        if(same)ids.push(j);
+      }
+      if(ids.every(function(x){return G.val[x]===G.sol[x];}))ids.forEach(function(x){
+        var el=b.children[x];el.style.animationDelay=(Math.abs(C.ROW[x]-C.ROW[i])+Math.abs(C.COL[x]-C.COL[i]))*40+"ms";
+        el.classList.add("rip");setTimeout(function(){el.classList.remove("rip");el.style.animationDelay="";},1100);
+      });
+    });
+  }
+
   root.addEventListener("click",function(e){
+    if(lpDone&&e.target.closest(".sd-key")){lpDone=false;return;}
+    if(e.target.closest(".sd-theme")){
+      THEME=THEMES[(THEMES.indexOf(THEME)+1)%3];
+      try{localStorage.setItem("sdTheme",THEME);}catch(x){}
+      applyTheme();return;
+    }
     var c=e.target.closest(".sd-c");
     if(c&&view==="play"&&!dlg){selectCell(+c.getAttribute("data-i"));return;}
     var el=e.target.closest("[data-a]");
