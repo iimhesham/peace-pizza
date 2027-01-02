@@ -1,77 +1,73 @@
 # Peace Pizza
 
 <p align="center">
-  <img src="og.png" alt="Peace Pizza — ألعاب حفلات أونلاين" width="720">
+  <img src="og.png" alt="Peace Pizza — Arabic online party games" width="720">
 </p>
 
-### ألعاب حفلات أونلاين — العب مع أصحابك من المتصفح
+### Arabic online party games — play with your friends from the browser
 
-**الموقع: [iimhesham.github.io/peace-pizza](https://iimhesham.github.io/peace-pizza/)**
+**Live site: [iimhesham.github.io/peace-pizza](https://iimhesham.github.io/peace-pizza/)**
 
-A free Arabic browser party-games hub — open it on any phone or laptop and play with friends, no install and no account needed for the offline games.
+Peace Pizza is a free browser party-games hub in Arabic: open it on any phone or laptop, pick a game, and play alone or with friends in the same room. No install, no ads, no subscription.
+
+The offline games keep working without a connection after the first visit (it's a PWA and installs from the browser). Online rooms use a 4-digit code; Google sign-in is optional and only needed for online rooms and saved results.
 
 ---
 
-## إيه هو الموقع؟
+## Games
 
-منصة ألعاب حفلات بالعربي: تفتحها من المتصفح على أي موبايل أو لابتوب، تختار لعبة، وتلعب لوحدك أو مع أصحابك في نفس الغرفة. مفيش تحميل، مفيش إعلانات، ومفيش اشتراك.
+### Football — كورة
 
-الألعاب الأوفلاين بتشتغل من غير نت بعد أول فتحة (الموقع PWA وبيتعمل install من المتصفح). الغرف الأونلاين بكود من 4 أرقام، وتسجيل الدخول بحساب جوجل اختياري ومحتاجه بس للغرف والنتايج.
-
-## الألعاب
-
-### كورة
-
-| اللعبة | إيه هي | الوضع |
+| Game | What it is | Modes |
 | --- | --- | --- |
-| **مسيرتي** · Career Sim | محاكي مسيرة لاعب كورة بالعربي: تبدأ في أكاديمية وعندك 16 سنة، وكل قرار بيغيّر مستواك وسمعتك وفلوسك لحد الاعتزال | أوفلاين |
-| **كؤوس أوروبا** · Europe XI | اسحب نادي فاز بدوري الأبطال أو اليوروبا أو المؤتمر، اختار لاعب، كوّن تشكيلة 11، والعب مباريات إقصائية | أوفلاين |
-| **أنا مين** · Who Am I? | أدلة من الأصعب للأسهل، خمّنوا مين اللاعب | أونلاين · أوفلاين |
-| **الانتقالات** · Transfer Contract | محطات ناقصة من مسيرة لاعب أو مدرب، تتكشف واحدة واحدة | أونلاين · أوفلاين |
-| **باسورد** · Password | كلمة السر بأسامي لاعبين الكورة | أوفلاين |
+| **مسيرتي** · Career Sim | Arabic football career sim: you start in an academy at 16 and every decision changes your level, reputation and money until retirement | Offline |
+| **كؤوس أوروبا** · Europe XI | Draft a club that won the Champions League, Europa or Conference League, pick a player, build an XI, then play a knockout run | Offline |
+| **أنا مين** · Who Am I? | Footballer clues from hardest to easiest — guess who | Online · Offline |
+| **الانتقالات** · Transfer Contract | Missing stops from a player's or a manager's career, revealed one at a time | Online · Offline |
+| **باسورد** · Password | Password with footballers' names | Offline |
 
-### ألعاب
+### Games — ألعاب
 
-| اللعبة | إيه هي | الوضع |
+| Game | What it is | Modes |
 | --- | --- | --- |
-| **الطاولة** · Backgammon | طاولة بـ31 | أونلاين · أوفلاين · كمبيوتر |
-| **Blackjack** | ورق · 21 · شنكلولو | أونلاين · أوفلاين |
-| **Ludo** | 2–4 لاعبين | أونلاين · أوفلاين · كمبيوتر |
-| **سلم وتعبان** · Snakes & Ladders | كل رمية ممكن تقلب اللعبة | أونلاين · أوفلاين · كمبيوتر |
-| **إكس أو** · XO | إكس أو | أونلاين · أوفلاين · كمبيوتر |
-| **كونكت فور** · Connect 4 | كونكت فور | أونلاين · أوفلاين · كمبيوتر |
-| **سودوكو** · Sudoku | لغز أرقام | أونلاين · أوفلاين |
-| **خمّن العلم** · Flags | خمّن علم البلد | أونلاين · أوفلاين |
+| **الطاولة** · Backgammon | Backgammon to 31 | Online · Offline · vs computer |
+| **Blackjack** | Cards · 21 · Shankalolo | Online · Offline |
+| **Ludo** | 2–4 players | Online · Offline · vs computer |
+| **سلم وتعبان** · Snakes & Ladders | Any roll can flip the game | Online · Offline · vs computer |
+| **إكس أو** · XO | Tic-tac-toe | Online · Offline · vs computer |
+| **كونكت فور** · Connect 4 | Connect 4 | Online · Offline · vs computer |
+| **سودوكو** · Sudoku | Number puzzle | Online · Offline |
+| **خمّن العلم** · Flags | Guess the country from its flag | Online · Offline |
 
-قسم **القصص والتحقيق** لسه مقفول مؤقتاً، وهتلاقيه في تاب «قريباً» جوه الموقع.
+The **cases / investigation** section (القصص والتحقيق) is temporarily closed — you'll find it in the site's «قريباً» (coming soon) tab.
 
-## تلعب مع أصحابك إزاي
+## Playing with friends
 
-1. افتح الموقع على موبايلك وادخل بحساب جوجل (مرة واحدة، عشان الغرف الأونلاين).
-2. افتح أي لعبة فيها أونلاين واختار «أونلاين» — اللعبة بتفتح غرفة، والكود بيظهر في «كود الغرفة».
-3. دوس على الكود عشان تشاركه، أو استخدم زرار **«اعزم صاحبك»** — بيجهّز رسالة واتساب فيها الكود واللينك.
-4. اللي معاه الكود يكتبه من الصفحة الرئيسية في **«معاك كود غرفة؟»** ويخش على طول.
-5. كل واحد على جهازه، وأول ما الكل يدخل اللعبة تبدأ.
+1. Open the site on your phone and sign in with Google once (only needed for online rooms).
+2. Open any game that has an online mode and pick «أونلاين» (online) — the game opens a room and shows a 4-digit code under «كود الغرفة».
+3. Tap the code to share it, or use the **«اعزم صاحبك»** (invite a friend) button — it prepares a WhatsApp message with the code and the link.
+4. Anyone with the code types it into **«معاك كود غرفة؟»** (got a room code?) on the home screen and joins straight away.
+5. Everyone plays on their own device; the game starts once everyone is in.
 
-## صور من الموقع
+## Screenshots
 
 <p align="center">
-  <img src="screenshots/home.webp" width="260" alt="الصفحة الرئيسية">
-  <img src="screenshots/football.webp" width="260" alt="قسم كورة">
-  <img src="screenshots/games.webp" width="260" alt="قسم الألعاب">
-  <img src="screenshots/career.webp" width="260" alt="مسيرتي — اختيار الوكيل">
+  <img src="screenshots/home.webp" width="260" alt="Home screen">
+  <img src="screenshots/football.webp" width="260" alt="Football section">
+  <img src="screenshots/games.webp" width="260" alt="Games section">
+  <img src="screenshots/career.webp" width="260" alt="Career Sim — choosing an agent">
 </p>
 
-## التقنية
+## Tech stack
 
-- **HTML + CSS + JavaScript** عادي، من غير فريموورك ولا build step.
-- **Firebase Realtime Database** لغرف اللعب، و**Firebase Authentication** لتسجيل الدخول بجوجل. قواعد قاعدة البيانات في [`database.rules.json`](database.rules.json).
-- **GitHub Pages** للاستضافة.
-- **PWA**: [`manifest.json`](manifest.json) و service worker ([`sw.js`](sw.js)) بكاش أوفلاين، وصور splash لآيفون.
-- خطوط جوجل (Tajawal · Lalezar · Barlow Condensed) وخطوط مرفوعة مع الموقع في [`fonts/`](fonts).
-- اختبارات الألعاب في ملفات `js/*.test.js`.
+- **HTML + CSS + vanilla JavaScript** — no framework, no build step.
+- **Firebase Realtime Database** for game rooms and **Firebase Authentication** for Google sign-in. The database rules live in [`database.rules.json`](database.rules.json).
+- **GitHub Pages** for hosting.
+- **PWA**: [`manifest.json`](manifest.json) and a service worker ([`sw.js`](sw.js)) with offline caching, plus iPhone splash screens.
+- Google Fonts (Tajawal · Lalezar · Barlow Condensed) and self-hosted fonts in [`fonts/`](fonts).
+- Game tests live in `js/*.test.js`.
 
-## التشغيل على جهازك
+## Run it locally
 
 ```bash
 git clone https://github.com/iimhesham/peace-pizza.git
@@ -79,4 +75,4 @@ cd peace-pizza
 python3 -m http.server 8000
 ```
 
-وبعدين افتح `http://localhost:8000`. لازم تفتحه من سيرفر (مش من الملف مباشرة) عشان الـ service worker والـ Firebase يشتغلوا.
+Then open `http://localhost:8000`. Serve it from a local server rather than opening the file directly, so the service worker and Firebase work.
