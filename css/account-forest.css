@@ -38,7 +38,7 @@ html:not([data-theme="vm"]) #olRoot[data-g="base"] .pp-page:before{inset:auto;to
 html:not([data-theme="vm"]) #olRoot[data-g="base"] .pp-body{flex-direction:column;text-align:center;gap:12px;padding:28px 16px 16px}
 html:not([data-theme="vm"]) #olRoot[data-g="base"] .pp-photo .ol-av,html:not([data-theme="vm"]) #olRoot[data-g="base"] .pp-photo .ol-ph{width:92px;height:92px;border:0;box-shadow:0 0 0 3px #04120d,0 0 0 5px rgba(52,211,153,.55)}
 html:not([data-theme="vm"]) #olRoot[data-g="base"] .pp-seal{bottom:-12px;padding:3px 12px;border:0;background:linear-gradient(135deg,#10b981,#047857);color:#ecfdf5;box-shadow:0 4px 10px rgba(0,0,0,.4),0 0 0 2px #04120d}
-html:not([data-theme="vm"]) #olRoot[data-g="base"] .pp-f{width:100%;margin-top:6px;display:flex;flex-direction:column;align-items:center;text-align:center}
+html:not([data-theme="vm"]) #olRoot[data-g="base"] .pp-f{width:100%;margin-top:6px;padding:0!important;display:flex;flex-direction:column;align-items:center;text-align:center}
 html:not([data-theme="vm"]) #olRoot[data-g="base"] .pp-name{font-family:'Tajarib Bold','Tajawal',sans-serif;font-size:23px;color:var(--ink2);text-shadow:none;width:100%;text-align:center;justify-content:center}
 html:not([data-theme="vm"]) #olRoot[data-g="base"] .pp-mail{color:var(--mu)}
 html:not([data-theme="vm"]) #olRoot[data-g="base"] .pp-tt{display:inline-block;margin-top:9px;padding:4px 12px;border-radius:99px;background:#04130e;color:#6ee7b7;border:1px solid rgba(110,231,183,.22);box-shadow:none}
