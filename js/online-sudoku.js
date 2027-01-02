@@ -1,6 +1,6 @@
 /* =========================================================
    Online Sudoku: سباق بين لاعبين على نفس اللغز.
-   اللي يحل الأول يكسب نقاط حسب المستوى: سهل 5 · متوسط 10 · صعب 15.
+   اللي يحل الأول يكسب نقاط حسب المستوى: سهل 5 · متوسط 10 · صعب 15 · خبير 20.
    مفيش Judge. اللغز بيتولّد عند الاتنين من نفس الـ seed (js/sudoku-core.js).
    الغرفة:
      rooms/<code>: game:"sudoku", status:"lobby"|"play", diff, rnd (رقم الجولة), seed, t0 (وقت السيرفر لما بدأت)
@@ -20,8 +20,8 @@ function lang(){try{return localStorage.getItem("sdLang")==="en"?"en":"ar";}catc
 var D={
   ar:{
     code:"كود الغرفة · اضغط للمشاركة",send:"ابعت الكود لصاحبك",wait:"مستني صاحبك يدخل...",
-    diff:"الصعوبة والنقاط",easy:"سهل",medium:"متوسط",hard:"صعب",
-    rules:"الأسرع في حل نفس اللغز يكسب: سهل +5 · متوسط +10 · صعب +15 نقطة.",
+    diff:"الصعوبة والنقاط",easy:"سهل",medium:"متوسط",hard:"صعب",expert:"خبير",
+    rules:"الأسرع في حل نفس اللغز يكسب: سهل +5 · متوسط +10 · صعب +15 · خبير +20 نقطة.",
     start:"ابدأ السباق",waitHost:"مستني المضيف يبدأ...",hostPicks:"المضيف بيختار الصعوبة.",
     round:"الجولة",you:"(أنت)",race:"السباق شغال! حُلّها قبله.",
     won:"كسبت! +{p} نقطة",lost:"{n} حلّها الأول",solvedWait:"حليتها! مستني نتيجة السباق...",
@@ -32,8 +32,8 @@ var D={
   },
   en:{
     code:"Room code · tap to share",send:"Send this code to a friend",wait:"Waiting for your friend to join...",
-    diff:"Difficulty and points",easy:"Easy",medium:"Medium",hard:"Hard",
-    rules:"The fastest to solve the same puzzle wins: Easy +5 · Medium +10 · Hard +15 points.",
+    diff:"Difficulty and points",easy:"Easy",medium:"Medium",hard:"Hard",expert:"Expert",
+    rules:"The fastest to solve the same puzzle wins: Easy +5 · Medium +10 · Hard +15 · Expert +20 points.",
     start:"Start the race",waitHost:"Waiting for the host to start...",hostPicks:"The host picks the difficulty.",
     round:"Round",you:"(you)",race:"Race on! Solve it first.",
     won:"You win! +{p} points",lost:"{n} solved it first",solvedWait:"Solved! Waiting for the race result...",
@@ -226,7 +226,7 @@ function draw(){
 
   /* ----- اللوبي: قبل ما حد يبدأ ----- */
   if(!c.both||S.status!=="play"||!c.R){
-    var chips='<div class="sdo-lab">'+t("diff")+'</div><div class="sdo-chips">'+["easy","medium","hard"].map(function(d){
+    var chips='<div class="sdo-lab">'+t("diff")+'</div><div class="sdo-chips">'+C.LEVEL_IDS.map(function(d){
       return'<button type="button" class="sdo-chip'+(c.diff===d?' on':'')+'"'+(host?' onclick="OLSD.diff(\''+d+'\')"':' disabled')+'><span>'+lvl(d)+'</span><b dir="ltr">+'+C.onlinePoints(d)+'</b></button>';}).join("")+'</div>';
     var ps='<div class="sdo-score">'+pcard(c.a,"a",c)+'<div class="sdo-mid"><small>'+t("round")+'</small><em>'+(c.R||1)+'</em></div>'+pcard(c.b,"b",c)+'</div>';
     var h=langBtn()+I.tk({code:ctx.code,small:t("code"),sub:t("send")});
@@ -254,7 +254,7 @@ function draw(){
   h+='<p class="sdo-status" role="status" aria-live="polite">'+status+'</p>';
   h+='<div class="sd-board'+(c.over?' over':'')+'" dir="ltr" role="grid" aria-label="Sudoku">'+boardHtml(canPlay)+'</div>';
   if(c.over){
-    if(host)h+='<div class="sdo-lab" style="margin-top:16px">'+t("diff")+'</div><div class="sdo-chips">'+["easy","medium","hard"].map(function(d){
+    if(host)h+='<div class="sdo-lab" style="margin-top:16px">'+t("diff")+'</div><div class="sdo-chips">'+C.LEVEL_IDS.map(function(d){
       return'<button type="button" class="sdo-chip'+(c.diff===d?' on':'')+'" onclick="OLSD.diff(\''+d+'\')"><span>'+lvl(d)+'</span><b dir="ltr">+'+C.onlinePoints(d)+'</b></button>';}).join("")+'</div>'+
       '<button type="button" class="sdo-go" onclick="OLSD.start()">'+t("next")+'</button>';
     else h+='<div class="sdo-wait sm">'+t("waitNext",{n:e(c.P.a&&c.P.a.uid===u.uid?(c.b?c.b.name:""):(c.a?c.a.name:""))})+'</div>';

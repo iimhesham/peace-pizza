@@ -23,7 +23,7 @@
       md_relaxed:"من غير وقت ولا ضغط أخطاء، والتلميحات مفتوحة.",
       md_challenge:"من غير تلميحات. بتتأكد بزرار «تحقق»، و3 أخطاء وتخسر الجولة.",
       md_daily:"لغز واحد كل يوم، نفسه لكل اللاعبين.",
-      d_easy:"سهل",d_medium:"متوسط",d_hard:"صعب",
+      d_easy:"سهل",d_medium:"متوسط",d_hard:"صعب",d_expert:"خبير",
       daily_fixed:"صعوبة اللغز اليومي ثابتة: متوسط.",
       daily_date:"لغز يوم {d}",daily_done:"اتحل النهارده · أفضل وقت {t}",daily_todo:"لسه ماتحلش النهارده.",
       start:"ابدأ اللعب",cont:"كمّل اللغز اللي كنت فيه",online:"العب أونلاين",stats:"الإحصائيات",ach:"الإنجازات",
@@ -62,6 +62,7 @@
       a_five_t:"خمسة ألغاز",a_five_d:"حل 5 ألغاز.",
       a_ten_t:"عشرة ألغاز",a_ten_d:"حل 10 ألغاز.",
       a_hard_t:"قلب الأسد",a_hard_d:"حل لغز من المستوى الصعب.",
+      a_expert_t:"عقل خارق",a_expert_d:"حل لغز من المستوى الخبير.",
       a_nohint_t:"من دماغك",a_nohint_d:"حل لغز من غير ما تستخدم تلميح.",
       a_noerr_t:"ولا غلطة",a_noerr_d:"حل لغز من غير أي خطأ.",
       a_daily_t:"لاعب اليوم",a_daily_d:"حل اللغز اليومي.",
@@ -79,7 +80,7 @@
       md_relaxed:"No timer, no error pressure, hints always open.",
       md_challenge:"No hints. You verify with the Check button, and 3 mistakes end the round.",
       md_daily:"One puzzle a day, the same for every player.",
-      d_easy:"Easy",d_medium:"Medium",d_hard:"Hard",
+      d_easy:"Easy",d_medium:"Medium",d_hard:"Hard",d_expert:"Expert",
       daily_fixed:"The daily puzzle is always Medium.",
       daily_date:"Puzzle of {d}",daily_done:"Solved today · best time {t}",daily_todo:"Not solved yet today.",
       start:"Start game",cont:"Continue your last puzzle",online:"Play online",stats:"Statistics",ach:"Achievements",
@@ -118,6 +119,7 @@
       a_five_t:"Five puzzles",a_five_d:"Solve 5 puzzles.",
       a_ten_t:"Ten puzzles",a_ten_d:"Solve 10 puzzles.",
       a_hard_t:"Brave heart",a_hard_d:"Solve a Hard puzzle.",
+      a_expert_t:"Mastermind",a_expert_d:"Solve an Expert puzzle.",
       a_nohint_t:"All in your head",a_nohint_d:"Solve a puzzle without using a hint.",
       a_noerr_t:"Flawless",a_noerr_d:"Solve a puzzle with zero errors.",
       a_daily_t:"Player of the day",a_daily_d:"Solve the Daily puzzle.",
@@ -160,7 +162,7 @@
   };
 
   /* ---------- الأنماط ---------- */
-  var MODE_IDS=["classic","relaxed","challenge","daily"],DIFF_IDS=["easy","medium","hard"];
+  var MODE_IDS=["classic","relaxed","challenge","daily"],DIFF_IDS=C.LEVEL_IDS.slice();
   var MODES={
     classic:{timed:true,errorsOn:true,instant:true,hints:"lvl",max:0},
     relaxed:{timed:false,errorsOn:false,instant:true,hints:"inf",max:0},
@@ -171,12 +173,13 @@
   /* ---------- تخزين ---------- */
   function jget(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
   function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-  function defStats(){return{games:0,wins:0,hints:0,timeSum:0,timeN:0,errSum:0,errGames:0,bestScore:0,best:{easy:null,medium:null,hard:null},daily:{},ach:{},flags:{},days:[]};}
+  function defStats(){return{games:0,wins:0,hints:0,timeSum:0,timeN:0,errSum:0,errGames:0,bestScore:0,best:{easy:null,medium:null,hard:null,expert:null},daily:{},ach:{},flags:{},days:[]};}
   function loadStats(){
     var s=jget(K_STATS),d=defStats(),k;
     if(!s||typeof s!=="object")return d;
     for(k in d)if(s[k]!==undefined&&s[k]!==null)d[k]=s[k];
     if(!d.best||typeof d.best!=="object")d.best=defStats().best;
+    DIFF_IDS.forEach(function(x){if(d.best[x]===undefined)d.best[x]=null;});
     if(!Array.isArray(d.days))d.days=[];
     ["daily","ach","flags"].forEach(function(x){if(!d[x]||typeof d[x]!=="object")d[x]={};});
     return d;
@@ -551,6 +554,7 @@
     {id:"five",test:function(s){return s.wins>=5;},prog:function(s){return s.wins;},max:5,ic:IC.star},
     {id:"ten",test:function(s){return s.wins>=10;},prog:function(s){return s.wins;},max:10,ic:IC.star},
     {id:"hard",test:function(s){return!!s.flags.hard;},ic:IC.trophy},
+    {id:"expert",test:function(s){return!!s.flags.expert;},ic:IC.trophy},
     {id:"nohint",test:function(s){return!!s.flags.nohint;},ic:IC.bulb},
     {id:"noerr",test:function(s){return!!s.flags.noerr;},ic:IC.check},
     {id:"daily",test:function(s){return!!s.flags.daily;},ic:IC.globe},
@@ -572,6 +576,7 @@
         if(res.score>ST.bestScore)ST.bestScore=res.score;
       }
       if(G.diff==="hard")ST.flags.hard=1;
+      if(G.diff==="expert")ST.flags.expert=1;
       if(G.mode!=="challenge"&&!G.hintsUsed)ST.flags.nohint=1;
       if(m.errorsOn&&!G.errors)ST.flags.noerr=1;
       if(G.mode==="daily"){
@@ -653,7 +658,7 @@
       card(s.games,t("s_games"))+card(s.wins,t("s_wins"))+card(rate,t("s_rate"),1)+card(avg,t("s_avg"))+
       card(ae,t("s_err"))+card(s.hints,t("s_hints"))+'</div>'+
       '<div class="sd-grid2" style="grid-template-columns:1fr">'+card(s.bestScore||"—",t("s_score"),1)+'</div>'+
-      '<div class="sd-h">'+t("s_h_times")+'</div><div class="sd-grid2" style="grid-template-columns:repeat(3,1fr)">'+
+      '<div class="sd-h">'+t("s_h_times")+'</div><div class="sd-grid2">'+
       DIFF_IDS.map(function(d){return card(s.best[d]==null?"—":fmt(s.best[d]),lvlName(d));}).join("")+'</div>';
     root.innerHTML=h;
   }

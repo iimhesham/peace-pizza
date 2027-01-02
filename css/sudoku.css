@@ -52,9 +52,9 @@ body.mode-sudoku #toast{background:#f4f0a8!important;color:#a60043!important;fon
 .sd-label{margin:0 4px 10px;font-size:13px;font-weight:700;color:var(--sd-dim)}
 .sd-seg{display:flex;gap:4px;padding:4px;background:var(--sd-cherry-3);border-radius:18px}
 .sd-seg button{
-  flex:1;min-width:0;min-height:46px;padding:6px 4px;
+  flex:1 1 auto;min-width:0;min-height:46px;padding:6px 4px;
   background:transparent;border:0;border-radius:14px;
-  color:var(--sd-cream);font-size:15px;font-weight:700;cursor:pointer;
+  color:var(--sd-cream);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;
   transition:background .12s,color .12s;
 }
 .sd-seg button.on{background:var(--sd-cream);color:var(--sd-cherry)}
@@ -256,9 +256,10 @@ body.mode-sudoku #toast{background:#f4f0a8!important;color:#a60043!important;fon
 .sdo-w{display:inline-block;padding:4px 18px;border-radius:999px;background:var(--sd-cream);color:var(--sd-cherry)}
 .sdo-l{opacity:.92}
 .sdo-lab{margin:14px 4px 8px;font-size:13px;font-weight:700;color:var(--sd-dim)}
-.sdo-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sdo-chip{min-height:60px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--sd-cherry-3);color:var(--sd-cream);border:0;border-radius:18px;font-size:15px;font-weight:800;cursor:pointer}
-.sdo-chip b{font:400 18px/1.1 'Anton',Impact,sans-serif;letter-spacing:.04em}
+.sdo-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sdo-chip{min-width:0;min-height:58px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--sd-cherry-3);color:var(--sd-cream);border:0;border-radius:18px;font-size:13.5px;font-weight:800;cursor:pointer}
+.sdo-chip span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdo-chip b{font:400 17px/1.1 'Anton',Impact,sans-serif;letter-spacing:.04em}
 .sdo-chip.on{background:var(--sd-cream);color:var(--sd-cherry)}
 .sdo-chip:disabled{cursor:default;opacity:.8}
 .sdo-chip.on:disabled{opacity:1}

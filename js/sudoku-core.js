@@ -138,14 +138,14 @@
   }
   /* بيحل بتقنيات Singles بس. level 1 = Naked Singles بس، level 2 = Naked + Hidden Singles */
   function solveBySingles(grid,level){
-    var g=grid.slice(),progress=true,usedHidden=false;
+    var g=grid.slice(),progress=true,usedHidden=false,filled=0;
     while(progress){
       progress=false;
       var cand=candidates(g),i,u,d;
       for(i=0;i<81;i++){
         if(!g[i]&&POP(cand[i])===1){
           for(d=1;d<=9;d++)if(cand[i]&BIT[d]){g[i]=d;break;}
-          progress=true;break;
+          progress=true;filled++;break;
         }
       }
       if(progress)continue;
@@ -155,20 +155,24 @@
         for(d=1;d<=9&&!progress;d++){
           var at=-1,n=0,has=false;
           for(i=0;i<9;i++){var ci=cells[i];if(g[ci]===d){has=true;break;}if(!g[ci]&&(cand[ci]&BIT[d])){n++;at=ci;}}
-          if(!has&&n===1){g[at]=d;progress=true;usedHidden=true;}
+          if(!has&&n===1){g[at]=d;progress=true;usedHidden=true;filled++;}
         }
       }
     }
     var solved=true;for(var k=0;k<81;k++)if(!g[k]){solved=false;break;}
-    return{solved:solved,usedHidden:usedHidden};
+    return{solved:solved,usedHidden:usedHidden,filled:filled};
   }
 
   /* ---------- المستويات ---------- */
   var LEVELS={
     easy:{clues:[40,45],hints:3,base:1000,par:600,online:5},
     medium:{clues:[30,35],hints:2,base:2000,par:900,online:10},
-    hard:{clues:[23,29],hints:1,base:3000,par:1500,online:15}
+    hard:{clues:[23,29],hints:1,base:3000,par:1500,online:15},
+    /* خبير: أقل من 26 دليل، وSingles (Naked + Hidden) بتوقف بدري جداً —
+       يعني الحل محتاج تقنيات أعقد (أزواج / Pointing / Backtracking). */
+    expert:{clues:[21,25],hints:1,base:4500,par:2100,online:20,stall:12}
   };
+  var LEVEL_IDS=["easy","medium","hard","expert"];
 
   /* createPuzzle: بيشيل أرقام من الحل واحد واحد وبيتأكد إن الحل يفضل وحيد */
   function createPuzzle(solution,target,rng){
@@ -184,20 +188,20 @@
   function generate(diff,seed){
     var L=LEVELS[diff]||LEVELS.easy;diff=LEVELS[diff]?diff:"easy";
     if(seed==null)seed=randSeed();seed=seed>>>0;
-    var rng=mulberry32(seed),best=null,last=null;
-    for(var attempt=0;attempt<14;attempt++){
+    var rng=mulberry32(seed),best=null,last=null,tries=120;   /* 120 محاولة: كل مستوى لازم يطلع مطابق لصعوبته */
+    for(var attempt=0;attempt<tries;attempt++){
       var sol=generateSolution(rng),target=L.clues[0]+Math.floor(rng()*(L.clues[1]-L.clues[0]+1));
       var p=createPuzzle(sol,target,rng);
       last={puzzle:p.puzzle,solution:sol,clues:p.clues,ok:false};
-      if(p.clues>L.clues[1]+(attempt>9?2:0))continue;            /* مش نازل للحد المطلوب: جرّب حل تاني */
+      if(p.clues>L.clues[1])continue;                           /* مش نازل للحد المطلوب: جرّب حل تاني */
       var r1=solveBySingles(p.puzzle,1),r2=solveBySingles(p.puzzle,2),ok;
       if(diff==="easy")ok=r1.solved;                            /* Easy: Naked Singles بس */
       else if(diff==="medium")ok=r2.solved&&!r1.solved;         /* Medium: لازم Hidden Single */
+      else if(diff==="expert")ok=p.clues<=L.clues[1]&&!r2.solved&&r2.filled<=L.stall; /* Expert: ≤25 دليل وSingles بتوقف بدري */
       else ok=!r2.solved;                                       /* Hard: أصعب من Singles */
       var cur={puzzle:p.puzzle,solution:sol,clues:p.clues};
       if(!best||(ok&&!best.ok))best=cur,best.ok=ok;
       if(ok)break;
-      if(attempt>=5&&best.ok===false&&p.clues<=L.clues[1])break;  /* كفاية محاولات: خُد أقرب واحد */
     }
     if(!best)best=last;
     return{puzzle:toStr(best.puzzle),solution:toStr(best.solution),clues:best.clues,diff:diff,seed:seed};
@@ -288,7 +292,7 @@
   function onlinePoints(diff){return(LEVELS[diff]||LEVELS.easy).online;}
 
   return{
-    LEVELS:LEVELS,ROW:ROW,COL:COL,BOX:BOX,UNITS:UNITS,PEERS:PEERS,BIT:BIT,
+    LEVELS:LEVELS,LEVEL_IDS:LEVEL_IDS,ROW:ROW,COL:COL,BOX:BOX,UNITS:UNITS,PEERS:PEERS,BIT:BIT,
     mulberry32:mulberry32,hashStr:hashStr,randSeed:randSeed,
     isValid:isValid,solveSudoku:solveSudoku,countSolutions:countSolutions,hasUniqueSolution:hasUniqueSolution,
     generateSolution:generateSolution,createPuzzle:createPuzzle,generate:generate,
