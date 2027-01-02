@@ -50,7 +50,7 @@
       h_cands:"الخانة اللي في الصف {r} والعمود {c} ممكن تكون: {l}.",
       u_row:"الصف {i}",u_col:"العمود {i}",u_box:"المربع {i}",
       revealed:"كشفنا لك خانة.",mistakes:"الشبكة اتملت بس فيها أخطاء، راجعها.",
-      allGood:"كل اللي كتبته لحد دلوقتي صح.",scoreInfo:"النقاط دي اللي هتاخدها لو خلصت دلوقتي. بتنزل مع الوقت (نقطتين كل ثانية)، والتلميح بـ −150 والغلطة بـ −100. من غير تلميحات +200، ومن غير أخطاء +300.",foundWrong:"لقينا {n} خانة غلط.",
+      wrongNum:"الرقم {n} غلط في الخانة دي، مش هينفع يتحط.",bk_t:"تمنع الرقم الغلط؟",bk_d:"لو منعته مش هيتحط وهتظهرلك رسالة. لو لأ هيتحط عادي، ويحمرّ بس لو متكرر.",bk_on:"امنعه ونبهني",bk_off:"سيبني أكتشف بنفسي",allGood:"كل اللي كتبته لحد دلوقتي صح.",scoreInfo:"النقاط دي اللي هتاخدها لو خلصت دلوقتي. بتنزل مع الوقت (نقطتين كل ثانية)، والتلميح بـ −150 والغلطة بـ −100. من غير تلميحات +200، ومن غير أخطاء +300.",foundWrong:"لقينا {n} خانة غلط.",
       w_title:"برافو، حليتها!",l_title:"الجولة خلصت",l_sub:"وصلت لـ {n} أخطاء.",
       sol_shown:"ده الحل الكامل. الجولة خلصت ومتحسبتش فوز.",
       newbest:"رقم قياسي جديد!",unl:"إنجاز جديد",
@@ -107,7 +107,7 @@
       h_cands:"The cell in row {r}, column {c} can be: {l}.",
       u_row:"row {i}",u_col:"column {i}",u_box:"box {i}",
       revealed:"We revealed a cell for you.",mistakes:"The grid is full but has mistakes. Check it.",
-      allGood:"Everything you've entered so far is correct.",scoreInfo:"This is the score you get if you finish right now. It drops over time (2 points per second); a hint costs 150 and a mistake 100. No hints +200, no mistakes +300.",foundWrong:"Found {n} wrong cell(s).",
+      wrongNum:"{n} is wrong for this cell, so it was not placed.",bk_t:"Block wrong numbers?",bk_d:"If blocked, a wrong number is not placed and you get a message. Otherwise it is placed and turns red only if repeated.",bk_on:"Block and tell me",bk_off:"Let me find out",allGood:"Everything you've entered so far is correct.",scoreInfo:"This is the score you get if you finish right now. It drops over time (2 points per second); a hint costs 150 and a mistake 100. No hints +200, no mistakes +300.",foundWrong:"Found {n} wrong cell(s).",
       w_title:"Solved!",l_title:"Round over",l_sub:"You reached {n} mistakes.",
       sol_shown:"This is the full solution. The round is over and doesn't count as a win.",
       newbest:"New personal best!",unl:"New achievement",
@@ -226,10 +226,14 @@
   function startGame(mode,diff){
     snd();newGame(mode||PREF.mode,diff||PREF.diff);
     view="play";render();resume();
+    if(G.mode!=="challenge"){
+      openDlg('<div class="sd-dlg"><h3>'+t("bk_t")+'</h3><p>'+t("bk_d")+'</p><button type="button" class="sd-btn" data-a="bk_on">'+t("bk_on")+'</button><button type="button" class="sd-btn alt" data-a="bk_off">'+t("bk_off")+'</button></div>');
+      lockDlg();
+    }
   }
   function save(){
     if(!G||G.over)return;
-    jset(K_SAVE,{v:1,mode:G.mode,diff:G.diff,seed:G.seed,daily:G.daily,
+    jset(K_SAVE,{v:1,block:G.block?1:0,mode:G.mode,diff:G.diff,seed:G.seed,daily:G.daily,
       puz:C.toStr(G.puz),sol:C.toStr(G.sol),val:G.val.join(""),notes:G.notes.join(","),
       rev:Object.keys(G.rev).join(","),flag:Object.keys(G.flag).join(","),
       errors:G.errors,hints:G.hintsUsed,el:Math.round(elapsedMs())});
@@ -250,7 +254,7 @@
     for(i=0;i<81;i++)given[i]=puz[i]?1:0;
     String(o.rev||"").split(",").forEach(function(x){if(x!=="")rev[+x]=1;});
     String(o.flag||"").split(",").forEach(function(x){if(x!=="")flag[+x]=1;});
-    G={mode:o.mode,diff:o.diff,seed:o.seed,daily:o.daily||null,sol:sol,puz:puz,val:val,given:given,
+    G={block:!!o.block,mode:o.mode,diff:o.diff,seed:o.seed,daily:o.daily||null,sol:sol,puz:puz,val:val,given:given,
        rev:rev,notes:String(o.notes).split(",").map(function(x){return(+x||0)&511*2;}),flag:flag,sel:-1,notesOn:false,
        errors:+o.errors||0,hintsUsed:+o.hints||0,elapsed:+o.el||0,seg:0,hist:[],over:false,result:null,msg:"",hl:{},shown:false};
     view="play";render();resume();
@@ -464,6 +468,15 @@
       pushHist(i);G.notes[i]^=C.BIT[n];save();paint();return;
     }
     if(G.val[i]===n)return;
+    if(G.block&&n!==G.sol[i]){
+      if(m.errorsOn)G.errors++;
+      var wm=t("wrongNum",{n:n});G.msg=wm;
+      var el=document.getElementById("sdBoard").children[i];
+      el.classList.remove("shk");void el.offsetWidth;el.classList.add("shk");
+      setTimeout(function(){el.classList.remove("shk");},520);
+      setTimeout(function(){if(G&&G.msg===wm){G.msg="";paint();}},2800);
+      save();paint();return;
+    }
     pushHist(i);
     G.val[i]=n;G.notes[i]=0;dropNote(i,n);delete G.flag[i];G.msg="";
     if(m.errorsOn&&dup(G.val,i)){
@@ -694,6 +707,7 @@
       case"menu":openMenu();break;
       case"close":closeDlg();break;
       case"ok":{var f=pending;closeDlg(true);pending=null;if(f)f();else resume();break;}
+      case"bk_on":case"bk_off":G.block=a==="bk_on";closeDlg();save();break;
       case"num":enter(+d.n);break;
       case"undo":undo();break;
       case"erase":erase();break;

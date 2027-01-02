@@ -145,12 +145,12 @@ t("online UI: labels, level chips, points copy",function(){
 t("cache busting: index.html + precache + service worker",function(){
   const idx=read("../index.html"),pre=JSON.parse(read("../pwa/precache.json")),sw=read("../sw.js");
   ok(idx.indexOf('js/sudoku-core.js?v=2')>-1,"index.html sudoku-core version");
-  ok(idx.indexOf('js/sudoku.js?v=7')>-1,"index.html sudoku version");
+  ok(idx.indexOf('js/sudoku.js?v=8')>-1,"index.html sudoku version");
   ok(idx.indexOf('css/sudoku.css?v=7')>-1,"index.html sudoku css version");
-  ["js/sudoku-core.js?v=2","js/sudoku.js?v=7","css/sudoku.css?v=7"].forEach(function(f){
+  ["js/sudoku-core.js?v=2","js/sudoku.js?v=8","css/sudoku.css?v=7"].forEach(function(f){
     ok(pre.indexOf(f)>-1,"precache.json missing "+f);
   });
-  ok(/"pp-v52"/.test(sw),"service worker cache version not bumped");
+  ok(/"pp-v53"/.test(sw),"service worker cache version not bumped");
 });
 
 /* ---------- التقرير ---------- */
