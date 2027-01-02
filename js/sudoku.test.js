@@ -1,7 +1,7 @@
 /* Sudoku core tests:  node js/sudoku.test.js
    بيغطي الأربع مستويات (سهل / متوسط / صعب / خبير):
    1) كل مستوى بيطلّع لغز سليم بحل وحيد، ونفس الـ seed بيطلّع نفس اللغز
-   2) صعوبة كل مستوى فعلًا مختلفة (Singles / Hidden Single / وقفة بدري)
+   2) صعوبة كل مستوى فعلًا مختلفة (Singles / Hidden Single / تقنيات متقدمة)
    3) الدرجات والنقاط الأونلاين لكل مستوى
    4) المستوى الجديد مربوط في الواجهات (تسميات + قائمة المستويات + الإنجازات) */
 const fs=require("fs"),path=require("path");
@@ -76,25 +76,32 @@ t("hard and expert are past singles",function(){
     });
   });
 });
-t("expert stops singles earlier than hard (on average)",function(){
-  function avgFilled(diff){
-    let sum=0;
-    for(let s=1;s<=25;s++)sum+=C.solveBySingles(C.fromStr(C.generate(diff,s*7919).puzzle),2).filled;
-    return sum/25;
+/* الخبير: 200 لغز متولّد — كل واحد لازم يعدّي الشروط كلها، ومفيش ولا واحد بيرجع لمستوى أسهل */
+t("expert: 200 generated puzzles all meet the hard bar",function(){
+  for(let s=1;s<=200;s++){
+    const seed=((s*2654435761)>>>0);
+    const g=C.generate("expert",seed),puz=C.fromStr(g.puzzle),sol=C.fromStr(g.solution);
+    const gr=C.gradePuzzle(puz);
+    ok(g.clues>=C.LEVELS.expert.clues[0]&&g.clues<=C.LEVELS.expert.clues[1],
+       "expert seed "+seed+": clues "+g.clues+" outside 21-24");
+    ok(C.validGrid(sol),"expert seed "+seed+": solution invalid");
+    eq(C.countSolutions(puz,2),1,"expert seed "+seed+": not a unique solution");
+    ok(!gr.singlesSolved,"expert seed "+seed+": solvable by naked/hidden singles alone");
+    ok(gr.solved,"expert seed "+seed+": logical solver got stuck (would need guessing)");
+    ok(gr.maxTier>=2,"expert seed "+seed+": no advanced technique needed");
+    eq(C.toStr(gr.grid),g.solution,"expert seed "+seed+": logical solve landed on a different grid");
   }
-  const hard=avgFilled("hard"),expert=avgFilled("expert");
-  ok(expert<hard,"expert filled "+expert+" not below hard "+hard);
-  ok(expert<=C.LEVELS.expert.stall,"expert avg filled above the stall limit");
 });
-t("expert never exceeds the stall limit and stays <=25 clues",function(){
-  for(let s=1;s<=60;s++){
-    const g=C.generate("expert",s*104729),puz=C.fromStr(g.puzzle);
-    const r=C.solveBySingles(puz,2);
-    ok(g.clues<=C.LEVELS.expert.clues[1],"expert clues "+g.clues+" > "+C.LEVELS.expert.clues[1]+" (seed "+(s*104729)+")");
-    ok(!r.solved,"expert seed "+(s*104729)+" solvable by singles");
-    ok(r.filled<=C.LEVELS.expert.stall,"expert seed "+(s*104729)+" filled "+r.filled);
-    eq(C.countSolutions(puz,2),1,"expert seed "+(s*104729)+" not unique");
+t("expert: most puzzles need X-Wing class techniques, none are singles-only",function(){
+  let advanced=0,tier3=0;
+  for(let s=1;s<=40;s++){
+    const puz=C.fromStr(C.generate("expert",(s*7919)>>>0).puzzle);
+    const gr=C.gradePuzzle(puz);
+    if(gr.maxTier>=2)advanced++;
+    if(gr.maxTier>=3)tier3++;
   }
+  eq(advanced,40,"every expert puzzle must need an advanced technique");
+  ok(tier3>=30,"only "+tier3+"/40 expert puzzles needed X-Wing/XY-Wing level techniques");
 });
 
 /* ---------- 3) النقاط ---------- */
@@ -113,9 +120,11 @@ t("score grows with the level for the same round",function(){
         x=C.calcScore(Object.assign({diff:"expert"},round));
   ok(e<m&&m<h&&h<x,"scores not ordered: "+[e,m,h,x].join(","));
 });
-t("expert score = base 4500 + time bonus + no-hint + no-error",function(){
+t("expert score = base 6000 + time bonus + no-hint + no-error",function(){
   const s=C.calcScore({diff:"expert",seconds:C.LEVELS.expert.par,hints:0,errors:0,timed:true,errorsOn:true});
-  eq(s,4500+200+300,"expert score");
+  eq(s,6000+200+300,"expert score");
+  ok(C.LEVELS.expert.par>C.LEVELS.hard.par,"expert par time not longer than hard");
+  ok(C.LEVELS.expert.base>C.LEVELS.hard.base,"expert base score not above hard");
 });
 
 /* ---------- 4) الربط في الواجهات ---------- */
@@ -129,6 +138,9 @@ t("offline UI: labels, level list, achievement, stats",function(){
   ok(/DIFF_IDS=C\.LEVEL_IDS\.slice\(\)/.test(offline),"level picker not driven by LEVEL_IDS");
   ok(/\{id:"expert",test:function\(s\)\{return!!s\.flags\.expert;\}/.test(offline),"expert achievement rule missing");
   ok(/ST\.flags\.expert=1/.test(offline),"expert win flag never set");
+  ok(/dd_expert:"من 21 لـ 24 دليل/.test(offline),"Arabic expert difficulty note missing");
+  ok(/dd_expert:"21-24 clues\. Needs advanced techniques/.test(offline),"English expert difficulty note missing");
+  ok(/t\("dd_"\+PREF\.diff\)/.test(offline),"difficulty note not rendered from the picker");
   ok(/best:\{easy:null,medium:null,hard:null,expert:null\}/.test(offline),"stats default has no expert best time");
   ok(/DIFF_IDS\.forEach\(function\(x\)\{if\(d\.best\[x\]===undefined\)d\.best\[x\]=null;\}\)/.test(offline),"saved stats not migrated for expert");
 });
@@ -144,13 +156,13 @@ t("online UI: labels, level chips, points copy",function(){
 });
 t("cache busting: index.html + precache + service worker",function(){
   const idx=read("../index.html"),pre=JSON.parse(read("../pwa/precache.json")),sw=read("../sw.js");
-  ok(idx.indexOf('js/sudoku-core.js?v=2')>-1,"index.html sudoku-core version");
-  ok(idx.indexOf('js/sudoku.js?v=8')>-1,"index.html sudoku version");
+  ok(idx.indexOf('js/sudoku-core.js?v=3')>-1,"index.html sudoku-core version");
+  ok(idx.indexOf('js/sudoku.js?v=9')>-1,"index.html sudoku version");
   ok(idx.indexOf('css/sudoku.css?v=7')>-1,"index.html sudoku css version");
-  ["js/sudoku-core.js?v=2","js/sudoku.js?v=8","css/sudoku.css?v=7"].forEach(function(f){
+  ["js/sudoku-core.js?v=3","js/sudoku.js?v=9","css/sudoku.css?v=7"].forEach(function(f){
     ok(pre.indexOf(f)>-1,"precache.json missing "+f);
   });
-  ok(/"pp-v53"/.test(sw),"service worker cache version not bumped");
+  ok(/"pp-v54"/.test(sw),"service worker cache version not bumped");
 });
 
 /* ---------- التقرير ---------- */

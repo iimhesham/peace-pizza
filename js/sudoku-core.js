@@ -163,14 +163,280 @@
     return{solved:solved,usedHidden:usedHidden,filled:filled};
   }
 
+  /* ---------- تقنيات متقدمة: قفل المرشّحين / مجموعات / X-Wing / XY-Wing ---------- */
+  /* كل الدوال دي بتشتغل على مصفوفة مرشّحين (cand) وبتشيل بتّات بس، مش بتحط أرقام.
+     الحطّ بيحصل في solveLogical من الـ Singles، والتقنيات دي بتفتح الطريق ليهم. */
+  function digitsOf(m){var a=[];for(var d=1;d<=9;d++)if(m&BIT[d])a.push(d);return a;}
+  function combos(arr,k){
+    var out=[],pick=[];
+    (function go(start){
+      if(pick.length===k){out.push(pick.slice());return;}
+      for(var i=start;i<arr.length;i++){pick.push(arr[i]);go(i+1);pick.pop();}
+    })(0);
+    return out;
+  }
+  function boxCellsOf(b){
+    var a=[],i,r,c,br=((b/3)|0)*3,bc=(b%3)*3;
+    for(i=0;i<9;i++){r=br+((i/3)|0);c=bc+(i%3);a.push(r*9+c);}
+    return a;
+  }
+  function rowCellsOf(r){var a=[];for(var c=0;c<9;c++)a.push(r*9+c);return a;}
+  function colCellsOf(c){var a=[];for(var r=0;r<9;r++)a.push(r*9+c);return a;}
+  function dropCand(cand,cell,d){if(cand[cell]&BIT[d]){cand[cell]&=~BIT[d];return true;}return false;}
+
+  /* Pointing (مربع → صف/عمود) و Claiming (صف/عمود → مربع) */
+  function lockedCandidates(g,cand){
+    var changed=false,b,d,i,cells,pos,ci;
+    for(b=0;b<9;b++){
+      cells=boxCellsOf(b);
+      for(d=1;d<=9;d++){
+        pos=[];
+        for(i=0;i<9;i++){ci=cells[i];if(!g[ci]&&(cand[ci]&BIT[d]))pos.push(ci);}
+        if(pos.length<2)continue;
+        var r0=ROW[pos[0]],sameRow=true,c0=COL[pos[0]],sameCol=true;
+        for(i=1;i<pos.length;i++){if(ROW[pos[i]]!==r0)sameRow=false;if(COL[pos[i]]!==c0)sameCol=false;}
+        if(sameRow){
+          for(var c=0;c<9;c++){ci=r0*9+c;if(BOX[ci]!==b&&!g[ci]&&dropCand(cand,ci,d))changed=true;}
+        }
+        if(sameCol){
+          for(var r=0;r<9;r++){ci=r*9+c0;if(BOX[ci]!==b&&!g[ci]&&dropCand(cand,ci,d))changed=true;}
+        }
+      }
+    }
+    for(var t=0;t<18;t++){
+      var isRow=t<9,idx=t%9,unit=isRow?rowCellsOf(idx):colCellsOf(idx);
+      for(d=1;d<=9;d++){
+        pos=[];
+        for(i=0;i<9;i++){ci=unit[i];if(!g[ci]&&(cand[ci]&BIT[d]))pos.push(ci);}
+        if(pos.length<2)continue;
+        var b0=BOX[pos[0]],sameBox=true;
+        for(i=1;i<pos.length;i++)if(BOX[pos[i]]!==b0)sameBox=false;
+        if(!sameBox)continue;
+        cells=boxCellsOf(b0);
+        for(i=0;i<9;i++){
+          ci=cells[i];
+          if(g[ci])continue;
+          if(isRow?(ROW[ci]===idx):(COL[ci]===idx))continue;
+          if(dropCand(cand,ci,d))changed=true;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Naked pairs / triples / quads */
+  function nakedSubsets(g,cand){
+    var changed=false,u,i,k,x,ci;
+    for(u=0;u<UNITS.length;u++){
+      var cells=UNITS[u].cells,empt=[];
+      for(i=0;i<9;i++){ci=cells[i];if(!g[ci]){var n=POP(cand[ci]);if(n>=2&&n<=4)empt.push(ci);}}
+      if(empt.length<2)continue;
+      for(k=2;k<=4;k++){
+        if(empt.length<k)continue;
+        var cs=combos(empt,k);
+        for(x=0;x<cs.length;x++){
+          var mask=0;
+          for(i=0;i<k;i++)mask|=cand[cs[x][i]];
+          if(POP(mask)!==k)continue;
+          for(i=0;i<9;i++){
+            ci=cells[i];
+            if(g[ci]||cs[x].indexOf(ci)>-1)continue;
+            if(cand[ci]&mask){cand[ci]&=~mask;changed=true;}
+          }
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Hidden pairs / triples / quads */
+  function hiddenSubsets(g,cand){
+    var changed=false,u,d,i,j,k,x,ci;
+    for(u=0;u<UNITS.length;u++){
+      var cells=UNITS[u].cells,pos=[null];
+      for(d=1;d<=9;d++){
+        var a=[];
+        for(i=0;i<9;i++){ci=cells[i];if(!g[ci]&&(cand[ci]&BIT[d]))a.push(ci);}
+        pos[d]=a;
+      }
+      for(k=2;k<=4;k++){
+        var digs=[];
+        for(d=1;d<=9;d++)if(pos[d].length>=2&&pos[d].length<=k)digs.push(d);
+        if(digs.length<k)continue;
+        var cmb=combos(digs,k);
+        for(x=0;x<cmb.length;x++){
+          var set={},cnt=0;
+          for(i=0;i<k;i++){var dd=cmb[x][i];for(j=0;j<pos[dd].length;j++)if(!set[pos[dd][j]]){set[pos[dd][j]]=1;cnt++;}}
+          if(cnt!==k)continue;
+          var keep=0;
+          for(i=0;i<k;i++)keep|=BIT[cmb[x][i]];
+          for(var key in set){
+            var cell=+key;
+            if(cand[cell]&~keep){cand[cell]&=keep;changed=true;}
+          }
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* X-Wing (n=2) و Swordfish (n=3): نفس الرقم في n صفوف/n أعمدة */
+  function fishPattern(g,cand,n){
+    var changed=false,d,i,j,r,c,ci,x;
+    for(d=1;d<=9;d++){
+      /* على الصفوف */
+      var rowPos=[];
+      for(r=0;r<9;r++){
+        var a=[];
+        for(c=0;c<9;c++){ci=r*9+c;if(!g[ci]&&(cand[ci]&BIT[d]))a.push(c);}
+        rowPos.push(a);
+      }
+      var rowCand=[];
+      for(r=0;r<9;r++)if(rowPos[r].length>=2&&rowPos[r].length<=n)rowCand.push(r);
+      if(rowCand.length>=n){
+        var cmbR=combos(rowCand,n);
+        for(x=0;x<cmbR.length;x++){
+          var colSet={},cnt=0;
+          for(i=0;i<n;i++){var rr=cmbR[x][i];for(j=0;j<rowPos[rr].length;j++){var cc=rowPos[rr][j];if(!colSet[cc]){colSet[cc]=1;cnt++;}}}
+          if(cnt!==n)continue;
+          for(var key in colSet){
+            var c2=+key;
+            for(r=0;r<9;r++){
+              if(cmbR[x].indexOf(r)>-1)continue;
+              ci=r*9+c2;
+              if(!g[ci]&&dropCand(cand,ci,d))changed=true;
+            }
+          }
+        }
+      }
+      /* على الأعمدة */
+      var colPos=[];
+      for(c=0;c<9;c++){
+        var b=[];
+        for(r=0;r<9;r++){ci=r*9+c;if(!g[ci]&&(cand[ci]&BIT[d]))b.push(r);}
+        colPos.push(b);
+      }
+      var colCand=[];
+      for(c=0;c<9;c++)if(colPos[c].length>=2&&colPos[c].length<=n)colCand.push(c);
+      if(colCand.length>=n){
+        var cmbC=combos(colCand,n);
+        for(x=0;x<cmbC.length;x++){
+          var rowSet={},cnt2=0;
+          for(i=0;i<n;i++){var cc2=cmbC[x][i];for(j=0;j<colPos[cc2].length;j++){var rr2=colPos[cc2][j];if(!rowSet[rr2]){rowSet[rr2]=1;cnt2++;}}}
+          if(cnt2!==n)continue;
+          for(var key2 in rowSet){
+            var r3=+key2;
+            for(c=0;c<9;c++){
+              if(cmbC[x].indexOf(c)>-1)continue;
+              ci=r3*9+c;
+              if(!g[ci]&&dropCand(cand,ci,d))changed=true;
+            }
+          }
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* XY-Wing: خانتين مرشّحين (pivot) + جناحين، بيشيلوا رقم مشترك */
+  function xyWing(g,cand){
+    var changed=false,i,a,x,y,t;
+    var bival=[];
+    for(i=0;i<81;i++)if(!g[i]&&POP(cand[i])===2)bival.push(i);
+    for(a=0;a<bival.length;a++){
+      var p=bival[a],ab=cand[p],wings=[];
+      for(i=0;i<PEERS[p].length;i++){
+        var s=PEERS[p][i];
+        if(g[s]||POP(cand[s])!==2)continue;
+        if(POP(cand[s]&ab)!==1)continue;
+        wings.push(s);
+      }
+      for(x=0;x<wings.length;x++){
+        for(y=x+1;y<wings.length;y++){
+          var s1=wings[x],s2=wings[y];
+          var z1=cand[s1]&~ab,z2=cand[s2]&~ab;
+          if(POP(z1)!==1||z1!==z2)continue;
+          var z=digitsOf(z1)[0];
+          for(t=0;t<81;t++){
+            if(g[t]||t===p||t===s1||t===s2)continue;
+            if(PEERS[s1].indexOf(t)>-1&&PEERS[s2].indexOf(t)>-1){
+              if(dropCand(cand,t,z))changed=true;
+            }
+          }
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* حل منطقي كامل: Singles أولاً، وبعدها التقنيات المتقدمة بالترتيب.
+     بيرجّع {solved, maxTier, steps, singlesSolved, singlesFilled}
+     maxTier: 1 = Singles بس، 2 = محتاج قفل مرشّحين/مجموعات، 3 = محتاج X-Wing/XY-Wing */
+  function solveLogical(grid,opts){
+    opts=opts||{};
+    var g=grid.slice();
+    if(hasConflict(g))return{solved:false,invalid:true,maxTier:0,steps:0,placed:0};
+    var cand=candidates(g),maxTier=0,steps=0,placed=0,guard=0;
+    var used={locked:0,subsets:0,fish:0,xy:0};
+    while(guard++<3000){
+      var i,d,progress=false;
+      for(i=0;i<81;i++){
+        if(!g[i]&&POP(cand[i])===1){
+          d=digitsOf(cand[i])[0];
+          g[i]=d;cand=candidates(g);
+          maxTier=Math.max(maxTier,1);steps++;placed++;progress=true;break;
+        }
+      }
+      if(progress)continue;
+      /* Hidden single */
+      for(var u=0;u<UNITS.length&&!progress;u++){
+        var cells=UNITS[u].cells;
+        for(d=1;d<=9&&!progress;d++){
+          var at=-1,n=0,has=false;
+          for(i=0;i<9;i++){var ci=cells[i];if(g[ci]===d){has=true;break;}if(!g[ci]&&(cand[ci]&BIT[d])){n++;at=ci;}}
+          if(!has&&n===1){
+            g[at]=d;cand=candidates(g);
+            maxTier=Math.max(maxTier,1);steps++;placed++;progress=true;
+          }
+        }
+      }
+      if(progress)continue;
+      if(lockedCandidates(g,cand)){maxTier=Math.max(maxTier,2);steps++;used.locked++;continue;}
+      if(nakedSubsets(g,cand)){maxTier=Math.max(maxTier,2);steps++;used.subsets++;continue;}
+      if(hiddenSubsets(g,cand)){maxTier=Math.max(maxTier,2);steps++;used.subsets++;continue;}
+      if(fishPattern(g,cand,2)){maxTier=Math.max(maxTier,3);steps++;used.fish++;continue;}
+      if(xyWing(g,cand)){maxTier=Math.max(maxTier,3);steps++;used.xy++;continue;}
+      if(fishPattern(g,cand,3)){maxTier=Math.max(maxTier,3);steps++;used.fish++;continue;}
+      break;
+    }
+    var solved=isComplete(g);
+    return{solved:solved,maxTier:maxTier,steps:steps,placed:placed,used:used,grid:g};
+  }
+
+  /* تقييم لغز: هل Singles كفاية؟ وإيه أعلى تقنية محتاجها؟ */
+  function gradePuzzle(grid){
+    var singles=solveBySingles(grid,2);
+    var logic=solveLogical(grid);
+    return{
+      solved:logic.solved,
+      maxTier:logic.maxTier,
+      steps:logic.steps,
+      used:logic.used,
+      singlesSolved:singles.solved,
+      singlesFilled:singles.filled,
+      grid:logic.grid
+    };
+  }
+
   /* ---------- المستويات ---------- */
   var LEVELS={
     easy:{clues:[40,45],hints:3,base:1000,par:600,online:5},
     medium:{clues:[30,35],hints:2,base:2000,par:900,online:10},
     hard:{clues:[23,29],hints:1,base:3000,par:1500,online:15},
-    /* خبير: أقل من 26 دليل، وSingles (Naked + Hidden) بتوقف بدري جداً —
-       يعني الحل محتاج تقنيات أعقد (أزواج / Pointing / Backtracking). */
-    expert:{clues:[21,25],hints:1,base:4500,par:2100,online:20,stall:12}
+    /* خبير: 21-24 دليل، وSingles (Naked + Hidden) مش كفاية لوحدها —
+       اللغز لازم يحتاج تقنيات حقيقية (قفل مرشّحين / مجموعات / X-Wing / XY-Wing)
+       ومع ذلك يتحل بالمنطق من غير تخمين. */
+    expert:{clues:[21,24],hints:1,base:6000,par:3000,online:20}
   };
   var LEVEL_IDS=["easy","medium","hard","expert"];
 
@@ -184,22 +450,35 @@
     return{puzzle:g,clues:clues};
   }
 
+  var EXPERT_TRIES=60;   /* محاولات توليد الخبير: كل محاولة بتتأكد من الشروط كلها */
+
   /* generate: بيطلّع {puzzle,solution,clues,diff,seed} كلهم نصوص 81 رقم. نفس الـ seed = نفس اللغز */
   function generate(diff,seed){
     var L=LEVELS[diff]||LEVELS.easy;diff=LEVELS[diff]?diff:"easy";
     if(seed==null)seed=randSeed();seed=seed>>>0;
-    var rng=mulberry32(seed),best=null,last=null,tries=120;   /* 120 محاولة: كل مستوى لازم يطلع مطابق لصعوبته */
+    var rng=mulberry32(seed),best=null,last=null;
+    var tries=diff==="expert"?EXPERT_TRIES:120;   /* محاولات: كل مستوى لازم يطلع مطابق لصعوبته */
     for(var attempt=0;attempt<tries;attempt++){
       var sol=generateSolution(rng),target=L.clues[0]+Math.floor(rng()*(L.clues[1]-L.clues[0]+1));
       var p=createPuzzle(sol,target,rng);
       last={puzzle:p.puzzle,solution:sol,clues:p.clues,ok:false};
       if(p.clues>L.clues[1])continue;                           /* مش نازل للحد المطلوب: جرّب حل تاني */
-      var r1=solveBySingles(p.puzzle,1),r2=solveBySingles(p.puzzle,2),ok;
+      var r1,r2,ok,cur;
+      if(diff==="expert"){
+        /* خبير: لازم يبقى في المدى، Singles متحلّوش، والمحلّل المنطقي يحلّه بتقنيات متقدمة */
+        if(p.clues<L.clues[0])continue;
+        var gr=gradePuzzle(p.puzzle);
+        ok=gr.solved&&!gr.singlesSolved&&gr.maxTier>=2;
+        cur={puzzle:p.puzzle,solution:sol,clues:p.clues,ok:ok,tier:gr.maxTier,steps:gr.steps};
+        if(ok&&(!best||!best.ok||cur.tier>best.tier||(cur.tier===best.tier&&cur.steps>best.steps)))best=cur;
+        if(ok&&gr.maxTier>=3)break;                              /* لقينا واحد محتاج X-Wing/XY-Wing: كفاية */
+        continue;
+      }
+      r1=solveBySingles(p.puzzle,1);r2=solveBySingles(p.puzzle,2);
       if(diff==="easy")ok=r1.solved;                            /* Easy: Naked Singles بس */
       else if(diff==="medium")ok=r2.solved&&!r1.solved;         /* Medium: لازم Hidden Single */
-      else if(diff==="expert")ok=p.clues<=L.clues[1]&&!r2.solved&&r2.filled<=L.stall; /* Expert: ≤25 دليل وSingles بتوقف بدري */
       else ok=!r2.solved;                                       /* Hard: أصعب من Singles */
-      var cur={puzzle:p.puzzle,solution:sol,clues:p.clues};
+      cur={puzzle:p.puzzle,solution:sol,clues:p.clues};
       if(!best||(ok&&!best.ok))best=cur,best.ok=ok;
       if(ok)break;
     }
@@ -296,7 +575,7 @@
     mulberry32:mulberry32,hashStr:hashStr,randSeed:randSeed,
     isValid:isValid,solveSudoku:solveSudoku,countSolutions:countSolutions,hasUniqueSolution:hasUniqueSolution,
     generateSolution:generateSolution,createPuzzle:createPuzzle,generate:generate,
-    solveBySingles:solveBySingles,candidates:candidates,
+    solveBySingles:solveBySingles,solveLogical:solveLogical,gradePuzzle:gradePuzzle,candidates:candidates,
     dailyKey:dailyKey,dailySeed:dailySeed,toStr:toStr,fromStr:fromStr,
     checkMove:checkMove,conflicts:conflicts,isComplete:isComplete,checkWin:checkWin,validGrid:validGrid,
     logicalHint:logicalHint,pickReveal:pickReveal,calcScore:calcScore,onlinePoints:onlinePoints

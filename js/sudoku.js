@@ -24,6 +24,10 @@
       md_challenge:"من غير تلميحات. بتتأكد بزرار «تحقق»، و3 أخطاء وتخسر الجولة.",
       md_daily:"لغز واحد كل يوم، نفسه لكل اللاعبين.",
       d_easy:"سهل",d_medium:"متوسط",d_hard:"صعب",d_expert:"خبير",
+      dd_easy:"Singles بس — مناسب للتسخين.",
+      dd_medium:"محتاج Hidden Single في وسط اللغز.",
+      dd_hard:"الSingles مش كفاية — محتاج تقنيات مساعدة.",
+      dd_expert:"من 21 لـ 24 دليل · محتاج تقنيات متقدمة (قفل مرشّحين / أزواج / X-Wing) · بيتحل بالمنطق من غير تخمين.",
       daily_fixed:"صعوبة اللغز اليومي ثابتة: متوسط.",
       daily_date:"لغز يوم {d}",daily_done:"اتحل النهارده · أفضل وقت {t}",daily_todo:"لسه ماتحلش النهارده.",
       start:"ابدأ اللعب",cont:"كمّل اللغز اللي كنت فيه",online:"العب أونلاين",stats:"الإحصائيات",ach:"الإنجازات",
@@ -81,6 +85,10 @@
       md_challenge:"No hints. You verify with the Check button, and 3 mistakes end the round.",
       md_daily:"One puzzle a day, the same for every player.",
       d_easy:"Easy",d_medium:"Medium",d_hard:"Hard",d_expert:"Expert",
+      dd_easy:"Naked singles only. A warm-up.",
+      dd_medium:"Needs a hidden single somewhere.",
+      dd_hard:"Singles are not enough: it needs technique.",
+      dd_expert:"21-24 clues. Needs advanced techniques (locked candidates, subsets, X-Wing) and still solves by pure logic, no guessing.",
       daily_fixed:"The daily puzzle is always Medium.",
       daily_date:"Puzzle of {d}",daily_done:"Solved today · best time {t}",daily_todo:"Not solved yet today.",
       start:"Start game",cont:"Continue your last puzzle",online:"Play online",stats:"Statistics",ach:"Achievements",
@@ -334,7 +342,8 @@
          '<p class="sd-note" style="margin-top:0">'+t("daily_fixed")+'<br><b>'+(dd?t("daily_done",{t:'<span class="sd-num">'+fmt(dd.t)+'</span>'}):t("daily_todo"))+'</b></p></div>';
     }else{
       h+='<div class="sd-panel"><div class="sd-label">'+t("diff")+'</div>'+
-         seg("diff",DIFF_IDS,PREF.diff,lvlName)+'</div>';
+         seg("diff",DIFF_IDS,PREF.diff,lvlName)+
+         '<p class="sd-note">'+t("dd_"+PREF.diff)+'</p></div>';
     }
     h+='<button type="button" class="sd-start" data-a="start">'+t("start")+'</button>';
     if(hasSave)h+='<button type="button" class="sd-wide alt" data-a="continue">'+t("cont")+'</button>';
