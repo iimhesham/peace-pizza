@@ -57,8 +57,8 @@
 <link rel="stylesheet" href="css/ucl.css?v=22">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Blaka&family=Lalezar&family=Jost:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="stylesheet" href="css/theme-vm.css?v=14">
-<link rel="stylesheet" href="css/shell.css?v=12">
-<link rel="stylesheet" href="css/account-forest.css?v=2">
+<link rel="stylesheet" href="css/shell.css?v=13">
+<link rel="stylesheet" href="css/account-forest.css?v=3">
 <link rel="stylesheet" href="css/blackjack-light.css?v=2">
 <link rel="stylesheet" href="css/ludo-light.css?v=1">
 <link rel="stylesheet" href="css/snake-light.css?v=1">
@@ -2806,7 +2806,7 @@ if(document.readyState==="complete")go();else window.addEventListener("load",go)
 <script src="js/career-data.js"></script>
 <script src="js/career.js"></script>
 <script src="js/hub.js"></script>
-<script src="js/theme-vm.js?v=18"></script>
+<script src="js/theme-vm.js?v=19"></script>
 <script src="js/xo.js"></script>
 <script src="js/c4.js?v=2"></script>
 <script src="js/ludo-engine.js?v=6"></script>
@@ -2849,6 +2849,22 @@ function msOpen(){
   show("masirti");
 }
 window.msOpen=msOpen;
+</script>
+<script>
+/* إشعار خفيف بيظهر ثانية واحدة يقولك لو الموقع اتحدث أو على آخر نسخة */
+(function(){
+  var VER="v44",KEY="ppBuildVer",isNew=false;
+  try{var prev=localStorage.getItem(KEY);isNew=(prev!==null&&prev!==VER);localStorage.setItem(KEY,VER);}catch(e){}
+  function flash(){
+    var el=document.getElementById("ppVerPill");
+    if(!el){el=document.createElement("div");el.id="ppVerPill";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el);}
+    el.innerHTML='<i></i><span>'+(isNew?'تم تحديث الموقع · ':'أنت على آخر تحديث · ')+VER+'</span>';
+    requestAnimationFrame(function(){el.classList.add("show");});
+    setTimeout(function(){el.classList.remove("show");setTimeout(function(){if(el.parentNode)el.remove();},260);},isNew?1500:1100);
+  }
+  if(document.readyState==="complete")setTimeout(flash,350);
+  else window.addEventListener("load",function(){setTimeout(flash,350);},{once:true});
+})();
 </script>
 </body>
 </html>

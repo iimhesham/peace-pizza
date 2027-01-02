@@ -312,10 +312,11 @@
           '<button type="submit" aria-label="ادخل الغرفة">'+IC.go+'</button></form>'+
       '</div></div>';
 
+  var fbSorted=balls.slice().sort(function(a,b){return (b.online?1:0)-(a.online?1:0);});
   var fb=
     '<div class="pp-page" role="region" data-page="football" hidden>'+
-      '<div class="pp-s pp-fb-head" style="--i:0"><small class="pp-kick" dir="ltr">FOOTBALL</small><h1>كورة</h1><p>ألعاب بأسامي لاعبين وأندية، من كلمة السر لحد عقود الانتقالات.</p></div>'+
-      '<div class="pp-fb-list">'+balls.map(function(c,i){
+      '<div class="pp-s pp-fb-head" style="--i:0"><small class="pp-kick" dir="ltr">FOOTBALL</small><h1>كورة</h1><p>ألعاب بأسامي لاعبين وأندية — الأونلاين فوق لسهولة الاختيار.</p></div>'+
+      '<div class="pp-fb-list">'+fbSorted.map(function(c,i){
         return '<button type="button" class="pp-frow pp-s" data-g="'+esc(c.g)+'" style="--i:'+(i+1)+'">'+
           '<span class="no" dir="ltr">'+(i+1)+'</span>'+
           '<span class="tx"><span class="t">'+esc(c.ar)+'</span>'+(c.en?'<span class="e" dir="ltr">'+esc(c.en)+'</span>':'')+
