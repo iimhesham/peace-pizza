@@ -338,3 +338,13 @@ body.mode-sudoku.sd-paper:has(#sudoku:not(.hidden)){background:var(--p-canvas)!i
 body.mode-sudoku.sd-paper:not(.sd-night):has(#sudoku:not(.hidden)){background:var(--p-tex),#E6D7B8!important}
 .sd-app.sd-paper:not(.sd-night) :is(.sd-board,.sd-panel,.sd-tool:not(.on),.sd-key,.sd-dlg,.sd-sheetbox,.sd-ib,.sd-st:not(.hi),.sd-ach){background-image:var(--p-tex)}
 .sd-app.sd-paper .sd-msg:empty{display:none}
+
+/* مربع 3×3 خلص صح */
+.sd-paper{--p-done:#2E4470;--p-done2:#46619A;--p-doneink:#F6ECD6}
+.sd-paper.sd-night{--p-done:#2F567A;--p-done2:#4475A0;--p-doneink:#F2F5F9}
+.sd-app.sd-paper .sd-c.bx{background-color:var(--p-done);background-image:none;color:var(--p-doneink);border-color:rgba(246,236,214,.25);transition:background-color .4s,color .4s;opacity:1!important}
+.sd-app.sd-paper .sd-c.bx.br{border-right-color:var(--p-box)}
+.sd-app.sd-paper .sd-c.bx.bb{border-bottom-color:var(--p-box)}
+.sd-app.sd-paper .sd-c.bx.sm{background-color:var(--p-done2)}
+.sd-app.sd-paper .sd-c.bx.sel{background-color:var(--p-done2);outline:3px solid var(--p-doneink);outline-offset:-3px}
+.sd-app.sd-paper .sd-c.bx.rv:after{background:var(--p-doneink)}

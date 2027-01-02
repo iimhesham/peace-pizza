@@ -398,12 +398,16 @@
     var b=document.getElementById("sdBoard");if(!b)return;
     var sel=G.sel,sv0=sel>=0?G.val[sel]:0,peers={},i,m=MODES[G.mode],cells=b.children;
     if(sel>=0)C.PEERS[sel].forEach(function(p){peers[p]=1;});
+    /* المربعات 3×3 اللي خلصت صح. في التحدّي مبنكشفش قبل ما الشبكة كلها تبقى صح */
+    var boxOf=function(x){return Math.floor(C.ROW[x]/3)*3+Math.floor(C.COL[x]/3);},bad={},solved=true;
+    for(i=0;i<81;i++)if(G.val[i]!==G.sol[i]){bad[boxOf(i)]=1;solved=false;}
     for(i=0;i<81;i++){
       var v=G.val[i],cls="sd-c"+(C.COL[i]%3===2&&C.COL[i]<8?" br":"")+(C.ROW[i]%3===2&&C.ROW[i]<8?" bb":"")+(C.COL[i]===8?" cl":"")+(C.ROW[i]===8?" rl":"");
       if(G.given[i])cls+=" g";else if(G.rev[i])cls+=" rv";
       if(i===sel)cls+=" sel";else if(peers[i])cls+=" pr";
       if(sv0&&v===sv0&&i!==sel)cls+=" sm";
       if(G.flag[i])cls+=" bad";
+      if((m.instant||solved)&&!bad[boxOf(i)])cls+=" bx";
       if(v&&G.val.filter(function(x){return x===v;}).length===9)cls+=" done";
       if(G.hl[i])cls+=" hl";
       var sig=cls+"|"+v+"|"+(v?0:G.notes[i]);
